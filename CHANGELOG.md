@@ -1,6 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v698 (2026-12-05)
+- ⛽ **Cogu Entregas: gasolina bem mais forte.** O tanque agora dura uns 35 km (3 vezes mais que antes), e o boost quase não gasta mais gasolina a mais.
+- 💬❌ O chat de frases foi tirado do Cogu Entregas.
+
 ## v697 (2026-12-05)
 - 💥 **Cogu Entregas: de BOOST você explode os carros!** Passou em cima de um carro usando o boost, ele explode: clarão, bola de fogo, onda de choque, pedaços voando, "BOOM!" e a tela treme. Você passa direto, sem bater. Depois de um tempo aparece outro carro em outro lugar da cidade.
 - ⛽ **Gasolina dura 3 vezes mais:** o tanque agora dá pra uns 11 km (antes acabava em menos de 4).
