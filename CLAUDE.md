@@ -30,6 +30,8 @@ Repo: `jmoscovo-collab/brawl-stars-2` (GitHub Pages, branch `main`). **git push 
 - Cogu Coins **pagas com dinheiro de verdade: NÃO** (decisão do Julio). Moeda ganha jogando: ok.
 - Backend (Lambda `cogumelo-contas`, relay WebSocket `cogumelo-ws`, DynamoDB sa-east-1) **só o Julio mexe**. O site só consome as URLs que já estão nos JS.
 - Não rodar subagentes editando o mesmo arquivo; revisar `git log` depois de qualquer tarefa longa.
+- **Dois computadores publicam aqui**: o notebook do Davi (Windows, autor `Davi`) e o Mac do papai (autor `Papai (Mac)`); o robô da EC2 assina `Cogumelo Bot`. No começo de toda sessão e antes de todo push: `git fetch` + `git log HEAD..origin/main --format='%an: %s'`. Se tiver commit de outro autor, **avise quem está no computador** ("o Papai publicou a v670: ...") e faça `git pull --rebase`. Nunca `push --force`. O número da versão só é escolhido depois do fetch.
+- **Publicar = `python tools/publica.py`** (no Mac `python3`), no lugar de `git push`. Ele faz fetch + rebase + push e avisa o Davi e o papai no Telegram dizendo de qual computador saiu. Token do bot em `COGUMELO_BOT_TOKEN` ou `~/.cogumelo_bot_token` (nunca no repo). Sem token ele publica do mesmo jeito, só não avisa.
 - Commit sempre com trailer `Co-Authored-By: Claude <noreply@anthropic.com>`.
 
 ## Lições que já doeram
