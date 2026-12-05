@@ -1,6 +1,17 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v706 (2026-12-05)
+- 🏙️ **O Cogu Entregas virou o SIMULADOR DE VIDA!** Todo mundo ainda começa de motoboy, mas agora dá pra ter outras profissões. O app novo "💼 Empregos" no celular mostra todas e o caminho até cada trabalho.
+- 📮 **Carteiro:** pegue um malote com 5 cartas nos Correios e entregue nas casas marcadas com ✉️ antes do tempo acabar.
+- 🛍️ **Vendedor:** atenda 10 clientes na Loja de Celular ou na Loja de Roupas. Cada um pede um produto de uma cor; ache o certo e ganhe comissão.
+- ⚽ **Jogador de futebol:** bata 5 pênaltis no Estádio do Cogu ou na Arena Capivara contra o goleiro robô. Cada gol vale dinheiro, e com 3 gols o time ganha.
+- 🧱 **Construtor:** na obra, solte os andares com o guindaste, um em cima do outro, até o prédio ter 10 andares.
+- 🏛️ **Prefeito:** faça campanha (R$ 20.000) e se eleja. No gabinete você atende os pedidos dos moradores, cuida do caixa e da felicidade da cidade, recebe salário e manda nas leis: ligar ou desligar os semáforos e as multas, e fazer festa com fogos.
+- 👕 **Lojas pra comprar:** na Loja de Roupas você troca a cor do chapéu do seu cogumelo; na Loja de Celular, a capinha do celular do jogo.
+- 🗺️ Lugares novos na cidade: Correios, Loja de Celular, Loja de Roupas, Prefeitura, dois estádios e uma obra. Todos aparecem no mapa.
+- ⭐ Todo trabalho dá experiência e sobe o seu nível.
+
 ## v705 (2026-12-05)
 - 📺 **Cogu Entregas: a TV funciona!** Agora passa "Capi & Cogu", um desenho animado feito pelo próprio Cogumelo Games, sem som. São 3 episódios curtinhos que ficam passando: Soltando pipa, Dia de surfe e Acampamento.
 - 🛋️ Sentou no sofá com a TV ligada, aparece um telão pra assistir melhor.
