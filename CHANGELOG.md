@@ -1,6 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v692 (2026-12-05)
+- ⏸️ **Cogu Entregas: desativar os pedidos.** No app de Pedidos do celular tem um botão pra desativar e ativar os pedidos quando quiser. Desativado, não chega pedido novo e dá pra passear pela cidade (o pedido que já estava em andamento continua).
+
 ## v691 (2026-12-05)
 - 📱 **Cogu Entregas: botão pra sair do celular.** No canto de cima do celular do jogo tem o "✕ Sair", que guarda o celular. Pra abrir de novo é só apertar o botão 📱 redondo (ele mostra quantas notificações chegaram).
 

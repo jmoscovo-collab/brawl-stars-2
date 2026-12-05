@@ -161,6 +161,7 @@ h2{font-size:22px;color:#ffd23a;text-align:center}
 
     <div class="app" id="appPedidos">
       <h4><span class="vermelho">🛵 CoguFood</span></h4>
+      <button id="btOnline" type="button"></button>
       <div class="cartao" id="pedCartao"></div>
       <div class="cartao" id="pedStats"></div>
       <button class="btTele" type="button" style="background:#2f9bff;color:#fff">🏪 Teleportar pra concessionária</button>
@@ -617,7 +618,7 @@ function atualiza(dt){
   cam.x += (jog.x - cam.x) * Math.min(1, 6 * dt); cam.y += (jog.y - cam.y) * Math.min(1, 6 * dt);
 
   // ---- pedidos ----
-  if (!pedido && !oferta) { esperaOferta -= dt; if (esperaOferta <= 0) novaOferta(); }
+  if (!pedido && !oferta && S.online !== false) { esperaOferta -= dt; if (esperaOferta <= 0) novaOferta(); }
   if (oferta) { tOferta -= dt; el('ofBarra').style.width = clamp(tOferta / 15 * 100, 0, 100) + '%'; if (tOferta <= 0) recusa(); }
   if (pedido) {
     pedido.resta -= dt;
@@ -895,7 +896,11 @@ function pintaPedidos(){
   } else if (oferta) {
     linha('🔔 Novo pedido!', true); linha(oferta.rest.rest.emoji + ' ' + oferta.item + ' · ' + oferta.rest.rest.nome); linha('🏠 ' + oferta.dest.end); linha(metros(oferta.dist) + ' · ' + reais(oferta.valor));
     var b1 = document.createElement('button'); b1.type = 'button'; b1.textContent = '✅ Aceitar'; b1.style.cssText = 'background:#2fbf5a;color:#fff;margin-top:8px'; b1.onclick = aceita; c.appendChild(b1);
-  } else { linha('🔎 Procurando pedidos...', true); linha('Fique de olho: a notificação chega aqui.'); }
+  } else if (S.online === false) { linha('⏸️ Pedidos desativados', true); linha('Você não recebe pedidos novos. Passeie à vontade e ative de novo quando quiser.'); }
+  else { linha('🔎 Procurando pedidos...', true); linha('Fique de olho: a notificação chega aqui.'); }
+  var bo = el('btOnline'), on = S.online !== false;
+  bo.textContent = on ? '🟢 Recebendo pedidos · toque pra desativar' : '🔴 Pedidos desativados · toque pra ativar';
+  bo.style.cssText = on ? 'background:#e3f7e9;color:#14713a' : 'background:#fde3e5;color:#b01020';
   var s = el('pedStats'); s.textContent = '';
   [['Nível ' + nivel() + ' (pedidos pagam +' + Math.round(bonusNivel() * 100) + '%)'], ['Entregas feitas: ' + S.entregas + ' · faltam ' + (10 - S.entregas % 10) + ' pro próximo nível'], ['Avaliação: ' + estrelas().toFixed(1).replace('.', ',') + ' ⭐'], ['Veículo: ' + veic().nome], ['Total já ganho: ' + reais(S.ganho)]].forEach(function(x){ var d = document.createElement('div'); d.textContent = x[0]; s.appendChild(d); });
   pintaTempoCel();
@@ -929,6 +934,14 @@ el('celBotao').onclick = function(){ var c = el('cel'); c.classList.toggle('min'
 el('celFecha').onclick = function(){ el('cel').classList.add('min'); };
 el('celX').onclick = function(){ el('cel').classList.add('min'); };   // sair do celular (o botão 📱 abre de novo)
 el('ofAceita').onclick = aceita; el('ofRecusa').onclick = recusa;
+// ligar / desligar os pedidos (o pedido que já está em andamento continua)
+el('btOnline').onclick = function(){
+  S.online = (S.online === false);
+  if (!S.online && oferta) { oferta = null; el('oferta').classList.add('off'); }
+  if (S.online) esperaOferta = 2;
+  salva(); pintaPedidos(); bip(S.online ? 880 : 330, 0.12, 'sine', 0.07);
+  toast(S.online ? '🟢 Pedidos ativados! Já já chega um.' : '⏸️ Pedidos desativados. Ative de novo quando quiser.');
+};
 
 // =====================================================================
 //  CONCESSIONÁRIA
