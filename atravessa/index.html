@@ -298,12 +298,25 @@ function tenta(dir){   // 'c' cima, 'b' baixo, 'e' esquerda, 'd' direita
   }
   jog.hop = { r0:jog.row, x0:jog.px, r1:r1, x1:x1, t:0 };
   jog.log = null;
-  parado = 0; avisouGaiv = false;
+  parado = 0; avisouGaiv = false; jog.tMoeda = 0;
   if (gaiv && gaiv.fase === 'vem') viraFumaca();   // escapou: a gaivota vira fumaça!
   if (!comecou) { comecou = true; el('dica').classList.add('off'); }
   bip(520, 0.07, 'square', 0.035, 1.5);
 }
 function bate(){ jog.batida = 0.16; bip(140, 0.06, 'square', 0.03); }
+// Moeda: só conta se o MEIO do cogumelo estiver em cima do MEIO da moeda (1 pixel) e ele ficar ali mais de 0,2 s.
+var T_MOEDA = 0.2;
+function confereMoeda(dt){
+  var ln = linhas[jog.row], col = Math.round(jog.px);
+  if (jog.hop || !ln || ln.tipo === 'rio' || !ln.moedas[col] || Math.abs((jog.px - col) * C) > 0.5) { jog.tMoeda = 0; return; }
+  jog.tMoeda = (jog.tMoeda || 0) + dt;
+  if (jog.tMoeda <= T_MOEDA) return;
+  jog.tMoeda = 0; delete ln.moedas[col];
+  if (modo === 'nocoin') return morre('moeda');
+  moedasRodada++; moedas++; grava('atravessa_moedas', moedas); atualizaMoedas();
+  bip(880, 0.09, 'triangle', 0.06, 1.5); setTimeout(function(){ bip(1320, 0.12, 'triangle', 0.06); }, 70);
+  for (var i = 0; i < 8; i++) particulas.push({ x:jog.px + 0.5, r:jog.row + 0.5, vx:rnd(-2, 2), vr:rnd(0.5, 3), t:0.5, cor:'#ffd23a' });
+}
 function pousa(){
   var h = jog.hop; jog.row = h.r1; jog.px = h.x1; jog.hop = null; jog.log = null;
   var ln = linhas[jog.row];
@@ -312,12 +325,6 @@ function pousa(){
     var o = achaTronco(ln, jog.px);
     if (!o) return morre('agua');
     jog.log = o; jog.off = jog.px - o.x;
-  } else if (ln.moedas[jog.px]) {
-    delete ln.moedas[jog.px];
-    if (modo === 'nocoin') return morre('moeda');
-    moedasRodada++; moedas++; grava('atravessa_moedas', moedas); atualizaMoedas();
-    bip(880, 0.09, 'triangle', 0.06, 1.5); setTimeout(function(){ bip(1320, 0.12, 'triangle', 0.06); }, 70);
-    for (var i = 0; i < 8; i++) particulas.push({ x:jog.px + 0.5, r:jog.row + 0.5, vx:rnd(-2, 2), vr:rnd(0.5, 3), t:0.5, cor:'#ffd23a' });
   }
   if (fila) { var f = fila; fila = null; tenta(f); }
 }
@@ -385,6 +392,7 @@ function atualiza(dt){
   if (estado !== 'jogando') { if (estado === 'menu') camY += dt * 0.35; geraAte(Math.floor(camY + LINHAS_VIS) + 30); return; }
 
   if (jog.batida > 0) jog.batida -= dt;
+  confereMoeda(dt); if (estado !== 'jogando') return;
   if (comecou) {
     tempoJogo += dt;
     if (!jog.hop) parado += dt;

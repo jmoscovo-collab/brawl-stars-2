@@ -1,6 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v676 (2026-12-05)
+- 🔧 Ajustes no Cogu Atravessa.
+
 ## v675 (2026-12-05)
 - ⚡ **Cogu Atravessa sem atraso:** se você apertar outro movimento no meio de um pulo, o cogumelo já faz o novo na hora, sem esperar o pulo terminar. Dá pra andar bem mais rápido!
 
