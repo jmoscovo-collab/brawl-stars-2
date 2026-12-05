@@ -1,6 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v674 (2026-12-05)
+- 🕊️ **A gaivota agora leva o cogumelo embora** voando, pendurado nela.
+- 👾 **O bicho do chão puxa o cogumelo pro fundo da terra:** os dois afundam juntos e fica só o buraco.
+- 💨 Nas outras mortes (carro, trem, rio, tempestade, moeda no No Coin) o cogumelo continua evaporando.
+
 ## v673 (2026-12-05)
 - 👾 **Bicho do chão no Cogu Atravessa!** Quando você fica parado mais de 6 segundos na grama, às vezes em vez da gaivota sai um bicho roxo dentuço do chão e te pega. Se pular a tempo, ele vira fumaça.
 - 💨 Quando perde, o cogumelo evapora durante 1 segundo antes de aparecer o resultado.

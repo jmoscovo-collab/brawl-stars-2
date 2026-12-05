@@ -325,8 +325,8 @@ var MOTIVOS = {
   trem:  ['🚂 O trem passou!', 'Quando a luz vermelha piscar, espere o trem.'],
   agua:  ['💦 Caiu no rio!', 'No rio só dá pra pisar em tronco e vitória-régia.'],
   chuva: ['⛈️ A tempestade te pegou!', 'Não fique parado: continue andando pra frente.'],
-  gaivota: ['🕊️ A gaivota te levou!', 'Ficou mais de 6 segundos parado. Continue pulando!'],
-  bicho: ['👾 O bicho do chão te pegou!', 'Ficou mais de 6 segundos parado. Continue pulando!'],
+  gaivota: ['🕊️ A gaivota te levou embora!', 'Ficou mais de 6 segundos parado. Continue pulando!'],
+  bicho: ['👾 O bicho te levou pro fundo da terra!', 'Ficou mais de 6 segundos parado. Continue pulando!'],
   moeda: ['🪙 Encostou na moeda!', 'No modo No Coin o tempo para quando você pega uma moeda.']
 };
 function morre(tipo){
@@ -377,7 +377,7 @@ function atualiza(dt){
   }
   if (estado === 'morrendo') {
     tMorte += dt; vapor -= dt;
-    if (vapor <= 0) { vapor = 0.05; fumaca.push({ x:jog.px + 0.5 + rnd(-0.28, 0.28), r:jog.row + 0.45 + tMorte * 0.7, vx:rnd(-0.35, 0.35), vr:rnd(0.9, 1.9), t:0, vida:rnd(0.35, 0.6), raio:rnd(0.1, 0.2) }); }
+    if (vapor <= 0 && causa !== 'gaivota' && causa !== 'bicho') { vapor = 0.05; fumaca.push({ x:jog.px + 0.5 + rnd(-0.28, 0.28), r:jog.row + 0.45 + tMorte * 0.7, vx:rnd(-0.35, 0.35), vr:rnd(0.9, 1.9), t:0, vida:rnd(0.35, 0.6), raio:rnd(0.1, 0.2) }); }
     if (tMorte >= 1) fimDeJogo();
     return;
   }
@@ -554,8 +554,11 @@ function desenhaObjs(ln, r, y){
   }
 }
 function desenhaBicho(){
-  var k = gaiv.fase === 'vem' ? Math.min(1, gaiv.t / 0.75) : 1;
+  var leva = gaiv.fase === 'leva';
+  var k = leva ? Math.max(0, 1 - gaiv.t / 0.9) : Math.min(1, gaiv.t / 0.75);   // sobe pra pegar, depois afunda levando o cogumelo
   var cx = OX + (gaiv.x + 0.5) * C, base = yDe(gaiv.r) + C * 0.94, hh = k * C * 1.15, w = C * 0.8, topo = base - hh;
+  g.save(); g.beginPath(); g.rect(0, 0, W, base); g.clip();   // nada aparece abaixo do chão
+  if (leva) desenhaCogu(g, cx, topo - C * 0.02, C * 0.9, skinDe(skinAtual), 0, 0);   // só o chapéu pra fora da boca
   g.lineWidth = Math.max(1.5, C * 0.05); g.lineJoin = 'round';
   if (hh > C * 0.08) {
     g.beginPath(); g.moveTo(cx - w / 2, base); g.lineTo(cx - w / 2, topo + w * 0.4); g.quadraticCurveTo(cx - w / 2, topo, cx, topo); g.quadraticCurveTo(cx + w / 2, topo, cx + w / 2, topo + w * 0.4); g.lineTo(cx + w / 2, base); g.closePath(); pinta('#8a4ad8');
@@ -572,15 +575,19 @@ function desenhaBicho(){
       for (var d = -2; d <= 2; d++) { g.beginPath(); g.moveTo(cx + d * C * 0.09 - C * 0.04, topo + C * 0.47 - boca * 0.82); g.lineTo(cx + d * C * 0.09 + C * 0.04, topo + C * 0.47 - boca * 0.82); g.lineTo(cx + d * C * 0.09, topo + C * 0.47 - boca * 0.2); g.closePath(); g.fill(); }
     }
   }
-  // terra remexida
+  g.restore();
+  // terra remexida (o buraco fica)
+  var kt = leva ? 1 : k;
   g.lineWidth = Math.max(1.5, C * 0.05);
-  g.beginPath(); g.ellipse(cx, base, C * (0.3 + k * 0.28), C * 0.14, 0, 0, 7); pinta('#6b4424');
+  g.beginPath(); g.ellipse(cx, base, C * (0.3 + kt * 0.28), C * 0.14, 0, 0, 7); pinta('#6b4424');
+  if (leva && k < 0.5) { g.fillStyle = '#2a1608'; g.beginPath(); g.ellipse(cx, base, C * 0.36, C * 0.08, 0, 0, 7); g.fill(); }
   g.fillStyle = '#8a5a30'; g.beginPath(); g.arc(cx - C * 0.34, base - C * 0.06, C * 0.07, 0, 7); g.arc(cx + C * 0.3, base - C * 0.02, C * 0.08, 0, 7); g.arc(cx + C * 0.05, base + C * 0.05, C * 0.06, 0, 7); g.fill();
 }
 function desenhaGaivota(){
   if (!gaiv) return;
   if (gaiv.tipo === 'bicho') return desenhaBicho();
   var cx = OX + (gaiv.x + 0.5) * C, cy = yDe(gaiv.r) + C * 0.5 - C * 0.85, s = C * 1.35, bate = Math.sin(gaiv.asa), d = gaiv.fase === 'vem' ? (gaiv.x0 < jog.px ? 1 : -1) : gaiv.dir;
+  if (gaiv.fase === 'leva') { desenhaCogu(g, cx, cy + s * 0.5 + Math.sin(gaiv.t * 14) * C * 0.03, C * 0.9, skinDe(skinAtual), 0, 0); g.strokeStyle = '#ff9a1a'; g.lineWidth = Math.max(2, s * 0.05); }
   g.save(); g.translate(cx, cy); g.scale(d, 1);
   g.lineWidth = Math.max(1.5, s * 0.05); g.lineJoin = 'round';
   g.globalAlpha = 0.22; g.fillStyle = '#000'; g.beginPath(); g.ellipse(0, s * 1.1, s * 0.42, s * 0.1, 0, 0, 7); g.fill(); g.globalAlpha = 1;
@@ -601,6 +608,7 @@ function desenhaJogador(){
   var cx = OX + (px + 0.5) * C, cy = yDe(rowF) + C * 0.5;
   if (jog.batida > 0) cx += Math.sin(jog.batida * 80) * C * 0.05;
   var alfa = 1;
+  if (estado === 'morrendo' && (causa === 'gaivota' || causa === 'bicho')) return;   // a gaivota leva / o bicho puxa pra baixo
   if (estado === 'morrendo') {   // evapora: sobe, estica e some em 1 segundo
     var ke = Math.min(1, tMorte);
     alfa = 1 - ke; cy -= ke * C * 0.75; achata = -ke * 0.7;
