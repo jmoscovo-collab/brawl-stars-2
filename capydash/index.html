@@ -35,7 +35,7 @@ a.voltar { position:fixed; bottom:10px; left:0; right:0; text-align:center; colo
     <h1>⚡ CAPY DASH ⚡</h1>
     <div class="sub">A capivara corre SOZINHA — você só PULA!<br>
         🖱️ Clique, toque ou ESPAÇO = pular (segure pra pular sem parar)<br>
-        Espinho = 💥 e recomeça NA HORA. Serra no alto? NÃO pule! ⚙️<br>Até onde você chega?</div>
+        Espinho = 💥 e recomeça NA HORA. Serra no alto? NÃO pule! ⚙️<br>🌀 Entrou no portal? Você vira NAVE: cada clique troca de lado (chão ↔ teto)!</div>
     <button onclick="jogar()">▶ JOGAR</button>
     <div class="rec" id="recMenu"></div>
 </div>
@@ -59,6 +59,7 @@ function resize(){
     cv.style.width = W+'px'; cv.style.height = H+'px';
     ctx.setTransform(DPR,0,0,DPR,0,0);
     CHAO = H*0.72;
+    TETO = CHAO - ALT_NAVE;
 }
 addEventListener('resize', resize); resize();
 
@@ -69,6 +70,11 @@ var TAM = 42; // tamanho do cubo
 var VEL0 = 260, VEL_MAIS = 260;   // começa em 260 e vai até 520 (antes: 340 até 700)
 var PULO = 640;                   // força do pulo (antes 760): sobe ~85 px, 2 blocos de altura
 var SERRA_Y = 105, SERRA_R = 24;  // serra pendurada: passa por baixo SEM pular
+var ALT_NAVE = 220, VNAVE = 1150; // modo nave: altura do corredor e velocidade de trocar de lado
+var TETO = 0;                     // y do teto do corredor da nave (calculado no resize)
+var secao = null, proxNave = 250; // gerador: estamos dentro de um trecho de nave? / em que metro abre o próximo portal
+var clique = false;               // apertou AGORA (a nave troca de lado a cada clique, não segurando)
+var corNave = 0;                  // 0..1: quanto o fundo já virou pra cor do modo nave
 var PX = 0;   // posição fixa do jogador na tela (definida ao jogar)
 
 function jogar(){
@@ -78,7 +84,8 @@ function jogar(){
 function comeca(){
     tentativa++; lsSet('tentativa', tentativa);
     PX = W*0.25;
-    pl = { y:CHAO, vy:0, rot:0, chao:true };
+    pl = { y:CHAO, vy:0, rot:0, chao:true, nave:false, lado:0 };
+    secao = null; proxNave = 250; clique = false; corNave = 0;
     obst = []; parts = [];
     dist = 0; vel = VEL0; morto = 0;
     proxX = W + 200;
@@ -90,9 +97,9 @@ document.getElementById('recMenu').textContent = lsGet('rec',0) ? '🏆 Recorde:
 
 // ============ CONTROLES (segurar = pula sem parar, estilo GD) ============
 var segurando = false;
-addEventListener('keydown', function(e){ if(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w'){ e.preventDefault(); segurando = true; } });
+addEventListener('keydown', function(e){ if(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w'){ e.preventDefault(); if(!e.repeat) clique = true; segurando = true; } });
 addEventListener('keyup', function(e){ if(e.key===' '||e.key==='ArrowUp'||e.key.toLowerCase()==='w') segurando = false; });
-cv.addEventListener('pointerdown', function(e){ e.preventDefault(); segurando = true; });
+cv.addEventListener('pointerdown', function(e){ e.preventDefault(); segurando = true; clique = true; });
 addEventListener('pointerup', function(){ segurando = false; });
 addEventListener('pointercancel', function(){ segurando = false; });
 
@@ -117,6 +124,9 @@ function som(freq, dur, tipo, vol){
 function espinho(x, n){ obst.push({ t:'spike', x:x, n:n }); }
 function bloco(x, w, h){ obst.push({ t:'bloco', x:x, w:w, h:h }); }
 function serra(x){ obst.push({ t:'serra', x:x }); }
+function serraChao(x){ obst.push({ t:'serrac', x:x }); }
+function espinhoEmCima(x, base){ obst.push({ t:'spike', x:x, n:1, b:base }); }   // espinho em cima de plataforma
+function espinhoTeto(x, n){ obst.push({ t:'spiket', x:x, n:n }); }                 // só no trecho da nave
 var PADROES = [
     [0,   9999, function(x){ espinho(x,1); return 60; }],                                  // espinho solitário
     [320, 9999, function(x){ espinho(x,2); return 100; }],                                 // 2 espinhos juntos
@@ -130,9 +140,47 @@ var PADROES = [
     [0,   9999, function(x){ espinho(x,1); serra(x+230); return 290; }],                   // espinho, depois serra
     [0,   9999, function(x){ espinho(x,1); espinho(x+220,1); return 280; }],               // pula, pisa, pula
     [400, 9999, function(x){ bloco(x,TAM,TAM); espinho(x+47,1); return 110; }],            // bloco com espinho colado
-    [0,   9999, function(x){ serra(x); serra(x+110); serra(x+220); return 280; }]          // túnel de serras
+    [0,   9999, function(x){ serra(x); serra(x+110); serra(x+220); return 280; }],         // túnel de serras
+    [0,   9999, function(x){ serraChao(x); return 70; }],                                  // serra rolando no chão: pule!
+    [0,   440,  function(x){ bloco(x+105,TAM*5,TAM); espinhoEmCima(x+125,TAM); return 250; }], // plataforma com espinho em cima
+    [0,   9999, function(x){ bloco(x+63,TAM*3,TAM); espinho(x+159,2); bloco(x+289,TAM*3,TAM); return 390; }], // 2 plataformas com espinhos no vão
+    [0,   9999, function(x){ bloco(x,TAM,TAM); serra(x+200); return 260; }],               // bloco e logo uma serra
+    [0,   9999, function(x){ espinho(x,1); serraChao(x+220); return 290; }]                // espinho, depois serra no chão
 ];
+// ---- trecho da NAVE: portal de entrada, corredor com espinhos no chão e no teto, portal de saída ----
+function abreNave(){
+    var x = proxX + 120;
+    obst.push({ t:'portal', x:x, para:1 });
+    obst.push({ t:'teto', x:x, w:99999, aberto:1 });
+    secao = { resta: vel*8 };                       // uns 8 segundos de nave
+    proxX = x + 330 + vel*0.3;
+}
+function geraNave(){
+    var x0 = proxX, x = proxX, tipo = Math.floor(Math.random()*6);
+    var folga = 150 + vel*0.38;                     // espaço pra dar tempo de trocar de lado
+    function n(){ return 1 + Math.floor(Math.random()*4); }
+    var a = n(), b = n(), c = n();
+    if(tipo === 0){ espinho(x, a); x += a*34; }
+    else if(tipo === 1){ espinhoTeto(x, a); x += a*34; }
+    else if(tipo === 2){ espinho(x, a); x += a*34 + folga; espinhoTeto(x, b); x += b*34; }
+    else if(tipo === 3){ espinhoTeto(x, a); x += a*34 + folga; espinho(x, b); x += b*34; }
+    else if(tipo === 4){ espinho(x, a); x += a*34 + folga; espinhoTeto(x, b); x += b*34 + folga; espinho(x, c); x += c*34; }
+    else { espinhoTeto(x, a); x += a*34 + folga; espinho(x, b); x += b*34 + folga; espinhoTeto(x, c); x += c*34; }
+    proxX = x + folga + Math.random()*120;
+    secao.resta -= (proxX - x0);
+    if(secao.resta <= 0) fechaNave();
+}
+function fechaNave(){
+    var x = proxX + 60;
+    obst.push({ t:'portal', x:x, para:0 });
+    for(var i=0;i<obst.length;i++) if(obst[i].aberto){ obst[i].w = x - obst[i].x; obst[i].aberto = 0; }
+    secao = null;
+    proxNave = dist + (x - PX)/10 + 700 + Math.random()*400;   // próximo portal daqui a uns 900 m
+    proxX = x + 430 + vel*0.3;                                  // espaço livre pra cair do teto com calma
+}
 function geraPadrao(){
+    if(secao){ geraNave(); return; }
+    if(dist + (proxX - PX)/10 >= proxNave){ abreNave(); return; }
     var ok = [];
     for(var i=0;i<PADROES.length;i++) if(vel >= PADROES[i][0] && vel <= PADROES[i][1]) ok.push(PADROES[i]);
     var larg = ok[Math.floor(Math.random()*ok.length)][2](proxX);
@@ -172,6 +220,13 @@ function passo(dt){
     dist += vel*dt/10;
     vel = VEL0 + Math.min(VEL_MAIS, dist*0.6); // acelera com a distância, mas mais devagar que antes
 
+    if(pl.nave){
+        // NAVE: cada clique troca de lado (chão <-> teto) e ela vai voando rapidinho pra lá
+        if(clique){ pl.lado = pl.lado ? 0 : 1; som(pl.lado ? 760 : 380, 0.07, 'triangle', 0.06); }
+        var alvo = pl.lado ? TETO + TAM : CHAO, falta = alvo - pl.y, anda = VNAVE*dt;
+        pl.y = Math.abs(falta) <= anda ? alvo : pl.y + (falta > 0 ? anda : -anda);
+        pl.vy = 0; pl.rot = 0; pl.chao = (pl.y === CHAO);
+    } else {
     // pulo
     if(segurando && pl.chao){
         pl.vy = -PULO;
@@ -199,11 +254,19 @@ function passo(dt){
         if(!pl.chao) pl.rot = Math.round(pl.rot / (Math.PI/2)) * (Math.PI/2); // aterrissa alinhado
         pl.chao = true;
     } else pl.chao = false;
+    }
+    clique = false;
 
     // move obstáculos
     for(var i=obst.length-1;i>=0;i--){
-        obst[i].x -= vel*dt;
-        if(obst[i].x < -200) obst.splice(i,1);
+        var ob = obst[i], antes = ob.x;
+        ob.x -= vel*dt;
+        // passou pelo portal: vira nave (para=1) ou volta a ser cubo (para=0)
+        if(ob.t === 'portal' && antes > PX && ob.x <= PX){
+            pl.nave = !!ob.para; pl.lado = 0; pl.vy = 0; pl.rot = 0; pl.chao = false;
+            som(ob.para ? 880 : 440, 0.25, 'sine', 0.12);
+        }
+        if(ob.x + (ob.t === 'teto' ? ob.w : 0) < -200) obst.splice(i,1);
     }
     proxX -= vel*dt;
     while(proxX < W + 500) geraPadrao();
@@ -211,13 +274,16 @@ function passo(dt){
     // serra pendurada: mata quem está pulando embaixo dela
     obst.forEach(function(o){
         if(o.t === 'serra' && Math.abs(o.x - PX) < TAM/2 + SERRA_R - 4 && pl.y < CHAO - (SERRA_Y - SERRA_R - TAM + 2)) morre();
+        if(o.t === 'serrac' && Math.abs(o.x - PX) < TAM/2 + 15 && pl.y > CHAO - 32) morre();   // serra rolando no chão
+        if(o.t === 'spiket'){ for(var q=0;q<o.n;q++) if(Math.abs(o.x + q*34 - PX) < TAM/2 + 8 && pl.y - TAM < TETO + 30) morre(); }   // espinho do teto
     });
     // espinhos matam
     obst.forEach(function(o){
         if(o.t !== 'spike') return;
         for(var k=0;k<o.n;k++){
             var sx = o.x + k*34;
-            if(Math.abs(sx - PX) < TAM/2 + 8 && pl.y > CHAO - 30) morre();
+            var bs = o.b || 0;   // espinho em cima de plataforma tem base mais alta
+            if(Math.abs(sx - PX) < TAM/2 + 8 && pl.y > CHAO - bs - 30 && pl.y <= CHAO - bs + 1) morre();
         }
     });
 
@@ -227,10 +293,12 @@ function passo(dt){
 
 // ============ DESENHO ============
 function desenha(agora){
-    var hue = (250 + dist*0.35) % 360; // o mundo muda de cor conforme você avança!
+    // o fundo muda de cor conforme você avança, e vira OUTRA cor quando você é nave
+    corNave += ((pl && pl.nave ? 1 : 0) - corNave) * 0.08;
+    var hue = (250 + dist*0.9 + corNave*150) % 360;
     var g = ctx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,'hsl('+hue+',65%,12%)');
-    g.addColorStop(1,'hsl('+((hue+50)%360)+',70%,26%)');
+    g.addColorStop(0,'hsl('+hue+','+(65+corNave*20)+'%,'+(12+corNave*8)+'%)');
+    g.addColorStop(1,'hsl('+((hue+50)%360)+','+(70+corNave*20)+'%,'+(26+corNave*10)+'%)');
     ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
 
     // grade neon do fundo
@@ -249,12 +317,40 @@ function desenha(agora){
     // obstáculos
     obst.forEach(function(o){
         if(o.t === 'spike'){
+            var by = CHAO - (o.b || 0);
             for(var k=0;k<o.n;k++){
                 var sx = o.x + k*34;
                 ctx.fillStyle = '#ff4d6d';
-                ctx.beginPath(); ctx.moveTo(sx-16,CHAO); ctx.lineTo(sx,CHAO-34); ctx.lineTo(sx+16,CHAO); ctx.closePath(); ctx.fill();
+                ctx.beginPath(); ctx.moveTo(sx-16,by); ctx.lineTo(sx,by-34); ctx.lineTo(sx+16,by); ctx.closePath(); ctx.fill();
                 ctx.strokeStyle = '#ff8aa0'; ctx.lineWidth = 2; ctx.stroke();
             }
+        } else if(o.t === 'spiket'){          // espinho pendurado no teto da nave
+            for(var kt=0;kt<o.n;kt++){
+                var tx = o.x + kt*34;
+                ctx.fillStyle = '#ff4d6d';
+                ctx.beginPath(); ctx.moveTo(tx-16,TETO); ctx.lineTo(tx,TETO+34); ctx.lineTo(tx+16,TETO); ctx.closePath(); ctx.fill();
+                ctx.strokeStyle = '#ff8aa0'; ctx.lineWidth = 2; ctx.stroke();
+            }
+        } else if(o.t === 'teto'){            // teto do corredor da nave
+            var x0 = Math.max(-10, o.x), x1 = Math.min(W+10, o.x + o.w);
+            if(x1 > x0){
+                ctx.fillStyle = 'hsl('+hue+',55%,18%)'; ctx.fillRect(x0, 0, x1-x0, TETO);
+                ctx.strokeStyle = 'hsl('+((hue+140)%360)+',90%,60%)'; ctx.lineWidth = 3;
+                ctx.beginPath(); ctx.moveTo(x0,TETO); ctx.lineTo(x1,TETO); ctx.stroke();
+            }
+        } else if(o.t === 'portal'){
+            var cy = (TETO + CHAO)/2, cor = o.para ? '#7fffd4' : '#ff8ad0', pulsa = 1 + Math.sin(agora/160)*0.08;
+            ctx.save(); ctx.shadowColor = cor; ctx.shadowBlur = 22; ctx.strokeStyle = cor; ctx.lineWidth = 7;
+            ctx.beginPath(); ctx.ellipse(o.x, cy, 26*pulsa, ALT_NAVE/2 - 4, 0, 0, 7); ctx.stroke();
+            ctx.lineWidth = 3; ctx.strokeStyle = '#ffffff'; ctx.beginPath(); ctx.ellipse(o.x, cy, 15*pulsa, ALT_NAVE/2 - 22, 0, 0, 7); ctx.stroke();
+            ctx.restore();
+        } else if(o.t === 'serrac'){          // serra rolando no chão
+            var gy = CHAO - 20, gg = -agora/110;
+            ctx.fillStyle = '#c8d0dc'; ctx.strokeStyle = '#5a6272'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            for(var e2=0; e2<16; e2++){ var a2 = gg + e2*Math.PI/8, r2 = e2%2 ? 26 : 17; ctx.lineTo(o.x+Math.cos(a2)*r2, gy+Math.sin(a2)*r2); }
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(o.x, gy, 7, 0, 7); ctx.fill();
         } else if(o.t === 'serra'){
             var sy = CHAO - SERRA_Y, gira = agora/140;
             ctx.strokeStyle = 'rgba(200,210,230,0.55)'; ctx.lineWidth = 3;
@@ -284,7 +380,22 @@ function desenha(agora){
     ctx.globalAlpha = 1;
 
     // ===== o CUBO-CAPIVARA =====
-    if(morto <= 0){
+    if(morto <= 0 && pl.nave){
+        // ===== a NAVE-CAPIVARA (de cabeça pra baixo quando está indo pro teto) =====
+        ctx.save();
+        ctx.translate(PX, pl.y - TAM/2);
+        if(pl.lado) ctx.scale(1, -1);
+        ctx.shadowColor = '#7fffd4'; ctx.shadowBlur = 14;
+        ctx.fillStyle = '#a9744f';
+        ctx.beginPath(); ctx.moveTo(-TAM/2, -8); ctx.lineTo(TAM/2-10, -TAM/2+6); ctx.lineTo(TAM/2+8, 4); ctx.lineTo(TAM/2-8, TAM/2); ctx.lineTo(-TAM/2, TAM/2); ctx.closePath(); ctx.fill();
+        ctx.shadowBlur = 0; ctx.strokeStyle = '#7fffd4'; ctx.lineWidth = 3; ctx.stroke();
+        ctx.fillStyle = '#9ad6ff'; ctx.beginPath(); ctx.ellipse(2, -2, 10, 8, 0, 0, 7); ctx.fill();          // cabine
+        ctx.fillStyle = '#1e1208'; ctx.beginPath(); ctx.arc(5, -3, 3, 0, 7); ctx.fill();                       // olho
+        ctx.fillStyle = '#8a5a3a'; ctx.fillRect(-TAM/2-6, 4, 8, 12);                                           // turbina
+        ctx.fillStyle = Math.random() < 0.5 ? '#ffd23a' : '#ff7a2a';
+        ctx.beginPath(); ctx.moveTo(-TAM/2-6, 5); ctx.lineTo(-TAM/2-20-Math.random()*10, 10); ctx.lineTo(-TAM/2-6, 15); ctx.closePath(); ctx.fill();   // foguinho
+        ctx.restore();
+    } else if(morto <= 0){
         ctx.save();
         ctx.translate(PX, pl.y - TAM/2);
         ctx.rotate(pl.rot);

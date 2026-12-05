@@ -1,6 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v683 (2026-12-05)
+- 🌀 **Capy Dash com PORTAL e NAVE!** De tempos em tempos aparece um portal: passou por ele, a capivara vira nave. Na nave cada clique troca de lado: chão, clique, teto, clique, chão… Tem espinhos no chão e pendurados no teto, e no fim outro portal te devolve pro modo normal.
+- 🎨 O fundo muda de cor mais rápido conforme você avança, e vira outra cor quando você é nave.
+- ⚙️ Mais 5 obstáculos no modo normal (agora são 18): serra rolando no chão, plataforma com espinho em cima, duas plataformas com espinhos no vão, bloco seguido de serra e espinho seguido de serra no chão.
+- ✅ Tudo testado: sempre existe um jeito de passar.
+
 ## v682 (2026-12-05)
 - ⚡ **Capy Dash com mais obstáculos:** agora são 13 tipos (antes 6) e eles vêm mais juntos. Novos: ⚙️ serra pendurada (não pode pular embaixo dela!), túnel de 3 serras, plataforma com espinho na saída, bloco com espinho colado, "pula, pisa, pula" e misturas de serra com espinho.
 - 🐢 Pulo menor e velocidade menor: começa mais devagar e acelera mais devagar também.
