@@ -1,6 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v684 (2026-12-05)
+- 🎵 **Capy Dash com música!** Uma eletrônica rápida feita só pro jogo (o navegador toca na hora, sem arquivo): bumbo, baixo pulsando e melodia. Ela recomeça a cada tentativa e muda quando você vira nave (melodia mais aguda e batida mais corrida).
+- 🔇 Botão 🎵 no canto de cima pra ligar e desligar (o jogo lembra a escolha).
+
 ## v683 (2026-12-05)
 - 🌀 **Capy Dash com PORTAL e NAVE!** De tempos em tempos aparece um portal: passou por ele, a capivara vira nave. Na nave cada clique troca de lado: chão, clique, teto, clique, chão… Tem espinhos no chão e pendurados no teto, e no fim outro portal te devolve pro modo normal.
 - 🎨 O fundo muda de cor mais rápido conforme você avança, e vira outra cor quando você é nave.
