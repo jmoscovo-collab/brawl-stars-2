@@ -142,6 +142,7 @@ h2{font-size:22px;color:#ffd23a;text-align:center}
       <h4><span class="vermelho">🛵 CoguFood</span></h4>
       <div class="cartao" id="pedCartao"></div>
       <div class="cartao" id="pedStats"></div>
+      <button class="btTele" type="button" style="background:#2f9bff;color:#fff">🏪 Teleportar pra concessionária</button>
       <button id="celFecha" type="button">Fechar o celular</button>
     </div>
 
@@ -156,6 +157,7 @@ h2{font-size:22px;color:#ffd23a;text-align:center}
       <h4>🗺️ Mapa da cidade</h4>
       <canvas id="mini" width="416" height="416"></canvas>
       <div class="cinzinha" style="font-size:11px;line-height:1.5">🔴 você · 🟠 restaurante · 🟢 entrega · 🔵 concessionária</div>
+      <button class="btTele" type="button" style="background:#2f9bff;color:#fff">🏪 Teleportar pra concessionária</button>
     </div>
 
     <div id="celNav">
@@ -300,6 +302,15 @@ function carrega(){
 }
 function salva(){ try { localStorage.setItem('entregador_save', JSON.stringify(S)); } catch (e) {} }
 carrega();
+// 🎁 presente do dono do site: a conta davi0 ganha R$ 20.000 (uma vez só; não entra no "total ganho" do top)
+function presenteDavi(){
+  var u = ''; try { u = (localStorage.getItem('cg_usuario') || '').trim().toLowerCase(); } catch (e) {}
+  if (u !== 'davi0' || S.presente20k) return false;
+  S.presente20k = 1; S.din = Math.round((S.din + 20000) * 100) / 100;
+  S.extrato.unshift({ v:20000, t:'🎁 Presente do Cogumelo Games' }); if (S.extrato.length > 40) S.extrato.length = 40;
+  salva(); return true;
+}
+var ganhouPresente = presenteDavi();
 function movimenta(valor, texto){
   S.din = Math.round((S.din + valor) * 100) / 100;
   if (valor > 0) S.ganho = Math.round((S.ganho + valor) * 100) / 100;
@@ -819,6 +830,17 @@ function montaLoja(){
   });
 }
 el('btEntrar').onclick = abreLoja; el('bLojaSai').onclick = fechaLoja;
+// teleporte: o celular te leva direto pra porta da concessionária
+function teleporta(){
+  if (estado !== 'jogando') return;
+  for (var i = 0; i < 18; i++) particulas.push({ x:jog.x, y:jog.y, vx:rnd(-120, 120), vy:rnd(-180, -20), t:0.7, cor:'#8cc8ff' });
+  jog.x = LOJA.px; jog.y = LOJA.py + 6; jog.vx = jog.vy = 0; jog.ang = -Math.PI / 2; jog.tonto = 0; jog.invul = 1.5; cam.x = jog.x; cam.y = jog.y; joy = null;
+  for (i = 0; i < 18; i++) particulas.push({ x:jog.x, y:jog.y, vx:rnd(-120, 120), vy:rnd(-180, -20), t:0.7, cor:'#8cc8ff' });
+  bip(500, 0.25, 'sine', 0.08, 2.4);
+  toast('✨ Teleportado pra concessionária!');
+  if (ehCel) el('cel').classList.add('min');
+}
+Array.prototype.forEach.call(document.querySelectorAll('.btTele'), function(b){ b.onclick = teleporta; });
 
 // =====================================================================
 //  MENU, RANKING
@@ -830,6 +852,7 @@ function comeca(){
   el('cel').classList.remove('off'); el('celBotao').classList.remove('off'); if (ehCel) el('cel').classList.add('min');
   if (!carros.length) criaCarros();
   pintaPedidos(); pintaBanco(); abreApp('Pedidos');
+  if (ganhouPresente || presenteDavi()) { ganhouPresente = false; pintaBanco(); pintaMenu(); notifica('🎁 Pix recebido: R$ 20.000,00', 'Presente do Cogumelo Games pra você, Davi!', 'Banco'); }
   if (!S.entregas && !pedido) { notifica('👋 Bem-vindo ao CoguFood!', 'Os pedidos chegam aqui no celular. Aceite, busque no restaurante e entregue!', null); toast('📱 Fique de olho no celular: já vem pedido!'); }
 }
 function voltaMenu(){ estado = 'menu'; el('cel').classList.add('off'); el('celBotao').classList.add('off'); el('oferta').classList.add('off'); el('hudTopo').classList.add('off'); el('btEntrar').classList.add('off'); naLoja = false; pintaMenu(); mostra('tMenu'); }
@@ -838,7 +861,9 @@ el('bTop').onclick = function(){ estado = 'top'; carregaTop(); mostra('tTop'); }
 el('bTopVolta').onclick = function(){ estado = 'menu'; mostra('tMenu'); };
 el('bZerar').onclick = function(){
   if (!window.confirm('Apagar TUDO e recomeçar com a bicicleta enferrujada?')) return;
-  S = novoSave(); salva(); pedido = null; oferta = null; esperaOferta = 2.5; posicaoInicial(); pintaMenu(); pintaBanco();
+  var jaGanhou = S.presente20k;
+  S = novoSave(); if (jaGanhou) S.presente20k = 1;   // o presente é uma vez só, mesmo recomeçando
+  salva(); pedido = null; oferta = null; esperaOferta = 2.5; posicaoInicial(); pintaMenu(); pintaBanco();
 };
 var MEU_NOME = '';
 function nomeEscolhido(){ try { return localStorage.getItem('cg_usuario') || localStorage.getItem('entregador_nome') || ''; } catch (e) { return ''; } }
@@ -905,7 +930,7 @@ requestAnimationFrame(quadro);
 
 // só pra testes automáticos
 window._entrega = { passo:atualiza, desenha:desenha, S:function(){ return S; }, jog:jog, estado:function(){ return estado; }, pedido:function(){ return pedido; }, oferta:function(){ return oferta; },
-  aceita:aceita, comeca:comeca, abreLoja:abreLoja, fechaLoja:fechaLoja, teclas:function(){ return teclas; }, LOJA:LOJA, RESTS:RESTS, PREDIOS:PREDIOS, CELL:CELL, RUA:RUA, MUNDO:MUNDO, solido:solido, carros:function(){ return carros; }, abreApp:abreApp };
+  aceita:aceita, comeca:comeca, abreLoja:abreLoja, fechaLoja:fechaLoja, teclas:function(){ return teclas; }, teleporta:teleporta, LOJA:LOJA, RESTS:RESTS, PREDIOS:PREDIOS, CELL:CELL, RUA:RUA, MUNDO:MUNDO, solido:solido, carros:function(){ return carros; }, abreApp:abreApp };
 })();
 </script>
 <script src="/stats.js?v=496"></script>

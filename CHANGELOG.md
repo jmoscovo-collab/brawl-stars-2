@@ -1,6 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v687 (2026-12-05)
+- ✨ **Cogu Entregas: teleporte!** No celular do jogo (no app de Pedidos e no Mapa) tem o botão "🏪 Teleportar pra concessionária", que te leva direto pra porta da loja.
+- 🎁 Presente do dono do site na conta dele.
+
 ## v686 (2026-12-05)
 - 🛵 **Cogu Entregas foi LANÇADO na home!** Seja entregador do CoguFood numa cidade grande: bicicleta enferrujada no começo, pedidos pelo celular, dinheiro no CoguBank e motos na concessionária.
 
