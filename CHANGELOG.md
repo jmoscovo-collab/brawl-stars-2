@@ -1,6 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v700 (2026-12-05)
+- 🚶 **Cogu Entregas: dá pra andar a pé!** A tecla **Q** agora desce do veículo pra andar de verdade, e ele fica estacionado onde você deixou. Perto dele, **Q** sobe de novo.
+- 💪 A pé e perto do veículo, a tecla **F** começa a empurrar (bem devagar). **F** de novo solta ele ali.
+- ⛽ Pra abastecer, a moto tem que estar na bomba: se ela ficou longe, empurre até o posto.
+- 📱 No celular aparecem os botões "Descer / Subir" e "Empurrar / Soltar" na hora certa.
+
 ## v699 (2026-12-05)
 - 🛑 **Cogu Entregas: acabou a gasolina, a moto para de vez.** Aperte **Q** pra descer da moto e empurrar bem devagar até onde quiser; aperte **Q** de novo e o entregador sobe de volta (com animação nos dois casos). No celular aparece um botão roxo pra isso.
 - ⛽ Dá pra abastecer a pé no posto e depois subir na moto.
