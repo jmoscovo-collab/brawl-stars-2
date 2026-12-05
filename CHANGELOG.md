@@ -1,6 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v699 (2026-12-05)
+- 🛑 **Cogu Entregas: acabou a gasolina, a moto para de vez.** Aperte **Q** pra descer da moto e empurrar bem devagar até onde quiser; aperte **Q** de novo e o entregador sobe de volta (com animação nos dois casos). No celular aparece um botão roxo pra isso.
+- ⛽ Dá pra abastecer a pé no posto e depois subir na moto.
+- 🎁 Presente pros dois admins do site nas contas deles.
+
 ## v698 (2026-12-05)
 - ⛽ **Cogu Entregas: gasolina bem mais forte.** O tanque agora dura uns 35 km (3 vezes mais que antes), e o boost quase não gasta mais gasolina a mais.
 - 💬❌ O chat de frases foi tirado do Cogu Entregas.
