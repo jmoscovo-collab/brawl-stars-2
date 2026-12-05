@@ -228,7 +228,7 @@ h2{font-size:22px;color:#ffd23a;text-align:center}
   <button class="bt verde" id="bJogar" type="button">▶ JOGAR</button>
   <button class="bt cinza" id="bTop" type="button">🏆 Top do mundo</button>
   <a class="bt cinza" href="/">🏠 Voltar pro site</a>
-  <div class="sub" style="font-size:12.5px;opacity:.8">⌨️ PC: setas ou WASD pra andar, E aceita pedido e entra na concessionária.<br>📱 Celular: arraste o dedo na tela pra andar.<br>🌐 Logado na conta, você vê os outros entregadores na cidade, com o nick em cima, e conversa pelo 💬 Chat de frases prontas.<br>⛽ Scooter e moto gastam gasolina (aparece no celular). Tem 9 postos na cidade: pare em cima e aperte E pra encher.<br>🛑 Freio: Shift no PC, botão vermelho no celular.<br>⚡ Boost (só na Moto 160 e na esportiva): Espaço no PC, botão laranja no celular. Depois tem que recarregar!<br>📱 O celular do jogo fecha no "✕ Sair" e abre de novo no botão 📱.<br>🚗 Cuidado com os carros: fique na calçada quando der!</div>
+  <div class="sub" style="font-size:12.5px;opacity:.8">⌨️ PC: setas ou WASD pra andar, E aceita pedido e entra na concessionária.<br>📱 Celular: arraste o dedo na tela pra andar.<br>🌐 Logado na conta, você vê os outros entregadores na cidade, com o nick em cima, e conversa pelo 💬 Chat de frases prontas.<br>⛽ Scooter e moto gastam gasolina (aparece no celular). Tem 9 postos na cidade: pare em cima e aperte E pra encher.<br>🛑 Freio: Shift no PC, botão vermelho no celular.<br>⚡ Boost (só na Moto 160 e na esportiva): Espaço no PC, botão laranja no celular. Depois tem que recarregar! De boost, passar em cima de um carro faz ele EXPLODIR 💥<br>📱 O celular do jogo fecha no "✕ Sair" e abre de novo no botão 📱.<br>🚗 Cuidado com os carros: fique na calçada quando der!</div>
   <button class="bt cinza pequeno" id="bZerar" type="button">🗑️ Recomeçar do zero</button>
 </div>
 
@@ -437,7 +437,7 @@ function escuridao(){
 }
 function faseDoDia(){ var h = relogio / 60; return h >= 5 && h < 6.5 ? ['🌅', 'amanhecendo'] : h >= 6.5 && h < 12 ? ['☀️', 'manhã'] : h >= 12 && h < 17.5 ? ['☀️', 'tarde'] : h >= 17.5 && h < 19.5 ? ['🌇', 'anoitecendo'] : ['🌙', 'noite']; }
 // ---- GASOLINA: só scooter e motos gastam. O tanque (S.gas, de 0 a 1) esvazia conforme anda; com boost gasta o dobro. ----
-var TANQUE = { 3:11000, 4:12500, 5:11500 };   // quantos pixels dá pra andar com o tanque cheio (uns 4 km)
+var TANQUE = { 3:33000, 4:38000, 5:36000 };   // quantos pixels dá pra andar com o tanque cheio (uns 12 km; era 3x menos e acabava rápido demais)
 var PRECO_TANQUE = { 3:30, 4:42, 5:58 };      // quanto custa encher do zero
 function usaGasolina(){ return S.atual >= 3; }
 function precoEncher(){ return Math.round(PRECO_TANQUE[S.atual] * (1 - S.gas) * 100) / 100; }
@@ -502,18 +502,37 @@ function criaCarros(){
     planeja(c); carros.push(c);
   }
 }
+function poeCarroNaRua(c, longeDoJogador){
+  for (var t = 0; t < 30; t++) {
+    var dir = Math.floor(Math.random() * 4), ri = Math.floor(Math.random() * (N + 1)), seg = Math.floor(Math.random() * N), s = (dir === 0 || dir === 1) ? 1 : -1;
+    var ao = seg * CELL + RUA + 40 + Math.random() * (QUADRA - 80), x = dir % 2 === 0 ? ao : faixa(dir, ri), y = dir % 2 === 0 ? faixa(dir, ri) : ao;
+    if (longeDoJogador && manh(x, y, jog.x, jog.y) < 900) continue;
+    c.dir = dir; c.ri = ri; c.k = s > 0 ? seg + 1 : seg; c.x = x; c.y = y; c.ang = dir * Math.PI / 2; planeja(c); return;
+  }
+}
+// BOOST em cima de um carro = o carro EXPLODE (e depois de um tempo aparece outro em outro lugar da cidade)
+var explosoes = [], tremor = 0;
+function explode(c){
+  explosoes.push({ x:c.x, y:c.y, t:0, cor:c.cor });
+  for (var i = 0; i < 26; i++) { var a = Math.random() * 6.283, v = rnd(120, 420); particulas.push({ x:c.x, y:c.y, vx:Math.cos(a) * v, vy:Math.sin(a) * v - 80, t:rnd(0.5, 1.1), cor: i % 3 === 0 ? c.cor : i % 3 === 1 ? '#ffd23a' : '#ff6a1a' }); }
+  for (i = 0; i < 6; i++) particulas.push({ x:c.x + rnd(-14, 14), y:c.y + rnd(-14, 14), vx:rnd(-30, 30), vy:rnd(-140, -70), t:rnd(0.9, 1.5), cor:'#3a3a44' });
+  c.morto = 7; tremor = 0.45;
+  bip(90, 0.7, 'sawtooth', 0.16, 0.3); bip(55, 0.9, 'square', 0.12, 0.5); bip(700, 0.15, 'square', 0.05, 0.2);
+  try { if (navigator.vibrate) navigator.vibrate([60, 40, 120]); } catch (e) {}
+}
 function carroXY(c){ return c.dir % 2 === 0 ? { x:c.x, y:c.y, w:56, h:28 } : { x:c.x, y:c.y, w:28, h:56 }; }
 function moveCarros(dt){
   var i, n, c, o;
   for (i = 0; i < carros.length; i++) {
     c = carros[i];
+    if (c.morto > 0) { c.morto -= dt; if (c.morto <= 0) { c.morto = 0; poeCarroNaRua(c, true); } continue; }
     var h = c.dir % 2 === 0, s = (c.dir === 0 || c.dir === 1) ? 1 : -1, a = h ? c.x : c.y, centro = c.k * CELL + RUA / 2, z = cruzamento(c);
     var anda = c.vel * dt, limite = Infinity;
     // sinal vermelho ou amarelo: para antes da faixa (se ainda não entrou no cruzamento)
     var pare = centro - s * (RUA / 2 + 12 + 28), falta = s * (pare - a);
     if (falta >= -4 && sinal(z.i, z.j, h) !== 'verde') limite = Math.max(0, falta);
     // carro da frente na mesma faixa: não encosta
-    for (n = 0; n < carros.length; n++) { o = carros[n]; if (o === c || o.dir !== c.dir || o.ri !== c.ri) continue; var d = s * ((h ? o.x : o.y) - a); if (d > 0 && d < 200) limite = Math.min(limite, Math.max(0, d - 70)); }
+    for (n = 0; n < carros.length; n++) { o = carros[n]; if (o === c || o.morto > 0 || o.dir !== c.dir || o.ri !== c.ri) continue; var d = s * ((h ? o.x : o.y) - a); if (d > 0 && d < 200) limite = Math.min(limite, Math.max(0, d - 70)); }
     anda = Math.min(anda, limite); c.v = anda / Math.max(dt, 0.0001);
     a += s * anda;
     if (c.plano === 'r') {
@@ -640,6 +659,8 @@ function atualiza(dt){
   tempo += dt;
   var i, c, p;
   for (i = particulas.length - 1; i >= 0; i--) { p = particulas[i]; p.t -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 260 * dt; if (p.t <= 0) particulas.splice(i, 1); }
+  for (i = explosoes.length - 1; i >= 0; i--) { explosoes[i].t += dt; if (explosoes[i].t > 0.9) explosoes.splice(i, 1); }
+  if (tremor > 0) tremor -= dt;
   if (estado !== 'jogando') return;
   relogio += dt; if (relogio >= 24 * 60) relogio -= 24 * 60;
 
@@ -683,9 +704,12 @@ function atualiza(dt){
   if (solido(jog.x, ny, 11)) { jog.vy = 0; } else jog.y = ny;
 
   // batida em carro
-  if (jog.invul <= 0) for (i = 0; i < carros.length; i++) {
+  for (i = 0; i < carros.length; i++) {
+    if (carros[i].morto > 0) continue;
     var q = carroXY(carros[i]);
     if (Math.abs(q.x - jog.x) < q.w / 2 + 9 && Math.abs(q.y - jog.y) < q.h / 2 + 9) {
+      if (boost.ativo) { explode(carros[i]); jog.invul = Math.max(jog.invul, 0.4); continue; }   // de BOOST: o carro explode e você passa direto
+      if (jog.invul > 0) continue;
       jog.tonto = S.ups.capacete ? 0.55 : 1.15; jog.invul = jog.tonto + 1.3; jog.vx = jog.vy = 0;
       if (pedido) pedido.batidas++;
       somBatida(); try { if (navigator.vibrate) navigator.vibrate(120); } catch (e) {}
@@ -873,7 +897,7 @@ function desenha(){
   var cx = clamp(cam.x, vw / 2 - 60, MUNDO - vw / 2 + 60), cy = clamp(cam.y, vh / 2 - 60, MUNDO - vh / 2 + 60);
   if (vw > MUNDO + 120) cx = MUNDO / 2; if (vh > MUNDO + 120) cy = MUNDO / 2;
   var x0 = cx - vw / 2, y0 = cy - vh / 2, x1 = x0 + vw, y1 = y0 + vh, i, j;
-  g.save(); g.scale(ZOOM, ZOOM); g.translate(-x0, -y0);
+  g.save(); g.scale(ZOOM, ZOOM); g.translate(-x0 + (tremor > 0 ? rnd(-9, 9) * tremor / 0.45 : 0), -y0 + (tremor > 0 ? rnd(-9, 9) * tremor / 0.45 : 0));
   // grama em volta da cidade
   g.fillStyle = '#4a9a44'; if (x0 < 0) g.fillRect(x0, y0, -x0, vh); if (y0 < 0) g.fillRect(x0, y0, vw, -y0); if (x1 > MUNDO) g.fillRect(MUNDO, y0, x1 - MUNDO, vh); if (y1 > MUNDO) g.fillRect(x0, MUNDO, vw, y1 - MUNDO);
   var i0 = clamp(Math.floor((x0 - RUA) / CELL), 0, N - 1), i1 = clamp(Math.floor((x1 - RUA) / CELL), 0, N - 1), j0 = clamp(Math.floor((y0 - RUA) / CELL), 0, N - 1), j1 = clamp(Math.floor((y1 - RUA) / CELL), 0, N - 1);
@@ -897,7 +921,7 @@ function desenha(){
     if (pedido) { var al = pedido.fase === 'buscar' ? pedido.rest : pedido.dest; marcador(al.px, al.py, pedido.fase === 'buscar' ? '#ff8a1a' : '#3ddc6a', pedido.fase === 'buscar' ? pedido.rest.rest.emoji : '🏠', pedido.prog, pedido.fase === 'buscar' ? 0.8 : 0.6); }
   }
   // carros
-  for (i = 0; i < carros.length; i++) { var q = carroXY(carros[i]); if (q.x > x0 - 60 && q.x < x1 + 60 && q.y > y0 - 60 && q.y < y1 + 60) desenhaCarro(carros[i]); }
+  for (i = 0; i < carros.length; i++) { if (carros[i].morto > 0) continue; var q = carroXY(carros[i]); if (q.x > x0 - 60 && q.x < x1 + 60 && q.y > y0 - 60 && q.y < y1 + 60) desenhaCarro(carros[i]); }
   desenhaOutros(x0, y0, x1, y1);
   // jogador
   if (estado !== 'menu' && estado !== 'top') {
@@ -912,6 +936,18 @@ function desenha(){
     if (meuNick()) plaquinha(meuNick().slice(0, 20), jog.x, jog.y - 38, 'rgba(255,210,58,.96)', '#3a2a00');   // seu nick (amarelo)
     if (minhaFala && tempo - minhaFala.t < 4.5) balao(minhaFala.txt, jog.x, jog.y - 68);
   }
+  // EXPLOSÕES: clarão, bola de fogo crescendo, onda de choque e marca queimada no chão
+  for (i = 0; i < explosoes.length; i++) { var ex = explosoes[i], kk = ex.t / 0.9;
+    g.globalAlpha = 0.5 * (1 - kk); g.fillStyle = '#1c1c22'; g.beginPath(); g.ellipse(ex.x, ex.y, 46, 30, 0, 0, 7); g.fill();
+    g.globalAlpha = Math.max(0, 1 - kk * 1.25);
+    g.fillStyle = '#ff6a1a'; g.beginPath(); g.arc(ex.x, ex.y, 26 + kk * 70, 0, 7); g.fill();
+    g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(ex.x, ex.y, 18 + kk * 46, 0, 7); g.fill();
+    g.fillStyle = '#fff8d8'; g.beginPath(); g.arc(ex.x, ex.y, Math.max(0, 14 + kk * 14 - kk * kk * 30), 0, 7); g.fill();
+    g.globalAlpha = Math.max(0, 0.9 - kk); g.lineWidth = 7 * (1 - kk) + 1; g.strokeStyle = '#fff'; g.beginPath(); g.arc(ex.x, ex.y, 30 + kk * 130, 0, 7); g.stroke();
+    if (ex.t < 0.08) { g.globalAlpha = 0.5; g.fillStyle = '#fff'; g.fillRect(x0, y0, vw, vh); }
+    if (ex.t < 0.5) { g.globalAlpha = 1 - ex.t * 2; g.font = 'bold 34px Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 6; g.strokeStyle = K; g.strokeText('BOOM!', ex.x, ex.y - 70 - ex.t * 60); g.fillStyle = '#ffd23a'; g.fillText('BOOM!', ex.x, ex.y - 70 - ex.t * 60); }
+  }
+  g.globalAlpha = 1;
   for (i = flashes.length - 1; i >= 0; i--) { var fl = flashes[i]; g.globalAlpha = clamp(fl.t * 1.6, 0, 0.8); g.fillStyle = '#fff'; g.fillRect(fl.x - RUA / 2, fl.y - RUA / 2, RUA, RUA); fl.t -= 0.016; if (fl.t <= 0) flashes.splice(i, 1); }
   g.globalAlpha = 1;
   for (i = 0; i < particulas.length; i++) { var p = particulas[i]; g.globalAlpha = Math.min(1, p.t * 2); g.fillStyle = p.cor; g.beginPath(); g.arc(p.x, p.y, 3.5, 0, 7); g.fill(); }
@@ -1356,7 +1392,7 @@ requestAnimationFrame(quadro);
 
 // só pra testes automáticos
 window._entrega = { passo:atualiza, desenha:desenha, S:function(){ return S; }, jog:jog, estado:function(){ return estado; }, pedido:function(){ return pedido; }, oferta:function(){ return oferta; },
-  hora:function(m){ if (m !== undefined) relogio = m; return relogio; }, aceita:aceita, comeca:comeca, abreLoja:abreLoja, fechaLoja:fechaLoja, teclas:function(){ return teclas; }, teleporta:teleporta, LOJA:LOJA, RESTS:RESTS, PREDIOS:PREDIOS, CELL:CELL, RUA:RUA, MUNDO:MUNDO, solido:solido, carros:function(){ return carros; }, boost:boost, POSTOS:POSTOS, abastece:abastece, falar:falar, abreChat:abreChat, FRASES:FRASES, outros:function(){ return outros; }, ws:function(){ return ws; }, sinal:sinal, multas:function(){ return tMulta; }, abreApp:abreApp };
+  hora:function(m){ if (m !== undefined) relogio = m; return relogio; }, aceita:aceita, comeca:comeca, abreLoja:abreLoja, fechaLoja:fechaLoja, teclas:function(){ return teclas; }, teleporta:teleporta, LOJA:LOJA, RESTS:RESTS, PREDIOS:PREDIOS, CELL:CELL, RUA:RUA, MUNDO:MUNDO, solido:solido, carros:function(){ return carros; }, explosoes:function(){ return explosoes; }, boost:boost, POSTOS:POSTOS, abastece:abastece, falar:falar, abreChat:abreChat, FRASES:FRASES, outros:function(){ return outros; }, ws:function(){ return ws; }, sinal:sinal, multas:function(){ return tMulta; }, abreApp:abreApp };
 })();
 </script>
 <script src="/stats.js?v=496"></script>

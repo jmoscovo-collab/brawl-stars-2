@@ -1,6 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v697 (2026-12-05)
+- 💥 **Cogu Entregas: de BOOST você explode os carros!** Passou em cima de um carro usando o boost, ele explode: clarão, bola de fogo, onda de choque, pedaços voando, "BOOM!" e a tela treme. Você passa direto, sem bater. Depois de um tempo aparece outro carro em outro lugar da cidade.
+- ⛽ **Gasolina dura 3 vezes mais:** o tanque agora dá pra uns 11 km (antes acabava em menos de 4).
+
 ## v696 (2026-12-05)
 - 🌐 **Cogu Entregas: multiplayer lisinho.** Os outros entregadores não ficam mais atrasados nem andando aos pulinhos. Agora cada um manda a posição 10 vezes por segundo junto com a velocidade, e o jogo calcula onde ele já deve estar.
 
