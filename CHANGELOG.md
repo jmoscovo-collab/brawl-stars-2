@@ -1,6 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v696 (2026-12-05)
+- 🌐 **Cogu Entregas: multiplayer lisinho.** Os outros entregadores não ficam mais atrasados nem andando aos pulinhos. Agora cada um manda a posição 10 vezes por segundo junto com a velocidade, e o jogo calcula onde ele já deve estar.
+
 ## v695 (2026-12-05)
 - ⛽ **Cogu Entregas com gasolina!** Scooter e motos gastam gasolina conforme andam (com boost gasta mais). O medidor aparece no celular, no app de Pedidos, e embaixo do relógio. Bicicleta não usa gasolina.
 - 🏪 **9 postos de gasolina** espalhados pela cidade: pare em cima do ⛽ e aperte "Encher o tanque" (ou E). O valor sai do CoguBank. Com menos de 20% aparece uma seta amarela pro posto mais perto; se acabar, tem que empurrar até lá.

@@ -1080,6 +1080,7 @@ el('btOnline').onclick = function(){
 // =====================================================================
 var WS_URL = 'wss://zxbmtlkq6b.execute-api.sa-east-1.amazonaws.com/prod?jogo=entregador';
 var ws = null, outros = {}, tEnvio = 0, ultimoEnvio = null, tReconecta = 0;
+var ATRASO_REDE = 0.09, ENVIO = 0.1;   // atraso médio da internet (segundos) e de quanto em quanto tempo manda a posição (10x por segundo)
 function meuNick(){ try { return (localStorage.getItem('cg_usuario') && localStorage.getItem('cg_senhaHash')) ? String(localStorage.getItem('cg_usuario')).trim() : ''; } catch (e) { return ''; } }
 function nickLimpo(n){ return String(n || '').replace(/[^\w àáâãéêíóôõúüçÀÁÂÃÉÊÍÓÔÕÚÜÇ.\-]/g, '').trim().slice(0, 20); }
 function conectaOnline(){
@@ -1096,7 +1097,7 @@ function conectaOnline(){
     if (nome.length < 2 || !(x >= 0 && y >= 0 && x <= MUNDO && y <= MUNDO)) return;
     var o = outros[m.quem];
     if (!o) { if (Object.keys(outros).length >= 40) return; o = outros[m.quem] = { x:x, y:y, ang:+m.a || 0, roda:0 }; }
-    o.nome = nome; o.tx = x; o.ty = y; o.tang = +m.a || 0; o.veic = clamp(Math.floor(+m.v) || 0, 0, VEICULOS.length - 1); o.moch = !!m.m; o.quando = tempo;
+    o.nome = nome; o.tx = x; o.ty = y; o.tvx = clamp(+m.vx || 0, -900, 900); o.tvy = clamp(+m.vy || 0, -900, 900); o.tRec = tempo; o.tang = +m.a || 0; o.veic = clamp(Math.floor(+m.v) || 0, 0, VEICULOS.length - 1); o.moch = !!m.m; o.quando = tempo;
   };
   ws.onclose = function(){ ws = null; outros = {}; tReconecta = 5; };
   ws.onerror = function(){ try { ws.close(); } catch (e) {} };
@@ -1111,17 +1112,23 @@ function atualizaOnline(dt){
   var k, o;
   for (k in outros) { o = outros[k];
     if (tempo - o.quando > 6) { delete outros[k]; continue; }
-    var dx = o.tx - o.x, dy = o.ty - o.y, f = Math.min(1, 10 * dt);
-    if (dx * dx + dy * dy > 500 * 500) { o.x = o.tx; o.y = o.ty; } else { o.x += dx * f; o.y += dy * f; o.roda += Math.sqrt(dx * dx + dy * dy) * f; }
-    o.ang += Math.atan2(Math.sin(o.tang - o.ang), Math.cos(o.tang - o.ang)) * f;
+    // PREVISÃO: a mensagem chega atrasada, então a gente calcula onde o outro JÁ deve estar (posição + velocidade x tempo que passou)
+    // e desliza até lá. Assim ele não fica pra trás nem anda aos pulinhos.
+    var idade = Math.min(0.6, tempo - o.tRec + ATRASO_REDE), ax = o.tx + o.tvx * idade, ay = o.ty + o.tvy * idade;
+    var antesX = o.x, antesY = o.y;
+    o.x += o.tvx * dt; o.y += o.tvy * dt;                       // anda sozinho, na velocidade que ele mandou (fica lisinho)
+    var dx = ax - o.x, dy = ay - o.y, f = Math.min(1, 7 * dt);  // e corrige devagarinho o que faltar
+    if (dx * dx + dy * dy > 420 * 420) { o.x = ax; o.y = ay; } else { o.x += dx * f; o.y += dy * f; }
+    o.roda += Math.sqrt((o.x - antesX) * (o.x - antesX) + (o.y - antesY) * (o.y - antesY));
+    o.ang += Math.atan2(Math.sin(o.tang - o.ang), Math.cos(o.tang - o.ang)) * Math.min(1, 12 * dt);
   }
-  // manda onde estou: 5x por segundo se estiver andando, e de vez em quando parado
+  // manda onde estou (com a velocidade): 10x por segundo se estiver andando, e de vez em quando parado
   tEnvio -= dt;
   if (tEnvio > 0 || ws.readyState !== 1) return;
-  var x = Math.round(jog.x), y = Math.round(jog.y), mudou = !ultimoEnvio || Math.abs(x - ultimoEnvio.x) + Math.abs(y - ultimoEnvio.y) > 2;
-  if (!mudou && tempo - ultimoEnvio.t < 2) { tEnvio = 0.2; return; }
-  tEnvio = 0.2; ultimoEnvio = { x:x, y:y, t:tempo };
-  try { ws.send(JSON.stringify({ acao:'estado', t:'ent', nome:meuNick().slice(0, 20), x:x, y:y, a:Math.round(jog.ang * 100) / 100, v:S.atual, m:S.ups.mochila ? 1 : 0 })); } catch (e) {}
+  var x = Math.round(jog.x), y = Math.round(jog.y), mudou = !ultimoEnvio || Math.abs(x - ultimoEnvio.x) + Math.abs(y - ultimoEnvio.y) > 1;
+  if (!mudou && tempo - ultimoEnvio.t < 2) { tEnvio = ENVIO; return; }
+  tEnvio = ENVIO; ultimoEnvio = { x:x, y:y, t:tempo };
+  try { ws.send(JSON.stringify({ acao:'estado', t:'ent', nome:meuNick().slice(0, 20), x:x, y:y, vx:Math.round(jog.vx), vy:Math.round(jog.vy), a:Math.round(jog.ang * 100) / 100, v:S.atual, m:S.ups.mochila ? 1 : 0 })); } catch (e) {}
 }
 function quantosOnline(){ return ws ? Object.keys(outros).length : 0; }
 // ---- CHAT de frases prontas. Pelo servidor passa só o NÚMERO da frase: ninguém consegue mandar texto inventado. ----
