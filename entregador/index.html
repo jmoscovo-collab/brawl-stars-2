@@ -458,7 +458,7 @@ var ACESSORIOS = [
 //  SAVE
 // =====================================================================
 var S;
-function novoSave(){ return { din:0, ganho:0, veic:[0], atual:0, ups:{}, entregas:0, somaEst:0, nEst:0, extrato:[], gas:1, casas:[], xp:0, prof:'motoboy', leis:{ semaforos:false, multas:true }, prefeito:false, cidade:{ feliz:60, caixa:5000 }, chapeus:['vermelho'], chapeu:'vermelho', capinhas:['preta'], capinha:'preta' }; }
+function novoSave(){ return { din:0, ganho:0, veic:[0], atual:0, ups:{}, entregas:0, somaEst:0, nEst:0, extrato:[], gas:1, casas:[], xp:0, prof:'motoboy', leis:{ semaforos:false, multas:true }, prefeito:false, cidade:{ feliz:60, caixa:5000 }, chapeus:['vermelho'], chapeu:'vermelho', capinhas:['preta'], capinha:'preta', emprego:'motoboy', dia:1, faltas:0, hoje:{ trab:false, treino:false, jogo:false, peneira:false, novo:false }, lojaTrab:'', time:'' }; }
 function carrega(){
   try { S = JSON.parse(localStorage.getItem('entregador_save')) || novoSave(); } catch (e) { S = novoSave(); }
   var b = novoSave(); for (var k in b) if (S[k] === undefined || S[k] === null) S[k] = b[k];
@@ -472,29 +472,39 @@ function carrega(){
   if (!S.cidade || typeof S.cidade !== 'object') S.cidade = { feliz:60, caixa:5000 };
   if (!Array.isArray(S.chapeus)) S.chapeus = ['vermelho']; if (!S.chapeu) S.chapeu = 'vermelho';
   if (!Array.isArray(S.capinhas)) S.capinhas = ['preta']; if (!S.capinha) S.capinha = 'preta';
-  if (!S.prof) S.prof = 'motoboy';
+  if (!S.emprego) S.emprego = S.prefeito ? 'prefeito' : 'motoboy'; if (typeof S.dia !== 'number') S.dia = 1; if (typeof S.faltas !== 'number') S.faltas = 0; S.prof = S.emprego;
+  if (!S.hoje || typeof S.hoje !== 'object') S.hoje = { trab:false, treino:false, jogo:false, peneira:false, novo:false };
 }
 function salva(){ try { if (typeof relogio === 'number') S.hora = Math.round(relogio); localStorage.setItem('entregador_save', JSON.stringify(S)); } catch (e) {} }
 carrega();
-// 🎁 presente do dono do site: a conta davi0 ganha R$ 20.000 (uma vez só; não entra no "total ganho" do top)
-function presenteDavi(){
-  var u = ''; try { u = (localStorage.getItem('cg_usuario') || '').trim().toLowerCase(); } catch (e) {}
-  if (u !== 'davi0' || S.presente20k) return false;
-  S.presente20k = 1; S.din = Math.round((S.din + 20000) * 100) / 100;
-  S.extrato.unshift({ v:20000, t:'🎁 Presente do Cogumelo Games' }); if (S.extrato.length > 40) S.extrato.length = 40;
-  salva(); return true;
+// 🎁 PRESENTES DO DONO DO SITE: R$ 20.000 + R$ 1.000.000, SÓ pra conta davi0 (uma vez só cada; não entram no top).
+// Cuidado: não basta o nome estar escrito "davi0" no aparelho. O jogo pergunta pro SERVIDOR de contas se o nome e a
+// senha guardados batem com a conta de verdade (ação "ping", que só responde OK com a senha certa). Sem isso, nada de presente.
+function quemEstaLogado(){ try { return (localStorage.getItem('cg_usuario') || '').trim().toLowerCase(); } catch (e) { return ''; } }
+function presentesDoDavi(){
+  if (quemEstaLogado() !== 'davi0' || (S.presente20k && S.presente1m) || !window.fetch) return;
+  var h = ''; try { h = localStorage.getItem('cg_senhaHash') || ''; } catch (e) {}
+  if (!/^[0-9a-f]{64}$/.test(h)) return;
+  fetch(API, { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ acao:'ping', nome:'davi0', senhaHash:h }) })
+    .then(function(r){ return r.ok ? r.json() : null; })
+    .then(function(j){
+      if (!j || !j.ok || quemEstaLogado() !== 'davi0') return;
+      var ganhou = [];
+      if (!S.presente20k) { S.presente20k = 1; S.din = Math.round((S.din + 20000) * 100) / 100; S.extrato.unshift({ v:20000, t:'🎁 Presente do Cogumelo Games' }); ganhou.push('R$ 20.000,00'); }
+      if (!S.presente1m) { S.presente1m = 1; S.din = Math.round((S.din + 1000000) * 100) / 100; S.extrato.unshift({ v:1000000, t:'🎁 Presente de admin do Cogumelo Games' }); ganhou.push('R$ 1.000.000,00'); }
+      if (S.extrato.length > 40) S.extrato.length = 40;
+      if (!ganhou.length) return;
+      salva(); pintaBanco(); pintaMenu();
+      if (estado !== 'menu') notifica('🎁 Pix recebido: ' + ganhou.join(' + '), 'Presente do Cogumelo Games pra você, Davi!', 'Banco');
+    }).catch(function(){});
 }
-var ganhouPresente = presenteDavi();
-// 🎁 presente de ADMIN: as contas davi0 e samuel9 ganham R$ 1.000.000 (uma vez só cada; também não entra no top)
-var ADMINS = ['davi0', 'samuel9'];
-function presenteAdmin(){
-  var u = ''; try { u = (localStorage.getItem('cg_usuario') || '').trim().toLowerCase(); } catch (e) {}
-  if (ADMINS.indexOf(u) < 0 || S.presente1m) return false;
-  S.presente1m = 1; S.din = Math.round((S.din + 1000000) * 100) / 100;
-  S.extrato.unshift({ v:1000000, t:'🎁 Presente de admin do Cogumelo Games' }); if (S.extrato.length > 40) S.extrato.length = 40;
-  salva(); return true;
-}
-var ganhouMilhao = presenteAdmin();
+// O milhão de admin agora é só do davi0: se a conta samuel9 tinha recebido, ele é devolvido (o que já foi gasto fica).
+(function(){
+  if (quemEstaLogado() !== 'samuel9' || !S.presente1m) return;
+  var tira = Math.min(1000000, Math.max(0, S.din)); S.presente1m = 0; S.din = Math.round((S.din - tira) * 100) / 100;
+  if (tira > 0) { S.extrato.unshift({ v:-tira, t:'Presente de admin devolvido (agora é só do dono do site)' }); if (S.extrato.length > 40) S.extrato.length = 40; }
+  salva();
+})();
 function movimenta(valor, texto, foraDoTop){   // foraDoTop: dinheiro que entra mas não é de entrega (vender casa), então não conta no top do mundo
   S.din = Math.round((S.din + valor) * 100) / 100;
   if (valor > 0 && !foraDoTop) S.ganho = Math.round((S.ganho + valor) * 100) / 100;
@@ -890,7 +900,7 @@ function atualiza(dt){
   if (estado === 'mini') { atualizaMiniJogo(dt); return; }
   if (estado === 'pc') { if (dentro) dentro.t += dt; return; }
   if (estado !== 'jogando') return;
-  relogio += dt; if (relogio >= 24 * 60) relogio -= 24 * 60;
+  passaTempo(dt);
 
   // ---- carros ----
   tSinal += dt; movePessoas(dt); moveCarros(dt); atualizaOnline(dt);
@@ -966,7 +976,7 @@ function atualiza(dt){
   cam.x += (jog.x - cam.x) * Math.min(1, 6 * dt); cam.y += (jog.y - cam.y) * Math.min(1, 6 * dt);
 
   // ---- pedidos ----
-  if (!pedido && !oferta && !rota && S.online !== false) { esperaOferta -= dt; if (esperaOferta <= 0) novaOferta(); }
+  if (!pedido && !oferta && !rota && S.online !== false && S.emprego === 'motoboy') { esperaOferta -= dt; if (esperaOferta <= 0) novaOferta(); }
   if (oferta) { tOferta -= dt; el('ofBarra').style.width = clamp(tOferta / 15 * 100, 0, 100) + '%'; if (tOferta <= 0) recusa(); }
   if (pedido) {
     pedido.resta -= dt;
@@ -1377,7 +1387,8 @@ function pintaPedidos(){
   } else if (oferta) {
     linha('🔔 Novo pedido!', true); linha(oferta.rest.rest.emoji + ' ' + oferta.item + ' · ' + oferta.rest.rest.nome); linha('🏠 ' + oferta.dest.end); linha(metros(oferta.dist) + ' · ' + reais(oferta.valor));
     var b1 = document.createElement('button'); b1.type = 'button'; b1.textContent = '✅ Aceitar'; b1.style.cssText = 'background:#2fbf5a;color:#fff;margin-top:8px'; b1.onclick = aceita; c.appendChild(b1);
-  } else if (S.online === false) { linha('⏸️ Pedidos desativados', true); linha('Você não recebe pedidos novos. Passeie à vontade e ative de novo quando quiser.'); }
+  } else if (S.emprego !== 'motoboy') { linha('💼 Você trabalha de ' + nomeProf(S.emprego), true); linha(resumoHoje()); linha('Os pedidos de entrega são só pra quem é motoboy. Veja o app Empregos.'); }
+  else if (S.online === false) { linha('⏸️ Pedidos desativados', true); linha('Você não recebe pedidos novos. Passeie à vontade e ative de novo quando quiser.'); }
   else { linha('🔎 Procurando pedidos...', true); linha('Fique de olho: a notificação chega aqui.'); }
   var bo = el('btOnline'), on = S.online !== false;
   bo.textContent = on ? '🟢 Recebendo pedidos · toque pra desativar' : '🔴 Pedidos desativados · toque pra ativar';
@@ -1735,14 +1746,14 @@ function contaDormindo(){   // eu + os outros entregadores online (quem está se
 }
 function atualizaCasa(dt){
   var D = dentro, d = direcao(), i;
-  D.t += dt; relogio += dt; if (relogio >= 1440) relogio -= 1440;
+  D.t += dt; passaTempo(dt);
   if (D.gel > 0) D.gel -= dt; if (D.arm > 0) D.arm -= dt; if (D.fog > 0) D.fog -= dt; if (D.chuv > 0) D.chuv -= dt; if (!D.sentado) D.game = false;
   for (i = D.splash.length - 1; i >= 0; i--) { var sp = D.splash[i]; sp.t -= dt; sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 600 * dt; if (sp.t <= 0) D.splash.splice(i, 1); }
   atualizaOnline(dt);   // dentro de casa você continua no servidor (pros outros saberem quem está dormindo)
   if (D.dorme) {
     // DORMIR: a tela fica meio escura e mostra "X/Y dormiram". Quando TODO MUNDO do servidor estiver dormindo, vira 7 da manhã.
     D.tDorme += dt; var cd = contaDormindo();
-    if (D.tDorme >= 2.5 && cd.dormindo >= cd.total) { D.dorme = false; relogio = 7 * 60; toast('☀️ Bom dia! Todo mundo dormiu: são 7:00 da manhã.'); bip(880, 0.12, 'triangle', 0.06); bip(1320, 0.16, 'triangle', 0.06, 0, 0.12); }
+    if (D.tDorme >= 2.5 && cd.dormindo >= cd.total) { D.dorme = false; if (relogio > 7 * 60) novoDia(); relogio = 7 * 60; toast('☀️ Bom dia! Todo mundo dormiu: são 7:00 da manhã.'); bip(880, 0.12, 'triangle', 0.06); bip(1320, 0.16, 'triangle', 0.06, 0, 0.12); }
   }
   else if (Math.abs(d.x) > 0.15) {
     D.sentado = null; var v = D.nadando ? 95 : 205;
@@ -1938,29 +1949,89 @@ function desenhaCasa(){
 // =====================================================================
 var noLugar = null, rota = null, mini = null, venda = null, vendaTimer = null, festa = 0;
 var PROFS = [
-  { id:'motoboy',    nome:'Motoboy',            emoji:'🛵', onde:null,         desc:'Pega pedidos pelo celular e entrega pela cidade. Quanto mais rápido, mais gorjeta.' },
-  { id:'carteiro',   nome:'Carteiro',           emoji:'📮', onde:'correios',   desc:'Pega um malote com 5 cartas nos Correios e entrega nas casas antes do tempo acabar.' },
-  { id:'vendedor',   nome:'Vendedor',           emoji:'🛍️', onde:'celular',    desc:'Atende 10 clientes na Loja de Celular ou na Loja de Roupas. Ache o produto certo e ganhe comissão.' },
-  { id:'jogador',    nome:'Jogador de futebol', emoji:'⚽', onde:'estadio',    desc:'Bate 5 pênaltis no estádio. Cada gol vale dinheiro, e com 3 gols o time ganha o jogo.' },
-  { id:'construtor', nome:'Construtor',         emoji:'🧱', onde:'obra',       desc:'Empilha os andares de um prédio com o guindaste. Quanto mais certinho, mais alto e mais dinheiro.' },
-  { id:'prefeito',   nome:'Prefeito',           emoji:'🏛️', onde:'prefeitura', desc:'Faça campanha (R$ 20.000) e se eleja. Atenda os moradores, cuide do caixa e mande nas leis da cidade.' }
+  { id:'motoboy',    nome:'Motoboy',            emoji:'🛵', onde:null,         desc:'Todo mundo começa aqui. Pega pedidos pelo celular e entrega pela cidade, a hora que quiser.' },
+  { id:'carteiro',   nome:'Carteiro',           emoji:'📮', onde:'correios',   desc:'Peça o emprego nos Correios. Todo dia tem um malote com 5 cartas pra entregar nas casas.' },
+  { id:'vendedor',   nome:'Vendedor',           emoji:'🛍️', onde:'celular',    desc:'Peça o emprego na Loja de Celular ou na Loja de Roupas. Todo dia você vai na SUA loja atender 10 clientes.' },
+  { id:'jogador',    nome:'Jogador de futebol', emoji:'⚽', onde:'estadio',    desc:'Faça a PENEIRA num estádio (3 gols em 5 pênaltis). Se passar, entra no time: treino e jogo todo dia.' },
+  { id:'construtor', nome:'Construtor',         emoji:'🧱', onde:'obra',       desc:'Peça o emprego na obra. Todo dia você levanta um prédio com o guindaste.' },
+  { id:'prefeito',   nome:'Prefeito',           emoji:'🏛️', onde:'prefeitura', desc:'Faça campanha (R$ 20.000) e se eleja. Todo dia tem expediente no gabinete, e você manda nas leis da cidade.' }
 ];
 function nomeProf(id){ for (var i = 0; i < PROFS.length; i++) if (PROFS[i].id === id) return PROFS[i].emoji + ' ' + PROFS[i].nome; return '🛵 Motoboy'; }
-function ganhaXP(n, prof){
-  var antes = nivel(); S.xp = (S.xp || 0) + n; if (prof) S.prof = prof; salva();
+function ganhaXP(n){
+  var antes = nivel(); S.xp = (S.xp || 0) + n; S.prof = S.emprego; salva();
   if (nivel() > antes) notifica('⭐ Subiu pro nível ' + nivel() + '!', 'Agora os pedidos de motoboy pagam +' + Math.round(bonusNivel() * 100) + '%', 'Pedidos');
+}
+
+// ---------- EMPREGO FIXO: cada um tem UM trabalho, e tem que ir todo dia ----------
+// Um dia do jogo = 24 minutos de verdade. O turno é das 6:00 às 22:00 (o jogo do time, das 12:00 às 22:00).
+// Quem não faz o trabalho do dia leva falta; 3 faltas seguidas = demitido (volta a ser motoboy).
+var SALARIO_FIXO = { carteiro:150, vendedor:150, construtor:180, jogador:200 };
+function horaTurno(){ return relogio >= 6 * 60 && relogio < 22 * 60; }
+function horaJogo(){ return relogio >= 12 * 60 && relogio < 22 * 60; }
+function localTrabalho(){ var e = S.emprego; return e === 'carteiro' ? lugar('correios') : e === 'vendedor' ? lugar(S.lojaTrab || 'celular') : e === 'jogador' ? lugar(S.time || 'estadio') : e === 'construtor' ? lugar('obra') : e === 'prefeito' ? lugar('prefeitura') : null; }
+function diaFeito(){ return S.emprego === 'motoboy' ? true : S.emprego === 'jogador' ? !!(S.hoje.treino && S.hoje.jogo) : !!S.hoje.trab; }
+function resumoHoje(){
+  var e = S.emprego, H = S.hoje, onde = localTrabalho();
+  if (e === 'motoboy') return 'Hoje: entregue os pedidos que quiser.';
+  if (e === 'jogador') return 'Hoje no ' + onde.nome + ': ' + (H.treino ? '✅' : '⬜') + ' treino · ' + (H.jogo ? '✅' : '⬜') + ' jogo do time (das 12:00 às 22:00)';
+  return 'Hoje: ' + (H.trab ? '✅ trabalho feito! Volte amanhã.' : '⬜ ir trabalhar em ' + onde.nome + ' (das 6:00 às 22:00)');
+}
+function marcaFeito(campo){ S.hoje[campo] = true; if (diaFeito()) S.faltas = 0; salva(); }
+function contrata(id, onde){
+  if (S.emprego === 'prefeito' && id !== 'prefeito') S.prefeito = false;
+  S.emprego = id; S.prof = id; S.faltas = 0; S.hoje.novo = true;   // quem já trabalhou hoje em outro emprego só começa no novo amanhã
+  if (id === 'vendedor') S.lojaTrab = onde; if (id === 'jogador') S.time = onde;
+  if (id !== 'motoboy') { if (oferta) { oferta = null; el('oferta').classList.add('off'); } } else esperaOferta = 3;
+  salva(); pintaPedidos();
+}
+function pedeDemissao(){
+  if (S.emprego === 'motoboy' || pedido || rota) return;
+  var era = nomeProf(S.emprego); contrata('motoboy'); bip(300, 0.15, 'sine', 0.06);
+  notifica('👋 Você pediu demissão', 'Não é mais ' + era + '. Voltou a ser motoboy: os pedidos chegam pelo celular.', 'Pedidos'); pintaEmpregos();
+}
+function novoDia(){
+  var e = S.emprego;
+  if (e !== 'motoboy' && !S.hoje.novo && !diaFeito()) {
+    S.faltas++;
+    if (S.faltas >= 3) {
+      var era = nomeProf(e); contrata('motoboy');
+      notifica('😢 Você foi demitido', '3 faltas seguidas no trabalho de ' + era + '. Voltou a ser motoboy.', 'Empregos');
+    } else notifica('⚠️ Falta no trabalho (' + S.faltas + ' de 3)', 'Ontem você não fez o trabalho de ' + nomeProf(e) + '. Com 3 faltas seguidas você é demitido!', 'Empregos');
+  }
+  S.dia++; S.hoje = { trab:false, treino:false, jogo:false, peneira:false, novo:false }; salva();
+  if (S.emprego !== 'motoboy') notifica('🌅 Dia ' + S.dia + ' · ' + nomeProf(S.emprego), resumoHoje(), 'Empregos');
+  if (estado === 'jogando') pintaPedidos();
+}
+function passaTempo(dt){ relogio += dt; if (relogio >= 1440) { relogio -= 1440; novoDia(); } }
+// botão de pedir emprego (ou de trocar de emprego) num lugar
+function botaoEmprego(c, id, L, texto){
+  var tem = S.emprego !== 'motoboy';
+  botaoJob(c, '📝', texto + (tem ? ' (você deixa de ser ' + nomeProf(S.emprego) + (S.emprego === 'prefeito' ? ' e perde a prefeitura' : '') + ')' : ''), function(){
+    if (pedido || rota) { toast('📦 Termine o trabalho que você já começou antes!'); return; }
+    contrata(id, L.id); somDinheiro(); festa = Math.max(festa, 4);
+    notifica('🎉 Contratado: ' + nomeProf(id) + '!', 'Seu trabalho agora é fixo em ' + L.nome + '. Venha todo dia, das 6:00 às 22:00.', 'Empregos'); estado = 'jogando'; noLugar = L; abreLugar();
+  });
+}
+function falaJob(c, txt){ var f = document.createElement('div'); f.className = 'jobFala'; f.textContent = txt; c.appendChild(f); return f; }
+function avisoTurno(c){   // devolve true quando NÃO dá pra trabalhar agora (e já explica por quê)
+  if (S.hoje.trab) { falaJob(c, '✅ Você já trabalhou hoje. Volte amanhã! (Se tiver casa, dá pra dormir e acordar às 7:00.)'); return true; }
+  if (!horaTurno()) { falaJob(c, '🌙 Está fechado agora. O turno é das 6:00 às 22:00.'); return true; }
+  return false;
 }
 function pintaEmpregos(){
   var r = el('empResumo'); r.textContent = '';
-  [['Profissão: ' + nomeProf(S.prof)], ['Nível ' + nivel() + ' · ' + (10 - (S.entregas + S.xp) % 10) + ' trabalhos pro próximo nível'], [S.prefeito ? '🏛️ Você é o PREFEITO da cidade!' : '']].forEach(function(x){ if (!x[0]) return; var d = document.createElement('div'); d.textContent = x[0]; r.appendChild(d); });
+  [['Emprego: ' + nomeProf(S.emprego) + (S.emprego !== 'motoboy' && localTrabalho() ? ' · ' + localTrabalho().nome : '')], ['📅 Dia ' + S.dia + ' · ' + resumoHoje()], [S.emprego !== 'motoboy' ? 'Faltas seguidas: ' + S.faltas + ' de 3' : ''], ['Nível ' + nivel() + ' · ' + (10 - (S.entregas + S.xp) % 10) + ' trabalhos pro próximo nível']].forEach(function(x){ if (!x[0]) return; var d = document.createElement('div'); d.textContent = x[0]; r.appendChild(d); });
   var L = el('listaEmpregos'); L.textContent = '';
+  if (S.emprego !== 'motoboy') { var dm = document.createElement('div'); dm.className = 'casaCard'; var bd = document.createElement('button'); bd.type = 'button'; bd.style.cssText = 'background:#c0392b;color:#fff'; bd.textContent = '👋 Pedir demissão (volta a ser motoboy)'; bd.onclick = pedeDemissao; dm.appendChild(bd); L.appendChild(dm); }
   PROFS.forEach(function(pf){
-    var d = document.createElement('div'); d.className = 'casaCard';
-    var n = document.createElement('b'); n.textContent = pf.emoji + ' ' + pf.nome + (S.prof === pf.id ? ' ✅' : ''); d.appendChild(n);
+    var meu = S.emprego === pf.id, d = document.createElement('div'); d.className = 'casaCard';
+    var n = document.createElement('b'); n.textContent = pf.emoji + ' ' + pf.nome + (meu ? ' ✅ seu emprego' : ''); d.appendChild(n);
     var t = document.createElement('div'); t.textContent = pf.desc; d.appendChild(t);
     var b = document.createElement('button'); b.type = 'button'; b.style.cssText = 'background:#2f9bff;color:#fff';
-    if (!pf.onde) { b.textContent = S.online === false ? '🟢 Ativar os pedidos' : '✅ Pedidos ativados'; b.onclick = function(){ if (S.online === false) el('btOnline').click(); abreApp('Pedidos'); }; }
-    else { var lg = lugar(pf.onde); b.textContent = '📍 Mostrar o caminho (' + metros(manh(jog.x, jog.y, lg.px, lg.py)) + ')'; b.onclick = function(){ gpsCasa = lg; toast('📍 Siga a seta roxa até ' + lg.nome + '!'); abreApp('Mapa'); }; }
+    if (!pf.onde) {
+      if (!meu) { b.textContent = '🔒 Só pra quem é motoboy'; b.disabled = true; }
+      else { b.textContent = S.online === false ? '🟢 Ativar os pedidos' : '✅ Pedidos ativados'; b.onclick = function(){ if (S.online === false) el('btOnline').click(); abreApp('Pedidos'); }; }
+    } else { var lg = meu ? localTrabalho() : lugar(pf.onde); b.textContent = (meu ? '📍 Ir pro trabalho (' : '📍 Onde pede o emprego (') + metros(manh(jog.x, jog.y, lg.px, lg.py)) + ')'; b.onclick = function(){ gpsCasa = lg; toast('📍 Siga a seta roxa até ' + lg.nome + '!'); abreApp('Mapa'); }; }
     d.appendChild(b); L.appendChild(d);
   });
 }
@@ -1989,7 +2060,9 @@ el('jobSai').onclick = fechaPainel;
 // ---------- LOJAS: comprar e trabalhar de vendedor ----------
 function abreLojaNova(L){
   var roupas = L.id === 'roupas', c = abrePainel(L.emoji + ' ' + L.nome, 'Seu saldo no CoguBank: ' + reais(S.din));
-  botaoJob(c, '💼', 'Trabalhar de vendedor (atender 10 clientes)', function(){ comecaVenda(L); });
+  if (S.emprego === 'vendedor' && S.lojaTrab === L.id) { falaJob(c, '🛍️ Você é vendedor desta loja. ' + resumoHoje()); if (!avisoTurno(c)) botaoJob(c, '💼', 'Trabalhar o turno de hoje (atender 10 clientes)', function(){ comecaVenda(L); }); }
+  else if (S.emprego === 'vendedor') falaJob(c, '🛍️ Você trabalha na ' + lugar(S.lojaTrab).nome + ', não aqui. Aqui você só compra.');
+  if (!(S.emprego === 'vendedor' && S.lojaTrab === L.id)) botaoEmprego(c, 'vendedor', L, S.emprego === 'vendedor' ? 'Mudar pra esta loja' : 'Pedir emprego de vendedor nesta loja');
   var tit = document.createElement('div'); tit.className = 'sub'; tit.style.fontWeight = 'bold'; tit.textContent = roupas ? '🧢 Comprar: cor do chapéu do seu cogumelo' : '📱 Comprar: capinha pro seu celular'; c.appendChild(tit);
   var gr = document.createElement('div'); gr.className = 'jobGrade'; c.appendChild(gr);
   (roupas ? CHAPEUS : CAPINHAS).forEach(function(it){
@@ -2005,7 +2078,7 @@ var CORES_VENDA = [['vermelho','#e8322a'], ['azul','#2f7aff'], ['verde','#2fae4a
 var PRODUTOS = { celular:[['📱','celular simples'], ['🎮','celular gamer'], ['📸','celular com câmera gigante'], ['⌚','relógio inteligente'], ['🎧','fone de ouvido']],
                  roupas:[['👕','camiseta'], ['🧢','boné'], ['👟','tênis'], ['🧥','casaco'], ['🩳','bermuda']] };
 var CLIENTES = ['🧑','👩','👨','👵','👴','🧒','👧','🧔','👱‍♀️','🧑‍🦱'];
-function comecaVenda(L){ venda = { loja:L, tipo:L.id === 'roupas' ? 'roupas' : 'celular', n:0, total:10, certos:0, ganho:0 }; proximoCliente(); }
+function comecaVenda(L){ if (S.emprego !== 'vendedor' || S.lojaTrab !== L.id || S.hoje.trab || !horaTurno()) return abreLojaNova(L); venda = { loja:L, tipo:L.id === 'roupas' ? 'roupas' : 'celular', n:0, total:10, certos:0, ganho:0 }; proximoCliente(); }
 function proximoCliente(){
   var V = venda; if (!V) return; clearInterval(vendaTimer);
   if (V.n >= V.total) return fimVenda();
@@ -2029,12 +2102,12 @@ function respondeCliente(certo, demorou){
   proximoCliente();
 }
 function fimVenda(){
-  var V = venda, bonus = V.certos >= 8 ? 30 : 0, total = V.ganho + bonus; venda = null;
-  if (total > 0) { movimenta(total, 'Vendedor: ' + V.certos + ' vendas na ' + V.loja.nome); somDinheiro(); notifica('💸 Salário de vendedor: ' + reais(total), V.certos + ' de ' + V.total + ' clientes atendidos certo' + (bonus ? ' · bônus de R$ 30 por vender muito!' : ''), 'Banco'); }
-  ganhaXP(3, 'vendedor');
+  var V = venda, bonus = V.certos >= 8 ? 30 : 0, fixo = V.certos > 0 ? SALARIO_FIXO.vendedor : 0, total = V.ganho + bonus + fixo; venda = null;
+  if (total > 0) { movimenta(total, 'Vendedor: ' + V.certos + ' vendas na ' + V.loja.nome); somDinheiro(); notifica('💸 Salário de vendedor: ' + reais(total), V.certos + ' de ' + V.total + ' clientes atendidos certo · ' + reais(fixo) + ' de salário do dia' + (bonus ? ' · bônus de R$ 30 por vender muito!' : ''), 'Banco'); }
+  marcaFeito('trab'); ganhaXP(3);
   var c = abrePainel('🛍️ Fim do turno!', V.certos + ' de ' + V.total + ' clientes saíram felizes.');
-  var r = document.createElement('div'); r.className = 'jobFala'; r.textContent = 'Você ganhou ' + reais(total) + (bonus ? ' (com R$ 30 de bônus!)' : '') + '. Caiu no CoguBank.'; c.appendChild(r);
-  botaoJob(c, '🔁', 'Trabalhar mais um turno', function(){ comecaVenda(V.loja); });
+  falaJob(c, 'Você ganhou ' + reais(total) + (bonus ? ' (com R$ 30 de bônus!)' : '') + '. Caiu no CoguBank. Amanhã tem mais: venha todo dia!');
+  botaoJob(c, '🚪', 'Sair da loja', fechaPainel);
 }
 
 // ---------- PREFEITURA ----------
@@ -2048,16 +2121,18 @@ function abrePrefeitura(){
   var C = S.cidade, c;
   if (!S.prefeito) {
     c = abrePainel('🏛️ Prefeitura', 'A cidade precisa de um prefeito! Faça campanha, ganhe a eleição e mande na cidade.');
-    var f = document.createElement('div'); f.className = 'jobFala'; f.textContent = 'O prefeito atende os moradores, cuida do caixa da cidade, recebe salário e decide as leis (semáforos, multas e festas).'; c.appendChild(f);
+    falaJob(c, 'O prefeito atende os moradores todo dia, cuida do caixa da cidade, recebe salário e decide as leis (semáforos, multas e festas).' + (S.emprego !== 'motoboy' ? ' Se você se eleger, deixa de ser ' + nomeProf(S.emprego) + '.' : ''));
     botaoJob(c, '🗳️', S.din >= 20000 ? 'Fazer campanha e me candidatar · R$ 20.000,00' : '🔒 A campanha custa R$ 20.000,00 (faltam ' + reais(20000 - S.din) + ')', function(){
       if (S.din < 20000) { bip(160, 0.12, 'square', 0.05); return; }
-      movimenta(-20000, '🗳️ Campanha pra prefeito'); S.prefeito = true; ganhaXP(5, 'prefeito'); somDinheiro(); festa = 12;
+      if (pedido || rota) { toast('📦 Termine o trabalho que você já começou antes!'); return; }
+      movimenta(-20000, '🗳️ Campanha pra prefeito'); contrata('prefeito'); S.prefeito = true; ganhaXP(5); somDinheiro(); festa = 12;
       notifica('🎉 Você foi eleito PREFEITO!', 'A cidade inteira votou em você. Seu gabinete fica na prefeitura.', 'Pedidos'); abrePrefeitura();
     });
     return;
   }
   c = abrePainel('🏛️ Gabinete do Prefeito', '😊 Felicidade da cidade: ' + Math.round(C.feliz) + '% · 🏦 Caixa da cidade: ' + reais(C.caixa));
-  botaoJob(c, '📋', 'Atender os moradores (trabalhar: 5 pedidos)', function(){ gabinete = { n:0, usados:[] }; proximoPedidoCidade(); });
+  falaJob(c, '📅 Dia ' + S.dia + ' · ' + resumoHoje() + ' · Faltas: ' + S.faltas + ' de 3');
+  if (!avisoTurno(c)) botaoJob(c, '📋', 'Fazer o expediente de hoje (atender 5 moradores)', function(){ gabinete = { n:0, usados:[] }; proximoPedidoCidade(); });
   botaoJob(c, '🚦', 'Semáforos na cidade: ' + (S.leis.semaforos ? 'LIGADOS (toque pra desligar)' : 'DESLIGADOS (toque pra ligar)'), function(){ S.leis.semaforos = !S.leis.semaforos; salva(); bip(700, 0.08, 'sine', 0.06); abrePrefeitura(); });
   botaoJob(c, '🚨', 'Multas de trânsito: ' + (S.leis.multas !== false ? 'LIGADAS (toque pra desligar)' : 'DESLIGADAS (toque pra ligar)'), function(){ S.leis.multas = S.leis.multas === false; salva(); bip(700, 0.08, 'sine', 0.06); abrePrefeitura(); });
   botaoJob(c, '🎆', C.caixa >= 3000 ? 'Fazer uma festa com fogos na cidade · R$ 3.000 do caixa' : '🔒 Festa com fogos custa R$ 3.000 do caixa da cidade', function(){
@@ -2067,7 +2142,7 @@ function proximoPedidoCidade(){
   var G = gabinete, C = S.cidade; if (!G) return;
   if (G.n >= 5) {
     var sal = Math.round(150 + C.feliz * 3); C.caixa += 2000; gabinete = null;
-    movimenta(sal, 'Salário de prefeito'); somDinheiro(); ganhaXP(3, 'prefeito');
+    movimenta(sal, 'Salário de prefeito'); somDinheiro(); marcaFeito('trab'); ganhaXP(3);
     notifica('💸 Salário de prefeito: ' + reais(sal), 'Felicidade da cidade: ' + Math.round(C.feliz) + '%. Entraram R$ 2.000 de impostos no caixa.', 'Banco');
     var c2 = abrePainel('🏛️ Expediente encerrado', 'Felicidade da cidade: ' + Math.round(C.feliz) + '% · Caixa: ' + reais(C.caixa));
     var r = document.createElement('div'); r.className = 'jobFala'; r.textContent = 'Seu salário foi ' + reais(sal) + '. Quanto mais feliz a cidade, maior o salário!'; c2.appendChild(r);
@@ -2083,7 +2158,15 @@ function proximoPedidoCidade(){
 }
 
 // ---------- CARTEIRO ----------
+function abreCorreios(L){
+  var c = abrePainel('📮 Correios', 'Os carteiros levam as cartas pra cidade inteira.');
+  if (S.emprego !== 'carteiro') { falaJob(c, 'Quer trabalhar aqui? Todo dia tem um malote com 5 cartas pra entregar nas casas antes do tempo acabar.'); botaoEmprego(c, 'carteiro', L, 'Pedir emprego de carteiro'); return; }
+  falaJob(c, '📅 Dia ' + S.dia + ' · ' + resumoHoje() + ' · Faltas: ' + S.faltas + ' de 3');
+  if (rota) { falaJob(c, '📮 Você já está com as cartas de hoje. Vá entregar!'); return; }
+  if (!avisoTurno(c)) botaoJob(c, '✉️', 'Pegar o malote de hoje (5 cartas)', function(){ fechaPainel(); pegaCartas(); });
+}
 function pegaCartas(){
+  if (S.emprego !== 'carteiro' || S.hoje.trab || !horaTurno()) return;
   if (pedido) { toast('📦 Termine a entrega de motoboy antes!'); return; }
   if (rota) { toast('📮 Você já está com cartas pra entregar!'); return; }
   var C0 = lugar('correios'), alvos = [], t = 0;
@@ -2107,22 +2190,23 @@ function atualizaRota(dt){
     toast('✉️ Carta entregue em ' + perto.end + '! (' + rota.feitos + '/' + rota.total + ')'); pintaPedidos();
   }
   if (!rota.alvos.length || rota.resta <= 0) {
-    var tudo = !rota.alvos.length, bonus = tudo ? Math.round(20 + 20 * clamp(rota.resta / rota.tempo, 0, 1)) : 0, total = rota.ganho + bonus, R = rota; rota = null;
+    var tudo = !rota.alvos.length, bonus = (tudo ? Math.round(20 + 20 * clamp(rota.resta / rota.tempo, 0, 1)) : 0) + (rota.feitos > 0 ? SALARIO_FIXO.carteiro : 0), total = rota.ganho + bonus, R = rota; rota = null;
     if (total > 0) { movimenta(total, 'Carteiro: ' + R.feitos + ' cartas entregues'); somDinheiro(); }
-    notifica(tudo ? '💸 Salário de carteiro: ' + reais(total) : '⌛ Acabou o tempo do malote', R.feitos + ' de ' + R.total + ' cartas entregues' + (bonus ? ' · bônus de ' + reais(bonus) + ' por entregar tudo' : '') + (total > 0 && !tudo ? ' · recebeu ' + reais(total) : ''), 'Banco');
+    notifica(tudo ? '💸 Salário de carteiro: ' + reais(total) : '⌛ Acabou o tempo do malote', R.feitos + ' de ' + R.total + ' cartas entregues' + (bonus ? ' · ' + reais(bonus) + ' de salário do dia' + (tudo ? ' e bônus' : '') : '') + (total > 0 && !tudo ? ' · recebeu ' + reais(total) : ''), 'Banco');
     toast(tudo ? '🎉 Todas as cartas entregues! +' + reais(total) : '⌛ O tempo acabou. Entregou ' + R.feitos + ' de ' + R.total + ' cartas.');
-    if (R.feitos > 0) ganhaXP(3, 'carteiro'); esperaOferta = 4; pintaPedidos();
+    if (R.feitos > 0) { marcaFeito('trab'); ganhaXP(3); } else toast('⌛ Nenhuma carta entregue: pegue o malote de novo nos Correios!'); esperaOferta = 4; pintaPedidos();
   }
 }
 
 // ---------- MINIJOGOS NO CANVAS: pênaltis (jogador de futebol) e guindaste (construtor) ----------
-function comecaMini(tipo, L){
+function comecaMini(tipo, L, modo){
   if (pedido || rota) { toast('📦 Termine o trabalho que você já começou antes!'); return; }
   estado = 'mini'; jog.vx = jog.vy = 0; joy = null; teclas = {}; oferta = null; el('oferta').classList.add('off'); document.body.classList.add('dentro'); el('btEntrar').classList.add('off'); el('btQ').classList.add('off'); el('btF').classList.add('off');
   el('miniSai').classList.remove('off');
-  if (tipo === 'penalti') mini = { tipo:tipo, lugar:L, chute:1, gols:0, fase:'mira', mx:0.5, my:0, dir:1, t:0, gk:0.5, bola:null, msg:'', tMsg:0, marcas:[] };
+  if (tipo === 'penalti') mini = { tipo:tipo, lugar:L, modo:modo || 'jogo', n:modo === 'treino' ? 3 : 5, chute:1, gols:0, fase:'mira', mx:0.5, my:0, dir:1, t:0, gk:0.5, bola:null, msg:'', tMsg:0, marcas:[] };
   else mini = { tipo:tipo, lugar:L, andares:[{ x:0, w:240 }], atual:null, t:0, perfeitos:0, fim:false, tFim:0, cai:null, msg:'', tMsg:0 };
   if (tipo === 'obra') novoBloco();
+  if (modo === 'peneira') { S.hoje.peneira = true; salva(); }   // uma tentativa por dia, mesmo se sair no meio
   bip(660, 0.1, 'triangle', 0.06); bip(880, 0.14, 'triangle', 0.06, 0, 0.1);
 }
 function saiMini(){
@@ -2149,12 +2233,49 @@ function acaoMini(){
   }
 }
 function fimObra(completo){
-  var M = mini, feitos = M.andares.length - 1, total = feitos * 14 + M.perfeitos * 4 + (completo ? 40 : 0); M.fim = true; M.tFim = 0; M.completo = completo; M.total = total;
-  if (total > 0) { movimenta(total, 'Construtor: prédio de ' + feitos + ' andares'); somDinheiro(); notifica('💸 Salário de construtor: ' + reais(total), feitos + ' andares' + (M.perfeitos ? ' · ' + M.perfeitos + ' encaixes perfeitos' : '') + (completo ? ' · bônus de R$ 40 por terminar o prédio!' : ''), 'Banco'); }
-  if (feitos > 0) ganhaXP(3, 'construtor'); if (!completo) bip(140, 0.5, 'sawtooth', 0.09, 0.4);
+  var M = mini, feitos = M.andares.length - 1, total = feitos * 14 + M.perfeitos * 4 + (completo ? 40 : 0) + (feitos > 0 ? SALARIO_FIXO.construtor : 0); M.fim = true; M.tFim = 0; M.completo = completo; M.total = total;
+  if (total > 0) { movimenta(total, 'Construtor: prédio de ' + feitos + ' andares'); somDinheiro(); notifica('💸 Salário de construtor: ' + reais(total), feitos + ' andares' + (M.perfeitos ? ' · ' + M.perfeitos + ' encaixes perfeitos' : '') + (completo ? ' · bônus de R$ 40 por terminar o prédio!' : '') + ' · ' + reais(SALARIO_FIXO.construtor) + ' de salário do dia', 'Banco'); }
+  if (feitos > 0) { marcaFeito('trab'); ganhaXP(3); } if (!completo) bip(140, 0.5, 'sawtooth', 0.09, 0.4);
+}
+function fimPenalti(M){
+  var total = 0, time = M.lugar.nome; M.fase = 'fim';
+  if (M.modo === 'peneira') {
+    M.ganhou = M.gols >= 3;
+    if (M.ganhou) { contrata('jogador', M.lugar.id); festa = Math.max(festa, 6); M.tit = '✅ PASSOU NA PENEIRA!'; M.sub = 'Você entrou no time do ' + time + '. Treino e jogo todo dia!';
+      notifica('⚽ Contratado pelo time do ' + time + '!', 'Agora é todo dia: treino (das 6:00 às 22:00) e jogo do time (das 12:00 às 22:00).', 'Empregos'); }
+    else { M.tit = '😢 Não passou na peneira'; M.sub = M.gols + ' gols em 5. Precisava de 3. Tente de novo amanhã!'; }
+  } else if (M.modo === 'treino') {
+    total = 30 + M.gols * 15; M.ganhou = true; M.tit = '💪 Treino feito!'; M.sub = M.gols + ' gols em 3 chutes · você ganhou ' + reais(total); marcaFeito('treino'); ganhaXP(1);
+    movimenta(total, 'Jogador: treino no ' + time);
+  } else {
+    M.ganhou = M.gols >= 3; total = SALARIO_FIXO.jogador + M.gols * 25 + (M.ganhou ? 80 : 0); M.tit = M.ganhou ? '🏆 SEU TIME GANHOU!' : '😅 Fim de jogo: o time perdeu'; M.sub = M.gols + ' gols · você ganhou ' + reais(total); marcaFeito('jogo'); ganhaXP(3);
+    movimenta(total, 'Jogador: jogo do ' + time + ' (' + M.gols + ' gols)'); somDinheiro();
+    notifica('💸 Salário de jogador: ' + reais(total), M.gols + ' gols em 5 pênaltis' + (M.ganhou ? ' · seu time GANHOU: bônus de R$ 80!' : ''), 'Banco');
+  }
+  M.total = total; salva();
+}
+function abreEstadio(L){
+  var c = abrePainel('⚽ ' + L.nome, 'Aqui joga o time do ' + L.nome + '.');
+  if (S.emprego === 'jogador' && S.time === L.id) {
+    falaJob(c, '📅 Dia ' + S.dia + ' · ' + resumoHoje() + ' · Faltas: ' + S.faltas + ' de 3');
+    if (S.hoje.treino) falaJob(c, '✅ Treino de hoje feito.'); else if (!horaTurno()) falaJob(c, '🌙 O campo de treino abre das 6:00 às 22:00.'); else botaoJob(c, '💪', 'Treinar (3 chutes no gol)', function(){ fechaPainel(); comecaMini('penalti', L, 'treino'); });
+    if (S.hoje.jogo) falaJob(c, '✅ Jogo de hoje feito. Amanhã tem mais!'); else if (!horaJogo()) falaJob(c, '🕛 O jogo do time é das 12:00 às 22:00. Volte na hora do jogo!'); else botaoJob(c, '🏟️', 'Entrar em campo: jogo do time de hoje', function(){ fechaPainel(); comecaMini('penalti', L, 'jogo'); });
+    return;
+  }
+  if (S.emprego === 'jogador') falaJob(c, '⚽ Você joga no ' + lugar(S.time).nome + '. Pra mudar de time tem que passar na peneira daqui.');
+  falaJob(c, 'Pra entrar no time tem que passar na PENEIRA: 5 pênaltis, e você precisa fazer pelo menos 3 gols. É uma tentativa por dia.' + (S.emprego !== 'motoboy' && S.emprego !== 'jogador' ? ' Se passar, você deixa de ser ' + nomeProf(S.emprego) + '.' : ''));
+  if (S.hoje.peneira) falaJob(c, '⌛ Você já fez a peneira hoje. Volte amanhã!');
+  else if (!horaTurno()) falaJob(c, '🌙 A peneira é das 6:00 às 22:00.');
+  else botaoJob(c, '📝', 'Fazer a peneira agora', function(){ fechaPainel(); comecaMini('penalti', L, 'peneira'); });
+}
+function abreObra(L){
+  var c = abrePainel('🧱 ' + L.nome, 'A cidade não para de crescer!');
+  if (S.emprego !== 'construtor') { falaJob(c, 'Quer trabalhar aqui? Todo dia você levanta um prédio de até 10 andares com o guindaste.'); botaoEmprego(c, 'construtor', L, 'Pedir emprego de construtor'); return; }
+  falaJob(c, '📅 Dia ' + S.dia + ' · ' + resumoHoje() + ' · Faltas: ' + S.faltas + ' de 3');
+  if (!avisoTurno(c)) botaoJob(c, '🏗️', 'Trabalhar o turno de hoje (levantar o prédio)', function(){ fechaPainel(); comecaMini('obra', L); });
 }
 function atualizaMiniJogo(dt){
-  var M = mini; M.t += dt; if (M.tMsg > 0) M.tMsg -= dt; relogio += dt; if (relogio >= 1440) relogio -= 1440;
+  var M = mini; M.t += dt; if (M.tMsg > 0) M.tMsg -= dt; passaTempo(dt);
   if (M.tipo === 'penalti') {
     var vg = 0.55 + M.chute * 0.13; M.gk = 0.5 + Math.sin(M.t * vg * 2.2) * 0.36;
     if (M.fase === 'mira') { M.mx += M.dir * dt * 0.95; if (M.mx > 1.06) { M.mx = 1.06; M.dir = -1; } if (M.mx < -0.06) { M.mx = -0.06; M.dir = 1; } }
@@ -2171,10 +2292,7 @@ function atualizaMiniJogo(dt){
     } else if (M.fase === 'espera') {
       M.tEsp -= dt;
       if (M.tEsp <= 0) {
-        if (M.chute >= 5) {
-          var ganhou = M.gols >= 3, total = M.gols * 25 + (ganhou ? 50 : 0); M.fase = 'fim'; M.total = total; M.ganhou = ganhou;
-          if (total > 0) { movimenta(total, 'Jogador de futebol: ' + M.gols + ' gols'); somDinheiro(); notifica('💸 Salário de jogador: ' + reais(total), M.gols + ' gols em 5 pênaltis' + (ganhou ? ' · seu time GANHOU: bônus de R$ 50!' : ''), 'Banco'); }
-          ganhaXP(3, 'jogador');
+        if (M.chute >= M.n) { fimPenalti(M);
         } else { M.chute++; M.fase = 'mira'; M.bola = null; M.mx = Math.random(); }
       }
     }
@@ -2211,11 +2329,11 @@ function desenhaMiniJogo(){
     // cogumelo batedor
     if (!M.bola) { g.save(); g.translate(bx0 - 70, by0 + 26); g.scale(0.9, 0.9); coguFrente(0, 0, 1, M.t * 200, false); g.restore(); }
     // placar
-    textoMini('⚽ Pênalti ' + Math.min(M.chute, 5) + ' de 5', W / 2, H - 58, 20); var pl = ''; for (i = 0; i < 5; i++) pl += M.marcas[i] === 'gol' ? '🟢' : M.marcas[i] ? '🔴' : '⚪'; textoMini(pl, W / 2, H - 28, 20);
+    textoMini((M.modo === 'peneira' ? '📝 Peneira · ' : M.modo === 'treino' ? '💪 Treino · ' : '🏟️ Jogo do time · ') + 'chute ' + Math.min(M.chute, M.n) + ' de ' + M.n, W / 2, H - 58, 20); var pl = ''; for (i = 0; i < M.n; i++) pl += M.marcas[i] === 'gol' ? '🟢' : M.marcas[i] ? '🔴' : '⚪'; textoMini(pl, W / 2, H - 28, 20);
     if (M.tMsg > 0) textoMini(M.msg, W / 2, H * 0.5, Math.min(54, W / 9), M.msg.indexOf('GOL') >= 0 ? '#ffd23a' : '#fff');
     if (M.fase === 'mira') textoMini('Toque (ou Espaço) pra travar a MIRA', W / 2, H * 0.68, Math.min(20, W / 22));
     else if (M.fase === 'forca') textoMini('Toque de novo pra escolher a ALTURA (muito alto vai pra fora!)', W / 2, H * 0.68, Math.min(18, W / 30));
-    else if (M.fase === 'fim') { g.fillStyle = 'rgba(8,12,30,.72)'; g.fillRect(0, 0, W, H); textoMini(M.ganhou ? '🏆 SEU TIME GANHOU!' : '😅 Fim de jogo', W / 2, H * 0.34, Math.min(46, W / 11), '#ffd23a'); textoMini(M.gols + ' gols · você ganhou ' + reais(M.total), W / 2, H * 0.34 + 56, Math.min(24, W / 20)); textoMini('Toque pra voltar pra rua', W / 2, H * 0.34 + 106, Math.min(18, W / 26), '#cfd8ff'); }
+    else if (M.fase === 'fim') { g.fillStyle = 'rgba(8,12,30,.72)'; g.fillRect(0, 0, W, H); textoMini(M.tit, W / 2, H * 0.34, Math.min(42, W / 14), '#ffd23a'); textoMini(M.sub, W / 2, H * 0.34 + 56, Math.min(22, W / 30)); textoMini('Toque pra voltar pra rua', W / 2, H * 0.34 + 106, Math.min(18, W / 26), '#cfd8ff'); }
   } else {
     var AH = Math.min(46, (H * 0.62) / 11), base = H * 0.86, cx = W / 2, esc = Math.min(1, W / 760);
     var ceu = g.createLinearGradient(0, 0, 0, H); ceu.addColorStop(0, '#4aa8ff'); ceu.addColorStop(1, '#cdeaff'); g.fillStyle = ceu; g.fillRect(0, 0, W, H);
@@ -2237,15 +2355,16 @@ function desenhaMiniJogo(){
 // ---------- chegar num lugar e apertar E ----------
 function abreLugar(){
   var L = noLugar; if (!L || estado !== 'jogando') return;
-  if (L.id === 'correios') pegaCartas();
+  if (L.id === 'correios') abreCorreios(L);
   else if (L.id === 'celular' || L.id === 'roupas') abreLojaNova(L);
   else if (L.id === 'prefeitura') abrePrefeitura();
-  else if (L.id === 'estadio' || L.id === 'estadio2') comecaMini('penalti', L);
-  else if (L.id === 'obra') comecaMini('obra', L);
+  else if (L.id === 'estadio' || L.id === 'estadio2') abreEstadio(L);
+  else if (L.id === 'obra') abreObra(L);
 }
 function textoLugar(L){
-  return L.id === 'correios' ? (rota ? '📮 Você já está com cartas' : '📮 Pegar cartas pra entregar (carteiro)') : L.id === 'prefeitura' ? (S.prefeito ? '🏛️ Entrar no seu gabinete' : '🏛️ Entrar na prefeitura')
-    : L.id === 'obra' ? '🧱 Trabalhar na obra (construtor)' : (L.id === 'estadio' || L.id === 'estadio2') ? '⚽ Entrar em campo (jogador)' : L.emoji + ' Entrar na ' + L.nome;
+  var meu = localTrabalho() === L;
+  return L.id === 'correios' ? (rota ? '📮 Você já está com cartas' : meu ? '📮 Entrar nos Correios (seu trabalho)' : '📮 Entrar nos Correios') : L.id === 'prefeitura' ? (S.prefeito ? '🏛️ Entrar no seu gabinete' : '🏛️ Entrar na prefeitura')
+    : L.id === 'obra' ? (meu ? '🧱 Entrar na obra (seu trabalho)' : '🧱 Entrar na obra') : (L.id === 'estadio' || L.id === 'estadio2') ? (meu ? '⚽ Entrar no estádio (seu time)' : '⚽ Entrar no estádio') : L.emoji + ' Entrar na ' + L.nome + (meu ? ' (seu trabalho)' : '');
 }
 
 // =====================================================================
@@ -2331,8 +2450,7 @@ function comeca(){
   aplicaCapinha();
   conectaOnline();
   pintaPedidos(); pintaBanco(); abreApp('Pedidos');
-  if (ganhouMilhao || presenteAdmin()) { ganhouMilhao = false; pintaBanco(); pintaMenu(); notifica('🎁 Pix recebido: R$ 1.000.000,00', 'Presente de admin do Cogumelo Games!', 'Banco'); }
-  if (ganhouPresente || presenteDavi()) { ganhouPresente = false; pintaBanco(); pintaMenu(); notifica('🎁 Pix recebido: R$ 20.000,00', 'Presente do Cogumelo Games pra você, Davi!', 'Banco'); }
+  presentesDoDavi();
   if (!S.entregas && !pedido) { notifica('👋 Bem-vindo ao CoguFood!', 'Os pedidos chegam aqui no celular. Aceite, busque no restaurante e entregue!', null); toast('📱 Fique de olho no celular: já vem pedido!'); }
 }
 function voltaMenu(){ if (estado === 'mini') saiMini(); if (estado === 'job') fechaPainel(); if (estado === 'pc') desligaPC(); if (estado === 'casa') saiDaCasa(); estado = 'menu'; el('btQ').classList.add('off'); el('btF').classList.add('off'); el('mapaCanto').classList.add('off'); el('btChat').classList.add('off'); el('chatLog').classList.add('off'); el('chatFrases').classList.add('off'); el('btBoost').classList.add('off'); el('boostHud').classList.add('off'); boostBotao = false; desconectaOnline(); salva(); el('relogio').classList.add('off'); el('btFreio').classList.add('off'); el('teclas').classList.add('off'); freioBotao = false; el('cel').classList.add('off'); el('celBotao').classList.add('off'); el('oferta').classList.add('off'); el('hudTopo').classList.add('off'); el('btEntrar').classList.add('off'); naLoja = false; pintaMenu(); mostra('tMenu'); }
@@ -2432,7 +2550,7 @@ posicaoInicial(); criaCarros(); pintaMenu(); pintaBanco(); pintaPedidos();
 requestAnimationFrame(quadro);
 
 // só pra testes automáticos
-window._entrega = { passo:atualiza, desenha:desenha, S:function(){ return S; }, jog:jog, estado:function(){ return estado; }, pedido:function(){ return pedido; }, oferta:function(){ return oferta; },
+window._entrega = { contrata:contrata, novoDia:novoDia, passaTempo:passaTempo, hora:function(v){ if (v !== undefined) relogio = v; return relogio; }, presentes:presentesDoDavi, passo:atualiza, desenha:desenha, S:function(){ return S; }, jog:jog, estado:function(){ return estado; }, pedido:function(){ return pedido; }, oferta:function(){ return oferta; },
   hora:function(m){ if (m !== undefined) relogio = m; return relogio; }, aceita:aceita, comeca:comeca, abreLoja:abreLoja, fechaLoja:fechaLoja, teclas:function(){ return teclas; }, teleporta:teleporta, LOJA:LOJA, RESTS:RESTS, PREDIOS:PREDIOS, CELL:CELL, RUA:RUA, MUNDO:MUNDO, solido:solido, carros:function(){ return carros; }, LOCAIS:LOCAIS, lugar:lugar, abreLugar:abreLugar, pegaCartas:pegaCartas, rota:function(){ return rota; }, mini:function(){ return mini; }, acaoMini:acaoMini, saiMini:saiMini, comecaMini:comecaMini, venda:function(){ return venda; }, respondeCliente:respondeCliente, fechaPainel:fechaPainel, abrePrefeitura:abrePrefeitura, gabinete:function(){ return gabinete; }, ligaPC:ligaPC, desligaPC:desligaPC, abreJogoPC:abreJogoPC, vendeCasa:vendeCasa, PLANTAS:PLANTAS, CASAS:CASAS, compraCasa:compraCasa, entraNaCasa:entraNaCasa, saiDaCasa:saiDaCasa, interageCasa:interageCasa, dentro:function(){ return dentro; }, pessoas:function(){ return pessoas; }, teclaQ:teclaQ, teclaF:teclaF, moto:moto, explosoes:function(){ return explosoes; }, boost:boost, POSTOS:POSTOS, abastece:abastece, falar:falar, abreChat:abreChat, FRASES:FRASES, outros:function(){ return outros; }, ws:function(){ return ws; }, sinal:sinal, multas:function(){ return tMulta; }, abreApp:abreApp };
 })();
 </script>

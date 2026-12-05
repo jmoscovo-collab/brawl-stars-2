@@ -1,6 +1,15 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v707 (2026-12-05)
+- 💼 **Simulador de Vida: agora o trabalho é FIXO!** Cada um tem um emprego só. Pra trocar, vá até o lugar e peça o emprego (ou peça demissão no app Empregos pra voltar a ser motoboy).
+- 📅 **O jogo agora tem dias.** Todo dia você precisa ir trabalhar (das 6:00 às 22:00). É um turno por dia, com salário fixo do dia. Quem tem casa pode dormir pra chegar o dia seguinte.
+- ⚠️ **Faltas:** se passar o dia sem trabalhar, leva falta. Com 3 faltas seguidas você é demitido e volta a ser motoboy (o prefeito perde a prefeitura!).
+- ⚽ **Futebol com peneira:** pra entrar no time do estádio tem que fazer 3 gols em 5 pênaltis (uma tentativa por dia). Depois, todo dia tem treino (3 chutes) e o jogo do time (das 12:00 às 22:00).
+- 🛍️ **Vendedor** trabalha todo dia na loja onde foi contratado. 📮 **Carteiro** pega o malote do dia nos Correios. 🧱 **Construtor** levanta um prédio por dia. 🏛️ **Prefeito** faz o expediente do dia.
+- 🛵 Os pedidos de entrega do celular agora são só pra quem é motoboy.
+- 🎁 O presente de R$ 1.000.000 agora é só da conta do dono do site, e o jogo confere a conta no servidor antes de dar.
+
 ## v706 (2026-12-05)
 - 🏙️ **O Cogu Entregas virou o SIMULADOR DE VIDA!** Todo mundo ainda começa de motoboy, mas agora dá pra ter outras profissões. O app novo "💼 Empregos" no celular mostra todas e o caminho até cada trabalho.
 - 📮 **Carteiro:** pegue um malote com 5 cartas nos Correios e entregue nas casas marcadas com ✉️ antes do tempo acabar.
