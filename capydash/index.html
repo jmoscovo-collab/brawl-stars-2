@@ -35,7 +35,7 @@ a.voltar { position:fixed; bottom:10px; left:0; right:0; text-align:center; colo
     <h1>⚡ CAPY DASH ⚡</h1>
     <div class="sub">A capivara corre SOZINHA — você só PULA!<br>
         🖱️ Clique, toque ou ESPAÇO = pular (segure pra pular sem parar)<br>
-        Espinho = 💥 e recomeça NA HORA. Até onde você chega?</div>
+        Espinho = 💥 e recomeça NA HORA. Serra no alto? NÃO pule! ⚙️<br>Até onde você chega?</div>
     <button onclick="jogar()">▶ JOGAR</button>
     <div class="rec" id="recMenu"></div>
 </div>
@@ -66,6 +66,9 @@ addEventListener('resize', resize); resize();
 var rodando = false, morto = 0;
 var pl, obst, parts, dist, vel, ultimoT, tentativa = lsGet('tentativa', 0), proxX;
 var TAM = 42; // tamanho do cubo
+var VEL0 = 260, VEL_MAIS = 260;   // começa em 260 e vai até 520 (antes: 340 até 700)
+var PULO = 640;                   // força do pulo (antes 760): sobe ~85 px, 2 blocos de altura
+var SERRA_Y = 105, SERRA_R = 24;  // serra pendurada: passa por baixo SEM pular
 var PX = 0;   // posição fixa do jogador na tela (definida ao jogar)
 
 function jogar(){
@@ -77,7 +80,7 @@ function comeca(){
     PX = W*0.25;
     pl = { y:CHAO, vy:0, rot:0, chao:true };
     obst = []; parts = [];
-    dist = 0; vel = 340; morto = 0;
+    dist = 0; vel = VEL0; morto = 0;
     proxX = W + 200;
     rodando = true; ultimoT = performance.now(); sobra = 0;
     requestAnimationFrame(loop);
@@ -108,33 +111,32 @@ function som(freq, dur, tipo, vol){
     }catch(e){}
 }
 
-// ============ OBSTÁCULOS (padrões estilo Geometry Dash) ============
+// ============ OBSTÁCULOS ============
+// Cada padrão: [velocidade mínima, velocidade máxima, função que cria os obstáculos em x e devolve a largura].
+// As faixas de velocidade vieram de simulação: fora delas o padrão ficava injusto (janela de pulo menor que ~0,1 s).
+function espinho(x, n){ obst.push({ t:'spike', x:x, n:n }); }
+function bloco(x, w, h){ obst.push({ t:'bloco', x:x, w:w, h:h }); }
+function serra(x){ obst.push({ t:'serra', x:x }); }
+var PADROES = [
+    [0,   9999, function(x){ espinho(x,1); return 60; }],                                  // espinho solitário
+    [320, 9999, function(x){ espinho(x,2); return 100; }],                                 // 2 espinhos juntos
+    [440, 9999, function(x){ espinho(x,3); return 140; }],                                 // 3 espinhos (só rápido)
+    [0,   9999, function(x){ bloco(x,TAM,TAM); return TAM+40; }],                          // bloco pra pular em cima
+    [400, 9999, function(x){ espinho(x,1); bloco(x+110,TAM,TAM); return 110+TAM+40; }],    // espinho + bloco
+    [0,   470,  function(x){ bloco(x,TAM,TAM); bloco(x+TAM+90,TAM,TAM*2); return TAM*2+130; }], // escadinha
+    [0,   9999, function(x){ serra(x); return 60; }],                                      // serra: NÃO pule
+    [0,   9999, function(x){ bloco(x+63,TAM*3,TAM); espinho(x+63+63+34,1); return 230; }], // plataforma + espinho na saída
+    [0,   9999, function(x){ serra(x); espinho(x+190,1); return 250; }],                   // serra, depois espinho
+    [0,   9999, function(x){ espinho(x,1); serra(x+230); return 290; }],                   // espinho, depois serra
+    [0,   9999, function(x){ espinho(x,1); espinho(x+220,1); return 280; }],               // pula, pisa, pula
+    [400, 9999, function(x){ bloco(x,TAM,TAM); espinho(x+47,1); return 110; }],            // bloco com espinho colado
+    [0,   9999, function(x){ serra(x); serra(x+110); serra(x+220); return 280; }]          // túnel de serras
+];
 function geraPadrao(){
-    var p = Math.floor(Math.random()*6);
-    if(p === 4 && vel < 450) p = 2; // escadinha só depois que acelera: devagar ela ficava injusta
-    var x = proxX;
-    if(p === 0){ // espinho solitário
-        obst.push({ t:'spike', x:x, n:1 });
-        x += 60;
-    } else if(p === 1){ // 2 espinhos juntos
-        obst.push({ t:'spike', x:x, n:2 });
-        x += 100;
-    } else if(p === 2){ // bloco pra pular em cima
-        obst.push({ t:'bloco', x:x, w:TAM, h:TAM });
-        x += TAM + 40;
-    } else if(p === 3){ // espinho + bloco (pula no bloco!)
-        obst.push({ t:'spike', x:x, n:1 });
-        obst.push({ t:'bloco', x:x+110, w:TAM, h:TAM });
-        x += 110 + TAM + 40;
-    } else if(p === 4){ // escadinha de blocos
-        obst.push({ t:'bloco', x:x, w:TAM, h:TAM });
-        obst.push({ t:'bloco', x:x+TAM+90, w:TAM, h:TAM*2 });
-        x += TAM*2 + 130;
-    } else { // corredor de 3 espinhos (só com pulo certeiro!)
-        obst.push({ t:'spike', x:x, n:3 });
-        x += 140;
-    }
-    proxX = x + 240 + Math.random()*260 + vel*0.25;
+    var ok = [];
+    for(var i=0;i<PADROES.length;i++) if(vel >= PADROES[i][0] && vel <= PADROES[i][1]) ok.push(PADROES[i]);
+    var larg = ok[Math.floor(Math.random()*ok.length)][2](proxX);
+    proxX += larg + 200 + Math.random()*220 + vel*0.25;   // mais obstáculos: espaço menor entre um e outro
 }
 
 // ============ MORTE ============
@@ -168,17 +170,17 @@ function loop(agora){
 function passo(dt){
 
     dist += vel*dt/10;
-    vel = 340 + Math.min(360, dist*0.9); // acelera com a distância!
+    vel = VEL0 + Math.min(VEL_MAIS, dist*0.6); // acelera com a distância, mas mais devagar que antes
 
     // pulo
     if(segurando && pl.chao){
-        pl.vy = -760;
+        pl.vy = -PULO;
         pl.chao = false;
         som(500, 0.08, 'square', 0.05);
     }
     pl.vy += 2400*dt;
     pl.y += pl.vy*dt;
-    if(!pl.chao) pl.rot += 4.4*dt; // gira no ar!
+    if(!pl.chao) pl.rot += 5.6*dt; // gira no ar!
 
     // chão base
     var apoio = CHAO;
@@ -206,6 +208,10 @@ function passo(dt){
     proxX -= vel*dt;
     while(proxX < W + 500) geraPadrao();
 
+    // serra pendurada: mata quem está pulando embaixo dela
+    obst.forEach(function(o){
+        if(o.t === 'serra' && Math.abs(o.x - PX) < TAM/2 + SERRA_R - 4 && pl.y < CHAO - (SERRA_Y - SERRA_R - TAM + 2)) morre();
+    });
     // espinhos matam
     obst.forEach(function(o){
         if(o.t !== 'spike') return;
@@ -249,6 +255,15 @@ function desenha(agora){
                 ctx.beginPath(); ctx.moveTo(sx-16,CHAO); ctx.lineTo(sx,CHAO-34); ctx.lineTo(sx+16,CHAO); ctx.closePath(); ctx.fill();
                 ctx.strokeStyle = '#ff8aa0'; ctx.lineWidth = 2; ctx.stroke();
             }
+        } else if(o.t === 'serra'){
+            var sy = CHAO - SERRA_Y, gira = agora/140;
+            ctx.strokeStyle = 'rgba(200,210,230,0.55)'; ctx.lineWidth = 3;
+            ctx.beginPath(); ctx.moveTo(o.x, 0); ctx.lineTo(o.x, sy); ctx.stroke();
+            ctx.fillStyle = '#c8d0dc'; ctx.strokeStyle = '#5a6272'; ctx.lineWidth = 2;
+            ctx.beginPath();
+            for(var d=0; d<16; d++){ var an = gira + d*Math.PI/8, rr = d%2 ? SERRA_R+7 : SERRA_R-3; ctx.lineTo(o.x+Math.cos(an)*rr, sy+Math.sin(an)*rr); }
+            ctx.closePath(); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = '#ff4d6d'; ctx.beginPath(); ctx.arc(o.x, sy, 8, 0, 7); ctx.fill();
         } else {
             ctx.fillStyle = 'hsl('+((hue+180)%360)+',50%,30%)';
             ctx.fillRect(o.x-o.w/2, CHAO-o.h, o.w, o.h);

@@ -1,6 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v682 (2026-12-05)
+- ⚡ **Capy Dash com mais obstáculos:** agora são 13 tipos (antes 6) e eles vêm mais juntos. Novos: ⚙️ serra pendurada (não pode pular embaixo dela!), túnel de 3 serras, plataforma com espinho na saída, bloco com espinho colado, "pula, pisa, pula" e misturas de serra com espinho.
+- 🐢 Pulo menor e velocidade menor: começa mais devagar e acelera mais devagar também.
+- ✅ Todas as sequências foram testadas e sempre dá pra passar.
+
 ## v681 (2026-12-05)
 - ⚡ **Capy Dash foi LANÇADO na home!** A capivara corre sozinha e você só pula: espinhos, blocos, velocidade crescendo e recomeço na hora.
 - 🔧 Antes de lançar foi consertado: o pulo agora é igual em qualquer celular ou PC (antes mudava em aparelho lento), a escadinha de blocos só aparece depois que o jogo acelera (no começo era injusta) e a imagem ficou mais nítida no celular.
