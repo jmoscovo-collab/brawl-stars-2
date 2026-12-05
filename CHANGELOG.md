@@ -1,6 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v704 (2026-12-05)
+- 🖥️ **Cogu Entregas: PC gamer na Mega mansão!** No último andar, bem na esquerda, tem uma sala gamer com luzes coloridas, cadeira gamer e um PC. Aperte E nele e abre uma tela com 16 jogos do Cogumelo Games pra jogar ali mesmo, dentro do jogo. "Desligar o PC" volta pra casa.
+
 ## v703 (2026-12-05)
 - 🏠 **Cogu Entregas: casas maiores!** Toda casa agora tem mais de um cômodo, e as grandes têm **2 andares** com escada. A **Mega mansão tem 3 andares** e 10 cômodos.
 - 🚪 Cômodos novos: cozinha (geladeira e fogão pra cozinhar), banheiro (chuveiro), sala de jogos (videogame) e, no último andar da Mega mansão, uma suíte e um terraço com banheira de hidromassagem e telescópio pra ver as estrelas de noite.
