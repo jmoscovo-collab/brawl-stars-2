@@ -1,6 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v690 (2026-12-05)
+- 🚦❌ **Cogu Entregas sem farol e sem multa.** Os semáforos e as multas foram tirados. Os carros continuam fazendo curva e ficando dentro da cidade.
+
 ## v689 (2026-12-05)
 - 🛑 **Cogu Entregas com freio!** No computador é a tecla Shift; no celular tem um botão vermelho de FREIO na direita. O veículo para na metade da distância e acende a luz de freio.
 - ⌨️ No computador aparece um quadro no canto mostrando as teclas de andar, frear, aceitar pedido e abrir o mapa.
