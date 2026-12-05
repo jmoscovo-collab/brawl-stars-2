@@ -1,6 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v695 (2026-12-05)
+- ⛽ **Cogu Entregas com gasolina!** Scooter e motos gastam gasolina conforme andam (com boost gasta mais). O medidor aparece no celular, no app de Pedidos, e embaixo do relógio. Bicicleta não usa gasolina.
+- 🏪 **9 postos de gasolina** espalhados pela cidade: pare em cima do ⛽ e aperte "Encher o tanque" (ou E). O valor sai do CoguBank. Com menos de 20% aparece uma seta amarela pro posto mais perto; se acabar, tem que empurrar até lá.
+- 🗺️ **Minimapa no canto de cima** da tela: mostra a cidade inteira, a concessionária, os postos, o seu pedido, você e os outros entregadores online com o nick.
+
 ## v694 (2026-12-05)
 - ⚡ **Cogu Entregas com BOOST!** Só na Moto 160 e na Moto esportiva. Segure Espaço (PC) ou o botão laranja (celular) pra acelerar muito, soltando fogo. A barra gasta e depois tem que recarregar; se zerar, só volta quando encher.
 - 💬 **Chat entre os entregadores online!** Botão "💬 Chat" (ou tecla C): escolha uma das 16 frases prontas e ela aparece num balão em cima do seu veículo e na lista do canto. Precisa estar logado.
