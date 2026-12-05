@@ -1,6 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v680 (2026-12-05)
+- 💌 **Mandar sugestão voltou!** Lá embaixo na home, cada conta tem 2 espaços pra mandar ideia de jogo ou pedido de mudança. Agora as sugestões chegam de verdade (antes ficavam só no aparelho de quem escrevia).
+- 📬 Só as contas com o verificado ✅ veem o botão "Sugestões recebidas", com quem mandou e o que mandou. Quando marcam "já li", o espaço de quem mandou fica livre de novo.
+- 🛡️ Precisa estar logado pra mandar; palavrão e link são recusados.
+
 ## v679 (2026-12-05)
 - 👍 Os botões de curtir agora ficam escondidos: no PC aparecem quando passa o mouse em cima do jogo; no celular, segurando o dedo no jogo (junto com o coração de favoritar).
 
