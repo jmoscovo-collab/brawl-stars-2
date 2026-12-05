@@ -1,6 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v668 (2026-12-05)
+- 🎨 **Cor do nome!** No perfil tem o botão "Cor do meu nome": branco, verde, azul, ciano, roxo, rosa, laranja e amarelo. A cor aparece no perfil, na lista de amigos, na busca e quando alguém vê teu perfil.
+- ✅ **Verificado!** Quem tem nome vermelho ganhou o selo de verificado no final do nome (a engrenagem 🛠️ saiu). Vermelho e azul escuro são só de quem tem o verificado.
+- 🔁 A cor e o verificado ficam guardados na conta: se trocar de nome, continuam com você.
+- Quem não escolher cor: verificado fica vermelho, o resto fica branco.
+
 ## v667 (2026-12-05)
 - 🎨 **Capas novas na home!** Os 6 jogos mais novos que só tinham emoji agora têm capa desenhada igual aos outros: 🌊 Alerta de Tsunami 3D (onda gigante), 🚒 Cogu Bombeiro 3D (caminhão de bombeiro), 🍄 Cogumelo Clicker 2 (cogumelo fortão com aura de fogo), 🏒 Cogu Hockey 3D (raquete de cogumelo e disco neon), 🚦 Sinal Verde! (semáforo aceso, ambulância e táxi) e ⚽ Super Chute 3D (menino chutando a bola).
 - 💧 A gotinha da capa do Cogu Zumbis agora é azul de verdade.

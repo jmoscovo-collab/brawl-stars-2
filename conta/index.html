@@ -30,6 +30,15 @@ button {
 }
 button.roxo { background:linear-gradient(135deg,#aa00ff,#ff00aa); color:#fff; }
 button.cinza { background:#445; color:#fff; }
+.seloCert { display:inline-block; width:.95em; height:.95em; margin-left:.28em; vertical-align:-.12em; flex:none; filter:drop-shadow(0 0 4px rgba(60,160,255,.8)); }
+.gradeCor { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin:10px 0 6px; }
+.bolaCor { width:46px; height:46px; min-width:0; padding:0; margin:0; border-radius:50%; border:3px solid rgba(255,255,255,.25); font-size:18px; line-height:1; display:flex; align-items:center; justify-content:center; cursor:pointer; }
+.bolaCor.escolhida { border-color:#fff; box-shadow:0 0 0 3px #fff, 0 0 14px rgba(255,255,255,.7); }
+.bolaCor.trancada { opacity:.45; cursor:not-allowed; }
+.nomeNormal { color:#fff !important; }
+html.fundo-branco .nomeNormal { color:#222 !important; }
+html.fundo-branco .bolaCor { border-color:rgba(0,0,0,.25); }
+html.fundo-branco .bolaCor.escolhida { border-color:#222; box-shadow:0 0 0 3px #222; }
 button:hover { transform:scale(1.02); }
 #aviso { min-height:24px; margin:8px 0; font-weight:bold; }
 .logado .nomeUser { font-size:26px; color:#00ff88; font-weight:bold; }
@@ -116,11 +125,16 @@ html.fundo-branco #btnEngrenagem, html.fundo-branco #painelOpcoes { background:#
     <button class="roxo" onclick="abreTrocaFoto()">🖼️ Trocar foto</button>
     <button style="background:linear-gradient(135deg,#ff8800,#ffcc44); color:#3a2200" onclick="abreMascotes()">🍄 Mascote</button>
     <button style="background:linear-gradient(135deg,#00c6ff,#0072ff)" onclick="abreTempos()">⏱️ Meu tempo nos jogos</button>
+    <button style="background:linear-gradient(90deg,#2ee66b,#22d3ee,#4a9bff,#b06aff,#ff6ad0,#ff9a2a); color:#10131f" onclick="abreCorNome()">🎨 Cor do meu nome</button>
+    <div id="painelCor" style="display:none; margin-top:6px">
+        <div class="gradeCor" id="gradeCor"></div>
+        <div class="dica" id="dicaCor">Toque numa cor! Seus amigos vão ver seu nome dessa cor.</div>
+    </div>
     <button class="cinza" onclick="abreTrocaNome()">✏️ Mudar meu nome</button>
     <div id="painelNome" style="display:none; margin-top:6px">
         <input id="novoNomeConta" placeholder="Novo nome (2 a 20 letras)" maxlength="20">
         <button class="roxo" onclick="trocaNome()">✅ Confirmar novo nome</button>
-        <div class="dica">⚠️ Seus amigos vão te ver com o novo nome.</div>
+        <div class="dica">⚠️ Seus amigos vão te ver com o novo nome. A cor do nome e o verificado continuam com você!</div>
     </div>
     <div id="painelFoto" style="display:none">
         <div class="gradeEmoji" id="gradeEmoji"></div>
@@ -209,15 +223,51 @@ html.fundo-branco #btnEngrenagem, html.fundo-branco #painelOpcoes { background:#
 <script>
 if (window.initStats) initStats('conta');
 
-// 🛠️ OPERADORES do jogo: nome VERMELHO especial
+// 🛠️ OPERADORES do jogo: nome VERMELHO especial (lista reserva; o que vale mesmo é o que o servidor guarda na conta)
 const OPERADORES = ['samuel9', 'ovo gostoso', 'davi0'];
 function ehOperador(n){ return OPERADORES.includes((n||'').trim().toLowerCase()); }
+
+// 🎨 COR DO NOME + ✅ CERTIFICADO
+// A cor e o certificado ficam guardados NA CONTA (no servidor), então continuam quando a pessoa troca de nome.
+// Vermelho e azul escuro são só de quem tem o verificado. Quem não escolheu cor: verificado fica vermelho, o resto fica branco.
+const CORES_NOME = { verde:'#2ee66b', azul:'#4a9bff', ciano:'#22d3ee', roxo:'#b06aff', rosa:'#ff6ad0', laranja:'#ff9a2a', amarelo:'#ffd23a', azulescuro:'#2740e0', vermelho:'#ff2222' };
+const NOMES_COR = { verde:'Verde', azul:'Azul', ciano:'Ciano', roxo:'Roxo', rosa:'Rosa', laranja:'Laranja', amarelo:'Amarelo', azulescuro:'Azul escuro', vermelho:'Vermelho' };
+const CORES_SO_CERT = ['vermelho', 'azulescuro'];
+const SELO_CERT = '<svg class="seloCert" viewBox="0 0 24 24" role="img" aria-label="Verificado"><title>Verificado do Cogumelo Games</title><path fill="#2f9bff" stroke="#0a3f8a" stroke-width="1.2" stroke-linejoin="round" d="M12 1.6l2.5 2 3.2-.3 1 3 2.8 1.6-1 3.1 1 3.1-2.8 1.6-1 3-3.2-.3-2.5 2-2.5-2-3.2.3-1-3L2.5 15l1-3.1-1-3.1 2.8-1.6 1-3 3.2.3z"/><path fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M7.6 12.3l3 3 5.8-6.2"/></svg>';
+var estilosCache = {};
+try { estilosCache = JSON.parse(localStorage.getItem('cg_estilosCache')||'{}') || {}; } catch(e){}
+function guardaEstilo(n, cor, cert){
+    const k = (n||'').trim().toLowerCase();
+    if(!k) return;
+    estilosCache[k] = { cor: cor||'', cert: !!cert };
+    try { localStorage.setItem('cg_estilosCache', JSON.stringify(estilosCache)); } catch(e){}
+}
+function estiloDe(n){
+    const k = (n||'').trim().toLowerCase();
+    let e = estilosCache[k];
+    const eu = (localStorage.getItem('cg_usuario')||'').trim().toLowerCase();
+    if(k && k === eu && localStorage.getItem('cg_cert') !== null) e = { cor: localStorage.getItem('cg_cor')||'', cert: localStorage.getItem('cg_cert')==='1' };
+    const cert = e ? !!e.cert : ehOperador(n);
+    let cor = (e && e.cor) || '';
+    if(!CORES_NOME[cor] || (CORES_SO_CERT.includes(cor) && !cert)) cor = '';
+    if(cert && !cor) cor = 'vermelho';
+    return { cor, cert };
+}
+function temCert(n){ return estiloDe(n).cert; }
+// pinta o nome da cor escolhida e põe o verificado no FINAL do nome (sem cor = branco)
 function estiloNome(el, n){
-    if(ehOperador(n)){
-        el.style.color = '#ff2222';
-        el.style.textShadow = '0 0 8px rgba(255,34,34,0.6)';
-        el.textContent = '🛠️ ' + el.textContent;
-        el.title = 'OPERADOR do Cogumelo Games';
+    const e = estiloDe(n);
+    el.querySelectorAll('.seloCert').forEach(x=>x.remove());
+    const hex = CORES_NOME[e.cor] || '';
+    const claro = document.documentElement.classList.contains('fundo-branco');
+    el.classList.toggle('nomeNormal', !hex);
+    el.style.color = hex;
+    // azul escuro some no fundo escuro: ganha um brilho clarinho em volta
+    el.style.textShadow = !hex ? '' : claro ? '0 1px 2px rgba(0,0,0,.45)' : (e.cor==='azulescuro' ? '0 0 2px #cfe0ff, 0 0 10px #6f8cff' : '0 0 8px ' + hex + '99');
+    el.title = '';
+    if(e.cert){
+        el.insertAdjacentHTML('beforeend', SELO_CERT);
+        el.title = 'Verificado do Cogumelo Games';
     }
 }
 
@@ -322,7 +372,7 @@ async function entrar(){
 
 function sair(){
     try { salvarProgresso(false); } catch(e) {}
-    ['cg_amigos','cg_pedidosEnviados','cg_pedidosRecebidos','cg_bloqueados','cg_foto','cg_criado'].forEach(k=>localStorage.removeItem(k));
+    ['cg_amigos','cg_pedidosEnviados','cg_pedidosRecebidos','cg_bloqueados','cg_foto','cg_criado','cg_cor','cg_cert'].forEach(k=>localStorage.removeItem(k));
     social = { amigos:[], pedidosEnviados:[], pedidosRecebidos:[], bloqueados:[] };
     setTimeout(mostraAmigos, 50);
     localStorage.removeItem('cg_usuario');
@@ -347,7 +397,7 @@ async function excluirConta(){
     try {
         await chamaAPI({ acao:'excluir', nome:u, senhaHash:localStorage.getItem('cg_senhaHash') });
         ['cg_usuario','cg_senhaHash','cg_foto','cg_criado','cg_amigos','cg_pedidosEnviados',
-         'cg_pedidosRecebidos','cg_bloqueados','cg_fotosCache','cg_criadosCache']
+         'cg_pedidosRecebidos','cg_bloqueados','cg_fotosCache','cg_criadosCache','cg_estilosCache','cg_cor','cg_cert']
             .forEach(k=>{ try{ localStorage.removeItem(k); }catch(e){} });
         aviso('🗑️ Conta excluída. Até qualquer dia! 🍄', true);
         setTimeout(()=>{ location.href = '/'; }, 2200);
@@ -364,9 +414,8 @@ function mostraEstado(){
     document.getElementById('cardVisitante').style.display = u?'none':'block';
     if(u){
         const nl = document.getElementById('nomeLogado');
-        nl.textContent = '🍄 '+u;
-        nl.style.color = ''; nl.style.textShadow = '';
-        if(typeof ehOperador==='function' && ehOperador(u)){ nl.style.color='#ff2222'; nl.style.textShadow='0 0 8px rgba(255,34,34,0.6)'; nl.textContent='🛠️ '+u; }
+        nl.textContent = u;
+        estiloNome(nl, u);
         const c=contas();
         const ts = c[u] && c[u].atualizado ? new Date(c[u].atualizado).toLocaleString('pt-BR') : '—';
         document.getElementById('infoSave').textContent = 'Último save: '+ts+' ☁️';
@@ -390,6 +439,8 @@ function guardaSocial(r){
     });
     if(r.foto !== undefined) localStorage.setItem('cg_foto', r.foto||'');
     if(r.criado !== undefined) localStorage.setItem('cg_criado', String(r.criado||0));
+    if(r.cor !== undefined) localStorage.setItem('cg_cor', r.cor||'');
+    if(r.cert !== undefined) localStorage.setItem('cg_cert', r.cert ? '1' : '0');
 }
 function fmtData(ts){
     ts = Number(ts)||0;
@@ -431,7 +482,7 @@ function mostraMeuPerfil(){
     const mf = document.getElementById('minhaFoto');
     mf.innerHTML = fotoHTML(localStorage.getItem('cg_foto')||'', 'fotoEmoji', 'fotoAvatar');
     if(usuario() && mf.firstChild) poeBolinha(mf.firstChild, true);
-    if(mf.firstChild) mf.firstChild.style.borderColor = ehOperador(usuario()) ? '#ff2222' : '';
+    if(mf.firstChild) mf.firstChild.style.borderColor = temCert(usuario()) ? '#ff2222' : '';
     const d = fmtData(localStorage.getItem('cg_criado'));
     document.getElementById('jogandoDesde').textContent = d ? '🗓️ Conta criada em '+d : '';
 }
@@ -498,7 +549,7 @@ function linhaJogador(nome, foto, botoes, criado){
     mini.firstChild.style.border = 'none'; mini.firstChild.style.background = 'transparent';
     if(mini.firstChild.tagName === 'IMG'){ mini.firstChild.style.borderRadius = '50%'; mini.firstChild.style.objectFit = 'cover'; }
     else { mini.firstChild.style.display='flex'; mini.firstChild.style.alignItems='center'; mini.firstChild.style.justifyContent='center'; }
-    if(ehOperador(nome)){ mini.style.boxShadow = '0 0 0 3px #ff2222, 0 0 10px rgba(255,34,34,0.6)'; }
+    if(temCert(nome)){ mini.style.boxShadow = '0 0 0 3px #ff2222, 0 0 10px rgba(255,34,34,0.6)'; }
     const miniBox = document.createElement('span');
     miniBox.className = 'comStatus';
     miniBox.appendChild(mini);
@@ -545,19 +596,22 @@ function enche(id, nomes, botoesDe, vazio){
 var fotosCache = JSON.parse(localStorage.getItem('cg_fotosCache')||'{}');
 var criadosCache = JSON.parse(localStorage.getItem('cg_criadosCache')||'{}');
 var buscandoFotos = false;
+var estiloPedido = {}; // nomes que já tiveram cor/certificado conferidos nesta visita
 function buscaFotosFaltando(){
     if(buscandoFotos || !usuario()) return;
     var todos = [].concat(social.amigos||[], social.pedidosEnviados||[], social.pedidosRecebidos||[], social.bloqueados||[]);
-    var faltam = todos.filter(function(n){ return n && (!(n in fotosCache) || !(n in criadosCache)); });
+    var faltam = todos.filter(function(n){ return n && (!(n in fotosCache) || !(n in criadosCache) || !estiloPedido[n]); }).slice(0,100);
     if(!faltam.length) return;
     buscandoFotos = true;
-    chamaAPI({acao:'fotos', nome:usuario(), senhaHash:localStorage.getItem('cg_senhaHash'), nomes:faltam.slice(0,100)})
+    faltam.forEach(function(n){ estiloPedido[n] = true; });
+    chamaAPI({acao:'fotos', nome:usuario(), senhaHash:localStorage.getItem('cg_senhaHash'), nomes:faltam})
         .then(function(r){
             buscandoFotos = false;
             if(!r || !r.fotos) return;
             Object.keys(r.fotos).forEach(function(k){ fotosCache[k] = r.fotos[k]; });
             Object.keys(r.criados||{}).forEach(function(k){ criadosCache[k] = r.criados[k]; });
             Object.keys(r.online||{}).forEach(function(k){ onlineCache[k] = r.online[k]; });
+            Object.keys(r.cores||{}).forEach(function(k){ guardaEstilo(k, r.cores[k], (r.certs||{})[k]); });
             try { localStorage.setItem('cg_fotosCache', JSON.stringify(fotosCache)); } catch(e){}
             try { localStorage.setItem('cg_criadosCache', JSON.stringify(criadosCache)); } catch(e){}
             mostraAmigos();
@@ -610,16 +664,16 @@ setInterval(atualizaOnline, 20000);
 async function verPerfil(alvo){
     try {
         const r = await chamaAPI({ acao:'perfil', nome:usuario(), senhaHash:localStorage.getItem('cg_senhaHash'), alvo });
+        if('cert' in r) guardaEstilo(r.nome||alvo, r.cor, r.cert);
         const pf = document.getElementById('perfilFoto');
         pf.innerHTML = fotoHTML(r.foto||'', 'fotoGrande', 'fotoGrande');
-        if(pf.firstChild) pf.firstChild.style.borderColor = ehOperador(r.nome||alvo) ? '#ff2222' : '';
+        if(pf.firstChild) pf.firstChild.style.borderColor = temCert(r.nome||alvo) ? '#ff2222' : '';
         const filho = document.getElementById('perfilFoto').firstChild;
         filho.style.width='100%'; filho.style.height='100%';
         if(filho.tagName==='IMG'){ filho.style.borderRadius='50%'; filho.style.objectFit='cover'; }
         else { filho.style.display='flex'; filho.style.alignItems='center'; filho.style.justifyContent='center'; }
         const pn = document.getElementById('perfilNome');
         pn.textContent = r.nome || alvo;
-        pn.style.color=''; pn.style.textShadow='';
         estiloNome(pn, r.nome || alvo);
         onlineCache[r.nome || alvo] = !!r.online;
         if(pf.firstChild) poeBolinha(pf.firstChild, !!r.online);
@@ -659,6 +713,7 @@ document.getElementById('buscaAmigo').addEventListener('input', function(){
                 if(p.nome === usuario()) return; // eu mesmo, não!
                 if(p.criado) criadosCache[p.nome] = p.criado;
                 if('online' in p) onlineCache[p.nome] = p.online;
+                if('cert' in p) guardaEstilo(p.nome, p.cor, p.cert);
                 box.appendChild(linhaJogador(p.nome, p.foto||'', [
                     ['🤝','Solicitar amizade', ()=>acaoSocial('solicitar', p.nome, '🤝 Pedido enviado pra '+p.nome+'!')],
                     ['🚫','Bloquear', ()=>acaoSocial('bloquear', p.nome, '🚫 '+p.nome+' foi bloqueado.')],
@@ -677,12 +732,53 @@ mostraAmigos();
     window._socialRefreshFeito = true;
     function atualizaSocial(){
         chamaAPI({ acao:'entrar', nome:u, senhaHash:h })
-            .then(r=>{ guardaSocial(r); mostraMeuPerfil(); mostraAmigos(); })
+            .then(r=>{ guardaSocial(r); mostraEstado(); mostraAmigos(); })
             .catch(()=>{}); // offline? fica com o cache local
     }
     atualizaSocial();
     setInterval(atualizaSocial, 30000); // pedidos novos aparecem sozinhos!
 })();
+
+// ============ 🎨 COR DO NOME ============
+function montaCores(){
+    const g = document.getElementById('gradeCor');
+    const eu = estiloDe(usuario());
+    g.innerHTML = '';
+    const opcoes = [['', 'Branco (normal)', '#ffffff']].concat(Object.keys(CORES_NOME).map(k=>[k, NOMES_COR[k], CORES_NOME[k]]));
+    opcoes.forEach(([k, rotulo, hex])=>{
+        const trancada = (CORES_SO_CERT.includes(k) && !eu.cert);
+        if(k==='' && eu.cert) return; // verificado sem cor escolhida já fica vermelho
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'bolaCor' + (eu.cor===k ? ' escolhida' : '') + (trancada ? ' trancada' : '');
+        b.style.background = hex;
+        b.title = trancada ? rotulo + ': só pra quem tem o verificado' : rotulo;
+        b.setAttribute('aria-label', b.title);
+        b.textContent = trancada ? '🔒' : '';
+        b.onclick = ()=> trancada ? aviso('🔒 ' + rotulo + ' é só de quem tem o verificado!') : escolheCor(k);
+        g.appendChild(b);
+    });
+    document.getElementById('dicaCor').textContent = eu.cert
+        ? '✅ Você tem o verificado! Pode usar qualquer cor, até o vermelho e o azul escuro.'
+        : 'Toque numa cor! Seus amigos vão ver seu nome dessa cor.';
+}
+function abreCorNome(){
+    const p = document.getElementById('painelCor');
+    p.style.display = (p.style.display==='block') ? 'none' : 'block';
+    if(p.style.display==='block') montaCores();
+}
+async function escolheCor(k){
+    aviso('⏳ Pintando seu nome...', true);
+    try {
+        const r = await chamaAPI({ acao:'cor', nome:usuario(), senhaHash:localStorage.getItem('cg_senhaHash'), cor: k || 'padrao' });
+        localStorage.setItem('cg_cor', r.cor||'');
+        localStorage.setItem('cg_cert', r.cert ? '1' : '0');
+        aviso(r.cor ? '🎨 Seu nome agora é '+(NOMES_COR[r.cor]||r.cor).toLowerCase()+'!' : '🎨 Seu nome voltou pro branco.', true);
+        mostraEstado();
+        montaCores();
+    } catch(e){ aviso('😕 '+e.message); }
+}
+window.abreCorNome = abreCorNome;
 
 // ============ TROCAR NOME ============
 function abreTrocaNome(){
