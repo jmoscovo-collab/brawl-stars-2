@@ -1,6 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v701 (2026-12-05)
+- 🚶‍♀️ **Cogu Entregas com gente na rua!** Agora tem 480 pedestres andando pelas calçadas da cidade. Nas esquinas eles atravessam a rua pela faixa, e os carros param pra eles passarem.
+- 🚨 **Multas:** atropelar alguém que está atravessando a rua dá multa de R$ 40 (a pessoa cai e vê estrelinhas); bater num carro dá multa de R$ 25. O valor sai do CoguBank.
+- 💪 Empurrando, o entregador agora fica **atrás** do veículo, com os braços esticados nele. Andando a pé sem empurrar, os braços ficam soltos pra baixo, balançando.
+
 ## v700 (2026-12-05)
 - 🚶 **Cogu Entregas: dá pra andar a pé!** A tecla **Q** agora desce do veículo pra andar de verdade, e ele fica estacionado onde você deixou. Perto dele, **Q** sobe de novo.
 - 💪 A pé e perto do veículo, a tecla **F** começa a empurrar (bem devagar). **F** de novo solta ele ali.
