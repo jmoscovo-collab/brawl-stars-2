@@ -1,6 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v705 (2026-12-05)
+- 📺 **Cogu Entregas: a TV funciona!** Agora passa "Capi & Cogu", um desenho animado feito pelo próprio Cogumelo Games, sem som. São 3 episódios curtinhos que ficam passando: Soltando pipa, Dia de surfe e Acampamento.
+- 🛋️ Sentou no sofá com a TV ligada, aparece um telão pra assistir melhor.
+
 ## v704 (2026-12-05)
 - 🖥️ **Cogu Entregas: PC gamer na Mega mansão!** No último andar, bem na esquerda, tem uma sala gamer com luzes coloridas, cadeira gamer e um PC. Aperte E nele e abre uma tela com 16 jogos do Cogumelo Games pra jogar ali mesmo, dentro do jogo. "Desligar o PC" volta pra casa.
 
