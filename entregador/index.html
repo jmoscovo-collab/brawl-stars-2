@@ -176,7 +176,7 @@ h2{font-size:22px;color:#ffd23a;text-align:center}
   <button class="bt verde" id="bJogar" type="button">▶ JOGAR</button>
   <button class="bt cinza" id="bTop" type="button">🏆 Top do mundo</button>
   <a class="bt cinza" href="/">🏠 Voltar pro site</a>
-  <div class="sub" style="font-size:12.5px;opacity:.8">⌨️ PC: setas ou WASD pra andar, E aceita pedido e entra na concessionária.<br>📱 Celular: arraste o dedo na tela pra andar.<br>🚗 Cuidado com os carros: fique na calçada quando der!</div>
+  <div class="sub" style="font-size:12.5px;opacity:.8">⌨️ PC: setas ou WASD pra andar, E aceita pedido e entra na concessionária.<br>📱 Celular: arraste o dedo na tela pra andar.<br>🚗 Cuidado com os carros: fique na calçada quando der!<br>🚦 De scooter ou moto, furar o sinal vermelho dá multa!</div>
   <button class="bt cinza pequeno" id="bZerar" type="button">🗑️ Recomeçar do zero</button>
 </div>
 
@@ -377,17 +377,66 @@ function posicaoInicial(){
   jog.x = LOJA.px; jog.y = CB * CELL + RUA + QUADRA + RUA * 0.78; jog.vx = jog.vy = 0; jog.ang = -Math.PI / 2; jog.tonto = 0; jog.invul = 0;
   cam.x = jog.x; cam.y = jog.y;
 }
+// ---- SEMÁFOROS: um em cada cruzamento. Ciclo de 14 s: rua horizontal verde, amarelo, depois a vertical. ----
+var tSinal = 0, CICLO = 14;
+function sinal(i, j, eixoH){
+  var ph = (tSinal + hsh(i, j, 77) * CICLO) % CICLO;
+  if (eixoH) return ph < 5.5 ? 'verde' : ph < 7 ? 'amarelo' : 'vermelho';
+  return ph < 7 ? 'vermelho' : ph < 12.5 ? 'verde' : 'amarelo';
+}
+// ---- CARROS: andam na mão certa, param no vermelho, viram nas esquinas e NUNCA saem da cidade ----
+// dir: 0 = leste, 1 = sul, 2 = oeste, 3 = norte.  ri = índice da rua em que ele está.  k = próximo cruzamento.
+var DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
+function faixa(dir, ri){ var c = ri * CELL + RUA / 2; return dir === 0 ? c + RUA / 4 : dir === 2 ? c - RUA / 4 : dir === 1 ? c - RUA / 4 : c + RUA / 4; }
+function cruzamento(c){ return (c.dir % 2 === 0) ? { i:c.k, j:c.ri } : { i:c.ri, j:c.k }; }
+function podeIr(i, j, dir){ var ni = i + DX[dir], nj = j + DY[dir]; return ni >= 0 && nj >= 0 && ni <= N && nj <= N; }
+function planeja(c){
+  var z = cruzamento(c), op = [], d = c.dir;
+  if (podeIr(z.i, z.j, d)) { op.push('r'); op.push('r'); op.push('r'); }
+  if (podeIr(z.i, z.j, (d + 1) % 4)) op.push('d');
+  if (podeIr(z.i, z.j, (d + 3) % 4)) op.push('e');
+  c.plano = op[Math.floor(Math.random() * op.length)] || 'd';
+}
 function criaCarros(){
   carros = [];
   var CORES = ['#e83a3a','#2f7aff','#ffcc22','#3ac46a','#ff7a1a','#b05aff','#f4f4f4','#22c8d8','#555a6e'];
-  for (var i = 0; i <= N; i++) for (var eixo = 0; eixo < 2; eixo++) for (var s = -1; s <= 1; s += 2) {
-    var quantos = hsh(i, eixo, s + 3) < 0.55 ? 2 : 1;
-    for (var k = 0; k < quantos; k++) carros.push({ eixo:eixo ? 'v' : 'h', linha:i, sentido:s, pos:hsh(i, eixo * 10 + k, s + 9) * MUNDO, vel:130 + hsh(i, k, eixo + s + 40) * 90, cor:CORES[Math.floor(hsh(i, k + 5, eixo + s + 60) * CORES.length)] });
+  for (var n = 0; n < 110; n++) {
+    var dir = Math.floor(hsh(n, 1, 2) * 4), ri = Math.floor(hsh(n, 3, 4) * (N + 1)), seg = Math.floor(hsh(n, 5, 6) * N);   // trecho entre dois cruzamentos
+    var ao = seg * CELL + RUA + 40 + hsh(n, 7, 8) * (QUADRA - 80), s = (dir === 0 || dir === 1) ? 1 : -1;
+    var c = { dir:dir, ri:ri, k: s > 0 ? seg + 1 : seg, vel:120 + hsh(n, 9, 10) * 80, cor:CORES[n % CORES.length], ang:dir * Math.PI / 2, plano:null, v:0 };
+    if (dir % 2 === 0) { c.x = ao; c.y = faixa(dir, ri); } else { c.y = ao; c.x = faixa(dir, ri); }
+    planeja(c); carros.push(c);
   }
 }
-function carroXY(c){
-  var centro = c.linha * CELL + RUA / 2;
-  return c.eixo === 'h' ? { x:c.pos, y:centro + c.sentido * RUA / 4, w:56, h:28 } : { x:centro - c.sentido * RUA / 4, y:c.pos, w:28, h:56 };
+function carroXY(c){ return c.dir % 2 === 0 ? { x:c.x, y:c.y, w:56, h:28 } : { x:c.x, y:c.y, w:28, h:56 }; }
+function moveCarros(dt){
+  var i, n, c, o;
+  for (i = 0; i < carros.length; i++) {
+    c = carros[i];
+    var h = c.dir % 2 === 0, s = (c.dir === 0 || c.dir === 1) ? 1 : -1, a = h ? c.x : c.y, centro = c.k * CELL + RUA / 2, z = cruzamento(c);
+    var anda = c.vel * dt, limite = Infinity;
+    // sinal vermelho ou amarelo: para antes da faixa (se ainda não entrou no cruzamento)
+    var pare = centro - s * (RUA / 2 + 12 + 28), falta = s * (pare - a);
+    if (falta >= -4 && sinal(z.i, z.j, h) !== 'verde') limite = Math.max(0, falta);
+    // carro da frente na mesma faixa: não encosta
+    for (n = 0; n < carros.length; n++) { o = carros[n]; if (o === c || o.dir !== c.dir || o.ri !== c.ri) continue; var d = s * ((h ? o.x : o.y) - a); if (d > 0 && d < 200) limite = Math.min(limite, Math.max(0, d - 70)); }
+    anda = Math.min(anda, limite); c.v = anda / Math.max(dt, 0.0001);
+    a += s * anda;
+    if (c.plano === 'r') {
+      if (s * (a - (centro + s * (RUA / 2 + 30))) >= 0) { c.k += s; planeja(c); }
+    } else {
+      var nd = c.plano === 'd' ? (c.dir + 1) % 4 : (c.dir + 3) % 4, ponto = faixa(nd, c.k);   // onde fica a faixa da rua nova
+      if (s * (a - ponto) >= 0) {
+        var ns = (nd === 0 || nd === 1) ? 1 : -1, ruaNova = c.k, cruzAtual = c.ri;
+        a = ponto;
+        if (h) { c.x = a; c.y = faixa(c.dir, c.ri); } else { c.y = a; c.x = faixa(c.dir, c.ri); }
+        c.dir = nd; c.ri = ruaNova; c.k = cruzAtual + ns; planeja(c);
+        continue;
+      }
+    }
+    if (h) c.x = a; else c.y = a;
+  }
+  for (i = 0; i < carros.length; i++) { c = carros[i]; var alvo = c.dir * Math.PI / 2, da = Math.atan2(Math.sin(alvo - c.ang), Math.cos(alvo - c.ang)); c.ang += da * Math.min(1, 9 * dt); }
 }
 
 // ---- colisão com os prédios (a calçada e os parques são livres) ----
@@ -401,6 +450,27 @@ function solido(x, y, r){
     if ((x - cx) * (x - cx) + (y - cy) * (y - cy) < r * r) return true;
   }
   return false;
+}
+
+// ---- MULTA: entrar no cruzamento com o sinal vermelho, de scooter ou moto (de bicicleta não tem multa) ----
+var MULTA = 25, tMulta = 0, flashes = [];
+function dentroCruz(x, y){
+  var i = Math.floor(x / CELL), j = Math.floor(y / CELL);
+  if (i < 0 || j < 0 || i > N || j > N) return null;
+  return (x - i * CELL <= RUA && y - j * CELL <= RUA) ? { i:i, j:j } : null;
+}
+function confereSinal(antX, antY){
+  var z = dentroCruz(jog.x, jog.y); if (!z || dentroCruz(antX, antY)) return;      // só na hora que ENTRA no cruzamento
+  var veioPeloLado = antX < z.i * CELL || antX > z.i * CELL + RUA;                 // entrou andando na horizontal?
+  if (sinal(z.i, z.j, veioPeloLado) !== 'vermelho') return;
+  if (S.atual < 3 || tempo - tMulta < 2.5) return;
+  tMulta = tempo;
+  var valor = Math.min(MULTA, S.din);
+  flashes.push({ x:z.i * CELL + RUA / 2, y:z.j * CELL + RUA / 2, t:0.5 });
+  bip(900, 0.12, 'square', 0.07); bip(650, 0.12, 'square', 0.07, 0, 0.14); bip(900, 0.12, 'square', 0.07, 0, 0.28);
+  if (valor > 0) movimenta(-valor, '🚦 Multa: furou o sinal vermelho');
+  notifica('🚨 Multa de trânsito!', 'Você furou o sinal vermelho: -' + reais(valor) + (valor < MULTA ? ' (era ' + reais(MULTA) + ', mas você não tinha tudo)' : ''), 'Banco');
+  toast('📸 Furou o vermelho! Multa de ' + reais(valor));
 }
 
 // =====================================================================
@@ -479,7 +549,7 @@ function atualiza(dt){
   relogio += dt; if (relogio >= 24 * 60) relogio -= 24 * 60;
 
   // ---- carros ----
-  for (i = 0; i < carros.length; i++) { c = carros[i]; c.pos += c.vel * c.sentido * (c.eixo === 'h' ? 1 : 1) * dt; if (c.pos > MUNDO + 80) c.pos = -80; else if (c.pos < -80) c.pos = MUNDO + 80; }
+  tSinal += dt; moveCarros(dt);
 
   // ---- jogador ----
   var V = veic(), d = direcao();
@@ -490,6 +560,7 @@ function atualiza(dt){
   var vel = Math.sqrt(jog.vx * jog.vx + jog.vy * jog.vy);
   if (vel > 12) { var alvoAng = Math.atan2(jog.vy, jog.vx), da = Math.atan2(Math.sin(alvoAng - jog.ang), Math.cos(alvoAng - jog.ang)); jog.ang += da * Math.min(1, 12 * dt); }
   jog.roda += vel * dt;
+  var antX = jog.x, antY = jog.y;
   var nx = clamp(jog.x + jog.vx * dt, 14, MUNDO - 14);
   if (solido(nx, jog.y, 11)) { jog.vx = 0; } else jog.x = nx;
   var ny = clamp(jog.y + jog.vy * dt, 14, MUNDO - 14);
@@ -507,6 +578,7 @@ function atualiza(dt){
       break;
     }
   }
+  confereSinal(antX, antY);
   cam.x += (jog.x - cam.x) * Math.min(1, 6 * dt); cam.y += (jog.y - cam.y) * Math.min(1, 6 * dt);
 
   // ---- pedidos ----
@@ -627,14 +699,37 @@ function desenhaQuadra(Q){
   }
 }
 function desenhaCarro(c){
-  var q = carroXY(c), horiz = c.eixo === 'h';
-  g.save(); g.translate(q.x, q.y); g.rotate(horiz ? (c.sentido > 0 ? 0 : Math.PI) : (c.sentido > 0 ? Math.PI / 2 : -Math.PI / 2));
+  g.save(); g.translate(c.x, c.y); g.rotate(c.ang);
   g.fillStyle = 'rgba(0,0,0,.22)'; g.fillRect(-26, -11, 56, 28);
   g.fillStyle = '#17171d'; g.fillRect(-20, -16, 11, 4); g.fillRect(10, -16, 11, 4); g.fillRect(-20, 12, 11, 4); g.fillRect(10, 12, 11, 4);
   g.lineWidth = 2.5; rr(-28, -14, 56, 28, 8); pinta(c.cor);
   g.lineWidth = 2; rr(2, -10, 14, 20, 4); pinta('#9ad6ff'); rr(-20, -9, 9, 18, 3); pinta('#7ab8e0');
   g.fillStyle = '#fff6a0'; g.fillRect(25, -11, 3, 6); g.fillRect(25, 5, 3, 6);
+  if (c.v < 8) { g.fillStyle = '#ff3030'; g.fillRect(-28, -11, 3, 6); g.fillRect(-28, 5, 3, 6); }   // luz de freio
   g.restore();
+}
+var COR_SINAL = { verde:'#3ddc6a', amarelo:'#ffd23a', vermelho:'#ff3030' };
+function desenhaSemaforo(x, y, estadoLuz){
+  g.lineWidth = 2; rr(x - 8, y - 20, 16, 40, 5); pinta('#23232e');
+  var ordem = ['vermelho', 'amarelo', 'verde'];
+  for (var n = 0; n < 3; n++) { var acesa = ordem[n] === estadoLuz; g.beginPath(); g.arc(x, y - 12 + n * 12, 4.6, 0, 7); g.fillStyle = acesa ? COR_SINAL[ordem[n]] : '#4a4a58'; g.fill();
+    if (acesa) { g.globalAlpha = 0.35; g.beginPath(); g.arc(x, y - 12 + n * 12, 9, 0, 7); g.fill(); g.globalAlpha = 1; } }
+}
+function desenhaSinais(i, j){
+  var x = i * CELL, y = j * CELL, eh = sinal(i, j, true), ev = sinal(i, j, false);
+  // linha de parada colorida em cada chegada (ajuda a ver de longe se pode passar)
+  g.lineWidth = 5;
+  g.strokeStyle = COR_SINAL[eh];
+  if (i > 0) { g.beginPath(); g.moveTo(x - 20, y + RUA / 2 + 4); g.lineTo(x - 20, y + RUA - 4); g.stroke(); }
+  if (i < N) { g.beginPath(); g.moveTo(x + RUA + 20, y + 4); g.lineTo(x + RUA + 20, y + RUA / 2 - 4); g.stroke(); }
+  g.strokeStyle = COR_SINAL[ev];
+  if (j > 0) { g.beginPath(); g.moveTo(x + 4, y - 20); g.lineTo(x + RUA / 2 - 4, y - 20); g.stroke(); }
+  if (j < N) { g.beginPath(); g.moveTo(x + RUA / 2 + 4, y + RUA + 20); g.lineTo(x + RUA - 4, y + RUA + 20); g.stroke(); }
+  // os postes, na calçada, do lado direito de quem chega
+  if (i > 0) desenhaSemaforo(x - 13, y + RUA + 13, eh);
+  if (i < N) desenhaSemaforo(x + RUA + 13, y - 13, eh);
+  if (j > 0) desenhaSemaforo(x - 13, y - 13, ev);
+  if (j < N) desenhaSemaforo(x + RUA + 13, y + RUA + 13, ev);
 }
 function marcador(x, y, cor, emoji, prog, total){
   var pulsa = 1 + Math.sin(tempo * 5) * 0.12;
@@ -668,6 +763,7 @@ function desenha(){
     for (var f = 0; f < 7; f++) { g.fillRect(qx + 9 + f * 15.5, qy + RUA + 2, 9, 12); g.fillRect(qx + 9 + f * 15.5, qy - 14, 9, 12); g.fillRect(qx + RUA + 2, qy + 9 + f * 15.5, 12, 9); g.fillRect(qx - 14, qy + 9 + f * 15.5, 12, 9); }
   }
   for (i = i0; i <= i1; i++) for (j = j0; j <= j1; j++) desenhaQuadra(QUADRAS[i][j]);
+  for (i = i0; i <= i1 + 1; i++) for (j = j0; j <= j1 + 1; j++) desenhaSinais(i, j);
 
   // marcadores
   if (estado === 'jogando' || estado === 'loja') {
@@ -686,6 +782,8 @@ function desenha(){
     g.restore(); g.globalAlpha = 1;
     if (jog.tonto > 0) { g.font = '20px Arial,sans-serif'; g.textAlign = 'center'; g.fillText('💫', jog.x, jog.y - 30); }
   }
+  for (i = flashes.length - 1; i >= 0; i--) { var fl = flashes[i]; g.globalAlpha = clamp(fl.t * 1.6, 0, 0.8); g.fillStyle = '#fff'; g.fillRect(fl.x - RUA / 2, fl.y - RUA / 2, RUA, RUA); fl.t -= 0.016; if (fl.t <= 0) flashes.splice(i, 1); }
+  g.globalAlpha = 1;
   for (i = 0; i < particulas.length; i++) { var p = particulas[i]; g.globalAlpha = Math.min(1, p.t * 2); g.fillStyle = p.cor; g.beginPath(); g.arc(p.x, p.y, 3.5, 0, 7); g.fill(); }
   g.globalAlpha = 1;
   g.restore();
@@ -930,7 +1028,7 @@ requestAnimationFrame(quadro);
 
 // só pra testes automáticos
 window._entrega = { passo:atualiza, desenha:desenha, S:function(){ return S; }, jog:jog, estado:function(){ return estado; }, pedido:function(){ return pedido; }, oferta:function(){ return oferta; },
-  aceita:aceita, comeca:comeca, abreLoja:abreLoja, fechaLoja:fechaLoja, teclas:function(){ return teclas; }, teleporta:teleporta, LOJA:LOJA, RESTS:RESTS, PREDIOS:PREDIOS, CELL:CELL, RUA:RUA, MUNDO:MUNDO, solido:solido, carros:function(){ return carros; }, abreApp:abreApp };
+  aceita:aceita, comeca:comeca, abreLoja:abreLoja, fechaLoja:fechaLoja, teclas:function(){ return teclas; }, teleporta:teleporta, LOJA:LOJA, RESTS:RESTS, PREDIOS:PREDIOS, CELL:CELL, RUA:RUA, MUNDO:MUNDO, solido:solido, carros:function(){ return carros; }, sinal:sinal, multas:function(){ return tMulta; }, abreApp:abreApp };
 })();
 </script>
 <script src="/stats.js?v=496"></script>

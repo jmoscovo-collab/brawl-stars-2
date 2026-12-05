@@ -1,6 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v688 (2026-12-05)
+- 🚦 **Cogu Entregas com semáforos!** Todo cruzamento tem farol verde, amarelo e vermelho, com a linha de parada da mesma cor pra ver de longe.
+- 🚗 Os carros agora respeitam o sinal, fazem curva nas esquinas, esperam o carro da frente e nunca mais saem do mapa.
+- 📸 De scooter ou moto, furar o sinal vermelho dá multa de R$ 25, que sai do CoguBank. De bicicleta não tem multa.
+
 ## v687 (2026-12-05)
 - ✨ **Cogu Entregas: teleporte!** No celular do jogo (no app de Pedidos e no Mapa) tem o botão "🏪 Teleportar pra concessionária", que te leva direto pra porta da loja.
 - 🎁 Presente do dono do site na conta dele.
