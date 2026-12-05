@@ -1,6 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v678 (2026-12-05)
+- 👍 **Curtidas nos jogos!** Na home, cada jogo tem 👍 e 👎 embaixo do botão JOGAR. Aparece quantas curtidas o jogo tem, e os mais curtidos por todo mundo sobem na lista.
+- ❤️ Favoritar continua sendo o que põe o jogo no topo só pra você.
+- 👤 Precisa estar logado na conta pra votar (1 voto por conta em cada jogo). Clicar de novo no mesmo botão tira o voto.
+
 ## v677 (2026-12-05)
 - 🍄 **Cogu Atravessa foi LANÇADO na home!** Atravesse ruas, rios e trilhos, fuja da tempestade, da gaivota e do bicho do chão. Tem modo Normal e modo No Coin, 10 cogumelos pra comprar e top do mundo.
 
