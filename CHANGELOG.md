@@ -1,6 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v703 (2026-12-05)
+- 🏠 **Cogu Entregas: casas maiores!** Toda casa agora tem mais de um cômodo, e as grandes têm **2 andares** com escada. A **Mega mansão tem 3 andares** e 10 cômodos.
+- 🚪 Cômodos novos: cozinha (geladeira e fogão pra cozinhar), banheiro (chuveiro), sala de jogos (videogame) e, no último andar da Mega mansão, uma suíte e um terraço com banheira de hidromassagem e telescópio pra ver as estrelas de noite.
+- 💰 **Vender casa:** no app Casas dá pra vender, mas você recebe só a metade do que pagou.
+
 ## v702 (2026-12-05)
 - 🏠 **Cogu Entregas: agora dá pra ter CASA!** No celular tem o app novo "🏠 Casas" (CoguImóveis) com 8 casas à venda pela cidade: Kitnet (R$ 3 mil), Casinha, Casa com garagem, Casa grande (R$ 30 mil), Casa grande com garagem, Casa com piscina, Mansão e Mega mansão (R$ 300 mil). Comprou, é sua pra sempre.
 - 🗺️ A sua casa aparece no mapa (bolinha roxa com 🏠), tem plaquinha "⭐ SUA CASA" na rua, e o botão "Mostrar o caminho" liga uma seta roxa até lá.

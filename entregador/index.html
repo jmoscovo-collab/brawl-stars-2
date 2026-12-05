@@ -231,7 +231,7 @@ h2{font-size:22px;color:#ffd23a;text-align:center}
 
     <div class="app off" id="appCasas">
       <h4>🏠 CoguImóveis</h4>
-      <div class="cinzinha" style="font-size:11.5px;line-height:1.4">Comprou, é sua pra sempre. Ela aparece no mapa e dá pra entrar pela porta.</div>
+      <div class="cinzinha" style="font-size:11.5px;line-height:1.4">Comprou, é sua pra sempre. Ela aparece no mapa e dá pra entrar pela porta. Se vender, recebe só a metade.</div>
       <div id="listaCasas" style="display:flex;flex-direction:column;gap:8px"></div>
     </div>
 
@@ -425,9 +425,9 @@ function presenteAdmin(){
   salva(); return true;
 }
 var ganhouMilhao = presenteAdmin();
-function movimenta(valor, texto){
+function movimenta(valor, texto, foraDoTop){   // foraDoTop: dinheiro que entra mas não é de entrega (vender casa), então não conta no top do mundo
   S.din = Math.round((S.din + valor) * 100) / 100;
-  if (valor > 0) S.ganho = Math.round((S.ganho + valor) * 100) / 100;
+  if (valor > 0 && !foraDoTop) S.ganho = Math.round((S.ganho + valor) * 100) / 100;
   S.extrato.unshift({ v:valor, t:texto }); if (S.extrato.length > 40) S.extrato.length = 40;
   salva(); pintaBanco();
 }
@@ -1462,7 +1462,8 @@ window.addEventListener('pagehide', desconectaOnline);
 // =====================================================================
 var noCasa = null, gpsCasa = null;
 function temCasa(id){ return S.casas.indexOf(id) >= 0; }
-function oQueTem(def){ return '📐 ' + def.tam + (def.garagem ? ' · 🚗 garagem' : '') + (def.piscina ? ' · 🏊 piscina' : ''); }
+function oQueTem(def){ var na = PLANTAS[def.id].length, nc = 0; PLANTAS[def.id].forEach(function(l){ l.forEach(function(t){ if (t !== 'hall') nc++; }); });
+  return '📐 ' + def.tam + ' · ' + nc + ' cômodos' + (na > 1 ? ' · 🪜 ' + na + ' andares' : '') + (def.garagem ? ' · 🚗 garagem' : '') + (def.piscina ? ' · 🏊 piscina' : ''); }
 function pintaCasas(){
   var L = el('listaCasas'); L.textContent = '';
   CASAS.forEach(function(P){
@@ -1475,8 +1476,19 @@ function pintaCasas(){
     if (minha) { b.textContent = '📍 Mostrar o caminho'; b.style.cssText = 'background:#8a3aff;color:#fff'; b.onclick = function(){ gpsCasa = P; toast('📍 Siga a seta roxa até a sua ' + def.nome + '!'); abreApp('Mapa'); }; }
     else { var da = S.din >= def.preco; b.textContent = da ? 'Comprar · ' + reais(def.preco) : '🔒 Faltam ' + reais(def.preco - S.din); b.style.cssText = da ? 'background:#2fbf5a;color:#fff' : 'background:#e4e4ec;color:#778';
       b.onclick = function(){ compraCasa(P); }; }
-    d.appendChild(b); L.appendChild(d);
+    d.appendChild(b);
+    if (minha) { var v = document.createElement('button'); v.type = 'button'; v.textContent = '💰 Vender por ' + reais(def.preco / 2) + ' (metade)'; v.style.cssText = 'background:#fde3e5;color:#b01020'; v.onclick = function(){ vendeCasa(P); }; d.appendChild(v); }
+    L.appendChild(d);
   });
+}
+// vender: devolve só a METADE do que custou
+function vendeCasa(P, semPerguntar){
+  var def = P.venda, i = S.casas.indexOf(def.id); if (i < 0 || estado === 'casa') return;
+  if (!semPerguntar && !window.confirm('Vender a ' + def.nome + ' por ' + reais(def.preco / 2) + '? Você só recebe a metade do que pagou.')) return;
+  S.casas.splice(i, 1); if (gpsCasa === P) gpsCasa = null; if (noCasa === P) { noCasa = null; pintaBotaoContexto(); }
+  movimenta(def.preco / 2, '🏠 Vendeu: ' + def.nome, true); somDinheiro();
+  notifica('💰 Casa vendida', def.nome + ' vendida por ' + reais(def.preco / 2) + ' (metade do preço).', 'Banco');
+  toast('💰 Vendeu a ' + def.nome + ' por ' + reais(def.preco / 2) + '.'); pintaCasas();
 }
 function compraCasa(P){
   var def = P.venda; if (temCasa(def.id)) return;
@@ -1489,10 +1501,11 @@ function entraNaCasa(){
   if (!noCasa || estado !== 'jogando') return;
   if (pedido) { toast('📦 Termine a entrega antes de entrar em casa!'); return; }
   casaAtual = noCasa; var I = montaInterior(casaAtual.venda);
-  dentro = { x:I.portaX + 70, olha:1, passo:0, sentado:null, dorme:false, tDorme:0, nadando:false, tv:false, gel:0, arm:0, perto:null, cam:0, t:0, comodos:I.comodos, objs:I.objs, larg:I.larg, portaX:I.portaX, splash:[] };
+  dentro = { x:I.portaX + 70, olha:1, passo:0, sentado:null, dorme:false, tDorme:0, nadando:false, tv:false, gel:0, arm:0, fog:0, chuv:0, perto:null, cam:0, t:0, andares:I.andares, andar:0, portaX:I.portaX, splash:[] };
+  poeAndar(dentro, 0);
   estado = 'casa'; jog.vx = jog.vy = 0; joy = null; oferta = null; el('oferta').classList.add('off'); el('btQ').classList.add('off'); el('btF').classList.add('off');
   document.body.classList.add('dentro');
-  var ci = el('casaInfo'); ci.textContent = ''; ci.appendChild(document.createTextNode('🏠 ' + casaAtual.venda.nome)); var sm = document.createElement('small'); sm.textContent = casaAtual.end + ' · ande com ← → e use as coisas com E'; ci.appendChild(sm); ci.classList.remove('off');
+  pintaCasaInfo();
   bip(520, 0.12, 'sine', 0.07, 1.4); pintaBotaoCasa();
 }
 function saiDaCasa(){
@@ -1504,18 +1517,56 @@ function saiDaCasa(){
 // ---------- o interior ----------
 var casaAtual = null, dentro = null;
 var CH = 420, CHAO_Y = 330, TETO_Y = 70;   // medidas da cena por dentro (em "unidades de casa")
+// PLANTA de cada casa: uma lista de andares, e em cada andar a lista de cômodos (da esquerda pra direita).
+// "hall" é o cômodo da escada. Casas com 2 andares têm 1 escada; a mega mansão tem 3 andares.
+var PLANTAS = {
+  kit:     [['sala', 'quarto']],
+  casinha: [['sala', 'cozinha', 'quarto']],
+  garagem: [['garagem', 'sala', 'cozinha', 'quarto']],
+  grande:  [['sala', 'hall', 'cozinha'], ['hall', 'quarto', 'jogos']],
+  grandeg: [['garagem', 'sala', 'hall', 'cozinha'], ['hall', 'quarto', 'banheiro']],
+  piscina: [['sala', 'hall', 'cozinha', 'quintal'], ['hall', 'quarto', 'jogos']],
+  mansao:  [['garagem', 'sala', 'hall', 'cozinha', 'quintal'], ['hall', 'quarto', 'banheiro', 'jogos']],
+  mega:    [['garagem', 'sala', 'hall', 'cozinha', 'salao', 'quintal'], ['hall', 'quarto', 'banheiro', 'jogos'], ['hall', 'suite', 'terraco']]
+};
+var LARG_COMODO = { garagem:520, sala:640, hall:300, cozinha:540, quarto:580, banheiro:420, jogos:540, salao:620, quintal:760, suite:660, terraco:700 };
+var NOME_ANDAR = ['térreo', '1º andar', '2º andar'];
+function quantosAndares(def){ return PLANTAS[def.id].length; }
 function montaInterior(def){
-  var comodos = [], objs = [], x = 0, x0, pequena = def.tam === 'pequena';
-  function comodo(tipo, w){ comodos.push({ tipo:tipo, x0:x, w:w }); var ini = x; x += w; return ini; }
-  if (def.garagem) { x0 = comodo('garagem', 520); objs.push({ t:'veiculo', x:x0 + 270, rot:'📯 Buzinar' }); }
-  x0 = comodo('sala', pequena ? 900 : 720);
-  var portaX = x0 + 80;
-  objs.push({ t:'porta', x:portaX, rot:'🚪 Sair de casa' }, { t:'sofa', x:x0 + 280, rot:'🛋️ Sentar no sofá' }, { t:'tv', x:x0 + 450, rot:'📺 Ligar / desligar a TV' }, { t:'geladeira', x:x0 + 610, rot:'🧊 Abrir a geladeira' });
-  if (pequena) objs.push({ t:'cama', x:x0 + 780, rot:'🛏️ Dormir' });
-  else { x0 = comodo('quarto', 580); objs.push({ t:'cama', x:x0 + 210, rot:'🛏️ Dormir' }, { t:'armario', x:x0 + 450, rot:'👕 Abrir o armário' }); }
-  if (def.tam === 'enorme') { x0 = comodo('salao', 620); objs.push({ t:'mesa', x:x0 + 310, rot:'🍽️ Sentar à mesa' }); }
-  if (def.piscina) { x0 = comodo('quintal', 760); objs.push({ t:'piscina', x:x0 + 400, w:380 }); }
-  return { comodos:comodos, objs:objs, larg:x, portaX:portaX };
+  var planta = PLANTAS[def.id], temCozinha = planta[0].indexOf('cozinha') >= 0, andares = [], portaX = 80;
+  planta.forEach(function(lista, n){
+    var comodos = [], objs = [], x = 0;
+    lista.forEach(function(tipo){
+      var w = LARG_COMODO[tipo] + (tipo === 'sala' && !temCozinha ? 150 : 0), x0 = x; comodos.push({ tipo:tipo, x0:x0, w:w }); x += w;
+      if (tipo === 'garagem') objs.push({ t:'veiculo', x:x0 + 270, rot:'📯 Buzinar' });
+      else if (tipo === 'sala') { if (n === 0) { portaX = x0 + 80; objs.push({ t:'porta', x:portaX, rot:'🚪 Sair de casa' }); }
+        objs.push({ t:'sofa', x:x0 + 280, rot:'🛋️ Sentar no sofá' }, { t:'tv', x:x0 + 470, rot:'📺 Ligar / desligar a TV' }); if (!temCozinha) objs.push({ t:'geladeira', x:x0 + 650, rot:'🧊 Abrir a geladeira' }); }
+      else if (tipo === 'hall') { if (n < planta.length - 1) objs.push({ t:'escada', sobe:true, x:x0 + (n > 0 ? 90 : 150), rot:'⬆️ Subir a escada' }); if (n > 0) objs.push({ t:'escada', sobe:false, x:x0 + (n < planta.length - 1 ? 220 : 150), rot:'⬇️ Descer a escada' }); }
+      else if (tipo === 'cozinha') objs.push({ t:'geladeira', x:x0 + 130, rot:'🧊 Abrir a geladeira' }, { t:'fogao', x:x0 + 330, rot:'🍳 Cozinhar' });
+      else if (tipo === 'quarto') objs.push({ t:'cama', x:x0 + 210, rot:'🛏️ Dormir' }, { t:'armario', x:x0 + 450, rot:'👕 Abrir o armário' });
+      else if (tipo === 'suite') objs.push({ t:'cama', x:x0 + 210, rot:'🛏️ Dormir' }, { t:'tv', x:x0 + 430, rot:'📺 Ligar / desligar a TV' }, { t:'armario', x:x0 + 570, rot:'👕 Abrir o armário' });
+      else if (tipo === 'banheiro') objs.push({ t:'chuveiro', x:x0 + 210, rot:'🚿 Tomar banho' });
+      else if (tipo === 'jogos') objs.push({ t:'game', x:x0 + 270, rot:'🎮 Jogar videogame' });
+      else if (tipo === 'salao') objs.push({ t:'mesa', x:x0 + 310, rot:'🍽️ Sentar à mesa' });
+      else if (tipo === 'quintal') objs.push({ t:'piscina', x:x0 + 400, w:380 });
+      else if (tipo === 'terraco') objs.push({ t:'piscina', x:x0 + 220, w:230 }, { t:'telescopio', x:x0 + 520, rot:'🔭 Olhar as estrelas' });
+    });
+    andares.push({ comodos:comodos, objs:objs, larg:x });
+  });
+  return { andares:andares, portaX:portaX };
+}
+function poeAndar(D, n){ D.andar = n; D.comodos = D.andares[n].comodos; D.objs = D.andares[n].objs; D.larg = D.andares[n].larg; D.camPronta = false; D.perto = null; D.sentado = null; D.nadando = false; }
+function pintaCasaInfo(){
+  var ci = el('casaInfo'), D = dentro; if (!D || !casaAtual) return; ci.textContent = '';
+  ci.appendChild(document.createTextNode('🏠 ' + casaAtual.venda.nome + (D.andares.length > 1 ? ' · ' + NOME_ANDAR[D.andar] : '')));
+  var sm = document.createElement('small'); sm.textContent = casaAtual.end + ' · ande com ← → e use as coisas com E'; ci.appendChild(sm); ci.classList.remove('off');
+}
+function trocaAndar(sobe){
+  var D = dentro, n = D.andar + (sobe ? 1 : -1); if (n < 0 || n >= D.andares.length) return;
+  poeAndar(D, n);
+  for (var i = 0; i < D.objs.length; i++) if (D.objs[i].t === 'escada' && D.objs[i].sobe === !sobe) D.x = D.objs[i].x;   // sai na escada que liga com o andar de onde veio
+  bip(sobe ? 500 : 700, 0.1, 'triangle', 0.06, sobe ? 1.5 : 0.66); bip(sobe ? 700 : 500, 0.1, 'triangle', 0.06, 0, 0.1);
+  toast((sobe ? '⬆️ Subiu pro ' : '⬇️ Desceu pro ') + NOME_ANDAR[n] + '.'); pintaCasaInfo();
 }
 var LANCHES = ['🧃 Pegou um suco geladinho!', '🍎 Comeu uma maçã!', '🍕 Achou um pedaço de pizza de ontem!', '🧀 Beliscou um queijinho!', '🍦 Pegou um sorvete!', '🥤 Tomou um refri!'];
 function pintaBotaoCasa(){
@@ -1529,11 +1580,16 @@ function interageCasa(){
   if (D.sentado) { D.sentado = null; pintaBotaoCasa(); return; }
   var o = D.perto; if (!o) return;
   if (o.t === 'porta') return saiDaCasa();
+  if (o.t === 'escada') { trocaAndar(o.sobe); pintaBotaoCasa(); return; }
   if (o.t === 'sofa' || o.t === 'mesa') { D.sentado = o; D.x = o.x; bip(300, 0.08, 'sine', 0.05); if (o.t === 'sofa' && !D.tv) { D.tv = true; } toast(o.t === 'sofa' ? '🛋️ Aaah, que sofá gostoso!' : '🍽️ Hora do lanche!'); }
   else if (o.t === 'tv') { D.tv = !D.tv; bip(D.tv ? 900 : 400, 0.06, 'square', 0.04); }
   else if (o.t === 'geladeira') { D.gel = 3.2; bip(700, 0.08, 'sine', 0.05); toast(LANCHES[Math.floor(Math.random() * LANCHES.length)]); }
   else if (o.t === 'armario') { D.arm = 2.8; bip(500, 0.08, 'sine', 0.05); toast('👕 Tudo arrumadinho no armário!'); }
   else if (o.t === 'cama') { D.dorme = true; D.tDorme = 0; D.x = o.x; D.sentado = null; bip(330, 0.5, 'sine', 0.05, 0.6); }
+  else if (o.t === 'fogao') { D.fog = 3.5; bip(240, 0.4, 'sawtooth', 0.04, 1.3); toast(['🍳 Fritou um ovo!', '🍝 Fez um macarrão!', '🥞 Fez panquecas!', '🍲 Fez uma sopinha!'][Math.floor(Math.random() * 4)]); }
+  else if (o.t === 'chuveiro') { D.chuv = 4; D.x = o.x; bip(900, 0.5, 'sine', 0.03, 0.8); toast('🚿 Banho tomado! Cheirosinho.'); }
+  else if (o.t === 'game') { D.sentado = o; D.x = o.x; D.game = true; bip(660, 0.08, 'square', 0.05); bip(880, 0.08, 'square', 0.05, 0, 0.09); toast('🎮 Jogando videogame! (E levanta)'); }
+  else if (o.t === 'telescopio') { bip(1200, 0.2, 'sine', 0.05, 1.3); toast(escuridao() > 0.3 ? '🔭 Uau! Dá pra ver Saturno e um monte de estrelas!' : '🔭 De dia só dá pra ver nuvem. Volte de noite!'); }
   else if (o.t === 'veiculo') { bip(440, 0.18, 'square', 0.09); bip(440, 0.25, 'square', 0.09, 0, 0.22); toast('📯 Bi-biii!'); }
   pintaBotaoCasa();
 }
@@ -1545,7 +1601,7 @@ function contaDormindo(){   // eu + os outros entregadores online (quem está se
 function atualizaCasa(dt){
   var D = dentro, d = direcao(), i;
   D.t += dt; relogio += dt; if (relogio >= 1440) relogio -= 1440;
-  if (D.gel > 0) D.gel -= dt; if (D.arm > 0) D.arm -= dt;
+  if (D.gel > 0) D.gel -= dt; if (D.arm > 0) D.arm -= dt; if (D.fog > 0) D.fog -= dt; if (D.chuv > 0) D.chuv -= dt; if (!D.sentado) D.game = false;
   for (i = D.splash.length - 1; i >= 0; i--) { var sp = D.splash[i]; sp.t -= dt; sp.x += sp.vx * dt; sp.y += sp.vy * dt; sp.vy += 600 * dt; if (sp.t <= 0) D.splash.splice(i, 1); }
   atualizaOnline(dt);   // dentro de casa você continua no servidor (pros outros saberem quem está dormindo)
   if (D.dorme) {
@@ -1595,6 +1651,22 @@ function desenhaObjCasa(o, D){
     if (D.arm > 0) { g.fillStyle = '#3a2412'; g.fillRect(x - 54, y - 200, 108, 190); var rc = ['#ff5a5a', '#3ddc6a', '#4a9bff', '#ffd23a']; for (i = 0; i < 4; i++) { g.lineWidth = 2.5; rr(x - 48 + i * 25, y - 186, 20, 70, 5); pinta(rc[i]); } g.fillStyle = '#c8ccd4'; g.fillRect(x - 54, y - 194, 108, 5); }
     else { g.strokeStyle = K; g.beginPath(); g.moveTo(x, y - 210); g.lineTo(x, y); g.stroke(); g.lineWidth = 2.5; circ(x - 9, y - 104, 4.5, '#ffd23a'); circ(x + 9, y - 104, 4.5, '#ffd23a'); } }
   else if (o.t === 'mesa') { g.fillStyle = '#6a4a2a'; g.fillRect(x - 96, y - 78, 12, 78); g.fillRect(x + 84, y - 78, 12, 78); rr(x - 120, y - 92, 240, 20, 6); pinta('#a06a34'); g.lineWidth = 2.5; circ(x - 50, y - 100, 13, '#fff'); circ(x + 50, y - 100, 13, '#fff'); rr(x - 8, y - 124, 16, 32, 5); pinta('#3ddc6a'); }
+  else if (o.t === 'escada') {
+    g.lineWidth = 4;
+    if (o.sobe) { for (i = 0; i < 6; i++) { rr(x - 62 + i * 21, y - 30 - i * 30, 30, 30 + i * 30, 3); pinta(i % 2 ? '#a06a34' : '#8a5a2a'); } g.strokeStyle = K; g.lineWidth = 6; g.beginPath(); g.moveTo(x - 62, y - 90); g.lineTo(x + 64, y - 270); g.stroke(); g.strokeStyle = '#ffd23a'; g.lineWidth = 3; g.stroke();
+      g.fillStyle = '#fff'; g.font = 'bold 30px Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('⬆', x - 20, y - 190); }
+    else { rr(x - 62, y - 14, 124, 18, 4); pinta('#2a2230'); for (i = 0; i < 4; i++) { g.fillStyle = i % 2 ? '#5a3d22' : '#6a4a2a'; g.fillRect(x - 56 + i * 28, y - 10 + i * 3, 28, 12 - i * 3); } rr(x - 66, y - 92, 8, 92, 3); pinta('#8a5a2a'); rr(x + 58, y - 92, 8, 92, 3); pinta('#8a5a2a'); rr(x - 66, y - 96, 132, 9, 4); pinta('#ffd23a');
+      g.fillStyle = '#fff'; g.font = 'bold 30px Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('⬇', x, y - 130); } }
+  else if (o.t === 'fogao') { rr(x - 54, y - 100, 108, 100, 6); pinta('#e8ecf2'); rr(x - 44, y - 62, 88, 52, 5); pinta('#2c2c38'); g.lineWidth = 2.5; for (i = 0; i < 4; i++) circ(x - 36 + i * 24, y - 80, 6, '#3a3a48'); g.lineWidth = 4; rr(x - 30, y - 124, 60, 22, 6); pinta('#5a6272'); rr(x + 30, y - 118, 28, 8, 3); pinta('#23232e');
+    if (D.fog > 0) { g.fillStyle = '#ff7a1a'; g.fillRect(x - 36, y - 54, 72, 36); g.fillStyle = 'rgba(255,255,255,.75)'; for (i = 0; i < 3; i++) { var fy = ((D.t * 60 + i * 30) % 80); g.globalAlpha = 1 - fy / 80; g.beginPath(); g.arc(x - 14 + i * 14 + Math.sin(D.t * 4 + i) * 5, y - 132 - fy, 9, 0, 7); g.fill(); } g.globalAlpha = 1; } }
+  else if (o.t === 'chuveiro') { rr(x - 70, y - 12, 140, 12, 4); pinta('#c8d8e4'); rr(x + 50, y - 250, 10, 250, 4); pinta('#c8ccd4'); rr(x - 6, y - 250, 62, 10, 4); pinta('#c8ccd4'); rr(x - 26, y - 244, 44, 14, 6); pinta('#9aa3b2'); rr(x - 150, y - 110, 70, 14, 5); pinta('#fff'); rr(x - 142, y - 98, 54, 98, 5); pinta('#e8ecf2');
+    if (D.chuv > 0) { g.strokeStyle = 'rgba(120,200,255,.9)'; g.lineWidth = 3; for (i = 0; i < 9; i++) { var gy = ((D.t * 420 + i * 47) % 215); g.beginPath(); g.moveTo(x - 22 + i * 5, y - 228 + gy); g.lineTo(x - 22 + i * 5, y - 214 + gy); g.stroke(); } } }
+  else if (o.t === 'game') { rr(x + 60, y - 50, 150, 50, 6); pinta('#23232e'); rr(x + 52, y - 170, 166, 112, 8); pinta('#1c1c24');
+    if (D.game) { g.fillStyle = '#16c060'; g.fillRect(x + 60, y - 162, 150, 96); g.fillStyle = '#ffd23a'; g.fillRect(x + 72 + ((D.t * 90) % 110), y - 96, 18, 18); g.fillStyle = '#ea1d2c'; g.fillRect(x + 150, y - 130 + Math.sin(D.t * 5) * 20, 16, 16); g.fillStyle = '#fff'; g.font = 'bold 14px Arial,sans-serif'; g.textAlign = 'left'; g.fillText('PONTOS ' + Math.floor(D.t * 7), x + 66, y - 148); }
+    else { g.fillStyle = '#2c2c38'; g.fillRect(x + 60, y - 162, 150, 96); }
+    rr(x - 40, y - 26, 80, 26, 12); pinta('#8a3aff'); rr(x + 96, y - 64, 40, 14, 5); pinta('#e8ecf2'); }
+  else if (o.t === 'telescopio') { g.strokeStyle = K; g.lineWidth = 8; g.beginPath(); g.moveTo(x, y - 86); g.lineTo(x - 30, y); g.moveTo(x, y - 86); g.lineTo(x + 30, y); g.moveTo(x, y - 86); g.lineTo(x, y); g.stroke(); g.strokeStyle = '#8a8f9c'; g.lineWidth = 4; g.stroke();
+    g.save(); g.translate(x, y - 92); g.rotate(-0.55); g.lineWidth = 4; rr(-56, -14, 112, 28, 8); pinta('#3a6ad8'); rr(48, -18, 22, 36, 6); pinta('#23232e'); rr(-70, -8, 18, 16, 4); pinta('#23232e'); g.restore(); }
   else if (o.t === 'veiculo') { var id = S.atual, cores = ['#9a5524', '#2f7aff', '#2fae4a', '#ffcc22', '#3d4152', '#e8322a'];
     g.lineWidth = 4; circ(x - 52, y - 24, 24, '#23232e'); circ(x + 52, y - 24, 24, '#23232e'); g.lineWidth = 2.5; circ(x - 52, y - 24, 9, '#c8ccd4'); circ(x + 52, y - 24, 9, '#c8ccd4'); g.lineWidth = 4;
     if (id < 3) { g.strokeStyle = K; g.lineWidth = 11; g.beginPath(); g.moveTo(x - 52, y - 24); g.lineTo(x - 14, y - 70); g.lineTo(x + 30, y - 70); g.lineTo(x + 52, y - 24); g.moveTo(x - 14, y - 70); g.lineTo(x + 8, y - 26); g.lineTo(x - 52, y - 24); g.moveTo(x + 30, y - 70); g.lineTo(x + 36, y - 96); g.stroke(); g.strokeStyle = cores[id]; g.lineWidth = 6; g.stroke(); g.lineWidth = 4; rr(x - 30, y - 86, 34, 12, 5); pinta('#23232e'); rr(x + 22, y - 104, 30, 9, 4); pinta('#23232e'); }
@@ -1608,21 +1680,26 @@ function desenhaCasa(){
   var i, c, o;
   g.save(); g.scale(k, k); g.translate(-D.cam, 0);
   for (i = 0; i < D.comodos.length; i++) { c = D.comodos[i];
-    if (c.tipo === 'quintal') {
+    if (c.tipo === 'quintal' || c.tipo === 'terraco') {
       var noite = escuridao() > 0.3, ceu = g.createLinearGradient(0, 0, 0, CHAO_Y); ceu.addColorStop(0, noite ? '#0b1030' : '#4aa8ff'); ceu.addColorStop(1, noite ? '#2a2a5a' : '#cdeaff'); g.fillStyle = ceu; g.fillRect(c.x0, 0, c.w, CHAO_Y);
       g.fillStyle = noite ? '#fff6c8' : '#ffe04a'; g.beginPath(); g.arc(c.x0 + c.w - 110, 78, 34, 0, 7); g.fill();
       g.fillStyle = '#fff'; if (!noite) { g.beginPath(); g.ellipse(c.x0 + 150, 90, 56, 20, 0, 0, 7); g.ellipse(c.x0 + 190, 76, 40, 20, 0, 0, 7); g.fill(); }
       g.lineWidth = 3; for (var f = 0; f < c.w; f += 46) { rr(c.x0 + f + 6, CHAO_Y - 96, 34, 96, 6); pinta('#d8b88a'); }
-      g.fillStyle = '#4cb84a'; g.fillRect(c.x0, CHAO_Y, c.w, CH - CHAO_Y); g.fillStyle = '#3fa63f'; g.fillRect(c.x0, CHAO_Y, c.w, 8);
+      if (c.tipo === 'terraco') { g.fillStyle = '#b08a5a'; g.fillRect(c.x0, CHAO_Y, c.w, CH - CHAO_Y); g.fillStyle = 'rgba(0,0,0,.16)'; for (var dk = 0; dk < c.w; dk += 44) g.fillRect(c.x0 + dk, CHAO_Y, 3, CH - CHAO_Y); }
+      else { g.fillStyle = '#4cb84a'; g.fillRect(c.x0, CHAO_Y, c.w, CH - CHAO_Y); g.fillStyle = '#3fa63f'; g.fillRect(c.x0, CHAO_Y, c.w, 8); }
       g.lineWidth = 4; rr(c.x0 + c.w - 150, CHAO_Y - 150, 12, 150, 4); pinta('#c8ccd4'); g.beginPath(); g.moveTo(c.x0 + c.w - 230, CHAO_Y - 150); g.quadraticCurveTo(c.x0 + c.w - 144, CHAO_Y - 230, c.x0 + c.w - 58, CHAO_Y - 150); g.closePath(); pinta('#ff5a8a');
     } else {
-      var parede = c.tipo === 'garagem' ? '#b8bcc8' : c.tipo === 'quarto' ? '#bfe0f6' : c.tipo === 'salao' ? '#f6e0bf' : '#fbeed0', piso = c.tipo === 'garagem' ? '#8a8f9c' : '#b07a48';
+      var parede = ({ garagem:'#b8bcc8', quarto:'#bfe0f6', salao:'#f6e0bf', cozinha:'#e2f2d8', banheiro:'#cfeaf4', jogos:'#4a3a7a', suite:'#f6d2e2', hall:'#efe4cc' })[c.tipo] || '#fbeed0';
+      var piso = c.tipo === 'garagem' ? '#8a8f9c' : (c.tipo === 'banheiro' || c.tipo === 'cozinha') ? '#d8dce6' : '#b07a48';
       g.fillStyle = '#2a2230'; g.fillRect(c.x0, 0, c.w, TETO_Y); g.fillStyle = parede; g.fillRect(c.x0, TETO_Y, c.w, CHAO_Y - TETO_Y);
       g.fillStyle = piso; g.fillRect(c.x0, CHAO_Y, c.w, CH - CHAO_Y); g.fillStyle = 'rgba(0,0,0,.14)'; for (var t2 = 0; t2 < c.w; t2 += 70) g.fillRect(c.x0 + t2, CHAO_Y, 3, CH - CHAO_Y);
       g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(c.x0, CHAO_Y - 14, c.w, 14);
       g.lineWidth = 4;
       if (c.tipo === 'garagem') { rr(c.x0 + 60, TETO_Y + 26, c.w - 120, 46, 6); pinta('#9aa0ae'); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 2; for (var gl = 0; gl < 4; gl++) { g.beginPath(); g.moveTo(c.x0 + 60, TETO_Y + 34 + gl * 10); g.lineTo(c.x0 + c.w - 60, TETO_Y + 34 + gl * 10); g.stroke(); } g.lineWidth = 4; rr(c.x0 + 40, CHAO_Y - 140, 70, 14, 4); pinta('#6a4a2a'); rr(c.x0 + 48, CHAO_Y - 168, 22, 28, 4); pinta('#ff5a5a'); rr(c.x0 + 78, CHAO_Y - 160, 22, 20, 4); pinta('#4a9bff'); }
-      else if (c.tipo === 'quarto') { rr(c.x0 + c.w / 2 - 54, TETO_Y + 34, 108, 84, 6); pinta(escuridao() > 0.3 ? '#1a2050' : '#8ad0ff'); g.strokeStyle = K; g.beginPath(); g.moveTo(c.x0 + c.w / 2, TETO_Y + 34); g.lineTo(c.x0 + c.w / 2, TETO_Y + 118); g.moveTo(c.x0 + c.w / 2 - 54, TETO_Y + 76); g.lineTo(c.x0 + c.w / 2 + 54, TETO_Y + 76); g.stroke(); }
+      else if (c.tipo === 'hall') { /* só a escada */ }
+      else if (c.tipo === 'jogos') { g.fillStyle = '#ff6ad0'; g.fillRect(c.x0 + 40, TETO_Y + 30, c.w - 80, 6); g.fillStyle = '#22d3ee'; g.fillRect(c.x0 + 40, TETO_Y + 44, c.w - 80, 6); g.lineWidth = 4; rr(c.x0 + 60, TETO_Y + 70, 70, 50, 6); pinta('#ffd23a'); }
+      else if (c.tipo === 'banheiro' || c.tipo === 'cozinha') { g.strokeStyle = 'rgba(0,0,0,.08)'; g.lineWidth = 2; for (var tz = 0; tz < c.w; tz += 40) { g.beginPath(); g.moveTo(c.x0 + tz, TETO_Y); g.lineTo(c.x0 + tz, CHAO_Y); g.stroke(); } for (var ty = TETO_Y; ty < CHAO_Y; ty += 40) { g.beginPath(); g.moveTo(c.x0, ty); g.lineTo(c.x0 + c.w, ty); g.stroke(); } g.lineWidth = 4; }
+      else if (c.tipo === 'quarto' || c.tipo === 'suite') { rr(c.x0 + c.w / 2 - 54, TETO_Y + 34, 108, 84, 6); pinta(escuridao() > 0.3 ? '#1a2050' : '#8ad0ff'); g.strokeStyle = K; g.beginPath(); g.moveTo(c.x0 + c.w / 2, TETO_Y + 34); g.lineTo(c.x0 + c.w / 2, TETO_Y + 118); g.moveTo(c.x0 + c.w / 2 - 54, TETO_Y + 76); g.lineTo(c.x0 + c.w / 2 + 54, TETO_Y + 76); g.stroke(); }
       else { rr(c.x0 + c.w - 150, TETO_Y + 36, 84, 64, 5); pinta('#fff'); g.fillStyle = '#4cb84a'; g.fillRect(c.x0 + c.w - 142, TETO_Y + 72, 68, 22); g.fillStyle = '#ffd23a'; g.beginPath(); g.arc(c.x0 + c.w - 96, TETO_Y + 58, 10, 0, 7); g.fill();
         rr(c.x0 + c.w - 46, CHAO_Y - 44, 30, 44, 6); pinta('#c0703a'); circ(c.x0 + c.w - 31, CHAO_Y - 70, 26, '#3aa84a'); }
       g.fillStyle = '#2a2230'; g.fillRect(c.x0 - 5, TETO_Y, 10, CHAO_Y - TETO_Y - 170);     // parede entre os cômodos (com a passagem embaixo)
@@ -1635,7 +1712,7 @@ function desenhaCasa(){
   var px = D.x, py = CHAO_Y;
   if (D.dorme > 0) { var cama = null; for (i = 0; i < D.objs.length; i++) if (D.objs[i].t === 'cama') cama = D.objs[i]; g.save(); g.translate(cama.x - 70, CHAO_Y - 74); g.rotate(Math.PI / 2); coguFrente(0, 0, 0, 0, false); g.restore();
     g.fillStyle = '#fff'; g.font = 'bold 26px Arial,sans-serif'; g.textAlign = 'center'; var zz = (D.t * 1.4) % 1; g.globalAlpha = 1 - zz; g.fillText('Z', cama.x - 30 + zz * 30, CHAO_Y - 110 - zz * 50); g.globalAlpha = 1; }
-  else { if (D.sentado) py = CHAO_Y - (D.sentado.t === 'sofa' ? 54 : 30); if (D.nadando) py = CHAO_Y + 46 + Math.sin(D.t * 4) * 4;
+  else { if (D.sentado) py = CHAO_Y - (D.sentado.t === 'sofa' ? 54 : D.sentado.t === 'game' ? 22 : 30); if (D.nadando) py = CHAO_Y + 46 + Math.sin(D.t * 4) * 4;
     coguFrente(px, py, D.olha, D.passo, !D.sentado && !D.nadando && Math.abs(direcao().x) > 0.15); }
   if (pis) { g.fillStyle = 'rgba(60,170,255,.62)'; g.fillRect(pis.x - pis.w / 2, CHAO_Y + 14, pis.w, CH - CHAO_Y); g.strokeStyle = 'rgba(255,255,255,.7)'; g.lineWidth = 3; g.beginPath(); for (var wx = pis.x - pis.w / 2; wx <= pis.x + pis.w / 2; wx += 12) g.lineTo(wx, CHAO_Y + 14 + Math.sin(wx * 0.06 + D.t * 3) * 3); g.stroke(); }
   g.fillStyle = '#bfe6ff'; for (i = 0; i < D.splash.length; i++) { g.globalAlpha = Math.min(1, D.splash[i].t * 2.5); g.beginPath(); g.arc(D.splash[i].x, D.splash[i].y, 5, 0, 7); g.fill(); } g.globalAlpha = 1;
@@ -1829,7 +1906,7 @@ requestAnimationFrame(quadro);
 
 // só pra testes automáticos
 window._entrega = { passo:atualiza, desenha:desenha, S:function(){ return S; }, jog:jog, estado:function(){ return estado; }, pedido:function(){ return pedido; }, oferta:function(){ return oferta; },
-  hora:function(m){ if (m !== undefined) relogio = m; return relogio; }, aceita:aceita, comeca:comeca, abreLoja:abreLoja, fechaLoja:fechaLoja, teclas:function(){ return teclas; }, teleporta:teleporta, LOJA:LOJA, RESTS:RESTS, PREDIOS:PREDIOS, CELL:CELL, RUA:RUA, MUNDO:MUNDO, solido:solido, carros:function(){ return carros; }, CASAS:CASAS, compraCasa:compraCasa, entraNaCasa:entraNaCasa, saiDaCasa:saiDaCasa, interageCasa:interageCasa, dentro:function(){ return dentro; }, pessoas:function(){ return pessoas; }, teclaQ:teclaQ, teclaF:teclaF, moto:moto, explosoes:function(){ return explosoes; }, boost:boost, POSTOS:POSTOS, abastece:abastece, falar:falar, abreChat:abreChat, FRASES:FRASES, outros:function(){ return outros; }, ws:function(){ return ws; }, sinal:sinal, multas:function(){ return tMulta; }, abreApp:abreApp };
+  hora:function(m){ if (m !== undefined) relogio = m; return relogio; }, aceita:aceita, comeca:comeca, abreLoja:abreLoja, fechaLoja:fechaLoja, teclas:function(){ return teclas; }, teleporta:teleporta, LOJA:LOJA, RESTS:RESTS, PREDIOS:PREDIOS, CELL:CELL, RUA:RUA, MUNDO:MUNDO, solido:solido, carros:function(){ return carros; }, vendeCasa:vendeCasa, PLANTAS:PLANTAS, CASAS:CASAS, compraCasa:compraCasa, entraNaCasa:entraNaCasa, saiDaCasa:saiDaCasa, interageCasa:interageCasa, dentro:function(){ return dentro; }, pessoas:function(){ return pessoas; }, teclaQ:teclaQ, teclaF:teclaF, moto:moto, explosoes:function(){ return explosoes; }, boost:boost, POSTOS:POSTOS, abastece:abastece, falar:falar, abreChat:abreChat, FRASES:FRASES, outros:function(){ return outros; }, ws:function(){ return ws; }, sinal:sinal, multas:function(){ return tMulta; }, abreApp:abreApp };
 })();
 </script>
 <script src="/stats.js?v=496"></script>
