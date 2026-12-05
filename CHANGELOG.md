@@ -1,6 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v670 (2026-12-05)
+- ⏱️ **Cogu Atravessa com temporizador!** Mostra segundos e centésimos (tipo 10,99 s) enquanto você joga e no fim da partida.
+- 🪙 **Muito mais moedas** no mapa: na grama, nas ruas e nos trilhos.
+- 🚫🪙 **Modo novo: NO COIN!** Se encostar numa moeda, o tempo para e acaba. Ganha quem ficar mais tempo sem pegar nenhuma. Tem melhor tempo e top do mundo só dele.
+- 🕊️ **Gaivota!** Ficou mais de 6 segundos parado? Aparece um aviso ❗ e a gaivota vem voando e te leva. Se pular na hora, você escapa.
+
 ## v669 (2026-12-05)
 - 🍄 **Jogo novo: Cogu Atravessa!** (2D, escondido: só pelo link /atravessa/). O cogumelo pula faixa por faixa atravessando ruas com carros, caminhões e ônibus, rios com troncos e vitórias-régias, e trilhos de trem com luz de aviso. Não dá pra ficar parado: a tempestade vem atrás! ⛈️
 - 🪙 Pegue moedas no caminho e compre 10 cogumelos diferentes (até Ninja, Dourado e Arco-íris). Tem recorde e top do mundo.

@@ -51,19 +51,26 @@ h2{font-size:21px;color:#ffd23a;text-align:center}
 .skin.usando{border-color:#3ddc6a;background:rgba(61,220,106,.16)}
 .skin .preco{display:block;margin-top:3px;color:#ffd23a;font-size:12px}
 .skin.cara{opacity:.6}
+.abas{display:flex;gap:7px}
+.aba{border:2px solid rgba(255,255,255,.2);background:rgba(255,255,255,.07);color:#fff;border-radius:13px;
+  padding:7px 15px;font-size:13px;font-weight:bold;cursor:pointer;font-family:inherit}
+.aba.on{background:#ffd23a;color:#3a2a00;border-color:#ffd23a}
+.bt.roxo{background:linear-gradient(135deg,#8a3aff,#d23ad0)}
 </style>
 </head>
 <body>
 <canvas id="cv"></canvas>
 <div id="hud" class="off"><div id="pts">0</div><div id="rec"></div></div>
 <div id="moedasHud">🪙 0</div>
-<div id="dica" class="off">👆 Toque = pula pra frente<br>👉 Deslize = pula pro lado ou pra trás<br>⌨️ No PC: setas ou WASD</div>
+<div id="dica" class="off">👆 Toque = pula pra frente<br>👉 Deslize = pula pro lado ou pra trás<br>⌨️ No PC: setas ou WASD<br>🕊️ Parado mais de 6 segundos? A gaivota te pega!</div>
 
 <div class="tela" id="tInicio">
   <h1>🍄 Cogu Atravessa</h1>
   <div class="sub">Atravesse ruas, rios e trilhos de trem o mais longe que conseguir. Não fique parado: a tempestade vem atrás! ⛈️</div>
-  <div class="placar"><div>Recorde<b id="iRec">0</b></div><div>Moedas<b id="iMoedas">0</b></div></div>
+  <div class="placar"><div>Recorde<b id="iRec">0</b></div><div>No Coin<b id="iNoCoin">-</b></div><div>Moedas<b id="iMoedas">0</b></div></div>
   <button class="bt verde" id="bJogar">▶ JOGAR</button>
+  <button class="bt roxo" id="bNoCoin">🚫🪙 Modo NO COIN</button>
+  <div class="sub" style="font-size:12px;margin-top:-6px">No Coin: se encostar numa moeda, o tempo para!</div>
   <button class="bt" id="bSkins">🎨 Cogumelos</button>
   <button class="bt cinza" id="bTop">🏆 Top do mundo</button>
   <a class="bt cinza" href="/">🏠 Voltar pro site</a>
@@ -72,7 +79,7 @@ h2{font-size:21px;color:#ffd23a;text-align:center}
 <div class="tela off" id="tFim">
   <h1 id="fTitulo">Fim!</h1>
   <div class="sub" id="fMotivo"></div>
-  <div class="placar"><div>Faixas<b id="fPts">0</b></div><div>Recorde<b id="fRec">0</b></div><div>Moedas<b id="fMoedas">+0</b></div></div>
+  <div class="placar"><div>Tempo<b id="fTempo">0,00 s</b></div><div>Faixas<b id="fPts">0</b></div><div><span id="fRecRot">Recorde</span><b id="fRec">0</b></div><div>Moedas<b id="fMoedas">+0</b></div></div>
   <div class="sub" id="fPos"></div>
   <button class="bt verde" id="bDeNovo">🔁 De novo</button>
   <button class="bt cinza" id="bMenu">🏠 Menu</button>
@@ -86,7 +93,8 @@ h2{font-size:21px;color:#ffd23a;text-align:center}
 </div>
 
 <div class="tela off" id="tTop">
-  <h2>🏆 Quem atravessou mais longe</h2>
+  <h2>🏆 Top do mundo</h2>
+  <div class="abas"><button class="aba on" data-top="normal">Normal</button><button class="aba" data-top="nocoin">🚫🪙 No Coin</button></div>
   <div class="sub" id="statusTop"></div>
   <div class="rolar"><div class="top" id="listaTop"></div></div>
   <button class="bt cinza" id="bTopVolta">⬅ Voltar</button>
@@ -108,13 +116,15 @@ function leJ(k, d){ try { return JSON.parse(localStorage.getItem(k)) || d; } cat
 function rnd(a, b){ return a + Math.random() * (b - a); }
 function rndInt(n){ return Math.floor(Math.random() * n); }
 function clamp(v, a, b){ return v < a ? a : v > b ? b : v; }
+function fmtT(seg){ return seg.toFixed(2).replace('.', ','); }   // 10,99
 
 // ---------- save ----------
 var moedas = Math.max(0, parseInt(le('atravessa_moedas', '0'), 10) || 0);
 var recorde = Math.max(0, parseInt(le('atravessa_recorde', '0'), 10) || 0);
+var recNoCoin = Math.max(0, parseInt(le('atravessa_nocoin', '0'), 10) || 0);   // melhor tempo do No Coin, em centésimos
 var minhasSkins = leJ('atravessa_skins', ['classico']);
 var skinAtual = le('atravessa_skin', 'classico');
-function salva(){ grava('atravessa_moedas', moedas); grava('atravessa_recorde', recorde); grava('atravessa_skins', JSON.stringify(minhasSkins)); grava('atravessa_skin', skinAtual); }
+function salva(){ grava('atravessa_moedas', moedas); grava('atravessa_recorde', recorde); grava('atravessa_nocoin', recNoCoin); grava('atravessa_skins', JSON.stringify(minhasSkins)); grava('atravessa_skin', skinAtual); }
 
 var SKINS = [
   { id:'classico', nome:'Clássico',  preco:0,   cap:'#e8322a', pinta:'#fff8ea', corpo:'#f6ead0' },
@@ -162,14 +172,15 @@ function bip(freq, dur, tipo, vol, sobe){
 var linhas = [], ultimoTipo = 'grama';
 var CORES_CARRO = ['#e83a3a', '#2f7aff', '#ffcc22', '#3ac46a', '#ff7a1a', '#b05aff', '#f4f4f4', '#22c8d8'];
 
+function espalha(chance){ var ms = {}; for (var c = 0; c < COLS; c++) if (Math.random() < chance) ms[c] = 1; return ms; }
 function linhaGrama(limpa, segunda){
   var arv = {}, n = 0, c, fora = {}, flores = [];
   if (!limpa) for (c = 0; c < COLS; c++) if (n < 4 && Math.random() < (segunda ? 0.11 : 0.2)) { arv[c] = 1 + rndInt(3); n++; }
   for (c = MINX; c < MAXX; c++) if ((c < 0 || c >= COLS) && Math.random() < 0.6) fora[c] = 1 + rndInt(3);
   for (c = 0; c < 3; c++) flores.push([rnd(MINX, MAXX), rnd(0.15, 0.85), rndInt(3)]);
-  var moeda = -1;
-  if (!limpa && Math.random() < 0.3) { c = rndInt(COLS); if (!arv[c]) moeda = c; }
-  return { tipo:'grama', arv:arv, fora:fora, flores:flores, moeda:moeda };
+  var ms = {};
+  if (!limpa) for (c = 0; c < COLS; c++) if (!arv[c] && Math.random() < 0.24) ms[c] = 1;
+  return { tipo:'grama', arv:arv, fora:fora, flores:flores, moedas:ms };
 }
 function linhaRua(d, dir){
   var vel = dir * (1.3 + Math.random() * 1.7 + d * 1.7), objs = [], x = MINX + Math.random() * 2;
@@ -179,7 +190,7 @@ function linhaRua(d, dir){
     objs.push({ x:x, w:w, cor:CORES_CARRO[rndInt(CORES_CARRO.length)], tipo: w === 2 ? (Math.random() < 0.5 ? 'caminhao' : 'onibus') : 'carro' });
     x += w + gap;
   }
-  return { tipo:'rua', vel:vel, objs:objs, moeda: Math.random() < 0.22 ? rndInt(COLS) : -1 };
+  return { tipo:'rua', vel:vel, objs:objs, moedas:espalha(0.2) };
 }
 function linhaRio(d, dir){
   var regia = Math.random() < 0.3;
@@ -197,10 +208,10 @@ function linhaRio(d, dir){
       x += w + gap;
     }
   }
-  return { tipo:'rio', vel:vel, objs:objs, moeda:-1 };
+  return { tipo:'rio', vel:vel, objs:objs, moedas:{} };
 }
 function linhaTrilho(){
-  return { tipo:'trilho', dir: Math.random() < 0.5 ? 1 : -1, estado:'espera', t: 1.2 + Math.random() * 4, tx:0, len:9, moeda:-1 };
+  return { tipo:'trilho', dir: Math.random() < 0.5 ? 1 : -1, estado:'espera', t: 1.2 + Math.random() * 4, tx:0, len:9, moedas:espalha(0.16) };
 }
 function geraFaixa(){
   var i = linhas.length, d = Math.min(1, i / 220), k;
@@ -223,12 +234,17 @@ function geraAte(n){ while (linhas.length < n) geraFaixa(); }
 var estado = 'menu';   // menu | jogando | morrendo | fim
 var jog = null, camY = -1.5, pontos = 0, moedasRodada = 0, comecou = false, fila = null, tMorte = 0, causa = '', tempo = 0;
 var particulas = [];
+var modo = 'normal';          // 'normal' | 'nocoin' (encostou em moeda = o tempo para)
+var tempoJogo = 0, parado = 0, avisouGaiv = false, gaiv = null;
+var T_GAIVOTA = 6;            // segundos parado até a gaivota vir
 
 function novoJogo(){
   linhas = []; ultimoTipo = 'grama'; geraAte(40);
   jog = { row:1, px:4, hop:null, log:null, off:0, max:1, olha:0, batida:0 };
   camY = 1 - LINHAS_VIS * 0.28; pontos = 0; moedasRodada = 0; comecou = false; fila = null; tMorte = 0; causa = ''; particulas = [];
-  el('pts').textContent = '0'; el('rec').textContent = recorde ? 'recorde: ' + recorde : '';
+  tempoJogo = 0; parado = 0; avisouGaiv = false; gaiv = null;
+  el('pts').textContent = '0';
+  el('rec').textContent = modo === 'nocoin' ? '🚫🪙 NO COIN: não encoste em moeda!' : (recorde ? 'recorde: ' + recorde : '');
 }
 
 function achaTronco(ln, px){
@@ -253,6 +269,8 @@ function tenta(dir){   // 'c' cima, 'b' baixo, 'e' esquerda, 'd' direita
   }
   jog.hop = { r0:jog.row, x0:jog.px, r1:r1, x1:x1, t:0 };
   jog.log = null;
+  parado = 0; avisouGaiv = false;
+  if (gaiv && gaiv.fase === 'vem') { gaiv.fase = 'foge'; gaiv.t = 0; }   // escapou da gaivota!
   if (!comecou) { comecou = true; el('dica').classList.add('off'); }
   bip(520, 0.07, 'square', 0.035, 1.5);
 }
@@ -265,8 +283,10 @@ function pousa(){
     var o = achaTronco(ln, jog.px);
     if (!o) return morre('agua');
     jog.log = o; jog.off = jog.px - o.x;
-  } else if (ln.moeda === jog.px) {
-    ln.moeda = -1; moedasRodada++; moedas++; grava('atravessa_moedas', moedas); atualizaMoedas();
+  } else if (ln.moedas[jog.px]) {
+    delete ln.moedas[jog.px];
+    if (modo === 'nocoin') return morre('moeda');
+    moedasRodada++; moedas++; grava('atravessa_moedas', moedas); atualizaMoedas();
     bip(880, 0.09, 'triangle', 0.06, 1.5); setTimeout(function(){ bip(1320, 0.12, 'triangle', 0.06); }, 70);
     for (var i = 0; i < 8; i++) particulas.push({ x:jog.px + 0.5, r:jog.row + 0.5, vx:rnd(-2, 2), vr:rnd(0.5, 3), t:0.5, cor:'#ffd23a' });
   }
@@ -276,16 +296,21 @@ var MOTIVOS = {
   carro: ['💥 Atropelado!', 'Olhe pros dois lados antes de pular na rua.'],
   trem:  ['🚂 O trem passou!', 'Quando a luz vermelha piscar, espere o trem.'],
   agua:  ['💦 Caiu no rio!', 'No rio só dá pra pisar em tronco e vitória-régia.'],
-  chuva: ['⛈️ A tempestade te pegou!', 'Não fique parado: continue andando pra frente.']
+  chuva: ['⛈️ A tempestade te pegou!', 'Não fique parado: continue andando pra frente.'],
+  gaivota: ['🕊️ A gaivota te levou!', 'Ficou mais de 6 segundos parado. Continue pulando!'],
+  moeda: ['🪙 Encostou na moeda!', 'No modo No Coin o tempo para quando você pega uma moeda.']
 };
 function morre(tipo){
   if (estado !== 'jogando') return;
   estado = 'morrendo'; causa = tipo; tMorte = 0; fila = null;
   if (jog.hop) { var h = jog.hop, t = h.t; jog.row = t < 0.5 ? h.r0 : h.r1; jog.px = h.x0 + (h.x1 - h.x0) * t; jog.hop = null; }
   jog.log = null;
-  var cor = tipo === 'agua' ? '#bfe9ff' : tipo === 'chuva' ? '#9aa8c8' : '#ffffff';
+  if (gaiv && tipo !== 'gaivota') { gaiv.fase = 'foge'; gaiv.t = 0; }
+  var cor = tipo === 'moeda' ? '#ffd23a' : tipo === 'agua' ? '#bfe9ff' : tipo === 'chuva' ? '#9aa8c8' : '#ffffff';
   for (var i = 0; i < 16; i++) particulas.push({ x:jog.px + 0.5, r:jog.row + 0.5, vx:rnd(-3.5, 3.5), vr:rnd(0.5, 4.5), t:rnd(0.4, 0.8), cor:cor });
-  if (tipo === 'agua') bip(300, 0.3, 'sine', 0.07, 0.3); else if (tipo === 'chuva') bip(90, 0.5, 'sawtooth', 0.06, 0.5); else bip(180, 0.25, 'sawtooth', 0.07, 0.4);
+  if (tipo === 'gaivota') { bip(1400, 0.12, 'square', 0.05, 0.7); setTimeout(function(){ bip(1100, 0.2, 'square', 0.05, 0.6); }, 130); }
+  else if (tipo === 'moeda') bip(700, 0.35, 'triangle', 0.07, 0.35);
+  else if (tipo === 'agua') bip(300, 0.3, 'sine', 0.07, 0.3); else if (tipo === 'chuva') bip(90, 0.5, 'sawtooth', 0.06, 0.5); else bip(180, 0.25, 'sawtooth', 0.07, 0.4);
   try { if (navigator.vibrate) navigator.vibrate(120); } catch(e){}
 }
 
@@ -313,10 +338,24 @@ function atualiza(dt){
   }
   for (i = particulas.length - 1; i >= 0; i--) { var p = particulas[i]; p.t -= dt; p.x += p.vx * dt; p.r += p.vr * dt; p.vr -= 9 * dt; if (p.t <= 0) particulas.splice(i, 1); }
 
+  if (gaiv) {
+    gaiv.t += dt; gaiv.asa += dt * 16;
+    if (gaiv.fase === 'vem') {
+      var kg = Math.min(1, gaiv.t / 0.6);
+      gaiv.x = gaiv.x0 + (jog.px - gaiv.x0) * kg; gaiv.r = gaiv.r0 + (jog.row - gaiv.r0) * kg;
+      if (kg >= 1 && estado === 'jogando') { gaiv.fase = 'leva'; gaiv.t = 0; morre('gaivota'); }
+    } else { gaiv.x += gaiv.dir * 8 * dt; gaiv.r += 5.5 * dt; if (gaiv.t > 2.2) gaiv = null; }
+  }
   if (estado === 'morrendo') { tMorte += dt; if (tMorte > 0.95) fimDeJogo(); return; }
   if (estado !== 'jogando') { if (estado === 'menu') camY += dt * 0.35; geraAte(Math.floor(camY + LINHAS_VIS) + 30); return; }
 
   if (jog.batida > 0) jog.batida -= dt;
+  if (comecou) {
+    tempoJogo += dt;
+    if (!jog.hop) parado += dt;
+    if (parado > T_GAIVOTA - 2 && !avisouGaiv) { avisouGaiv = true; bip(1500, 0.1, 'square', 0.04, 0.8); setTimeout(function(){ bip(1500, 0.1, 'square', 0.04, 0.8); }, 160); }
+    if (parado >= T_GAIVOTA && !gaiv) { var lado = Math.random() < 0.5 ? -1 : 1; gaiv = { fase:'vem', t:0, asa:0, dir:lado, x0:jog.px - lado * (COLS + 2), r0:jog.row + 5, x:0, r:0 }; gaiv.x = gaiv.x0; gaiv.r = gaiv.r0; }
+  }
   var px = jog.px, rowCol = jog.row, rowF = jog.row;
   if (jog.hop) {
     jog.hop.t += dt / HOP;
@@ -465,15 +504,34 @@ function desenhaObjs(ln, r, y){
       }
     }
   }
-  if (ln.moeda >= 0) {
-    var mx = OX + (ln.moeda + 0.5) * C, my = y + C * 0.5 + Math.sin(tempo * 4 + r) * C * 0.05, sx2 = Math.abs(Math.cos(tempo * 3 + r)) * 0.8 + 0.2;
+  for (c in ln.moedas) {
+    var mx = OX + (+c + 0.5) * C, my = y + C * 0.5 + Math.sin(tempo * 4 + r + c * 1.7) * C * 0.05, sx2 = Math.abs(Math.cos(tempo * 3 + r + c * 0.9)) * 0.8 + 0.2;
     g.lineWidth = Math.max(1.5, C * 0.045);
     g.beginPath(); g.ellipse(mx, my, C * 0.2 * sx2, C * 0.2, 0, 0, 7); pinta('#ffd23a');
     g.fillStyle = '#fff3a8'; g.beginPath(); g.ellipse(mx, my, C * 0.09 * sx2, C * 0.1, 0, 0, 7); g.fill();
+    if (modo === 'nocoin' && estado !== 'menu') { g.strokeStyle = '#ff2a2a'; g.lineWidth = Math.max(2, C * 0.05); g.beginPath(); g.arc(mx, my, C * 0.29, 0, 7); g.stroke(); }
   }
+}
+function desenhaGaivota(){
+  if (!gaiv) return;
+  var cx = OX + (gaiv.x + 0.5) * C, cy = yDe(gaiv.r) + C * 0.5 - C * 0.85, s = C * 1.35, bate = Math.sin(gaiv.asa), d = gaiv.fase === 'vem' ? (gaiv.x0 < jog.px ? 1 : -1) : gaiv.dir;
+  if (gaiv.fase === 'leva') desenhaCogu(g, cx, cy + s * 0.55, C * 0.9, skinDe(skinAtual), 0, 0);
+  g.save(); g.translate(cx, cy); g.scale(d, 1);
+  g.lineWidth = Math.max(1.5, s * 0.05); g.lineJoin = 'round';
+  g.globalAlpha = 0.22; g.fillStyle = '#000'; g.beginPath(); g.ellipse(0, s * 1.1, s * 0.42, s * 0.1, 0, 0, 7); g.fill(); g.globalAlpha = 1;
+  g.beginPath(); g.moveTo(-s * 0.1, -s * 0.05); g.lineTo(-s * 0.55, -s * 0.2 - bate * s * 0.38); g.lineTo(-s * 0.2, s * 0.1); g.closePath(); pinta('#c9d2de');
+  g.beginPath(); g.ellipse(0, 0, s * 0.36, s * 0.2, 0, 0, 7); pinta('#ffffff');
+  g.beginPath(); g.moveTo(s * 0.05, -s * 0.08); g.lineTo(-s * 0.3, -s * 0.3 - bate * s * 0.45); g.lineTo(-s * 0.72, -s * 0.12 - bate * s * 0.3); g.lineTo(-s * 0.2, s * 0.06); g.closePath(); pinta('#dfe6ee');
+  circ(s * 0.33, -s * 0.12, s * 0.15, '#ffffff');
+  g.beginPath(); g.moveTo(s * 0.44, -s * 0.16); g.lineTo(s * 0.7, -s * 0.07); g.lineTo(s * 0.44, -s * 0.03); g.closePath(); pinta('#ff9a1a');
+  g.fillStyle = '#111'; g.beginPath(); g.arc(s * 0.37, -s * 0.15, s * 0.03, 0, 7); g.fill();
+  g.strokeStyle = K; g.beginPath(); g.moveTo(s * 0.27, -s * 0.24); g.lineTo(s * 0.42, -s * 0.2); g.stroke();
+  g.strokeStyle = '#ff9a1a'; g.lineWidth = Math.max(2, s * 0.05); g.beginPath(); g.moveTo(-s * 0.06, s * 0.18); g.lineTo(-s * 0.06, s * 0.34); g.moveTo(s * 0.1, s * 0.18); g.lineTo(s * 0.1, s * 0.34); g.stroke();
+  g.restore();
 }
 function desenhaJogador(){
   if (!jog) return;
+  if (estado === 'morrendo' && causa === 'gaivota') return;   // a gaivota carrega ele
   var px = jog.px, rowF = jog.row, salto = 0, achata = 0;
   if (jog.hop) { var h = jog.hop, t = h.t; px = h.x0 + (h.x1 - h.x0) * t; rowF = h.r0 + (h.r1 - h.r0) * t; salto = Math.sin(Math.PI * t) * C * 0.34; achata = -Math.sin(Math.PI * t) * 0.18; }
   var cx = OX + (px + 0.5) * C, cy = yDe(rowF) + C * 0.5;
@@ -483,6 +541,7 @@ function desenhaJogador(){
     var m = Math.min(1, tMorte / 0.3);
     if (causa === 'carro' || causa === 'trem') achata = m * 0.95;
     else if (causa === 'agua') { alfa = 1 - m; cy += m * C * 0.25; }
+    else if (causa === 'moeda') alfa = 1;
     else alfa = 1 - m * 0.75;
   }
   if (alfa <= 0.02) return;
@@ -490,6 +549,11 @@ function desenhaJogador(){
   g.globalAlpha = alfa;
   desenhaCogu(g, cx, cy - salto + (achata > 0.5 ? C * 0.25 : 0), C, skinDe(skinAtual), jog.olha, achata);
   g.globalAlpha = 1;
+  // aviso: a gaivota está chegando!
+  if (estado === 'jogando' && parado > T_GAIVOTA - 2 && Math.floor(tempo * 6) % 2 === 0) {
+    g.lineWidth = Math.max(1.5, C * 0.05); circ(cx, cy - C * 0.78, C * 0.2, '#ffffff');
+    g.fillStyle = '#ff2a2a'; g.font = 'bold ' + Math.round(C * 0.32) + 'px Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('!', cx, cy - C * 0.77);
+  }
 }
 function desenha(){
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -503,6 +567,7 @@ function desenha(){
   }
   for (i = 0; i < particulas.length; i++) { var p = particulas[i]; g.globalAlpha = Math.min(1, p.t * 2.5); g.fillStyle = p.cor; g.beginPath(); g.arc(OX + p.x * C, yDe(p.r) + C, Math.max(2, C * 0.06), 0, 7); g.fill(); }
   g.globalAlpha = 1;
+  desenhaGaivota();
   // laterais mais escuras (fora da área de jogo)
   g.fillStyle = 'rgba(8,20,14,.42)';
   if (OX > 0) { g.fillRect(0, 0, OX, H); g.fillRect(OX + COLS * C, 0, W - OX - COLS * C, H); }
@@ -515,26 +580,40 @@ function desenha(){
     for (i = 0; i < 26; i++) { var rx = ((i * 97.3 + tempo * 60) % (W + 40)) - 20, ry = H - C * 1.2 + ((i * 53.7 + tempo * 420) % (C * 1.2)); g.beginPath(); g.moveTo(rx, ry); g.lineTo(rx - 4, ry + 12); g.stroke(); }
     if (Math.sin(tempo * 1.7) > 0.985) { g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(0, H - C * 2.2, W, C * 2.2); }
   }
+  // temporizador: segundos,centésimos
+  if (estado === 'jogando' || estado === 'morrendo') {
+    var txt = fmtT(tempoJogo) + ' s';
+    g.font = 'bold 22px Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'top'; g.lineJoin = 'round';
+    g.lineWidth = 5; g.strokeStyle = 'rgba(0,0,0,.75)'; g.strokeText(txt, W / 2, 84);
+    g.fillStyle = estado === 'morrendo' ? '#ff8a8a' : '#ffffff'; g.fillText(txt, W / 2, 84);
+  }
 }
 
 // ---------- telas ----------
 function mostra(id){ ['tInicio', 'tFim', 'tSkins', 'tTop'].forEach(function(t){ el(t).classList.toggle('off', t !== id); }); }
 function atualizaMoedas(){ el('moedasHud').textContent = '🪙 ' + moedas; }
-function atualizaMenu(){ el('iRec').textContent = recorde; el('iMoedas').textContent = moedas; atualizaMoedas(); }
-function comeca(){
+function atualizaMenu(){ el('iRec').textContent = recorde; el('iNoCoin').textContent = recNoCoin ? fmtT(recNoCoin / 100) + ' s' : '-'; el('iMoedas').textContent = moedas; atualizaMoedas(); }
+function comeca(m){
+  if (m === 'normal' || m === 'nocoin') modo = m;
   somLiga(); novoJogo(); estado = 'jogando'; mostra(null);
   el('hud').classList.remove('off'); el('dica').classList.remove('off');
 }
 function fimDeJogo(){
   estado = 'fim';
-  var bonus = Math.floor(pontos / 15), novoRec = pontos > recorde;
-  moedas += bonus; if (novoRec) recorde = pontos; salva(); atualizaMenu();
+  var bonus = Math.floor(pontos / 15), centis = Math.floor(tempoJogo * 100), novoRec, jogoRank, ptsRank;
+  moedas += bonus;
+  if (modo === 'nocoin') { novoRec = centis > recNoCoin; if (novoRec) recNoCoin = centis; jogoRank = JOGO + '-nocoin'; ptsRank = centis; }
+  else { novoRec = pontos > recorde; if (novoRec) recorde = pontos; jogoRank = JOGO; ptsRank = pontos; }
+  salva(); atualizaMenu();
   var m = MOTIVOS[causa] || MOTIVOS.carro;
-  el('fTitulo').textContent = m[0]; el('fMotivo').textContent = novoRec && pontos > 0 ? '🎉 NOVO RECORDE! ' + m[1] : m[1];
-  el('fPts').textContent = pontos; el('fRec').textContent = recorde; el('fMoedas').textContent = '+' + (moedasRodada + bonus);
+  el('fTitulo').textContent = m[0]; el('fMotivo').textContent = (novoRec && ptsRank > 0 ? '🎉 NOVO RECORDE! ' : '') + m[1];
+  el('fTempo').textContent = fmtT(tempoJogo) + ' s'; el('fPts').textContent = pontos;
+  el('fRecRot').textContent = modo === 'nocoin' ? 'Melhor tempo' : 'Recorde';
+  el('fRec').textContent = modo === 'nocoin' ? fmtT(recNoCoin / 100) + ' s' : recorde;
+  el('fMoedas').textContent = '+' + (moedasRodada + bonus);
   el('fPos').textContent = '';
   el('hud').classList.add('off'); el('dica').classList.add('off'); mostra('tFim');
-  if (pontos > 0) mandaPontuacao(pontos, function(pos){ if (pos && estado === 'fim') el('fPos').textContent = '🌍 Você está em ' + pos + 'º no top do mundo!'; });
+  if (ptsRank > 0) mandaPontuacao(jogoRank, ptsRank, function(pos){ if (pos && estado === 'fim') el('fPos').textContent = '🌍 Você está em ' + pos + 'º no top do mundo' + (modo === 'nocoin' ? ' do No Coin!' : '!'); });
 }
 
 // skins
@@ -568,37 +647,42 @@ function pedeNomeUmaVez(){
   if (!n) { n = (window.prompt('Seu nome pro top do mundo (2 a 14 letras):', '') || '').trim().slice(0, 14); if (n) grava('atravessa_nome', n); }
   MEU_NOME = n; return n;
 }
-function mandaPontuacao(pts, aoTerminar){
+function mandaPontuacao(jogoRank, pts, aoTerminar){
   var nome = pedeNomeUmaVez();
   if (!nome || nome.length < 2 || pts <= 0 || !window.fetch) return aoTerminar(null);
-  fetch(API, { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ acao:'ranking_enviar', jogo:JOGO, nome:nome, pontos:pts }) })
+  fetch(API, { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ acao:'ranking_enviar', jogo:jogoRank, nome:nome, pontos:pts }) })
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(j){ aoTerminar(j && j.posicao ? j.posicao : null); })
     .catch(function(){ aoTerminar(null); });
 }
+var abaTop = 'normal';
 function carregaTop(){
-  var lista = el('listaTop'), status = el('statusTop');
+  var lista = el('listaTop'), status = el('statusTop'), nc = abaTop === 'nocoin';
   lista.textContent = ''; status.textContent = 'carregando...';
   if (!window.fetch) { status.textContent = 'seu navegador não consegue carregar o top 😕'; return; }
-  fetch(API, { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ acao:'ranking_top', jogo:JOGO }) })
+  fetch(API, { method:'POST', headers:{ 'content-type':'application/json' }, body: JSON.stringify({ acao:'ranking_top', jogo: nc ? JOGO + '-nocoin' : JOGO }) })
     .then(function(r){ return r.ok ? r.json() : null; })
     .then(function(j){
       var top = (j && j.top) ? j.top : [], meu = nomeEscolhido().toLowerCase();
       if (!top.length) { status.textContent = 'Ninguém no top ainda. Seja o primeiro!'; return; }
-      status.textContent = 'os ' + top.length + ' que foram mais longe';
+      status.textContent = nc ? 'os ' + top.length + ' que ficaram mais tempo sem pegar moeda' : 'os ' + top.length + ' que foram mais longe';
       top.forEach(function(x, i){
         var d = document.createElement('div'); d.className = 'linha' + (String(x.nome || '').toLowerCase() === meu ? ' eu' : '');
         var p = document.createElement('span'); p.className = 'pos'; p.textContent = (i + 1) + 'º';
         var nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = x.nome;
-        var tp = document.createElement('span'); tp.className = 'tp'; tp.textContent = x.pontos + ' faixas';
+        var tp = document.createElement('span'); tp.className = 'tp'; tp.textContent = nc ? fmtT((+x.pontos || 0) / 100) + ' s' : x.pontos + ' faixas';
         d.appendChild(p); d.appendChild(nm); d.appendChild(tp); lista.appendChild(d);
       });
     })
     .catch(function(){ status.textContent = 'não consegui carregar o top agora 😕'; });
 }
 
-el('bJogar').onclick = comeca;
-el('bDeNovo').onclick = comeca;
+el('bJogar').onclick = function(){ comeca('normal'); };
+el('bNoCoin').onclick = function(){ comeca('nocoin'); };
+el('bDeNovo').onclick = function(){ comeca(); };
+Array.prototype.forEach.call(document.querySelectorAll('#tTop .aba'), function(b){
+  b.onclick = function(){ abaTop = b.getAttribute('data-top'); Array.prototype.forEach.call(document.querySelectorAll('#tTop .aba'), function(x){ x.classList.toggle('on', x === b); }); carregaTop(); };
+});
 el('bMenu').onclick = function(){ estado = 'menu'; atualizaMenu(); mostra('tInicio'); };
 el('bSkins').onclick = function(){ somLiga(); montaSkins(); mostra('tSkins'); };
 el('bSkinsVolta').onclick = function(){ atualizaMenu(); mostra('tInicio'); };
@@ -637,7 +721,7 @@ geraAte(40); camY = -1; atualizaMenu();
 requestAnimationFrame(quadro);
 
 // só pra testes automáticos
-window._atravessa = { passo:atualiza, tenta:tenta, estado:function(){ return estado; }, jog:function(){ return jog; }, pontos:function(){ return pontos; }, comeca:comeca, linhas:function(){ return linhas; } };
+window._atravessa = { passo:atualiza, tempo:function(){ return tempoJogo; }, modo:function(){ return modo; }, tenta:tenta, estado:function(){ return estado; }, jog:function(){ return jog; }, pontos:function(){ return pontos; }, comeca:comeca, linhas:function(){ return linhas; } };
 })();
 </script>
 <script src="/stats.js?v=496"></script>
