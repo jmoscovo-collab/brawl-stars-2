@@ -1,6 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v675 (2026-12-05)
+- ⚡ **Cogu Atravessa sem atraso:** se você apertar outro movimento no meio de um pulo, o cogumelo já faz o novo na hora, sem esperar o pulo terminar. Dá pra andar bem mais rápido!
+
 ## v674 (2026-12-05)
 - 🕊️ **A gaivota agora leva o cogumelo embora** voando, pendurado nela.
 - 👾 **O bicho do chão puxa o cogumelo pro fundo da terra:** os dois afundam juntos e fica só o buraco.
