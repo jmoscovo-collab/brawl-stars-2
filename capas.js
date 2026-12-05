@@ -54,7 +54,8 @@
     basquete: ['arena', 'cogu', ['bolinha:#ff7a1a', 'trofeu', 'estrela']], lava: ['arena', 'cogu', ['vulcao', 'explosao', 'estrela']],
     tsunami: ['praia', 'onda', ['predio', 'cogu', 'palmeira']], bombeiro: ['cidade', 'caminhaoBombeiro', ['fogo', 'gota:#3ab8ff', 'cogu']],
     clicker2: ['roxo', 'coguForte', ['cursor', 'hamburguer', 'coroa']], hockey: ['arena', 'raquete', ['disco', 'robo', 'raquete:#3a8aff']],
-    sinal: ['cidade', 'sinalVerde', ['carro:#ff5a3a', 'ambulancia', 'taxi']], chute: ['grama', 'chutador', ['vulcao', 'foguete', 'cacto']]
+    sinal: ['cidade', 'sinalVerde', ['carro:#ff5a3a', 'ambulancia', 'taxi']], chute: ['grama', 'chutador', ['vulcao', 'foguete', 'cacto']],
+    atravessa: ['cidade', 'cogu', ['carro:#2f7aff', 'semaforo', 'moeda']]
   };
   var CEN = { // [céu em cima, céu embaixo, chão, enfeite]
     ceu: ['#3aa0ff', '#bfe6ff', '#4cc44c', 'nuvens'], noite: ['#0b0420', '#3a1a5a', '#1e1530', 'lua'],

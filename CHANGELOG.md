@@ -1,6 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v669 (2026-12-05)
+- 🍄 **Jogo novo: Cogu Atravessa!** (2D, escondido: só pelo link /atravessa/). O cogumelo pula faixa por faixa atravessando ruas com carros, caminhões e ônibus, rios com troncos e vitórias-régias, e trilhos de trem com luz de aviso. Não dá pra ficar parado: a tempestade vem atrás! ⛈️
+- 🪙 Pegue moedas no caminho e compre 10 cogumelos diferentes (até Ninja, Dourado e Arco-íris). Tem recorde e top do mundo.
+- 📱 No celular: toque pula pra frente, deslizar pula pro lado ou pra trás. No PC: setas ou WASD.
+
 ## v668 (2026-12-05)
 - 🎨 **Cor do nome!** No perfil tem o botão "Cor do meu nome": branco, verde, azul, ciano, roxo, rosa, laranja e amarelo. A cor aparece no perfil, na lista de amigos, na busca e quando alguém vê teu perfil.
 - ✅ **Verificado!** Quem tem nome vermelho ganhou o selo de verificado no final do nome (a engrenagem 🛠️ saiu). Vermelho e azul escuro são só de quem tem o verificado.
