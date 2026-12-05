@@ -1,6 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v681 (2026-12-05)
+- ⚡ **Capy Dash foi LANÇADO na home!** A capivara corre sozinha e você só pula: espinhos, blocos, velocidade crescendo e recomeço na hora.
+- 🔧 Antes de lançar foi consertado: o pulo agora é igual em qualquer celular ou PC (antes mudava em aparelho lento), a escadinha de blocos só aparece depois que o jogo acelera (no começo era injusta) e a imagem ficou mais nítida no celular.
+
 ## v680 (2026-12-05)
 - 💌 **Mandar sugestão voltou!** Lá embaixo na home, cada conta tem 2 espaços pra mandar ideia de jogo ou pedido de mudança. Agora as sugestões chegam de verdade (antes ficavam só no aparelho de quem escrevia).
 - 📬 Só as contas com o verificado ✅ veem o botão "Sugestões recebidas", com quem mandou e o que mandou. Quando marcam "já li", o espaço de quem mandou fica livre de novo.
