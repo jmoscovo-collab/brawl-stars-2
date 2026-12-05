@@ -51,7 +51,10 @@
     'cogu-zumbis': ['grama', 'zumbi', ['cogu', 'arvore', 'gota:#3ab8ff']], futebol: ['grama', 'gol', ['bolinha', 'cogu', 'trofeu']],
     esqui: ['neve', 'coguEsqui', ['bonecoNeve', 'floco', 'pinheiro']],
     empilha: ['ceu', 'blocos', ['cogu', 'estrela', 'tijolo']],
-    basquete: ['arena', 'cogu', ['bolinha:#ff7a1a', 'trofeu', 'estrela']], lava: ['arena', 'cogu', ['vulcao', 'explosao', 'estrela']]
+    basquete: ['arena', 'cogu', ['bolinha:#ff7a1a', 'trofeu', 'estrela']], lava: ['arena', 'cogu', ['vulcao', 'explosao', 'estrela']],
+    tsunami: ['praia', 'onda', ['predio', 'cogu', 'palmeira']], bombeiro: ['cidade', 'caminhaoBombeiro', ['fogo', 'gota:#3ab8ff', 'cogu']],
+    clicker2: ['roxo', 'coguForte', ['cursor', 'hamburguer', 'coroa']], hockey: ['arena', 'raquete', ['disco', 'robo', 'raquete:#3a8aff']],
+    sinal: ['cidade', 'sinalVerde', ['carro:#ff5a3a', 'ambulancia', 'taxi']], chute: ['grama', 'chutador', ['vulcao', 'foguete', 'cacto']]
   };
   var CEN = { // [céu em cima, céu embaixo, chão, enfeite]
     ceu: ['#3aa0ff', '#bfe6ff', '#4cc44c', 'nuvens'], noite: ['#0b0420', '#3a1a5a', '#1e1530', 'lua'],
@@ -520,7 +523,7 @@
       li(g, -10, -54, -10, 54, '#ddd', 2); li(g, -30, 0, 50, 0, '#8a5a2a', 5); po(g, [50, -8, 64, 0, 50, 8], '#c8ccd4'); po(g, [-30, 0, -40, -8, -36, 0, -40, 8], '#e83a3a');
     },
     maca: function (g) { g.beginPath(); g.moveTo(0, -24); g.bezierCurveTo(-50, -44, -50, 50, 0, 40); g.bezierCurveTo(50, 50, 50, -44, 0, -24); pinta(g, '#e83a3a'); li(g, 0, -24, 4, -44, '#6a4a1a', 5); el(g, 16, -40, 12, 6, '#4ac84a', -.4); brilho(g, -18, -10, 9); },
-    gota: function (g) { g.beginPath(); g.moveTo(0, -50); g.bezierCurveTo(10, -24, 36, 0, 36, 16); g.arc(0, 16, 36, 0, Math.PI); g.bezierCurveTo(-36, 0, -10, -24, 0, -50); pinta(g, '#3a1a5a'); brilho(g, -14, 10, 8); },
+    gota: function (g, cor) { g.beginPath(); g.moveTo(0, -50); g.bezierCurveTo(10, -24, 36, 0, 36, 16); g.arc(0, 16, 36, 0, Math.PI); g.bezierCurveTo(-36, 0, -10, -24, 0, -50); pinta(g, cor || '#3a1a5a'); brilho(g, -14, 10, 8); },
     guitarra: function (g) {
       g.rotate(-.6); re(g, -6, -66, 12, 70, '#8a5a2a', 2); re(g, -10, -78, 20, 16, '#2a1a1a', 4);
       g.beginPath(); g.moveTo(0, 0); g.bezierCurveTo(-46, -12, -40, 30, -20, 34); g.bezierCurveTo(-30, 64, 30, 64, 20, 34); g.bezierCurveTo(40, 30, 46, -12, 0, 0); pinta(g, '#e83a3a');
@@ -572,7 +575,68 @@
       re(g, 44, 6, 14, 22, '#ffcc22', 2); [-44, -16, 26].forEach(function (x) { roda(g, x, 30, 11); }); ci(g, -48, -46, 8, '#ddd'); ci(g, -38, -58, 10, '#eee');
     },
     porta: function (g) { re(g, -38, -58, 76, 112, '#5a2a8a', 6); g.beginPath(); g.moveTo(-28, 54); g.lineTo(-28, -18); g.arc(0, -18, 28, Math.PI, 0); g.lineTo(28, 54); pinta(g, '#a8642a'); ci(g, 16, 14, 5, '#ffcc22'); texto(g, '?', 0, -16, 34, '#ffd23a'); },
-    lupa: function (g) { g.rotate(-.5); re(g, -7, 20, 14, 44, '#6a3a1a', 5); ci(g, 0, -10, 34, '#c8d0dc'); ci(g, 0, -10, 26, 'rgba(180,225,255,.8)'); brilho(g, -10, -20, 9); }
+    lupa: function (g) { g.rotate(-.5); re(g, -7, 20, 14, 44, '#6a3a1a', 5); ci(g, 0, -10, 34, '#c8d0dc'); ci(g, 0, -10, 26, 'rgba(180,225,255,.8)'); brilho(g, -10, -20, 9); },
+    // ---- capas de nov/2026: Tsunami, Bombeiro, Clicker 2, Hockey, Sinal Verde, Super Chute ----
+    onda: function (g) {
+      g.beginPath(); g.moveTo(-60, 54); g.lineTo(-60, 8); g.bezierCurveTo(-52, -40, -12, -64, 28, -52); g.bezierCurveTo(58, -42, 62, -12, 40, -4);
+      g.bezierCurveTo(48, -22, 34, -34, 18, -28); g.bezierCurveTo(-8, -18, -6, 22, 30, 36); g.lineTo(60, 42); g.lineTo(60, 54); g.closePath(); pinta(g, '#1a86dc');
+      g.beginPath(); g.moveTo(-50, 52); g.bezierCurveTo(-48, 0, -22, -38, 10, -42); g.bezierCurveTo(-22, -24, -26, 26, 12, 46); g.lineTo(18, 52); g.closePath(); g.fillStyle = '#58c2ff'; g.fill();
+      ci(g, 40, -4, 9, '#fff'); ci(g, 52, -18, 8, '#fff'); ci(g, 48, -34, 8, '#fff'); ci(g, 32, -48, 8, '#fff'); ci(g, 14, -54, 7, '#fff'); ci(g, 26, -10, 6, '#fff');
+      el(g, -34, 46, 12, 4, '#fff'); el(g, 44, 48, 12, 4, '#fff'); brilho(g, -34, -22, 9);
+    },
+    caminhaoBombeiro: function (g) {
+      li(g, -52, -28, 30, -50, K, 13); li(g, -52, -28, 30, -50, '#d8dce4', 6);
+      li(g, -34, -33, -32, -27, K, 3); li(g, -16, -38, -14, -32, K, 3); li(g, 2, -43, 4, -37, K, 3);
+      re(g, -60, -22, 82, 40, '#e8322a', 6); re(g, 16, -36, 44, 54, '#e8322a', 8);
+      re(g, 28, -28, 26, 18, '#9ad6ff', 4); re(g, -60, -2, 120, 7, '#fff', 2);
+      re(g, 28, -45, 16, 10, '#3ab8ff', 4); re(g, -52, -16, 22, 11, '#ffd23a', 3); ci(g, -14, -10, 7, '#c8ccd4');
+      brilho(g, -40, -18, 6); roda(g, -36, 20, 13); roda(g, 38, 20, 13); el(g, 60, 6, 4, 3, '#fff6a0');
+    },
+    coguForte: function (g) {
+      g.save(); g.translate(0, -16); g.scale(1.55, 1.5); DES.fogo(g); g.restore();
+      DES.cogu(g, '#8a3aff');
+      li(g, -18, 2, -5, 7, K, 4); li(g, 18, 2, 5, 7, K, 4);
+      [-1, 1].forEach(function (s) {
+        li(g, s * 22, 28, s * 54, 34, K, 17); li(g, s * 54, 34, s * 60, 10, K, 17);
+        li(g, s * 22, 28, s * 54, 34, '#f6ead0', 10); li(g, s * 54, 34, s * 60, 10, '#f6ead0', 10);
+        g.lineWidth = 5; el(g, s * 50, 26, 9, 7, '#f6ead0'); ci(g, s * 61, 6, 10, '#f6ead0');
+      });
+    },
+    raquete: function (g, cor) {
+      cor = cor || '#ff3a5a';
+      el(g, 0, 34, 54, 20, '#2a1a3a'); el(g, 0, 26, 54, 20, cor); el(g, 0, 24, 38, 13, 'rgba(255,255,255,.35)');
+      re(g, -14, -8, 28, 36, '#f6ead0', 9);
+      g.beginPath(); g.ellipse(0, -8, 36, 30, 0, Math.PI, 0); g.closePath(); pinta(g, cor);
+      el(g, -16, -22, 6, 4, '#fff8ea'); el(g, 6, -30, 7, 4, '#fff8ea'); el(g, 20, -18, 5, 3, '#fff8ea');
+      olho(g, -6, 8, 5); olho(g, 6, 8, 5); brilho(g, -18, -26, 7);
+    },
+    disco: function (g, cor) {
+      g.save(); g.shadowColor = cor || '#22e6ff'; g.shadowBlur = 22; el(g, 0, 10, 46, 22, '#0b7f96'); g.restore();
+      el(g, 0, 0, 46, 22, cor || '#22e6ff'); el(g, 0, 0, 28, 13, '#c4fbff'); brilho(g, -22, -8, 8);
+    },
+    sinalVerde: function (g) {
+      re(g, -6, 30, 12, 26, '#3a3a4a'); re(g, -22, -58, 44, 92, '#2a2a3a', 9);
+      ci(g, 0, -36, 11, '#5a1a1a'); ci(g, 0, -12, 11, '#5a4a1a');
+      g.save(); g.shadowColor = '#3aff7a'; g.shadowBlur = 26; g.shadowOffsetY = 0; ci(g, 0, 13, 12, '#3aff7a'); g.restore(); brilho(g, -4, 9, 4);
+    },
+    ambulancia: function (g) {
+      re(g, -58, -32, 86, 50, '#fff', 6); po(g, [28, -18, 44, -18, 58, 0, 58, 18, 28, 18], '#fff');
+      po(g, [32, -13, 42, -13, 52, 0, 32, 0], '#9ad6ff'); re(g, -58, 2, 116, 6, '#e8322a', 2);
+      g.fillStyle = '#e8322a'; g.fillRect(-24, -27, 9, 24); g.fillRect(-32, -19, 25, 9);
+      re(g, -8, -41, 16, 10, '#3ab8ff', 4); roda(g, -34, 18, 13); roda(g, 36, 18, 13); el(g, 58, 8, 4, 3, '#fff6a0');
+    },
+    chutador: function (g) {
+      li(g, 8, -12, 30, -28, K, 13); li(g, 8, -12, 30, -28, '#f2c79a', 7);
+      li(g, -10, 18, -18, 48, K, 15); li(g, -10, 18, -18, 48, '#f2c79a', 9); el(g, -15, 52, 12, 6, '#2a2a30');
+      li(g, 2, 18, 30, 26, K, 15); li(g, 2, 18, 30, 26, '#f2c79a', 9); el(g, 34, 25, 10, 7, '#2a2a30', -.3);
+      re(g, -20, 6, 32, 17, '#2a4ad0', 6); re(g, -20, -24, 32, 34, '#ffd23a', 9); re(g, -20, -8, 32, 6, '#2fae4a');
+      li(g, -16, -14, -38, -2, K, 13); li(g, -16, -14, -38, -2, '#f2c79a', 7);
+      ci(g, -3, -40, 18, '#f2c79a');
+      g.beginPath(); g.ellipse(-3, -45, 19, 15, 0, Math.PI, 0); g.closePath(); pinta(g, '#5a3418');
+      olho(g, -7, -37, 4.5); olho(g, 6, -37, 4.5); g.beginPath(); g.arc(0, -31, 6, .2, Math.PI - .2); g.stroke();
+      li(g, 28, 4, 38, 2, '#fff', 3); li(g, 30, 40, 40, 38, '#fff', 3);
+      g.save(); g.translate(50, 16); g.scale(.33, .33); g.lineWidth = 9; DES.bolaFutebol(g); g.restore();
+    }
   };
   function poe(g, nome, tam) {
     var p = String(nome).split(':'), f = DES[p[0]] || DES.estrela, k = tam / 100;

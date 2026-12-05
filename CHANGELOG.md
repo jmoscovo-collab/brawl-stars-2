@@ -1,6 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v667 (2026-12-05)
+- 🎨 **Capas novas na home!** Os 6 jogos mais novos que só tinham emoji agora têm capa desenhada igual aos outros: 🌊 Alerta de Tsunami 3D (onda gigante), 🚒 Cogu Bombeiro 3D (caminhão de bombeiro), 🍄 Cogumelo Clicker 2 (cogumelo fortão com aura de fogo), 🏒 Cogu Hockey 3D (raquete de cogumelo e disco neon), 🚦 Sinal Verde! (semáforo aceso, ambulância e táxi) e ⚽ Super Chute 3D (menino chutando a bola).
+- 💧 A gotinha da capa do Cogu Zumbis agora é azul de verdade.
+
 ## v666 (2026-11-26)
 - ⚽ **Super Chute 3D foi LANÇADO na home!** Ficou mais bonito: o menino tem rosto, cabelo espetado, camisa 10, chuteira vermelha e meião listrado, tudo com contorno de desenho animado. A bola agora é de futebol de verdade, com gomos pretos e brancos e brilho
 
