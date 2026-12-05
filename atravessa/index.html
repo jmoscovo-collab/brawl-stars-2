@@ -43,7 +43,7 @@ h2{font-size:21px;color:#ffd23a;text-align:center}
 .rolar{max-height:46vh;overflow-y:auto;width:100%;max-width:400px}
 .placar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
 .placar div{background:rgba(255,255,255,.09);border-radius:14px;padding:9px 16px;text-align:center;font-size:13px;min-width:96px}
-.placar b{display:block;font-size:26px;color:#ffd23a;font-variant-numeric:tabular-nums}
+.placar b{display:block;font-size:24px;color:#ffd23a;font-variant-numeric:tabular-nums}
 #gradeSkins{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;width:100%;max-width:470px}
 .skin{background:rgba(255,255,255,.08);border:3px solid rgba(255,255,255,.14);border-radius:16px;padding:8px 6px;text-align:center;
   cursor:pointer;font-family:inherit;color:#fff;font-size:13px;font-weight:bold}
@@ -62,14 +62,15 @@ h2{font-size:21px;color:#ffd23a;text-align:center}
 <canvas id="cv"></canvas>
 <div id="hud" class="off"><div id="pts">0</div><div id="rec"></div></div>
 <div id="moedasHud">🪙 0</div>
-<div id="dica" class="off">👆 Toque = pula pra frente<br>👉 Deslize = pula pro lado ou pra trás<br>⌨️ No PC: setas ou WASD<br>🕊️ Parado mais de 6 segundos? A gaivota te pega!</div>
+<div id="dica" class="off">👆 Toque = pula pra frente<br>👉 Deslize = pula pro lado ou pra trás<br>⌨️ No PC: setas ou WASD<br>🕊️ Parado mais de 6 segundos? A gaivota (ou o bicho do chão) te pega!</div>
 
 <div class="tela" id="tInicio">
   <h1>🍄 Cogu Atravessa</h1>
   <div class="sub">Atravesse ruas, rios e trilhos de trem o mais longe que conseguir. Não fique parado: a tempestade vem atrás! ⛈️</div>
-  <div class="placar"><div>Recorde<b id="iRec">0</b></div><div>No Coin<b id="iNoCoin">-</b></div><div>Moedas<b id="iMoedas">0</b></div></div>
+  <div class="placar"><div>Recorde de faixas<b id="iRec">0</b></div><div>Moedas<b id="iMoedas">0</b></div></div>
+  <div class="placar"><div>⏱️ Melhor tempo Normal<b id="iTempo">-</b></div><div>⏱️ Melhor tempo No Coin<b id="iNoCoin">-</b></div></div>
   <button class="bt verde" id="bJogar">▶ JOGAR</button>
-  <button class="bt roxo" id="bNoCoin">🚫🪙 Modo NO COIN</button>
+  <button class="bt roxo" id="bNoCoin">Modo NO COIN</button>
   <div class="sub" style="font-size:12px;margin-top:-6px">No Coin: se encostar numa moeda, o tempo para!</div>
   <button class="bt" id="bSkins">🎨 Cogumelos</button>
   <button class="bt cinza" id="bTop">🏆 Top do mundo</button>
@@ -79,7 +80,8 @@ h2{font-size:21px;color:#ffd23a;text-align:center}
 <div class="tela off" id="tFim">
   <h1 id="fTitulo">Fim!</h1>
   <div class="sub" id="fMotivo"></div>
-  <div class="placar"><div>Tempo<b id="fTempo">0,00 s</b></div><div>Faixas<b id="fPts">0</b></div><div><span id="fRecRot">Recorde</span><b id="fRec">0</b></div><div>Moedas<b id="fMoedas">+0</b></div></div>
+  <div class="placar"><div>Tempo<b id="fTempo">0,00 s</b></div><div><span id="fMelhorRot">Melhor tempo</span><b id="fMelhor">-</b></div></div>
+  <div class="placar"><div>Faixas<b id="fPts">0</b></div><div id="fRecBox">Recorde<b id="fRec">0</b></div><div>Moedas<b id="fMoedas">+0</b></div></div>
   <div class="sub" id="fPos"></div>
   <button class="bt verde" id="bDeNovo">🔁 De novo</button>
   <button class="bt cinza" id="bMenu">🏠 Menu</button>
@@ -129,9 +131,10 @@ function fmtTempo(seg){
 var moedas = Math.max(0, parseInt(le('atravessa_moedas', '0'), 10) || 0);
 var recorde = Math.max(0, parseInt(le('atravessa_recorde', '0'), 10) || 0);
 var recNoCoin = Math.max(0, parseInt(le('atravessa_nocoin', '0'), 10) || 0);   // melhor tempo do No Coin, em centésimos
+var recTempo = Math.max(0, parseInt(le('atravessa_tempo', '0'), 10) || 0);     // melhor tempo do modo normal, em centésimos
 var minhasSkins = leJ('atravessa_skins', ['classico']);
 var skinAtual = le('atravessa_skin', 'classico');
-function salva(){ grava('atravessa_moedas', moedas); grava('atravessa_recorde', recorde); grava('atravessa_nocoin', recNoCoin); grava('atravessa_skins', JSON.stringify(minhasSkins)); grava('atravessa_skin', skinAtual); }
+function salva(){ grava('atravessa_moedas', moedas); grava('atravessa_recorde', recorde); grava('atravessa_nocoin', recNoCoin); grava('atravessa_tempo', recTempo); grava('atravessa_skins', JSON.stringify(minhasSkins)); grava('atravessa_skin', skinAtual); }
 
 var SKINS = [
   { id:'classico', nome:'Clássico',  preco:0,   cap:'#e8322a', pinta:'#fff8ea', corpo:'#f6ead0' },
@@ -260,13 +263,15 @@ function novoJogo(){
   camY = 1 - LINHAS_VIS * 0.28; pontos = 0; moedasRodada = 0; comecou = false; fila = null; tMorte = 0; causa = ''; particulas = [];
   tempoJogo = 0; parado = 0; avisouGaiv = false; gaiv = null; fumaca = [];
   el('pts').textContent = '0';
-  el('rec').textContent = modo === 'nocoin' ? '🚫🪙 NO COIN: não encoste em moeda!' : (recorde ? 'recorde: ' + recorde : '');
+  el('rec').textContent = modo === 'nocoin' ? 'NO COIN: não encoste em moeda!' + (recNoCoin ? ' • melhor: ' + fmtTempo(recNoCoin / 100) : '')
+    : ((recorde ? 'recorde: ' + recorde : '') + (recTempo ? (recorde ? ' • ' : '') + 'melhor tempo: ' + fmtTempo(recTempo / 100) : ''));
 }
 
-var fumaca = [];
+var fumaca = [], vapor = 0;
 function viraFumaca(){
   if (!gaiv) return;
-  for (var i = 0; i < 9; i++) fumaca.push({ x:gaiv.x + 0.5 + rnd(-0.45, 0.45), r:gaiv.r + 1.2 + rnd(-0.35, 0.35), vx:rnd(-0.7, 0.7), vr:rnd(0.3, 1.3), t:0, vida:rnd(0.45, 0.8), raio:rnd(0.22, 0.4) });
+  var sobe = gaiv.tipo === 'bicho' ? 0.6 : 1.2;
+  for (var i = 0; i < 9; i++) fumaca.push({ x:gaiv.x + 0.5 + rnd(-0.45, 0.45), r:gaiv.r + sobe + rnd(-0.35, 0.35), vx:rnd(-0.7, 0.7), vr:rnd(0.3, 1.3), t:0, vida:rnd(0.45, 0.8), raio:rnd(0.22, 0.4) });
   gaiv = null;
   bip(220, 0.18, 'sine', 0.06, 0.4);
 }
@@ -321,6 +326,7 @@ var MOTIVOS = {
   agua:  ['💦 Caiu no rio!', 'No rio só dá pra pisar em tronco e vitória-régia.'],
   chuva: ['⛈️ A tempestade te pegou!', 'Não fique parado: continue andando pra frente.'],
   gaivota: ['🕊️ A gaivota te levou!', 'Ficou mais de 6 segundos parado. Continue pulando!'],
+  bicho: ['👾 O bicho do chão te pegou!', 'Ficou mais de 6 segundos parado. Continue pulando!'],
   moeda: ['🪙 Encostou na moeda!', 'No modo No Coin o tempo para quando você pega uma moeda.']
 };
 function morre(tipo){
@@ -328,8 +334,9 @@ function morre(tipo){
   estado = 'morrendo'; causa = tipo; tMorte = 0; fila = null;
   if (jog.hop) { var h = jog.hop, t = h.t; jog.row = t < 0.5 ? h.r0 : h.r1; jog.px = h.x0 + (h.x1 - h.x0) * t; jog.hop = null; }
   jog.log = null;
-  if (gaiv && tipo !== 'gaivota') viraFumaca();
-  if (tipo === 'gaivota') { bip(1400, 0.12, 'square', 0.05, 0.7); setTimeout(function(){ bip(1100, 0.2, 'square', 0.05, 0.6); }, 130); }
+  if (gaiv && tipo !== 'gaivota' && tipo !== 'bicho') viraFumaca();
+  if (tipo === 'bicho') { bip(120, 0.3, 'sawtooth', 0.07, 0.5); setTimeout(function(){ bip(80, 0.3, 'sawtooth', 0.07, 0.6); }, 150); }
+  else if (tipo === 'gaivota') { bip(1400, 0.12, 'square', 0.05, 0.7); setTimeout(function(){ bip(1100, 0.2, 'square', 0.05, 0.6); }, 130); }
   else if (tipo === 'moeda') bip(700, 0.35, 'triangle', 0.07, 0.35);
   else if (tipo === 'agua') bip(300, 0.3, 'sine', 0.07, 0.3); else if (tipo === 'chuva') bip(90, 0.5, 'sawtooth', 0.06, 0.5); else bip(180, 0.25, 'sawtooth', 0.07, 0.4);
   try { if (navigator.vibrate) navigator.vibrate(120); } catch(e){}
@@ -363,12 +370,17 @@ function atualiza(dt){
   if (gaiv) {
     gaiv.t += dt; gaiv.asa += dt * 16;
     if (gaiv.fase === 'vem') {
-      var kg = Math.min(1, gaiv.t / 0.6);
-      gaiv.x = gaiv.x0 + (jog.px - gaiv.x0) * kg; gaiv.r = gaiv.r0 + (jog.row - gaiv.r0) * kg;
-      if (kg >= 1 && estado === 'jogando') { gaiv.fase = 'leva'; gaiv.t = 0; morre('gaivota'); }
-    } else { gaiv.x += gaiv.dir * 8 * dt; gaiv.r += 5.5 * dt; if (gaiv.t > 2.2) gaiv = null; }   // depois de pegar, vai embora
+      var kg = Math.min(1, gaiv.t / (gaiv.tipo === 'bicho' ? 0.75 : 0.6));
+      if (gaiv.tipo !== 'bicho') { gaiv.x = gaiv.x0 + (jog.px - gaiv.x0) * kg; gaiv.r = gaiv.r0 + (jog.row - gaiv.r0) * kg; }
+      if (kg >= 1 && estado === 'jogando') { gaiv.fase = 'leva'; gaiv.t = 0; morre(gaiv.tipo); }
+    } else if (gaiv.tipo === 'bicho') { /* fica ali de boca aberta */ } else { gaiv.x += gaiv.dir * 8 * dt; gaiv.r += 5.5 * dt; if (gaiv.t > 2.2) gaiv = null; }   // depois de pegar, vai embora
   }
-  if (estado === 'morrendo') { tMorte += dt; if (tMorte > 0.12) fimDeJogo(); return; }
+  if (estado === 'morrendo') {
+    tMorte += dt; vapor -= dt;
+    if (vapor <= 0) { vapor = 0.05; fumaca.push({ x:jog.px + 0.5 + rnd(-0.28, 0.28), r:jog.row + 0.45 + tMorte * 0.7, vx:rnd(-0.35, 0.35), vr:rnd(0.9, 1.9), t:0, vida:rnd(0.35, 0.6), raio:rnd(0.1, 0.2) }); }
+    if (tMorte >= 1) fimDeJogo();
+    return;
+  }
   if (estado !== 'jogando') { if (estado === 'menu') camY += dt * 0.35; geraAte(Math.floor(camY + LINHAS_VIS) + 30); return; }
 
   if (jog.batida > 0) jog.batida -= dt;
@@ -376,7 +388,15 @@ function atualiza(dt){
     tempoJogo += dt;
     if (!jog.hop) parado += dt;
     if (parado > T_GAIVOTA - 2 && !avisouGaiv) { avisouGaiv = true; bip(1500, 0.1, 'square', 0.04, 0.8); setTimeout(function(){ bip(1500, 0.1, 'square', 0.04, 0.8); }, 160); }
-    if (parado >= T_GAIVOTA && !gaiv) { var lado = Math.random() < 0.5 ? -1 : 1; gaiv = { fase:'vem', t:0, asa:0, dir:lado, x0:jog.px - lado * (COLS + 2), r0:jog.row + 5, x:0, r:0 }; gaiv.x = gaiv.x0; gaiv.r = gaiv.r0; }
+    if (parado >= T_GAIVOTA && !gaiv) {
+      var lado = Math.random() < 0.5 ? -1 : 1;
+      if (linhas[jog.row].tipo === 'grama' && Math.random() < 0.5) {   // às vezes é o bicho que sai do chão
+        gaiv = { tipo:'bicho', fase:'vem', t:0, asa:0, dir:lado, x0:jog.px, r0:jog.row, x:jog.px, r:jog.row };
+        bip(90, 0.4, 'sawtooth', 0.05, 1.8);
+      } else {
+        gaiv = { tipo:'gaivota', fase:'vem', t:0, asa:0, dir:lado, x0:jog.px - lado * (COLS + 2), r0:jog.row + 5, x:0, r:0 }; gaiv.x = gaiv.x0; gaiv.r = gaiv.r0;
+      }
+    }
   }
   var px = jog.px, rowCol = jog.row, rowF = jog.row;
   if (jog.hop) {
@@ -533,8 +553,33 @@ function desenhaObjs(ln, r, y){
     g.fillStyle = '#fff3a8'; g.beginPath(); g.ellipse(mx, my, C * 0.09 * sx2, C * 0.1, 0, 0, 7); g.fill();
   }
 }
+function desenhaBicho(){
+  var k = gaiv.fase === 'vem' ? Math.min(1, gaiv.t / 0.75) : 1;
+  var cx = OX + (gaiv.x + 0.5) * C, base = yDe(gaiv.r) + C * 0.94, hh = k * C * 1.15, w = C * 0.8, topo = base - hh;
+  g.lineWidth = Math.max(1.5, C * 0.05); g.lineJoin = 'round';
+  if (hh > C * 0.08) {
+    g.beginPath(); g.moveTo(cx - w / 2, base); g.lineTo(cx - w / 2, topo + w * 0.4); g.quadraticCurveTo(cx - w / 2, topo, cx, topo); g.quadraticCurveTo(cx + w / 2, topo, cx + w / 2, topo + w * 0.4); g.lineTo(cx + w / 2, base); g.closePath(); pinta('#8a4ad8');
+    g.fillStyle = 'rgba(255,255,255,.16)'; for (var b = 0; b < 3; b++) { var by = topo + C * 0.62 + b * C * 0.2; if (by < base - 3) g.fillRect(cx - w * 0.36, by, w * 0.72, Math.max(2, C * 0.05)); }
+    if (hh > C * 0.6) {
+      g.lineWidth = Math.max(1, C * 0.035);
+      circ(cx - C * 0.17, topo + C * 0.2, C * 0.085, '#fff'); circ(cx + C * 0.17, topo + C * 0.2, C * 0.085, '#fff');
+      g.fillStyle = '#111'; g.beginPath(); g.arc(cx - C * 0.17, topo + C * 0.215, C * 0.04, 0, 7); g.arc(cx + C * 0.17, topo + C * 0.215, C * 0.04, 0, 7); g.fill();
+      g.strokeStyle = K; g.beginPath(); g.moveTo(cx - C * 0.28, topo + C * 0.08); g.lineTo(cx - C * 0.1, topo + C * 0.13); g.moveTo(cx + C * 0.28, topo + C * 0.08); g.lineTo(cx + C * 0.1, topo + C * 0.13); g.stroke();
+      var boca = C * 0.13 + Math.abs(Math.sin(gaiv.t * 9)) * C * 0.04;
+      g.lineWidth = Math.max(1.5, C * 0.045);
+      g.beginPath(); g.ellipse(cx, topo + C * 0.47, C * 0.25, boca, 0, 0, 7); pinta('#3a0a2a');
+      g.fillStyle = '#fff';
+      for (var d = -2; d <= 2; d++) { g.beginPath(); g.moveTo(cx + d * C * 0.09 - C * 0.04, topo + C * 0.47 - boca * 0.82); g.lineTo(cx + d * C * 0.09 + C * 0.04, topo + C * 0.47 - boca * 0.82); g.lineTo(cx + d * C * 0.09, topo + C * 0.47 - boca * 0.2); g.closePath(); g.fill(); }
+    }
+  }
+  // terra remexida
+  g.lineWidth = Math.max(1.5, C * 0.05);
+  g.beginPath(); g.ellipse(cx, base, C * (0.3 + k * 0.28), C * 0.14, 0, 0, 7); pinta('#6b4424');
+  g.fillStyle = '#8a5a30'; g.beginPath(); g.arc(cx - C * 0.34, base - C * 0.06, C * 0.07, 0, 7); g.arc(cx + C * 0.3, base - C * 0.02, C * 0.08, 0, 7); g.arc(cx + C * 0.05, base + C * 0.05, C * 0.06, 0, 7); g.fill();
+}
 function desenhaGaivota(){
   if (!gaiv) return;
+  if (gaiv.tipo === 'bicho') return desenhaBicho();
   var cx = OX + (gaiv.x + 0.5) * C, cy = yDe(gaiv.r) + C * 0.5 - C * 0.85, s = C * 1.35, bate = Math.sin(gaiv.asa), d = gaiv.fase === 'vem' ? (gaiv.x0 < jog.px ? 1 : -1) : gaiv.dir;
   g.save(); g.translate(cx, cy); g.scale(d, 1);
   g.lineWidth = Math.max(1.5, s * 0.05); g.lineJoin = 'round';
@@ -556,6 +601,11 @@ function desenhaJogador(){
   var cx = OX + (px + 0.5) * C, cy = yDe(rowF) + C * 0.5;
   if (jog.batida > 0) cx += Math.sin(jog.batida * 80) * C * 0.05;
   var alfa = 1;
+  if (estado === 'morrendo') {   // evapora: sobe, estica e some em 1 segundo
+    var ke = Math.min(1, tMorte);
+    alfa = 1 - ke; cy -= ke * C * 0.75; achata = -ke * 0.7;
+    cx += Math.sin(tMorte * 16) * C * 0.04 * ke;
+  }
   if (alfa <= 0.02) return;
   g.globalAlpha = 0.28 * alfa; g.fillStyle = '#000'; g.beginPath(); g.ellipse(cx, cy + C * 0.36, C * 0.3, C * 0.09, 0, 0, 7); g.fill();
   g.globalAlpha = alfa;
@@ -606,7 +656,7 @@ function desenha(){
 // ---------- telas ----------
 function mostra(id){ ['tInicio', 'tFim', 'tSkins', 'tTop'].forEach(function(t){ el(t).classList.toggle('off', t !== id); }); }
 function atualizaMoedas(){ el('moedasHud').textContent = '🪙 ' + moedas; }
-function atualizaMenu(){ el('iRec').textContent = recorde; el('iNoCoin').textContent = recNoCoin ? fmtTempo(recNoCoin / 100) : '-'; el('iMoedas').textContent = moedas; atualizaMoedas(); }
+function atualizaMenu(){ el('iRec').textContent = recorde; el('iTempo').textContent = recTempo ? fmtTempo(recTempo / 100) : '-'; el('iNoCoin').textContent = recNoCoin ? fmtTempo(recNoCoin / 100) : '-'; el('iMoedas').textContent = moedas; atualizaMoedas(); }
 function comeca(m){
   if (m === 'normal' || m === 'nocoin') modo = m;
   somLiga(); novoJogo(); estado = 'jogando'; mostra(null);
@@ -614,16 +664,23 @@ function comeca(m){
 }
 function fimDeJogo(){
   estado = 'fim';
-  var bonus = Math.floor(pontos / 15), centis = Math.floor(tempoJogo * 100), novoRec, jogoRank, ptsRank;
+  var bonus = Math.floor(pontos / 15), centis = Math.floor(tempoJogo * 100), novoRec = false, novoTempo = false, jogoRank, ptsRank, melhor;
   moedas += bonus;
-  if (modo === 'nocoin') { novoRec = centis > recNoCoin; if (novoRec) recNoCoin = centis; jogoRank = JOGO + '-nocoin'; ptsRank = centis; }
-  else { novoRec = pontos > recorde; if (novoRec) recorde = pontos; jogoRank = JOGO; ptsRank = pontos; }
+  if (modo === 'nocoin') { novoTempo = centis > recNoCoin; if (novoTempo) recNoCoin = centis; melhor = recNoCoin; jogoRank = JOGO + '-nocoin'; ptsRank = centis; }
+  else {
+    novoRec = pontos > recorde; if (novoRec) recorde = pontos;
+    novoTempo = centis > recTempo; if (novoTempo) recTempo = centis; melhor = recTempo;
+    jogoRank = JOGO; ptsRank = pontos;
+  }
   salva(); atualizaMenu();
   var m = MOTIVOS[causa] || MOTIVOS.carro;
-  el('fTitulo').textContent = m[0]; el('fMotivo').textContent = (novoRec && ptsRank > 0 ? '🎉 NOVO RECORDE! ' : '') + m[1];
-  el('fTempo').textContent = fmtTempo(tempoJogo); el('fPts').textContent = pontos;
-  el('fRecRot').textContent = modo === 'nocoin' ? 'Melhor tempo' : 'Recorde';
-  el('fRec').textContent = modo === 'nocoin' ? fmtTempo(recNoCoin / 100) : recorde;
+  el('fTitulo').textContent = m[0];
+  el('fMotivo').textContent = (novoRec && pontos > 0 ? '🎉 NOVO RECORDE de faixas! ' : '') + (novoTempo && centis > 0 ? '⏱️ NOVO MELHOR TEMPO! ' : '') + m[1];
+  el('fTempo').textContent = fmtTempo(tempoJogo);
+  el('fMelhorRot').textContent = modo === 'nocoin' ? 'Melhor tempo No Coin' : 'Melhor tempo Normal';
+  el('fMelhor').textContent = melhor ? fmtTempo(melhor / 100) : '-';
+  el('fPts').textContent = pontos; el('fRec').textContent = recorde;
+  el('fRecBox').classList.toggle('off', modo === 'nocoin');
   el('fMoedas').textContent = '+' + (moedasRodada + bonus);
   el('fPos').textContent = '';
   el('hud').classList.add('off'); el('dica').classList.add('off'); mostra('tFim');

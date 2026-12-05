@@ -1,6 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v673 (2026-12-05)
+- 👾 **Bicho do chão no Cogu Atravessa!** Quando você fica parado mais de 6 segundos na grama, às vezes em vez da gaivota sai um bicho roxo dentuço do chão e te pega. Se pular a tempo, ele vira fumaça.
+- 💨 Quando perde, o cogumelo evapora durante 1 segundo antes de aparecer o resultado.
+- ⏱️ Agora aparece o melhor tempo do modo Normal e do No Coin no menu, e o melhor tempo do modo que você jogou na tela de fim.
+- O botão "Modo NO COIN" ficou sem emoji.
+
 ## v672 (2026-12-05)
 - ⏱️ **Cronômetro do Cogu Atravessa com minutos e horas:** passou de 60 segundos vira "1 min 05,32 s", e se chegar em 60 minutos vira "1 h 02 min 05,32 s". Vale no jogo, na tela de fim, no melhor tempo e no top do No Coin.
 
