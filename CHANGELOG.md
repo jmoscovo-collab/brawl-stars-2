@@ -1,6 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v691 (2026-12-05)
+- 📱 **Cogu Entregas: botão pra sair do celular.** No canto de cima do celular do jogo tem o "✕ Sair", que guarda o celular. Pra abrir de novo é só apertar o botão 📱 redondo (ele mostra quantas notificações chegaram).
+
 ## v690 (2026-12-05)
 - 🚦❌ **Cogu Entregas sem farol e sem multa.** Os semáforos e as multas foram tirados. Os carros continuam fazendo curva e ficando dentro da cidade.
 
