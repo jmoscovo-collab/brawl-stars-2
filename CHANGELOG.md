@@ -1,6 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v677 (2026-12-05)
+- 🍄 **Cogu Atravessa foi LANÇADO na home!** Atravesse ruas, rios e trilhos, fuja da tempestade, da gaivota e do bicho do chão. Tem modo Normal e modo No Coin, 10 cogumelos pra comprar e top do mundo.
+
 ## v676 (2026-12-05)
 - 🔧 Ajustes no Cogu Atravessa.
 
