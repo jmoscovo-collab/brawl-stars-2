@@ -178,7 +178,7 @@ h2{font-size:22px;color:#ffd23a;text-align:center}
     <div class="app off" id="appMapa">
       <h4>🗺️ Mapa da cidade</h4>
       <canvas id="mini" width="416" height="416"></canvas>
-      <div class="cinzinha" style="font-size:11px;line-height:1.5">🔴 você · 🟠 restaurante · 🟢 entrega · 🔵 concessionária</div>
+      <div class="cinzinha" style="font-size:11px;line-height:1.5">🔴 você · 🟠 restaurante · 🟢 entrega · 🔵 concessionária · ⚪ outros entregadores</div>
       <button class="btTele" type="button" style="background:#2f9bff;color:#fff">🏪 Teleportar pra concessionária</button>
     </div>
 
@@ -198,7 +198,7 @@ h2{font-size:22px;color:#ffd23a;text-align:center}
   <button class="bt verde" id="bJogar" type="button">▶ JOGAR</button>
   <button class="bt cinza" id="bTop" type="button">🏆 Top do mundo</button>
   <a class="bt cinza" href="/">🏠 Voltar pro site</a>
-  <div class="sub" style="font-size:12.5px;opacity:.8">⌨️ PC: setas ou WASD pra andar, E aceita pedido e entra na concessionária.<br>📱 Celular: arraste o dedo na tela pra andar.<br>🛑 Freio: Shift no PC, botão vermelho no celular.<br>📱 O celular do jogo fecha no "✕ Sair" e abre de novo no botão 📱.<br>🚗 Cuidado com os carros: fique na calçada quando der!</div>
+  <div class="sub" style="font-size:12.5px;opacity:.8">⌨️ PC: setas ou WASD pra andar, E aceita pedido e entra na concessionária.<br>📱 Celular: arraste o dedo na tela pra andar.<br>🌐 Logado na conta, você vê os outros entregadores na cidade, com o nick em cima.<br>🛑 Freio: Shift no PC, botão vermelho no celular.<br>📱 O celular do jogo fecha no "✕ Sair" e abre de novo no botão 📱.<br>🚗 Cuidado com os carros: fique na calçada quando der!</div>
   <button class="bt cinza pequeno" id="bZerar" type="button">🗑️ Recomeçar do zero</button>
 </div>
 
@@ -383,7 +383,7 @@ var carros = [];
 var oferta = null, tOferta = 0, esperaOferta = 2.5;
 var pedido = null;                // { rest, dest, item, valor, tempo, resta, fase:'buscar'|'entregar', prog, batidas }
 var tempo = 0, relogio = (typeof S.hora === 'number' && S.hora >= 0 && S.hora < 1440) ? S.hora : 11 * 60, naLoja = false, tMini = 0, tRank = 0, avisouCarro = 0;
-var teclas = {}, joy = null, freioBotao = false;
+var teclas = {}, joy = null, freioBotao = false, tOnlineTxt = 3;
 var particulas = [];
 
 // O dia do jogo dura 24 minutos de verdade (1 segundo = 1 minuto do jogo). De noite a cidade escurece.
@@ -583,7 +583,7 @@ function atualiza(dt){
   relogio += dt; if (relogio >= 24 * 60) relogio -= 24 * 60;
 
   // ---- carros ----
-  tSinal += dt; moveCarros(dt);
+  tSinal += dt; moveCarros(dt); atualizaOnline(dt);
 
   // ---- jogador ----
   var V = veic(), d = direcao();
@@ -635,6 +635,7 @@ function atualiza(dt){
   if (pertoLoja !== naLoja) { naLoja = pertoLoja; el('btEntrar').classList.toggle('off', !naLoja); }
 
   pintaHud();
+  tOnlineTxt -= dt; if (tOnlineTxt <= 0) { tOnlineTxt = 3; if (appAtual === 'Pedidos' && !el('cel').classList.contains('min') && !oferta) pintaPedidos(); }
   tMini -= dt; if (tMini <= 0) { tMini = 0.25; if (appAtual === 'Mapa' && !el('cel').classList.contains('min')) desenhaMini(); pintaTempoCel(); }
 }
 
@@ -809,6 +810,7 @@ function desenha(){
   }
   // carros
   for (i = 0; i < carros.length; i++) { var q = carroXY(carros[i]); if (q.x > x0 - 60 && q.x < x1 + 60 && q.y > y0 - 60 && q.y < y1 + 60) desenhaCarro(carros[i]); }
+  desenhaOutros(x0, y0, x1, y1);
   // jogador
   if (estado !== 'menu' && estado !== 'top') {
     g.save(); g.translate(jog.x, jog.y);
@@ -818,7 +820,8 @@ function desenha(){
     desenhaVeiculo(g, S.atual, jog.roda, !!S.ups.mochila);
     if (jog.freando) { g.fillStyle = '#ff3030'; g.beginPath(); g.arc(-25, 0, 3.4, 0, 7); g.fill(); g.globalAlpha = 0.35; g.beginPath(); g.arc(-25, 0, 7, 0, 7); g.fill(); }
     g.restore(); g.globalAlpha = 1;
-    if (jog.tonto > 0) { g.font = '20px Arial,sans-serif'; g.textAlign = 'center'; g.fillText('💫', jog.x, jog.y - 30); }
+    if (jog.tonto > 0) { g.font = '20px Arial,sans-serif'; g.textAlign = 'center'; g.fillText('💫', jog.x, jog.y - 58); }
+    if (meuNick()) plaquinha(meuNick().slice(0, 20), jog.x, jog.y - 38, 'rgba(255,210,58,.96)', '#3a2a00');   // seu nick (amarelo)
   }
   for (i = flashes.length - 1; i >= 0; i--) { var fl = flashes[i]; g.globalAlpha = clamp(fl.t * 1.6, 0, 0.8); g.fillStyle = '#fff'; g.fillRect(fl.x - RUA / 2, fl.y - RUA / 2, RUA, RUA); fl.t -= 0.016; if (fl.t <= 0) flashes.splice(i, 1); }
   g.globalAlpha = 1;
@@ -858,6 +861,7 @@ function desenhaMini(){
   function ponto(x, y, cor, r){ m.beginPath(); m.arc(x * e, y * e, r, 0, 7); m.fillStyle = cor; m.fill(); m.lineWidth = 3; m.strokeStyle = '#fff'; m.stroke(); }
   ponto(LOJA.px, LOJA.py, '#2f9bff', 9);
   if (pedido) { ponto(pedido.rest.px, pedido.rest.py, '#ff8a1a', pedido.fase === 'buscar' ? 12 : 7); ponto(pedido.dest.px, pedido.dest.py, '#3ddc6a', pedido.fase === 'entregar' ? 12 : 7); }
+  for (var ko in outros) { m.beginPath(); m.arc(outros[ko].x * e, outros[ko].y * e, 5, 0, 7); m.fillStyle = '#fff'; m.fill(); m.lineWidth = 2; m.strokeStyle = '#1c1c28'; m.stroke(); }
   ponto(jog.x, jog.y, '#ea1d2c', 9);
 }
 
@@ -902,7 +906,7 @@ function pintaPedidos(){
   bo.textContent = on ? '🟢 Recebendo pedidos · toque pra desativar' : '🔴 Pedidos desativados · toque pra ativar';
   bo.style.cssText = on ? 'background:#e3f7e9;color:#14713a' : 'background:#fde3e5;color:#b01020';
   var s = el('pedStats'); s.textContent = '';
-  [['Nível ' + nivel() + ' (pedidos pagam +' + Math.round(bonusNivel() * 100) + '%)'], ['Entregas feitas: ' + S.entregas + ' · faltam ' + (10 - S.entregas % 10) + ' pro próximo nível'], ['Avaliação: ' + estrelas().toFixed(1).replace('.', ',') + ' ⭐'], ['Veículo: ' + veic().nome], ['Total já ganho: ' + reais(S.ganho)]].forEach(function(x){ var d = document.createElement('div'); d.textContent = x[0]; s.appendChild(d); });
+  [[meuNick() ? (ws && ws.readyState === 1 ? '🌐 Online: você e mais ' + quantosOnline() + ' entregador' + (quantosOnline() === 1 ? '' : 'es') : '🌐 Conectando com os outros entregadores...') : '🌐 Entre na sua conta pra ver os outros entregadores na cidade'], ['Nível ' + nivel() + ' (pedidos pagam +' + Math.round(bonusNivel() * 100) + '%)'], ['Entregas feitas: ' + S.entregas + ' · faltam ' + (10 - S.entregas % 10) + ' pro próximo nível'], ['Avaliação: ' + estrelas().toFixed(1).replace('.', ',') + ' ⭐'], ['Veículo: ' + veic().nome], ['Total já ganho: ' + reais(S.ganho)]].forEach(function(x){ var d = document.createElement('div'); d.textContent = x[0]; s.appendChild(d); });
   pintaTempoCel();
 }
 function pintaTempoCel(){
@@ -942,6 +946,73 @@ el('btOnline').onclick = function(){
   salva(); pintaPedidos(); bip(S.online ? 880 : 330, 0.12, 'sine', 0.07);
   toast(S.online ? '🟢 Pedidos ativados! Já já chega um.' : '⏸️ Pedidos desativados. Ative de novo quando quiser.');
 };
+
+// =====================================================================
+//  ONLINE: quem está LOGADO na conta aparece na cidade dos outros, com o nick em cima do veículo.
+//  Usa o mesmo relay de WebSocket dos outros jogos online do site (sala "entregador").
+//  Sem conta = não conecta (não vê ninguém e ninguém te vê).
+// =====================================================================
+var WS_URL = 'wss://zxbmtlkq6b.execute-api.sa-east-1.amazonaws.com/prod?jogo=entregador';
+var ws = null, outros = {}, tEnvio = 0, ultimoEnvio = null, tReconecta = 0;
+function meuNick(){ try { return (localStorage.getItem('cg_usuario') && localStorage.getItem('cg_senhaHash')) ? String(localStorage.getItem('cg_usuario')).trim() : ''; } catch (e) { return ''; } }
+function nickLimpo(n){ return String(n || '').replace(/[^\w àáâãéêíóôõúüçÀÁÂÃÉÊÍÓÔÕÚÜÇ.\-]/g, '').trim().slice(0, 20); }
+function conectaOnline(){
+  if (ws || !meuNick() || !window.WebSocket) return;
+  try { ws = new WebSocket(WS_URL); } catch (e) { ws = null; return; }
+  ws.onopen = function(){ ultimoEnvio = null; };
+  ws.onmessage = function(ev){
+    var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (!m || !m.quem) return;
+    if (m.t === 'saiu') { delete outros[m.quem]; return; }
+    if (m.t !== 'ent') return;
+    var nome = nickLimpo(m.nome), x = +m.x, y = +m.y;
+    if (nome.length < 2 || !(x >= 0 && y >= 0 && x <= MUNDO && y <= MUNDO)) return;
+    var o = outros[m.quem];
+    if (!o) { if (Object.keys(outros).length >= 40) return; o = outros[m.quem] = { x:x, y:y, ang:+m.a || 0, roda:0 }; }
+    o.nome = nome; o.tx = x; o.ty = y; o.tang = +m.a || 0; o.veic = clamp(Math.floor(+m.v) || 0, 0, VEICULOS.length - 1); o.moch = !!m.m; o.quando = tempo;
+  };
+  ws.onclose = function(){ ws = null; outros = {}; tReconecta = 5; };
+  ws.onerror = function(){ try { ws.close(); } catch (e) {} };
+}
+function desconectaOnline(){
+  if (!ws) return;
+  try { ws.onclose = null; ws.onmessage = null; if (ws.readyState === 1) ws.send(JSON.stringify({ acao:'estado', t:'saiu' })); ws.close(); } catch (e) {}
+  ws = null; outros = {};
+}
+function atualizaOnline(dt){
+  if (!ws) { if (meuNick()) { tReconecta -= dt; if (tReconecta <= 0) { tReconecta = 5; conectaOnline(); } } return; }
+  var k, o;
+  for (k in outros) { o = outros[k];
+    if (tempo - o.quando > 6) { delete outros[k]; continue; }
+    var dx = o.tx - o.x, dy = o.ty - o.y, f = Math.min(1, 10 * dt);
+    if (dx * dx + dy * dy > 500 * 500) { o.x = o.tx; o.y = o.ty; } else { o.x += dx * f; o.y += dy * f; o.roda += Math.sqrt(dx * dx + dy * dy) * f; }
+    o.ang += Math.atan2(Math.sin(o.tang - o.ang), Math.cos(o.tang - o.ang)) * f;
+  }
+  // manda onde estou: 5x por segundo se estiver andando, e de vez em quando parado
+  tEnvio -= dt;
+  if (tEnvio > 0 || ws.readyState !== 1) return;
+  var x = Math.round(jog.x), y = Math.round(jog.y), mudou = !ultimoEnvio || Math.abs(x - ultimoEnvio.x) + Math.abs(y - ultimoEnvio.y) > 2;
+  if (!mudou && tempo - ultimoEnvio.t < 2) { tEnvio = 0.2; return; }
+  tEnvio = 0.2; ultimoEnvio = { x:x, y:y, t:tempo };
+  try { ws.send(JSON.stringify({ acao:'estado', t:'ent', nome:meuNick().slice(0, 20), x:x, y:y, a:Math.round(jog.ang * 100) / 100, v:S.atual, m:S.ups.mochila ? 1 : 0 })); } catch (e) {}
+}
+function quantosOnline(){ return ws ? Object.keys(outros).length : 0; }
+function plaquinha(txt, x, y, corFundo, corTexto){
+  g.font = 'bold 13px Arial,sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  var w = g.measureText(txt).width + 14;
+  g.lineWidth = 2; rr(x - w / 2, y - 10, w, 20, 9); g.fillStyle = corFundo; g.fill(); g.strokeStyle = K; g.stroke();
+  g.fillStyle = corTexto; g.fillText(txt, x, y + 1);
+}
+function desenhaOutros(x0, y0, x1, y1){
+  for (var k in outros) { var o = outros[k];
+    if (o.x < x0 - 60 || o.x > x1 + 60 || o.y < y0 - 60 || o.y > y1 + 60) continue;
+    g.save(); g.translate(o.x, o.y);
+    g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(2, 6, 27, 13, 0, 0, 7); g.fill();
+    g.rotate(o.ang); g.scale(1.5, 1.5); desenhaVeiculo(g, o.veic, o.roda, o.moch); g.restore();
+    plaquinha(o.nome, o.x, o.y - 38, 'rgba(255,255,255,.94)', '#1c1c28');
+  }
+}
+window.addEventListener('pagehide', desconectaOnline);
 
 // =====================================================================
 //  CONCESSIONÁRIA
@@ -1009,11 +1080,12 @@ function comeca(){
   el('cel').classList.remove('off'); el('celBotao').classList.remove('off'); if (ehCel) el('cel').classList.add('min');
   el('btFreio').classList.remove('off'); el('teclas').classList.remove('off'); el('relogio').classList.remove('off');
   if (!carros.length) criaCarros();
+  conectaOnline();
   pintaPedidos(); pintaBanco(); abreApp('Pedidos');
   if (ganhouPresente || presenteDavi()) { ganhouPresente = false; pintaBanco(); pintaMenu(); notifica('🎁 Pix recebido: R$ 20.000,00', 'Presente do Cogumelo Games pra você, Davi!', 'Banco'); }
   if (!S.entregas && !pedido) { notifica('👋 Bem-vindo ao CoguFood!', 'Os pedidos chegam aqui no celular. Aceite, busque no restaurante e entregue!', null); toast('📱 Fique de olho no celular: já vem pedido!'); }
 }
-function voltaMenu(){ estado = 'menu'; salva(); el('relogio').classList.add('off'); el('btFreio').classList.add('off'); el('teclas').classList.add('off'); freioBotao = false; el('cel').classList.add('off'); el('celBotao').classList.add('off'); el('oferta').classList.add('off'); el('hudTopo').classList.add('off'); el('btEntrar').classList.add('off'); naLoja = false; pintaMenu(); mostra('tMenu'); }
+function voltaMenu(){ estado = 'menu'; desconectaOnline(); salva(); el('relogio').classList.add('off'); el('btFreio').classList.add('off'); el('teclas').classList.add('off'); freioBotao = false; el('cel').classList.add('off'); el('celBotao').classList.add('off'); el('oferta').classList.add('off'); el('hudTopo').classList.add('off'); el('btEntrar').classList.add('off'); naLoja = false; pintaMenu(); mostra('tMenu'); }
 el('bJogar').onclick = comeca;
 el('bTop').onclick = function(){ estado = 'top'; carregaTop(); mostra('tTop'); };
 el('bTopVolta').onclick = function(){ estado = 'menu'; mostra('tMenu'); };
@@ -1095,7 +1167,7 @@ requestAnimationFrame(quadro);
 
 // só pra testes automáticos
 window._entrega = { passo:atualiza, desenha:desenha, S:function(){ return S; }, jog:jog, estado:function(){ return estado; }, pedido:function(){ return pedido; }, oferta:function(){ return oferta; },
-  hora:function(m){ if (m !== undefined) relogio = m; return relogio; }, aceita:aceita, comeca:comeca, abreLoja:abreLoja, fechaLoja:fechaLoja, teclas:function(){ return teclas; }, teleporta:teleporta, LOJA:LOJA, RESTS:RESTS, PREDIOS:PREDIOS, CELL:CELL, RUA:RUA, MUNDO:MUNDO, solido:solido, carros:function(){ return carros; }, sinal:sinal, multas:function(){ return tMulta; }, abreApp:abreApp };
+  hora:function(m){ if (m !== undefined) relogio = m; return relogio; }, aceita:aceita, comeca:comeca, abreLoja:abreLoja, fechaLoja:fechaLoja, teclas:function(){ return teclas; }, teleporta:teleporta, LOJA:LOJA, RESTS:RESTS, PREDIOS:PREDIOS, CELL:CELL, RUA:RUA, MUNDO:MUNDO, solido:solido, carros:function(){ return carros; }, outros:function(){ return outros; }, ws:function(){ return ws; }, sinal:sinal, multas:function(){ return tMulta; }, abreApp:abreApp };
 })();
 </script>
 <script src="/stats.js?v=496"></script>

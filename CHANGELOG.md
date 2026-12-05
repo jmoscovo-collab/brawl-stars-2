@@ -1,6 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v693 (2026-12-05)
+- 🌐 **Cogu Entregas ONLINE!** Quem está logado na conta agora vê os outros entregadores andando pela cidade, cada um com o seu veículo e o nick numa plaquinha em cima (o seu aparece em amarelo).
+- 🗺️ Os outros entregadores aparecem como bolinhas brancas no mapa do celular, e o app de Pedidos mostra quantos estão online.
+- 👤 Só funciona com conta: sem login você joga normal, mas não vê ninguém e ninguém te vê.
+
 ## v692 (2026-12-05)
 - ⏸️ **Cogu Entregas: desativar os pedidos.** No app de Pedidos do celular tem um botão pra desativar e ativar os pedidos quando quiser. Desativado, não chega pedido novo e dá pra passear pela cidade (o pedido que já estava em andamento continua).
 
