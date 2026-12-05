@@ -1,6 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v702 (2026-12-05)
+- 🏠 **Cogu Entregas: agora dá pra ter CASA!** No celular tem o app novo "🏠 Casas" (CoguImóveis) com 8 casas à venda pela cidade: Kitnet (R$ 3 mil), Casinha, Casa com garagem, Casa grande (R$ 30 mil), Casa grande com garagem, Casa com piscina, Mansão e Mega mansão (R$ 300 mil). Comprou, é sua pra sempre.
+- 🗺️ A sua casa aparece no mapa (bolinha roxa com 🏠), tem plaquinha "⭐ SUA CASA" na rua, e o botão "Mostrar o caminho" liga uma seta roxa até lá.
+- 🚪 Na porta da sua casa, aperte E pra **entrar**: lá dentro é 2D de frente. Dá pra sentar no sofá, ligar a TV, abrir a geladeira, abrir o armário, sentar à mesa, buzinar o veículo na garagem e **nadar na piscina**.
+- 😴 **Dormir:** deite na cama e a tela fica meio escura mostrando "1/3 dormiram". Quando todo mundo do servidor estiver dormindo, vira 7 da manhã na hora. Jogando sozinho, é só você dormir.
+
 ## v701 (2026-12-05)
 - 🚶‍♀️ **Cogu Entregas com gente na rua!** Agora tem 480 pedestres andando pelas calçadas da cidade. Nas esquinas eles atravessam a rua pela faixa, e os carros param pra eles passarem.
 - 🚨 **Multas:** atropelar alguém que está atravessando a rua dá multa de R$ 40 (a pessoa cai e vê estrelinhas); bater num carro dá multa de R$ 25. O valor sai do CoguBank.
