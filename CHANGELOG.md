@@ -1,6 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v689 (2026-12-05)
+- 🛑 **Cogu Entregas com freio!** No computador é a tecla Shift; no celular tem um botão vermelho de FREIO na direita. O veículo para na metade da distância e acende a luz de freio.
+- ⌨️ No computador aparece um quadro no canto mostrando as teclas de andar, frear, aceitar pedido e abrir o mapa.
+- 🕐 **Relógio no canto da tela** com a hora do jogo. O dia inteiro dura 24 minutos de verdade.
+- 🌙 **De noite fica escuro!** Vai anoitecendo a partir das 17:30, fica noite das 19:30 às 5:00 e amanhece até as 6:30. Em volta do entregador fica mais claro, como um farol.
+
 ## v688 (2026-12-05)
 - 🚦 **Cogu Entregas com semáforos!** Todo cruzamento tem farol verde, amarelo e vermelho, com a linha de parada da mesma cor pra ver de longe.
 - 🚗 Os carros agora respeitam o sinal, fazem curva nas esquinas, esperam o carro da frente e nunca mais saem do mapa.

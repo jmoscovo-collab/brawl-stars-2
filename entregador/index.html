@@ -75,6 +75,18 @@ button{font-family:inherit;cursor:pointer}
 #celFecha{display:none}
 #toast{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);z-index:9;background:rgba(12,14,28,.94);border-radius:14px;padding:10px 16px;
   font-size:14px;font-weight:bold;text-align:center;max-width:88vw;pointer-events:none;border:2px solid rgba(255,255,255,.2)}
+#relogio{position:fixed;left:12px;top:12px;z-index:8;background:rgba(10,14,28,.82);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:6px 12px;
+  font-size:19px;font-weight:bold;font-variant-numeric:tabular-nums;pointer-events:none}
+#relogio small{display:block;font-size:10.5px;font-weight:normal;opacity:.8;margin-top:-1px}
+#btFreio{position:fixed;right:14px;bottom:200px;z-index:9;width:84px;height:84px;border-radius:50%;border:4px solid #fff;background:radial-gradient(circle at 35% 30%,#ff6a6a,#c0122a);
+  color:#fff;font-size:15px;font-weight:bold;box-shadow:0 6px 20px rgba(0,0,0,.5);display:none;touch-action:none;line-height:1.15}
+#btFreio.apertado{transform:scale(.92);filter:brightness(.8)}
+body.celular #btFreio{display:block}
+#teclas{position:fixed;left:12px;bottom:58px;z-index:8;background:rgba(10,14,28,.82);border:2px solid rgba(255,255,255,.18);border-radius:14px;padding:9px 12px;
+  font-size:12.5px;line-height:1.9;pointer-events:none}
+#teclas b{display:inline-block;min-width:22px;text-align:center;background:#fff;color:#1c1c28;border-radius:6px;padding:0 6px;margin:0 1px;font-size:12px;box-shadow:0 2px 0 #9aa}
+#teclas .tit{font-weight:bold;color:#ffd23a;font-size:12px;line-height:1.4}
+body.celular #teclas{display:none}
 body.celular #cel{right:8px;bottom:8px;left:8px;width:auto;height:min(72vh,470px);max-width:330px;margin-left:auto}
 body.celular #celBotao{display:block}
 body.celular #celFecha{display:block;background:#e4e4ec;color:#333}
@@ -131,6 +143,15 @@ h2{font-size:22px;color:#ffd23a;text-align:center}
 </div>
 
 <button id="btEntrar" class="off" type="button">🏪 Entrar na concessionária</button>
+<div id="relogio" class="off"><span id="relHora">☀️ 11:00</span><small id="relFase">dia</small></div>
+<button id="btFreio" class="off" type="button">🛑<br>FREIO</button>
+<div id="teclas" class="off">
+  <div class="tit">⌨️ CONTROLES</div>
+  <div>🛵 Andar: <b>↑</b><b>←</b><b>↓</b><b>→</b> ou <b>W</b><b>A</b><b>S</b><b>D</b></div>
+  <div>🛑 Frear: <b>Shift</b></div>
+  <div>✅ Aceitar pedido / entrar na loja: <b>E</b></div>
+  <div>🗺️ Mapa: <b>M</b> · Recusar: <b>R</b></div>
+</div>
 <div id="toast" class="off"></div>
 
 <div id="cel" class="off">
@@ -176,7 +197,7 @@ h2{font-size:22px;color:#ffd23a;text-align:center}
   <button class="bt verde" id="bJogar" type="button">▶ JOGAR</button>
   <button class="bt cinza" id="bTop" type="button">🏆 Top do mundo</button>
   <a class="bt cinza" href="/">🏠 Voltar pro site</a>
-  <div class="sub" style="font-size:12.5px;opacity:.8">⌨️ PC: setas ou WASD pra andar, E aceita pedido e entra na concessionária.<br>📱 Celular: arraste o dedo na tela pra andar.<br>🚗 Cuidado com os carros: fique na calçada quando der!<br>🚦 De scooter ou moto, furar o sinal vermelho dá multa!</div>
+  <div class="sub" style="font-size:12.5px;opacity:.8">⌨️ PC: setas ou WASD pra andar, E aceita pedido e entra na concessionária.<br>📱 Celular: arraste o dedo na tela pra andar.<br>🛑 Freio: Shift no PC, botão vermelho no celular.<br>🚗 Cuidado com os carros: fique na calçada quando der!<br>🚦 De scooter ou moto, furar o sinal vermelho dá multa!</div>
   <button class="bt cinza pequeno" id="bZerar" type="button">🗑️ Recomeçar do zero</button>
 </div>
 
@@ -300,7 +321,7 @@ function carrega(){
   if (S.veic.indexOf(S.atual) < 0) S.atual = 0;
   if (!Array.isArray(S.extrato)) S.extrato = [];
 }
-function salva(){ try { localStorage.setItem('entregador_save', JSON.stringify(S)); } catch (e) {} }
+function salva(){ try { if (typeof relogio === 'number') S.hora = Math.round(relogio); localStorage.setItem('entregador_save', JSON.stringify(S)); } catch (e) {} }
 carrega();
 // 🎁 presente do dono do site: a conta davi0 ganha R$ 20.000 (uma vez só; não entra no "total ganho" do top)
 function presenteDavi(){
@@ -361,10 +382,19 @@ var cam = { x:0, y:0 };
 var carros = [];
 var oferta = null, tOferta = 0, esperaOferta = 2.5;
 var pedido = null;                // { rest, dest, item, valor, tempo, resta, fase:'buscar'|'entregar', prog, batidas }
-var tempo = 0, relogio = 11 * 60, naLoja = false, tMini = 0, tRank = 0, avisouCarro = 0;
-var teclas = {}, joy = null;
+var tempo = 0, relogio = (typeof S.hora === 'number' && S.hora >= 0 && S.hora < 1440) ? S.hora : 11 * 60, naLoja = false, tMini = 0, tRank = 0, avisouCarro = 0;
+var teclas = {}, joy = null, freioBotao = false;
 var particulas = [];
 
+// O dia do jogo dura 24 minutos de verdade (1 segundo = 1 minuto do jogo). De noite a cidade escurece.
+function escuridao(){
+  var h = relogio / 60, N1 = 0.62;
+  if (h >= 6.5 && h < 17.5) return 0;
+  if (h >= 17.5 && h < 19.5) return (h - 17.5) / 2 * N1;
+  if (h >= 5 && h < 6.5) return (6.5 - h) / 1.5 * N1;
+  return N1;
+}
+function faseDoDia(){ var h = relogio / 60; return h >= 5 && h < 6.5 ? ['🌅', 'amanhecendo'] : h >= 6.5 && h < 12 ? ['☀️', 'manhã'] : h >= 12 && h < 17.5 ? ['☀️', 'tarde'] : h >= 17.5 && h < 19.5 ? ['🌇', 'anoitecendo'] : ['🌙', 'noite']; }
 function manh(ax, ay, bx, by){ return Math.abs(ax - bx) + Math.abs(ay - by); }
 function metros(px){ var m = Math.round(px / PX_M / 10) * 10; return m >= 1000 ? (m / 1000).toFixed(1).replace('.', ',') + ' km' : m + ' m'; }
 function veic(){ return VEICULOS[S.atual] || VEICULOS[0]; }
@@ -556,6 +586,8 @@ function atualiza(dt){
   if (jog.tonto > 0) { jog.tonto -= dt; d = { x:0, y:0 }; }
   if (jog.invul > 0) jog.invul -= dt;
   var k = Math.min(1, V.acel * dt);
+  if (teclas.Shift || freioBotao) { d = { x:0, y:0 }; k = Math.min(1, 9 * dt); jog.freando = true; }   // FREIO: para rapidinho
+  else jog.freando = false;
   jog.vx += (d.x * V.vmax - jog.vx) * k; jog.vy += (d.y * V.vmax - jog.vy) * k;
   var vel = Math.sqrt(jog.vx * jog.vx + jog.vy * jog.vy);
   if (vel > 12) { var alvoAng = Math.atan2(jog.vy, jog.vx), da = Math.atan2(Math.sin(alvoAng - jog.ang), Math.cos(alvoAng - jog.ang)); jog.ang += da * Math.min(1, 12 * dt); }
@@ -779,6 +811,7 @@ function desenha(){
     if (jog.invul > 0 && Math.floor(tempo * 12) % 2 === 0) g.globalAlpha = 0.45;
     g.rotate(jog.ang + (jog.tonto > 0 ? Math.sin(tempo * 30) * 0.5 : 0)); g.scale(1.5, 1.5);
     desenhaVeiculo(g, S.atual, jog.roda, !!S.ups.mochila);
+    if (jog.freando) { g.fillStyle = '#ff3030'; g.beginPath(); g.arc(-25, 0, 3.4, 0, 7); g.fill(); g.globalAlpha = 0.35; g.beginPath(); g.arc(-25, 0, 7, 0, 7); g.fill(); }
     g.restore(); g.globalAlpha = 1;
     if (jog.tonto > 0) { g.font = '20px Arial,sans-serif'; g.textAlign = 'center'; g.fillText('💫', jog.x, jog.y - 30); }
   }
@@ -788,6 +821,13 @@ function desenha(){
   g.globalAlpha = 1;
   g.restore();
 
+  // NOITE: tudo escurece, menos em volta do farol do entregador
+  var esc = (estado === 'jogando' || estado === 'loja') ? escuridao() : 0;
+  if (esc > 0.01) {
+    var lx = (jog.x - x0) * ZOOM, ly = (jog.y - y0) * ZOOM, noite = g.createRadialGradient(lx, ly, 60 * ZOOM, lx, ly, 380 * ZOOM);
+    noite.addColorStop(0, 'rgba(6,10,40,' + (esc * 0.18) + ')'); noite.addColorStop(1, 'rgba(6,10,40,' + esc + ')');
+    g.fillStyle = noite; g.fillRect(0, 0, W, H);
+  }
   // seta do GPS (aponta pro próximo lugar) + distância
   if (estado === 'jogando') {
     var alvo = pedido ? (pedido.fase === 'buscar' ? pedido.rest : pedido.dest) : null;
@@ -857,7 +897,8 @@ function pintaPedidos(){
   pintaTempoCel();
 }
 function pintaTempoCel(){
-  var h = Math.floor(relogio / 60), mi = Math.floor(relogio % 60); el('celHora').textContent = ('0' + h).slice(-2) + ':' + ('0' + mi).slice(-2);
+  var h = Math.floor(relogio / 60), mi = Math.floor(relogio % 60), hhmm = ('0' + h).slice(-2) + ':' + ('0' + mi).slice(-2), fd = faseDoDia();
+  el('celHora').textContent = hhmm; el('relHora').textContent = fd[0] + ' ' + hhmm; el('relFase').textContent = fd[1];
   if (!pedido) return;
   var t = el('pedTempo'), b = el('pedBarra'); if (!t || !b) return;
   t.textContent = pedido.resta >= 0 ? '⏱ Tempo: ' + fmtSeg(pedido.resta) : '⚠️ Atrasado ' + fmtSeg(-pedido.resta);
@@ -948,12 +989,13 @@ function pintaMenu(){ el('mSaldo').textContent = reais(S.din); el('mEntregas').t
 function comeca(){
   somLiga(); estado = 'jogando'; mostra(null);
   el('cel').classList.remove('off'); el('celBotao').classList.remove('off'); if (ehCel) el('cel').classList.add('min');
+  el('btFreio').classList.remove('off'); el('teclas').classList.remove('off'); el('relogio').classList.remove('off');
   if (!carros.length) criaCarros();
   pintaPedidos(); pintaBanco(); abreApp('Pedidos');
   if (ganhouPresente || presenteDavi()) { ganhouPresente = false; pintaBanco(); pintaMenu(); notifica('🎁 Pix recebido: R$ 20.000,00', 'Presente do Cogumelo Games pra você, Davi!', 'Banco'); }
   if (!S.entregas && !pedido) { notifica('👋 Bem-vindo ao CoguFood!', 'Os pedidos chegam aqui no celular. Aceite, busque no restaurante e entregue!', null); toast('📱 Fique de olho no celular: já vem pedido!'); }
 }
-function voltaMenu(){ estado = 'menu'; el('cel').classList.add('off'); el('celBotao').classList.add('off'); el('oferta').classList.add('off'); el('hudTopo').classList.add('off'); el('btEntrar').classList.add('off'); naLoja = false; pintaMenu(); mostra('tMenu'); }
+function voltaMenu(){ estado = 'menu'; salva(); el('relogio').classList.add('off'); el('btFreio').classList.add('off'); el('teclas').classList.add('off'); freioBotao = false; el('cel').classList.add('off'); el('celBotao').classList.add('off'); el('oferta').classList.add('off'); el('hudTopo').classList.add('off'); el('btEntrar').classList.add('off'); naLoja = false; pintaMenu(); mostra('tMenu'); }
 el('bJogar').onclick = comeca;
 el('bTop').onclick = function(){ estado = 'top'; carregaTop(); mostra('tTop'); };
 el('bTopVolta').onclick = function(){ estado = 'menu'; mostra('tMenu'); };
@@ -1008,11 +1050,18 @@ window.addEventListener('keydown', function(e){
   else if (estado === 'menu' && k === 'Enter') comeca();
 });
 window.addEventListener('keyup', function(e){ var k = e.key.length === 1 ? e.key.toLowerCase() : e.key; teclas[k] = false; });
-window.addEventListener('blur', function(){ teclas = {}; joy = null; });
+window.addEventListener('blur', function(){ teclas = {}; joy = null; freioBotao = false; });
 cv.addEventListener('pointerdown', function(e){ if (estado !== 'jogando') return; e.preventDefault(); somLiga(); joy = { id:e.pointerId, x0:e.clientX, y0:e.clientY, x:e.clientX, y:e.clientY }; try { cv.setPointerCapture(e.pointerId); } catch (er) {} });
 cv.addEventListener('pointermove', function(e){ if (joy && e.pointerId === joy.id) { joy.x = e.clientX; joy.y = e.clientY; } });
 function soltaJoy(e){ if (joy && e.pointerId === joy.id) joy = null; }
 cv.addEventListener('pointerup', soltaJoy); cv.addEventListener('pointercancel', soltaJoy);
+(function(){
+  var b = el('btFreio');
+  function aperta(e){ e.preventDefault(); freioBotao = true; b.classList.add('apertado'); try { b.setPointerCapture(e.pointerId); } catch (er) {} }
+  function solta(){ freioBotao = false; b.classList.remove('apertado'); }
+  b.addEventListener('pointerdown', aperta); b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta); b.addEventListener('lostpointercapture', solta);
+  b.addEventListener('contextmenu', function(e){ e.preventDefault(); });
+})();
 
 // =====================================================================
 //  LAÇO
@@ -1028,7 +1077,7 @@ requestAnimationFrame(quadro);
 
 // só pra testes automáticos
 window._entrega = { passo:atualiza, desenha:desenha, S:function(){ return S; }, jog:jog, estado:function(){ return estado; }, pedido:function(){ return pedido; }, oferta:function(){ return oferta; },
-  aceita:aceita, comeca:comeca, abreLoja:abreLoja, fechaLoja:fechaLoja, teclas:function(){ return teclas; }, teleporta:teleporta, LOJA:LOJA, RESTS:RESTS, PREDIOS:PREDIOS, CELL:CELL, RUA:RUA, MUNDO:MUNDO, solido:solido, carros:function(){ return carros; }, sinal:sinal, multas:function(){ return tMulta; }, abreApp:abreApp };
+  hora:function(m){ if (m !== undefined) relogio = m; return relogio; }, aceita:aceita, comeca:comeca, abreLoja:abreLoja, fechaLoja:fechaLoja, teclas:function(){ return teclas; }, teleporta:teleporta, LOJA:LOJA, RESTS:RESTS, PREDIOS:PREDIOS, CELL:CELL, RUA:RUA, MUNDO:MUNDO, solido:solido, carros:function(){ return carros; }, sinal:sinal, multas:function(){ return tMulta; }, abreApp:abreApp };
 })();
 </script>
 <script src="/stats.js?v=496"></script>
