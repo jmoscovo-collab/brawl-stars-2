@@ -1,6 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v672 (2026-12-05)
+- ⏱️ **Cronômetro do Cogu Atravessa com minutos e horas:** passou de 60 segundos vira "1 min 05,32 s", e se chegar em 60 minutos vira "1 h 02 min 05,32 s". Vale no jogo, na tela de fim, no melhor tempo e no top do No Coin.
+
 ## v671 (2026-12-05)
 - 🪙 **Cogu Atravessa mais difícil:** o dobro de moedas no mapa (mas sempre sobra um caminho sem moeda, pro No Coin não ficar impossível).
 - 🚫 No modo No Coin as moedas não têm mais o círculo vermelho em volta.
