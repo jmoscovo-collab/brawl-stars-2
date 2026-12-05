@@ -1,6 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v679 (2026-12-05)
+- 👍 Os botões de curtir agora ficam escondidos: no PC aparecem quando passa o mouse em cima do jogo; no celular, segurando o dedo no jogo (junto com o coração de favoritar).
+
 ## v678 (2026-12-05)
 - 👍 **Curtidas nos jogos!** Na home, cada jogo tem 👍 e 👎 embaixo do botão JOGAR. Aparece quantas curtidas o jogo tem, e os mais curtidos por todo mundo sobem na lista.
 - ❤️ Favoritar continua sendo o que põe o jogo no topo só pra você.

@@ -1,5 +1,5 @@
 /* === CURTIDAS DOS JOGOS (home) ===
-   Cada jogo tem 👍 e 👎. Aparece só o número de curtidas; o 👎 tira uma curtida do jogo sem mostrar nada.
+   Cada jogo tem 👍 e 👎 (aparecem passando o mouse por cima; no celular, segurando o dedo no jogo). Aparece só o número de curtidas; o 👎 tira uma curtida do jogo sem mostrar nada.
    Os jogos com mais curtidas sobem na lista (os favoritos ❤️ de cada um continuam em primeiro).
    Precisa estar logado na conta pra votar: 1 voto por conta em cada jogo. Quem guarda a conta é o servidor
    (Lambda cogumelo-contas: ações "curtidas" e "curtir").
@@ -31,7 +31,11 @@
   var css = document.createElement('style');
   css.textContent =
     '.cg-curt{position:relative; z-index:5; display:inline-flex; align-self:center; align-items:center; gap:2px; margin-top:8px;' +
-    ' background:rgba(8,8,24,.78); border-radius:14px; padding:2px 4px; font-family:Arial,Helvetica,sans-serif;}' +
+    ' background:rgba(8,8,24,.78); border-radius:14px; padding:2px 4px; font-family:Arial,Helvetica,sans-serif;' +
+    ' opacity:0; pointer-events:none; transform:scale(.8); transition:opacity .16s, transform .16s;}' +
+    // só aparece passando o mouse (PC) ou segurando o dedo no jogo (celular: a classe cg-revela vem do favoritos.js)
+    '.game-card.cg-revela .cg-curt{opacity:1; pointer-events:auto; transform:scale(1);}' +
+    '@media (hover:hover){ .game-card:hover .cg-curt{opacity:1; pointer-events:auto; transform:scale(1);} }' +
     '.cg-curt button{border:none; background:transparent; color:#fff; cursor:pointer; font-size:13px; font-weight:bold;' +
     ' padding:3px 5px; border-radius:10px; line-height:1; display:flex; align-items:center; gap:4px; font-family:inherit; opacity:.75;}' +
     '.cg-curt button:active{transform:scale(1.2);}' +
