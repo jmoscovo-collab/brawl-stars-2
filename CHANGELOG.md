@@ -1,6 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v671 (2026-12-05)
+- 🪙 **Cogu Atravessa mais difícil:** o dobro de moedas no mapa (mas sempre sobra um caminho sem moeda, pro No Coin não ficar impossível).
+- 🚫 No modo No Coin as moedas não têm mais o círculo vermelho em volta.
+- ⚡ Sem animação de morte: bateu, já aparece o resultado.
+- 💨 Se você escapar da gaivota, ela vira fumaça!
+
 ## v670 (2026-12-05)
 - ⏱️ **Cogu Atravessa com temporizador!** Mostra segundos e centésimos (tipo 10,99 s) enquanto você joga e no fim da partida.
 - 🪙 **Muito mais moedas** no mapa: na grama, nas ruas e nos trilhos.
