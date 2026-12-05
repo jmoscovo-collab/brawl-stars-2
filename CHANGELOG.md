@@ -1,6 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v694 (2026-12-05)
+- ⚡ **Cogu Entregas com BOOST!** Só na Moto 160 e na Moto esportiva. Segure Espaço (PC) ou o botão laranja (celular) pra acelerar muito, soltando fogo. A barra gasta e depois tem que recarregar; se zerar, só volta quando encher.
+- 💬 **Chat entre os entregadores online!** Botão "💬 Chat" (ou tecla C): escolha uma das 16 frases prontas e ela aparece num balão em cima do seu veículo e na lista do canto. Precisa estar logado.
+
 ## v693 (2026-12-05)
 - 🌐 **Cogu Entregas ONLINE!** Quem está logado na conta agora vê os outros entregadores andando pela cidade, cada um com o seu veículo e o nick numa plaquinha em cima (o seu aparece em amarelo).
 - 🗺️ Os outros entregadores aparecem como bolinhas brancas no mapa do celular, e o app de Pedidos mostra quantos estão online.
