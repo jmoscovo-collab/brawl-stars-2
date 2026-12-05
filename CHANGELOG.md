@@ -1,6 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v685 (2026-12-05)
+- 🛵 **Jogo novo: Cogu Entregas!** (2D, escondido: só pelo link /entregador/). Você é entregador do CoguFood numa cidade grande, com 18 x 18 quadras, ruas com nome, parques, 26 restaurantes e mais de mil endereços.
+- 🚲 Começa com uma bicicleta enferrujada. Na 🏪 concessionária dá pra comprar bicicleta nova, bike elétrica, scooter, Moto 160 e moto esportiva, além de mochila térmica, capacete turbo e celular 5G.
+- 📱 Tem um celular na tela: chega a notificação do pedido, você aceita, busca no restaurante e entrega antes do tempo acabar. O dinheiro cai no CoguBank (com extrato) e tem mapa da cidade.
+- ⭐ Quanto mais rápido, mais gorjeta. A cada 10 entregas você sobe de nível e os pedidos pagam mais. Cuidado com os carros!
+
 ## v684 (2026-12-05)
 - 🎵 **Capy Dash com música!** Uma eletrônica rápida feita só pro jogo (o navegador toca na hora, sem arquivo): bumbo, baixo pulsando e melodia. Ela recomeça a cada tentativa e muda quando você vira nave (melodia mais aguda e batida mais corrida).
 - 🔇 Botão 🎵 no canto de cima pra ligar e desligar (o jogo lembra a escolha).
