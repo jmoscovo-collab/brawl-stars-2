@@ -1,6 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v686 (2026-12-05)
+- 🛵 **Cogu Entregas foi LANÇADO na home!** Seja entregador do CoguFood numa cidade grande: bicicleta enferrujada no começo, pedidos pelo celular, dinheiro no CoguBank e motos na concessionária.
+
 ## v685 (2026-12-05)
 - 🛵 **Jogo novo: Cogu Entregas!** (2D, escondido: só pelo link /entregador/). Você é entregador do CoguFood numa cidade grande, com 18 x 18 quadras, ruas com nome, parques, 26 restaurantes e mais de mil endereços.
 - 🚲 Começa com uma bicicleta enferrujada. Na 🏪 concessionária dá pra comprar bicicleta nova, bike elétrica, scooter, Moto 160 e moto esportiva, além de mochila térmica, capacete turbo e celular 5G.
