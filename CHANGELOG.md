@@ -1,6 +1,14 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v708 (2026-12-06)
+- 🍄 **Jogo novo: Cogu Tombo 3D!** (ainda escondido, só pelo link /tombo/) Corrida maluca de obstáculos com 16 cogumelos e 3 rodadas:
+  - 🏁 **Corrida Maluca:** barras giratórias, portas falsas (só 2 abrem!), plataformas que mexem, martelos gigantes, molas e empurradores. Os 10 primeiros passam.
+  - 😱 **Chão que Cai:** 3 andares de bloquinhos que somem quando você pisa. Só 5 passam.
+  - 👑 **Final Gira-Gira:** pule as barras que giram cada vez mais rápido. O último em pé vence!
+- 🤸 Dá pra pular e mergulhar (Shift ou botão no celular). Funciona no celular, no PC e no controle.
+- 🎩 Ganhe coroas 👑 e compre acessórios pro seu cogumelo: chapéu de festa, cartola, hélice, coroa e orelhas.
+
 ## v707 (2026-12-05)
 - 💼 **Simulador de Vida: agora o trabalho é FIXO!** Cada um tem um emprego só. Pra trocar, vá até o lugar e peça o emprego (ou peça demissão no app Empregos pra voltar a ser motoboy).
 - 📅 **O jogo agora tem dias.** Todo dia você precisa ir trabalhar (das 6:00 às 22:00). É um turno por dia, com salário fixo do dia. Quem tem casa pode dormir pra chegar o dia seguinte.
