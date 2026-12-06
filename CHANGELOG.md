@@ -1,6 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v710 (2026-12-06)
+- 👀 **Cogu Tombo: quando você chega no final, a câmera mostra quem ainda não chegou!** Aperte Espaço (ou o botão de pular no celular) pra trocar quem você está assistindo.
+- 🧊 **Quando a rodada acaba, todo mundo congela.** Antes, no Chão que Cai, o chão continuava sumindo depois do fim e dava pra cair e ser eliminado mesmo tendo passado!
+
 ## v709 (2026-12-06)
 - 🍄 **Cogu Tombo 3D lançado na home, e ficou GIGANTE!**
   - 🗺️ **7 fases:** Corrida Maluca, Rolo Compressor (bolas gigantes rolando), Pontes Bambas (chão que pisca e some), Chão que Cai (3 andares), Chuva de Bolas, Gira-Gira e Pega a Coroa (suba a torre e pegue a coroa primeiro!).

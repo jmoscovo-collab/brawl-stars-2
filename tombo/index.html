@@ -1353,6 +1353,7 @@ function terminaRodada(res) {
 function aplicaRodada(res) {
   if (res.r !== P.rodada || P.aplicada === res.r) return;
   P.aplicada = res.r;
+  jogadores.forEach(function (p) { p.vx = p.vz = p.vy = 0; p.querX = p.querZ = 0; p.mergulho = 0; p.tonto = 0; });
   estado = 'pausa';
   var antesVivos = vivosLista().length;
   if (Array.isArray(res.elim)) res.elim.forEach(function (s) {
@@ -1465,6 +1466,7 @@ function regrasCliente() {
 }
 function passo(dt) {
   tempoG += dt;
+  if (estado === 'pausa') return; // rodada acabou: todo mundo e o mundo ficam congelados
   if (estado === 'contagem') {
     var antes = Math.ceil(contagem); contagem -= dt; var agora = Math.ceil(contagem);
     if (agora !== antes && agora > 0 && agora <= 3) { banner(String(agora), '', 700); bip(440, 440, 0.15, 'square', 0.05); }
@@ -1514,16 +1516,23 @@ function desenhaBonecos(dt) {
     }
   }
 }
+// assistir: quem ainda não chegou (time primeiro). Espaço / botão de pular troca quem você assiste.
+var espIdx = 0, espPulo = false;
 function espectado() {
-  var v = vivosLista().filter(function (p) { return !p.caiu; });
-  if (eu.time >= 0) { var tm = v.filter(function (p) { return p.time === eu.time; }); if (tm.length) return tm[0]; }
-  return v[0] || null;
+  var v = vivosLista().filter(function (p) { return !p.caiu && !p.eu && !p.chegou; });
+  if (!v.length) return null;
+  if (eu.time >= 0) v = v.filter(function (p) { return p.time === eu.time; }).concat(v.filter(function (p) { return p.time !== eu.time; }));
+  var pula = !!(tec.Space || toquePula);
+  if (pula && !espPulo) espIdx++;
+  espPulo = pula;
+  return v[espIdx % v.length];
 }
 function atualizaCamera(dt) {
-  var alvo = (eu.vivo && !eu.caiu) ? eu : espectado();
+  var euJogando = eu.vivo && !eu.caiu && !eu.chegou;
+  var alvo = euJogando ? eu : (espectado() || eu);
   var outro = alvo && alvo !== eu && estado !== 'fim';
   $('hEsp').style.display = outro ? 'block' : 'none';
-  if (outro) $('hEsp').textContent = '👀 Assistindo ' + alvo.nome;
+  if (outro) $('hEsp').textContent = '👀 Assistindo ' + alvo.nome + (ehToque ? ' (⬆️ troca)' : ' (Espaço troca)');
   var ax = alvo ? alvo.x : 0, ay = alvo ? Math.max(alvo.y, -3) : 0, az = alvo ? alvo.z : -20;
   var corrida = fase.tipo !== 'sobrevive', oy = corrida ? 6.5 : 10, oz = corrida ? 9.5 : 12;
   var cx = ax * (corrida ? 0.6 : 0.7), cy = ay + oy, cz = az + oz;
