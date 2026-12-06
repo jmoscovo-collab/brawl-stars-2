@@ -1,6 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v711 (2026-12-06)
+- 🎥 **Cogu Tombo: agora dá pra girar a câmera!** Arraste o dedo na tela (celular) ou o mouse (PC), ou use as teclas Q e R. Arrastando pra cima e pra baixo, a câmera sobe e desce. O "pra frente" do controle vai junto com a câmera.
+
 ## v710 (2026-12-06)
 - 👀 **Cogu Tombo: quando você chega no final, a câmera mostra quem ainda não chegou!** Aperte Espaço (ou o botão de pular no celular) pra trocar quem você está assistindo.
 - 🧊 **Quando a rodada acaba, todo mundo congela.** Antes, no Chão que Cai, o chão continuava sumindo depois do fim e dava pra cair e ser eliminado mesmo tendo passado!

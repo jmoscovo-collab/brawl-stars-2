@@ -108,7 +108,7 @@ button:active { transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.3); }
 </div>
 <div id="banner"></div>
 <div id="toast" class="chip"></div>
-<div id="ajuda" class="chip">⬆️⬇️⬅️➡️ / WASD andar · Espaço pular · Shift mergulho · 1 2 3 4 emotes</div>
+<div id="ajuda" class="chip">⬆️⬇️⬅️➡️ / WASD andar · Espaço pular · Shift mergulho · 1 2 3 4 emotes · arraste o mouse ou Q/R gira a câmera</div>
 <div id="toque">
   <div id="stick"><i></i></div>
   <div class="bt" id="btPula">⬆️</div>
@@ -1263,7 +1263,7 @@ function comecaRodada() {
   $('hPlacar').style.display = P.modo === 'times' ? 'block' : 'none';
   pintaPlacar();
   banner(titulo, fase.obj, 2600);
-  camPos = null;
+  camPos = null; camYaw = 0; camAlt = 1;
 }
 function pintaPlacar() { $('hPlacar').textContent = '🔴 ' + P.placar[0] + ' x ' + P.placar[1] + ' 🔵'; }
 
@@ -1443,7 +1443,9 @@ function lerEntrada() {
   if (tec.ArrowUp || tec.KeyW) z -= 1; if (tec.ArrowDown || tec.KeyS) z += 1;
   x += stick.x; z += stick.y;
   var l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; }
-  eu.querX = x; eu.querZ = z;
+  // "pra frente" é pra onde a câmera olha
+  var cyw = Math.cos(camYaw), syw = Math.sin(camYaw);
+  eu.querX = x * cyw + z * syw; eu.querZ = -x * syw + z * cyw;
   if (tec.Space || toquePula) eu.quePula = true;
   var m = tec.ShiftLeft || tec.ShiftRight || tec.KeyE || tec.KeyJ || toqueMerg;
   if (m && !lerEntrada.m) eu.queMerg = true;
@@ -1534,14 +1536,33 @@ function atualizaCamera(dt) {
   $('hEsp').style.display = outro ? 'block' : 'none';
   if (outro) $('hEsp').textContent = '👀 Assistindo ' + alvo.nome + (ehToque ? ' (⬆️ troca)' : ' (Espaço troca)');
   var ax = alvo ? alvo.x : 0, ay = alvo ? Math.max(alvo.y, -3) : 0, az = alvo ? alvo.z : -20;
-  var corrida = fase.tipo !== 'sobrevive', oy = corrida ? 6.5 : 10, oz = corrida ? 9.5 : 12;
-  var cx = ax * (corrida ? 0.6 : 0.7), cy = ay + oy, cz = az + oz;
+  if (tec.KeyQ) camYaw += dt * 2; if (tec.KeyR) camYaw -= dt * 2;
+  var corrida = fase.tipo !== 'sobrevive', oy = (corrida ? 6.5 : 10) * camAlt, oz = corrida ? 9.5 : 12;
+  // girou a câmera: segue o jogador de verdade (sem puxar pro meio da pista)
+  var giro = Math.min(1, Math.abs(camYaw) / 0.4), kx = (corrida ? 0.6 : 0.7) + (1 - (corrida ? 0.6 : 0.7)) * giro;
+  var sy = Math.sin(camYaw), cyw = Math.cos(camYaw);
+  var cx = ax * kx + sy * oz, cy = ay + oy, cz = az + cyw * oz;
   if (!camPos) camPos = new THREE.Vector3(cx, cy, cz);
-  var kc = Math.min(1, dt * 6);
+  var kc = Math.min(1, dt * (camDrag ? 14 : 6));
   camPos.x += (cx - camPos.x) * kc; camPos.y += (Math.max(cy, 3) - camPos.y) * kc; camPos.z += (cz - camPos.z) * kc;
   camera.position.copy(camPos);
-  camAlvo.set(ax * 0.8, ay + 0.8, az - (corrida ? 4 : 2)); camera.lookAt(camAlvo);
+  var frente = corrida ? 4 : 2;
+  camAlvo.set(ax * (0.8 + 0.2 * giro) - sy * frente, ay + 0.8, az - cyw * frente); camera.lookAt(camAlvo);
 }
+// ---- girar a câmera arrastando a tela (dedo ou mouse) ----
+var camYaw = 0, camAlt = 1, camDrag = null;
+canvas.addEventListener('pointerdown', function (e) {
+  if (!emPartida() && estado !== 'fim') return;
+  if (camDrag) return;
+  camDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: camYaw, alt: camAlt };
+});
+window.addEventListener('pointermove', function (e) {
+  if (!camDrag || e.pointerId !== camDrag.id) return;
+  camYaw = camDrag.yaw - (e.clientX - camDrag.x) * 0.008;
+  camAlt = Math.max(0.45, Math.min(1.7, camDrag.alt + (e.clientY - camDrag.y) * 0.004));
+});
+function soltaCam(e) { if (camDrag && e.pointerId === camDrag.id) camDrag = null; }
+window.addEventListener('pointerup', soltaCam); window.addEventListener('pointercancel', soltaCam);
 function atualizaHud(dt) {
   hudT -= dt; if (hudT > 0) return; hudT = 0.25;
   var vv = vivosLista().filter(function (p) { return !p.caiu; }), q = '';
