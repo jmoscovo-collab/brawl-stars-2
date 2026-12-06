@@ -1,6 +1,17 @@
 # Changelog - Cogumelo Games (site)
 
 
+## v709 (2026-12-06)
+- 🍄 **Cogu Tombo 3D lançado na home, e ficou GIGANTE!**
+  - 🗺️ **7 fases:** Corrida Maluca, Rolo Compressor (bolas gigantes rolando), Pontes Bambas (chão que pisca e some), Chão que Cai (3 andares), Chuva de Bolas, Gira-Gira e Pega a Coroa (suba a torre e pegue a coroa primeiro!).
+  - ✨ **Mais bonito:** céu colorido, mar lá embaixo, ilhas flutuantes com cogumelos gigantes, confete, estrelinhas quando alguém leva pancada e poeira no pulo.
+  - 🏠 **Lobby 3D:** seu cogumelo fica num pódio girando (dá pra girar com o dedo/mouse).
+  - 🎨 **Skins:** 15 cores, 8 padrões de chapéu, 6 olhos, 11 acessórios e 6 rastros (bolhas, estrelas, corações, fogo, arco-íris).
+  - 🎟️ **Passe Cogu:** 30 níveis grátis. Você ganha XP jogando e libera skins e coroas.
+  - 📋 **Missões do dia:** 3 missões novas por dia que dão XP e coroas.
+  - 😂 **Emotes:** teclas 1, 2, 3 e 4 (ou o botão 😀 no celular).
+  - 🎮 **Modos:** Torneio (16 cogumelos), Times contra robôs (1v1, 2v2, 3v3, 4v4), Treino (escolha a fase) e **Partida Privada online**: crie uma sala, mande o código pros amigos e joguem 1v1, 2v2, 3v3, 4v4 ou todos contra todos.
+
 ## v708 (2026-12-06)
 - 🍄 **Jogo novo: Cogu Tombo 3D!** (ainda escondido, só pelo link /tombo/) Corrida maluca de obstáculos com 16 cogumelos e 3 rodadas:
   - 🏁 **Corrida Maluca:** barras giratórias, portas falsas (só 2 abrem!), plataformas que mexem, martelos gigantes, molas e empurradores. Os 10 primeiros passam.
