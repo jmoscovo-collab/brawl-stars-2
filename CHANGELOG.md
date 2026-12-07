@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v713 (2026-12-06)
+- 🎬 **Cogu Rolagem: animação de suspense nos itens raros!** Antes de mostrar o cogu, aparece uma bola de luz misteriosa com um ❓ que vai crescendo, com anéis de luz e um som que vai subindo. Quanto mais raro, maior a animação: RARO é rapidinha, ÉPICO tem raios girando, LENDÁRIO faz a tela tremer, e MÍTICO e DIVINO escurecem tudo e mostram mensagens como "Isso é IMPOSSÍVEL..." com arco-íris! Toque na tela pra pular.
+
 ## v712 (2026-12-06)
 - 🎲 **Jogo novo: Cogu Rolagem (simulador de sorte)!** Aperte ROLAR e tire cogumelos aleatórios: 45 cogus, do Cogu Comum (1 em 2) até o Cogu Criador (1 em 50 milhões!). Tem cogus Dourados e Brilhantes, loja (sorte, velocidade, auto-rolar, rolagem múltipla), poções, eventos que mudam o céu (chuva, lua cheia, vulcão, neve, estrelas e Natal) com cogus exclusivos, missões do dia, coleção com aura e renascer. Por enquanto só pelo link: cogumelogames.com.br/rolagem/
 
