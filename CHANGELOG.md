@@ -1,5 +1,18 @@
 # Changelog - Cogumelo Games (site)
 
+## v718 (2026-12-07)
+- 🚀 **Cogumelo Armas LIBERADO pra todo mundo!** Agora ele tem o selo NOVO! na home.
+- 🏙️ **Mapas muito mais decorados:**
+  - **Cidade:** duas avenidas com faixa amarela, faixa de pedestre e calçadas, prédios nos quarteirões, arranha-céus gigantes em volta, carros estacionados (polícia, táxi, ambulância, caminhão de bombeiro, caminhão de lixo...), postes de luz, cones e barreiras.
+  - **Floresta:** carvalhos, pinheiros, **cogumelos gigantes**, arbustos, flores, troncos, barraca e fogueira, com uma floresta enorme em volta.
+  - **Deserto:** cactos, rochas, barraca, fogueira, barris, caixas, ossos e um baú.
+  - **Vulcão:** rochas altas, meteoros, crateras, ossos e cestos de fogo.
+  - **Gelo:** pinheiros com neve, bonecos de neve, renas, trenó, lanternas, presentes e até um **trem**!
+  - **Base Espacial:** **foguete gigante**, naves, jipe lunar, antenas, torres de defesa, astronautas e hangares.
+  - **Praia:** coqueiros, barcos, canhões, baús, torre de vigia, bandeira pirata e **navios piratas** lá fora.
+  - **Caverna:** cristais, colunas, cestos de fogo, velas e cogumelos.
+  - As coisas grandes seguram bala: dá pra se esconder atrás delas!
+
 ## v717 (2026-12-07)
 - 🔫 **Cogumelo Armas: cada arma funciona do jeito do nome dela!** (ideia do Davi)
   - 🔫 **Metralhadora** atira MUITO rápido, e a **Minigun** é ainda mais rápida (os canos giram!).
