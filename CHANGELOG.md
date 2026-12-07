@@ -1,5 +1,18 @@
 # Changelog - Cogumelo Games (site)
 
+## v717 (2026-12-07)
+- 🔫 **Cogumelo Armas: cada arma funciona do jeito do nome dela!** (ideia do Davi)
+  - 🔫 **Metralhadora** atira MUITO rápido, e a **Minigun** é ainda mais rápida (os canos giram!).
+  - 🎯 **Sniper** tem **luneta com zoom**: botão direito do mouse (ou o botão 🎯 no celular). Mirando, o tiro vai exatamente no meio. O **Rifle** também tem mira com zoom.
+  - 💥 **Escopeta** solta 8 chumbos espalhados (forte de perto, fraca de longe).
+  - 🚀 **Bazuca / Canhão / Lançador** soltam um **foguete de verdade** que voa com fumaça e **explode**, acertando vários inimigos.
+  - 🔥 **Lança-chamas** joga fogo de perto sem parar.
+  - ⚡ **Raio / Trovão**: o raio pula em até 3 inimigos.
+  - 🎯 A mira do meio fica maior quando a arma espalha mais (andando, ela espalha mais ainda).
+- 🗡️ **20 armas novas!** Adaga, Faca de Caça, Canivete Dourado, Facão da Selva, Espada de Ferro, Lança Cogumelo, **Katana**, Machado de Guerra, **Martelo do Trovão** (joga longe!), Espada de Fogo, **Katana de Gelo**, **Espada Laser**, Foice Sombria e a **Katana Lendária do Cogumelo**. E também Revólver do Xerife, Escopeta Trovão, Minigun Cogumelo, Lança-Granadas Maluco, Sniper Fantasma e Metralhadora Arco-íris.
+  - Facas e espadas ficam na **tecla 1** e as armas de fogo na **tecla 2**. Cada uma tem seu golpe: faca e lança **furam**, espada, katana e foice **cortam** de lado (acertam vários), machado e martelo dão **pancada** de cima.
+  - 🛒 A loja agora mostra duas partes: facas/espadas e armas de fogo, com o dano e quantos golpes ou tiros por segundo cada uma dá.
+
 ## v716 (2026-12-06)
 - 🔧 **Cogumelo Armas: o W e o S estavam ao contrário!** Agora W anda pra frente e S pra trás. As setinhas ⬆️⬇️ também funcionam.
 

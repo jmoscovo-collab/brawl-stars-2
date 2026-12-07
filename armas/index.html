@@ -102,7 +102,13 @@ a.home{position:fixed;top:8px;left:10px;z-index:9999;text-decoration:none;color:
 @keyframes hitm{0%{opacity:1;transform:translate(-50%,-50%) rotate(45deg) scale(1.4)}100%{opacity:0;transform:translate(-50%,-50%) rotate(45deg) scale(1)}}
 #vig{position:fixed;inset:0;pointer-events:none;z-index:41;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(160,0,0,.75) 100%)}
 #escuro{position:fixed;inset:0;pointer-events:none;z-index:39;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 60%,rgba(0,0,0,.35) 100%)}
-#crosshair{width:18px;height:18px}
+#crosshair{width:18px;height:18px;transition:width .12s,height .12s}
+/* ---------- v717: luneta da sniper e seções da loja ---------- */
+#luneta{position:fixed;inset:0;z-index:58;pointer-events:none;background:radial-gradient(circle at center,rgba(0,0,0,0) 0,rgba(0,0,0,0) 34vmin,#000 34.4vmin)}
+#luneta .lc{position:absolute;left:50%;top:50%;width:68vmin;height:68vmin;transform:translate(-50%,-50%);border-radius:50%;box-shadow:inset 0 0 40px rgba(0,0,0,.8);
+  background:linear-gradient(#000,#000) center/100% 2px no-repeat,linear-gradient(#000,#000) center/2px 100% no-repeat}
+#luneta .lc:after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#ff2020;box-shadow:0 0 6px #f00}
+.wsec{grid-column:1/-1;text-align:left;font-weight:bold;font-size:14px;color:#ffcc33;padding:6px 4px 2px;border-bottom:1px solid #554}
 #healthBar,#weaponHud,#moneyHud{backdrop-filter:blur(2px)}
 </style>
 </head>
@@ -181,6 +187,10 @@ if(/jogar/.test(location.search)) document.getElementById('emBreve').style.displ
   </div>
   <div id="btnFire" class="tbtn" style="right:26px;bottom:110px;width:96px;height:96px;font-size:34px;background:rgba(220,40,20,.35);border-color:#ff3020">🔫</div>
   <div id="btnSwitch" class="tbtn" style="right:140px;bottom:170px;width:60px;height:60px;font-size:22px">🔪</div>
+  <div id="btnMira" class="tbtn" style="right:40px;bottom:225px;width:60px;height:60px;font-size:24px;display:none">🎯</div>
+</div>
+<div id="luneta" style="display:none">
+  <div class="lc"></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -216,6 +226,23 @@ function sfx(type,extra){
   } else if(type==='passo'){
     const n=ac.createBufferSource(); n.buffer=noiseBuf(ac,.07); const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=LOOK.chao==='neve'?900:380;
     n.connect(f); f.connect(g); g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+.07); n.start(t);
+  } else if(type==='chamas'){
+    const n=ac.createBufferSource(); n.buffer=noiseBuf(ac,.1); const f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value=700; f.Q.value=.6;
+    n.connect(f); f.connect(g); g.gain.setValueAtTime(.14,t); g.gain.exponentialRampToValueAtTime(.001,t+.1); n.start(t);
+  } else if(type==='foguete'){
+    const n=ac.createBufferSource(); n.buffer=noiseBuf(ac,.5); const f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.setValueAtTime(400,t); f.frequency.exponentialRampToValueAtTime(1800,t+.45);
+    n.connect(f); f.connect(g); g.gain.setValueAtTime(.4,t); g.gain.exponentialRampToValueAtTime(.001,t+.5); n.start(t);
+  } else if(type==='boom'){
+    const n=ac.createBufferSource(); n.buffer=noiseBuf(ac,1.2); const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(1200,t); f.frequency.exponentialRampToValueAtTime(80,t+1.1);
+    n.connect(f); f.connect(g); g.gain.setValueAtTime(.7,t); g.gain.exponentialRampToValueAtTime(.001,t+1.2); n.start(t);
+    const o=ac.createOscillator(), og=ac.createGain(); o.type='sine'; o.frequency.setValueAtTime(90,t); o.frequency.exponentialRampToValueAtTime(25,t+.6);
+    og.gain.setValueAtTime(.6,t); og.gain.exponentialRampToValueAtTime(.001,t+.6); o.connect(og); og.connect(ac.destination); o.start(t); o.stop(t+.65);
+  } else if(type==='corte'){
+    const n=ac.createBufferSource(); n.buffer=noiseBuf(ac,.18); const f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.setValueAtTime(3000,t); f.frequency.exponentialRampToValueAtTime(900,t+.16); f.Q.value=1.5;
+    n.connect(f); f.connect(g); g.gain.setValueAtTime(.001,t); g.gain.linearRampToValueAtTime(.3,t+.05); g.gain.exponentialRampToValueAtTime(.001,t+.18); n.start(t);
+  } else if(type==='pancada'){
+    const n=ac.createBufferSource(); n.buffer=noiseBuf(ac,.3); const f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.setValueAtTime(600,t); f.frequency.exponentialRampToValueAtTime(200,t+.28);
+    n.connect(f); f.connect(g); g.gain.setValueAtTime(.001,t); g.gain.linearRampToValueAtTime(.35,t+.12); g.gain.exponentialRampToValueAtTime(.001,t+.3); n.start(t);
   } else if(type==='knife'){
     const o=ac.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(500,t); o.frequency.exponentialRampToValueAtTime(120,t+.15);
     g.gain.setValueAtTime(.3,t); g.gain.exponentialRampToValueAtTime(.001,t+.15); o.connect(g); o.start(t); o.stop(t+.15);
@@ -269,6 +296,59 @@ Object.assign(WEAPONS[34],{name:'Cogumelo com Cachorro',emoji:'🍄🐕',dmg:250
 Object.assign(WEAPONS[49],{name:'Fúria Suprema — Edição Lendária',emoji:'👑',dmg:390,price:50000,desc:'A melhor arma do jogo!'});
 // obs: no site NÃO dá pra comprar nada com dinheiro de verdade, então essa arma lendária
 // custa bastante do dinheiro QUE SE GANHA JOGANDO, igual todas as outras.
+
+/* ---- v717: armas novas (Davi pediu facas, espadas e katanas!) ----
+   [nome, emoji, dano, preço, tipo de corpo a corpo (ou null = arma de fogo)] */
+[
+  ['Adaga','🗡️',30,150,'adaga'],['Faca de Caça','🔪',45,400,'faca'],['Canivete Dourado','🔪',60,900,'faca'],['Facão da Selva','🔪',80,1500,'facao'],
+  ['Espada de Ferro','⚔️',110,3000,'espada'],['Lança Cogumelo','🔱',130,5000,'lanca'],['Katana','🗡️',140,6500,'katana'],['Machado de Guerra','🪓',200,9000,'machado'],
+  ['Martelo do Trovão','🔨',260,15000,'martelo'],['Espada de Fogo','⚔️',220,20000,'espada'],['Katana de Gelo','🗡️',240,26000,'katana'],['Espada Laser','⚔️',300,35000,'espada'],
+  ['Foice Sombria','⚔️',320,42000,'foice'],['Katana Lendária do Cogumelo','🗡️',380,60000,'katana'],
+  ['Revólver do Xerife','🔫',90,600,null],['Escopeta Trovão','💥',260,24000,null],['Minigun Cogumelo','🔫',120,28000,null],
+  ['Lança-Granadas Maluco','🧨',280,30000,null],['Sniper Fantasma','🎯',300,32000,null],['Metralhadora Arco-íris','🌈',200,38000,null]
+].forEach(a=>{ const id=WEAPONS.length;
+  WEAPONS[id]={id,name:a[0],emoji:a[1],dmg:a[2],price:a[3],melee:!!a[4],corpo:a[4]||null,range:a[4]?4:260,cooldown:300,auto:false,desc:''}; });
+WEAPONS[0].corpo='faca';
+
+/* ---- cada arma funciona do jeito do NOME dela ---- */
+function tipoArma(w){
+  if(w.melee) return w.corpo||'faca';
+  const n=w.name;
+  if(/^Minigun/.test(n)) return 'minigun';
+  if(/^Metralhadora/.test(n)) return 'metralhadora';
+  if(/^(Pistola|Revólver)/.test(n)) return 'pistola';
+  if(/^Escopeta/.test(n)) return 'escopeta';
+  if(/^Sniper/.test(n)) return 'sniper';
+  if(/^(Canhão|Bazuca|Lançador|Lança-Granadas)/.test(n)) return 'bazuca';
+  if(/^Lança-Chamas/.test(n)) return 'chamas';
+  if(/^(Raio|Trovão)/.test(n)) return 'raio';
+  return 'rifle'; // Rifle, Fuzil e as especiais
+}
+// cd = tempo entre tiros (ms) · mult = multiplica o dano · spread = o quanto espalha · zoom = mira (campo de visão)
+const PERFIL={
+  pistola:     {cd:280, mult:1,   spread:.012,auto:false,range:200,desc:'Precisa'},
+  metralhadora:{cd:75,  mult:.45, spread:.045,auto:true, range:160,desc:'Atira MUITO rápido!'},
+  minigun:     {cd:42,  mult:.38, spread:.065,auto:true, range:150,desc:'A mais rápida de todas!!'},
+  rifle:       {cd:150, mult:.8,  spread:.016,auto:true, range:260,zoom:48,desc:'Automática com mira'},
+  sniper:      {cd:1150,mult:3,   spread:.09, auto:false,range:600,zoom:16,luneta:true,desc:'Luneta: tiro certeiro!'},
+  escopeta:    {cd:750, mult:.26, spread:.11, auto:false,range:40, chumbos:8,desc:'Chumbo espalha (8 tiros)'},
+  bazuca:      {cd:1300,mult:1.8, spread:0,   auto:false,range:300,foguete:true,desc:'Foguete que EXPLODE!'},
+  chamas:      {cd:60,  mult:.12, spread:0,   auto:true, range:13, fogo:true,desc:'Fogo de perto'},
+  raio:        {cd:450, mult:1,   spread:.01, auto:false,range:220,pula:2,desc:'O raio pula em 3 inimigos'},
+  // corpo a corpo: alcance, ângulo do golpe e se acerta vários de uma vez
+  faca:   {cd:400, mult:1,  range:3,   arco:.5, varios:false,golpe:'furo', desc:'Rápida'},
+  adaga:  {cd:250, mult:1,  range:2.8, arco:.45,varios:false,golpe:'furo', desc:'Muito rápida'},
+  facao:  {cd:450, mult:1,  range:3.3, arco:.8, varios:2, golpe:'corte',desc:'Corta 2 de uma vez'},
+  espada: {cd:550, mult:1,  range:3.8, arco:1.0,varios:3, golpe:'corte',desc:'Golpe largo (corta 3)'},
+  katana: {cd:320, mult:1,  range:4,   arco:.9, varios:3, golpe:'corte',desc:'Rápida, longa, corta 3'},
+  lanca:  {cd:600, mult:1,  range:5.4, arco:.3, varios:false,golpe:'furo', desc:'Alcance enorme'},
+  machado:{cd:850, mult:1,  range:3.5, arco:.9, varios:2, golpe:'pancada',desc:'Pesado e forte'},
+  martelo:{cd:950, mult:1,  range:3.5, arco:1.1,varios:4, golpe:'pancada',empurra:true,desc:'Joga longe!'},
+  foice:  {cd:650, mult:1,  range:4.3, arco:1.3,varios:5, golpe:'corte',desc:'Giro enorme'}
+};
+WEAPONS.forEach(w=>{ const k=tipoArma(w), p=PERFIL[k];
+  w.tipo=k; w.p=p; w.cooldown=p.cd; w.auto=!!p.auto; w.range=p.range; w.tiro=Math.max(1,Math.round(w.dmg*p.mult));
+  if(!/Rara|melhor/.test(w.desc)) w.desc=p.desc; else w.desc=p.desc+' · '+w.desc; });
 
 /* ================= MAPAS (8) — abertos, com cenário real do Catálogo 3D ================= */
 const MAPS=[
@@ -331,19 +411,20 @@ const MAPS=[
 ];
 
 /* ================= ESTADO / SAVE ================= */
-const K_MONEY='cg_armas_dinheiro', K_OWNED='cg_armas_armas', K_EQUIP='cg_armas_equipada', K_RECORDE='cg_armas_recorde';
+const K_MONEY='cg_armas_dinheiro', K_OWNED='cg_armas_armas', K_EQUIP='cg_armas_equipada', K_RECORDE='cg_armas_recorde', K_MELEE='cg_armas_corpo';
 function loadInt(k,def){ try{ const v=parseInt(localStorage.getItem(k),10); return isNaN(v)?def:v; }catch(e){ return def; } }
 function loadJSON(k,def){ try{ return JSON.parse(localStorage.getItem(k))||def; }catch(e){ return def; } }
 const game={
   money:loadInt(K_MONEY,800),
   owned:loadJSON(K_OWNED,[0,1]),
   equipped:loadInt(K_EQUIP,1),
+  melee:loadInt(K_MELEE,0),
   recorde:loadInt(K_RECORDE,0),
   round:1, kills:0, mapIdx:0, state:'start'
 };
 function saveMoney(){ localStorage.setItem(K_MONEY,String(game.money)); }
 function saveOwned(){ localStorage.setItem(K_OWNED,JSON.stringify(game.owned)); }
-function saveEquip(){ localStorage.setItem(K_EQUIP,String(game.equipped)); }
+function saveEquip(){ localStorage.setItem(K_EQUIP,String(game.equipped)); localStorage.setItem(K_MELEE,String(game.melee)); }
 function saveRecorde(){ localStorage.setItem(K_RECORDE,String(game.recorde)); }
 
 /* ================= THREE.JS — visual realista (v715) ================= */
@@ -765,7 +846,7 @@ function animaBots(dt,now){
 /* ================= TIRO ================= */
 const raycaster=new THREE.Raycaster();
 let lastShot=0, firing=false;
-function currentWeapon(){ return activeSlot===1?WEAPONS[0]:WEAPONS[game.equipped]; }
+function currentWeapon(){ return activeSlot===1?(WEAPONS[game.melee]||WEAPONS[0]):(WEAPONS[game.equipped]||WEAPONS[1]); }
 let activeSlot=2;
 function worldToScreen(v3){ const v=v3.clone().project(camera); return {x:(v.x*0.5+0.5)*innerWidth,y:(-v.y*0.5+0.5)*innerHeight}; }
 function spawnDmgNum(worldPos,text,color){
@@ -790,27 +871,24 @@ flashSpr.visible=false; flashSpr.renderOrder=999;
 let vmKey='', vmRecoil=0, vmSwing=0, swayX=0, swayY=0, bobT=0, bobAmt=0, camKick=0, flashT=0, passoFase=0;
 function weaponStyle(w){
   const n=w.name;
-  let kind='rifle';
-  if(w.melee) kind='faca';
-  else if(/^Pistola/.test(n)) kind='pistola';
-  else if(/^Escopeta/.test(n)) kind='escopeta';
-  else if(/^Sniper/.test(n)) kind='sniper';
-  else if(/^(Canhão|Bazuca|Lançador)/.test(n)) kind='bazuca';
-  else if(/^Lança-Chamas/.test(n)) kind='chamas';
-  else if(/^(Raio|Trovão)/.test(n)) kind='raio';
-  let cor=0x2a2c30, metal=.85, rough=.32, glow=null, vidro=false;
-  if(/Dourada|de Ouro|Fúria/.test(n)){ cor=0xd9a520; metal=1; rough=.22; }
+  const kind=tipoArma(w);
+  let cor=w.melee?0xd8dce4:0x2a2c30, metal=w.melee?1:.85, rough=w.melee?.16:.32, glow=null, vidro=false;
+  if(/Dourad|de Ouro|Fúria|Lendária/.test(n)){ cor=0xd9a520; metal=1; rough=.22; }
   else if(/Cristal/.test(n)){ cor=0xaaf2ff; metal=.1; rough=.05; vidro=true; glow=0x40c8ff; }
-  else if(/Fogo|Vulcânica|Solar/.test(n)){ cor=0x302826; glow=0xff5a00; }
+  else if(/Fogo|Vulcânica|Solar/.test(n)){ cor=w.melee?0x5a2010:0x302826; glow=0xff5a00; }
   else if(/Gelo|Congelante/.test(n)){ cor=0xbfe6ff; metal=.6; rough=.18; glow=0x60c0ff; }
   else if(/Roxa|Cósmica|Estelar/.test(n)){ cor=0x4a2a7a; glow=0xb060ff; }
   else if(/Radioativa|Venenosa|Esporos|Fungo|Cachorro/.test(n)){ cor=0x2e3a2a; glow=0x60ff40; }
-  else if(/Elétrica|Sônica|Raio|Trovão/.test(n)){ cor=0x2a2e3a; glow=0x40d0ff; }
+  else if(/Elétrica|Sônica|Raio|Trovão/.test(n)){ cor=w.melee?0x8a90a0:0x2a2e3a; glow=0x40d0ff; }
   else if(/Caveira/.test(n)){ cor=0xe8e0d0; metal=.1; rough=.6; }
   else if(/Lata/.test(n)){ cor=0x9aa0a8; metal=.9; rough=.5; }
   else if(/Capivara|Lama|Pântano|Floresta/.test(n)){ cor=0x5a4a30; metal=.3; rough=.7; }
-  else if(/Titânio/.test(n)){ cor=0x8a9098; metal=1; rough=.28; }
-  if(/Fúria/.test(n)) glow=0xffd040;
+  else if(/Titânio|Xerife/.test(n)){ cor=0x8a9098; metal=1; rough=.28; }
+  else if(/Sombria/.test(n)){ cor=0x1a1020; metal=.8; rough=.3; glow=0x9a30ff; }
+  else if(/Laser/.test(n)){ cor=0xff3050; glow=0xff2040; }
+  else if(/Fantasma/.test(n)){ cor=0xe8f0ff; metal=.2; rough=.1; vidro=true; glow=0xbfd8ff; }
+  else if(/Arco-íris/.test(n)){ cor=0x2a2c30; glow=0xff40d0; }
+  if(/Fúria|Lendária/.test(n)) glow=0xffd040;
   if(kind==='raio' && !glow) glow=0x40d0ff;
   return {kind,cor,metal,rough,glow,vidro};
 }
@@ -823,17 +901,62 @@ function buildViewModel(w){
   const corpo=M(st.cor,{metalness:st.metal,roughness:st.rough,transparent:st.vidro,opacity:st.vidro?.75:1,emissive:st.vidro?LIN(0x103040):LIN(0)});
   const escuro=M(0x1b1c1f,{metalness:.7,roughness:.42}), pega=M(0x262320,{metalness:0,roughness:.85}), madeira=M(0x6b4423,{metalness:0,roughness:.65});
   const luva=M(0x30382a,{metalness:0,roughness:.9}), brilho=st.glow?new THREE.MeshStandardMaterial({color:LIN(st.glow),emissive:LIN(st.glow),emissiveIntensity:2.5,roughness:.3}):null;
-  const B=(w,h,d,mat,x,y,z,rx)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); if(rx) m.rotation.x=rx; vm.add(m); return m; };
-  const C=(r1,r2,L,mat,x,y,z,seg)=>{ const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,L,seg||14),mat); m.rotation.x=Math.PI/2; m.position.set(x,y,z); vm.add(m); return m; };
+  const ouro=M(0xc9a030,{metalness:1,roughness:.25});
+  let alvo=vm;
+  const B=(w,h,d,mat,x,y,z,rx)=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat); m.position.set(x,y,z); if(rx) m.rotation.x=rx; alvo.add(m); return m; };
+  const C=(r1,r2,L,mat,x,y,z,seg)=>{ const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,L,seg||14),mat); m.rotation.x=Math.PI/2; m.position.set(x,y,z); alvo.add(m); return m; };
   let muz=-.3;
-  if(st.kind==='faca'){
-    C(.022,.026,.13,pega,0,0,0,10); B(.09,.018,.03,escuro,0,0,-.07);
-    const lam=B(.008,.04,.22,M(0xd8dce4,{metalness:1,roughness:.15}),0,.006,-.19); lam.scale.set(1,1,1);
-    B(.008,.022,.05,M(0xd8dce4,{metalness:1,roughness:.15}),0,.014,-.31);
-    B(.05,.06,.1,luva,.0,-.035,.03); muz=-.3;
+  vm.userData.spin=null;
+  if(w.melee){
+    // corpo a corpo: monta apontando pra frente (-z) a partir da mão, depois inclina
+    const piv=new THREE.Group(); vm.add(piv); alvo=piv;
+    const lamina=st.glow&&/Laser/.test(w.name)?brilho:corpo;
+    const k=st.kind;
+    B(.06,.07,.11,luva,0,-.01,.03); // mão
+    if(k==='faca'||k==='adaga'){
+      C(.02,.024,k==='adaga'?.1:.13,pega,0,0,0,10); B(k==='adaga'?.07:.09,.018,.03,k==='adaga'?ouro:escuro,0,0,-.065);
+      B(.008,k==='adaga'?.032:.04,.2,lamina,0,.004,-.17); B(.008,.02,.05,lamina,0,.01,-.29);
+      piv.rotation.x=.15;
+    } else if(k==='facao'){
+      C(.022,.026,.15,madeira,0,0,0,10); B(.09,.02,.03,escuro,0,0,-.08);
+      B(.008,.07,.36,lamina,0,.02,-.27); B(.008,.04,.06,lamina,0,.035,-.47);
+      piv.rotation.x=.5;
+    } else if(k==='espada'){
+      C(.02,.022,.18,pega,0,0,.02,10); const pm=new THREE.Mesh(new THREE.SphereGeometry(.03,10,8),ouro); pm.position.set(0,0,.12); piv.add(pm);
+      B(.22,.025,.04,ouro,0,0,-.08);
+      if(lamina===brilho){ C(.018,.018,.8,brilho,0,0,-.5,12); }
+      else { B(.01,.055,.74,lamina,0,0,-.46); B(.01,.03,.08,lamina,0,0,-.86); }
+      if(brilho && lamina!==brilho) B(.012,.012,.7,brilho,0,0,-.45);
+      piv.rotation.x=.95;
+    } else if(k==='katana'){
+      C(.019,.019,.26,M(0x15151a,{metalness:.2,roughness:.8}),0,0,.04,10);
+      const ts=new THREE.Mesh(new THREE.CylinderGeometry(.045,.045,.012,20),ouro); ts.rotation.x=Math.PI/2; ts.position.z=-.1; piv.add(ts);
+      for(let i=0;i<4;i++){ const s=B(.006,.034,.21,lamina,0,i*i*.006,-.2-i*.2); s.rotation.x=-i*.04; } // lâmina levemente curva
+      B(.006,.02,.06,lamina,0,.1,-.98);
+      if(brilho) for(let i=0;i<4;i++) B(.008,.006,.2,brilho,0,i*i*.006-.017,-.2-i*.2);
+      piv.rotation.x=1.0;
+    } else if(k==='lanca'){
+      C(.016,.016,1.3,madeira,0,0,-.25,10);
+      const ponta=new THREE.Mesh(new THREE.ConeGeometry(.04,.2,10),lamina); ponta.rotation.x=-Math.PI/2; ponta.position.z=-1.0; piv.add(ponta);
+      const cog=new THREE.Mesh(new THREE.SphereGeometry(.05,12,8,0,Math.PI*2,0,Math.PI/2),M(0xc0302a,{metalness:0,roughness:.5})); cog.rotation.x=-Math.PI/2; cog.position.z=-.86; piv.add(cog);
+      piv.rotation.x=.12; piv.position.x=-.05;
+    } else if(k==='machado'||k==='martelo'){
+      C(.02,.022,.62,madeira,0,0,-.2,10);
+      if(k==='machado'){ B(.014,.2,.14,lamina,0,.06,-.47); B(.02,.04,.05,escuro,0,-.02,-.47); }
+      else { B(.17,.12,.12,corpo,0,0,-.5); if(brilho){ B(.175,.02,.125,brilho,0,.03,-.5); B(.175,.02,.125,brilho,0,-.03,-.5); } }
+      piv.rotation.x=.9;
+    } else if(k==='foice'){
+      C(.017,.017,1.0,M(0x2a1a2a,{metalness:.2,roughness:.6}),0,0,-.3,10);
+      const f=new THREE.Mesh(new THREE.TorusGeometry(.22,.014,6,20,Math.PI*.9),lamina); f.position.set(0,.2,-.78); f.rotation.y=Math.PI/2; piv.add(f);
+      if(brilho){ const g2=new THREE.Mesh(new THREE.TorusGeometry(.22,.006,6,20,Math.PI*.9),brilho); g2.position.copy(f.position); g2.rotation.copy(f.rotation); g2.position.y+=.002; piv.add(g2); }
+      piv.rotation.x=.7;
+    }
+    if(brilho && (k==='faca'||k==='adaga'||k==='facao')) B(.01,.008,.2,brilho,0,-.012,-.2);
+    alvo=vm;
   } else if(st.kind==='pistola'){
-    B(.045,.05,.22,corpo,0,.03,-.07); B(.042,.035,.19,escuro,0,-.005,-.06); B(.042,.11,.055,pega,0,-.07,.02,.22);
-    C(.011,.011,.03,escuro,0,.035,-.19,8); B(.012,.015,.02,escuro,0,.062,-.16); B(.06,.08,.1,luva,0,-.08,.06); muz=-.21;
+    if(/Revólver/.test(w.name)){ C(.014,.014,.2,corpo,0,.04,-.14,10); C(.032,.032,.06,corpo,0,.03,-.02,8); B(.04,.12,.05,madeira,0,-.06,.05,.3); }
+    else { B(.045,.05,.22,corpo,0,.03,-.07); B(.042,.035,.19,escuro,0,-.005,-.06); B(.042,.11,.055,pega,0,-.07,.02,.22); C(.011,.011,.03,escuro,0,.035,-.19,8); }
+    B(.012,.015,.02,escuro,0,.062,-.16); B(.06,.08,.1,luva,0,-.08,.06); muz=-.21;
     if(brilho) B(.047,.008,.16,brilho,0,.012,-.07);
   } else if(st.kind==='escopeta'){
     C(.018,.018,.55,corpo,-.019,.035,-.33); C(.018,.018,.55,corpo,.019,.035,-.33);
@@ -852,26 +975,37 @@ function buildViewModel(w){
   } else if(st.kind==='chamas'){
     C(.02,.02,.45,escuro,0,.03,-.32); B(.07,.08,.24,corpo,0,.02,-.04); C(.05,.05,.24,M(0xb0281a,{metalness:.4,roughness:.4}),0,-.06,0,16).rotation.x=0;
     B(.045,.1,.05,pega,0,-.07,.08,.25); B(.06,.07,.1,luva,0,-.04,-.26); muz=-.56;
-    const pil=B(.012,.012,.012,new THREE.MeshBasicMaterial({color:0x40a0ff}),0,.06,-.54);
+    B(.012,.012,.012,new THREE.MeshBasicMaterial({color:0x40a0ff}),0,.06,-.54);
     if(brilho) B(.072,.01,.2,brilho,0,.062,-.04);
   } else if(st.kind==='raio'){
     B(.07,.09,.32,corpo,0,.02,-.08); C(.022,.03,.3,escuro,0,.035,-.36);
     for(let i=0;i<3;i++){ const t=new THREE.Mesh(new THREE.TorusGeometry(.045,.01,8,20),brilho); t.position.set(0,.035,-.28-i*.07); vm.add(t); }
     B(.05,.1,.05,pega,0,-.07,.04,.25); B(.06,.07,.1,luva,0,-.05,-.26); muz=-.53;
+  } else if(st.kind==='minigun'){
+    const giro=new THREE.Group(); giro.position.set(0,.02,-.3); vm.add(giro);
+    for(let i=0;i<6;i++){ const a=i/6*Math.PI*2, c=new THREE.Mesh(new THREE.CylinderGeometry(.012,.012,.5,8),escuro); c.rotation.x=Math.PI/2; c.position.set(Math.cos(a)*.035,Math.sin(a)*.035,0); giro.add(c); }
+    alvo=giro; C(.05,.05,.03,corpo,0,0,-.2,16); C(.05,.05,.03,corpo,0,0,.1,16); alvo=vm;
+    B(.11,.12,.24,corpo,0,.01,.0); B(.05,.1,.06,pega,0,-.09,.02,.2); C(.06,.06,.1,M(0x6a5a20,{metalness:.8,roughness:.3}),.07,-.06,.02,14).rotation.x=0;
+    B(.06,.07,.1,luva,0,.08,-.12); muz=-.57; vm.userData.spin=giro;
+    if(brilho) B(.115,.012,.2,brilho,0,.075,0);
   } else { // rifle / metralhadora / fuzil
     B(.06,.08,.36,corpo,0,.02,-.06); C(.013,.013,.32,escuro,0,.035,-.4); B(.066,.062,.2,escuro,0,.028,-.28);
-    B(.04,.15,.07,escuro,0,-.09,-.1,.22); B(.05,.09,.22,pega,0,-.005,.23,-.08); B(.045,.11,.05,pega,0,-.07,.06,.25);
+    if(st.kind==='metralhadora'){ C(.065,.065,.05,escuro,0,-.08,-.1,20).rotation.z=Math.PI/2; } // carregador de tambor
+    else B(.04,.15,.07,escuro,0,-.09,-.1,.22);
+    B(.05,.09,.22,pega,0,-.005,.23,-.08); B(.045,.11,.05,pega,0,-.07,.06,.25);
     B(.018,.03,.12,escuro,0,.075,-.06); C(.018,.016,.04,escuro,0,.035,-.57,10); B(.06,.07,.1,luva,0,-.03,-.27); muz=-.6;
+    if(st.kind==='rifle'){ C(.022,.022,.13,escuro,0,.1,-.05,12); } // mira em cima
     if(brilho){ B(.064,.012,.3,brilho,0,.062,-.06); B(.068,.01,.18,brilho,0,-.002,-.28); }
   }
-  B(.07,.09,.12,luva,0,-.1,.12); // mão de trás
+  if(!w.melee) B(.07,.09,.12,luva,0,-.1,.12); // mão de trás
   vm.traverse(o=>{ if(o.isMesh){ o.castShadow=false; o.receiveShadow=false; } });
   vmMuzzle.position.set(0,.035,muz); vm.add(vmMuzzle);
   flashSpr.position.set(0,.035,muz-.04); vm.add(flashSpr);
   muzzleLight.position.set(VM_BASE.x,VM_BASE.y+.05,VM_BASE.z+muz-.1);
-  vm.userData.kind=st.kind; vm.scale.setScalar(st.kind==='bazuca'?.56:.72);
+  vm.userData.kind=st.kind; vm.userData.golpe=w.melee?w.p.golpe:null;
+  vm.scale.setScalar(st.kind==='bazuca'?.56:.72);
 }
-/* ---- efeitos: faíscas, poeira, esporos, rastro da bala ---- */
+/* ---- efeitos: faíscas, poeira, esporos, rastro da bala, fogo, explosão ---- */
 const FX=[];
 function burst(p,hex,n,vel,add,grav){
   if(IS_MOBILE) n=Math.ceil(n*.5);
@@ -883,16 +1017,34 @@ function burst(p,hex,n,vel,add,grav){
   FX.push({o:pts,life:0,max:add?.35:.8,upd:(f,dt)=>{ const a=geo.attributes.position.array; for(let i=0;i<n;i++){ v[i*3+1]-=(grav===undefined?9:grav)*dt;
       a[i*3]+=v[i*3]*dt; a[i*3+1]=Math.max(.02,a[i*3+1]+v[i*3+1]*dt); a[i*3+2]+=v[i*3+2]*dt; } geo.attributes.position.needsUpdate=true; mat.opacity=1-f; }});
 }
+// jato: partículas saindo numa direção (fogo do lança-chamas, fumaça do foguete)
+function jato(o,dir,n,vel,abre,hex,vida,tam,add,sobe){
+  if(IS_MOBILE) n=Math.max(1,Math.ceil(n*.6));
+  const pos=new Float32Array(n*3), v=[];
+  for(let i=0;i<n;i++){ pos[i*3]=o.x; pos[i*3+1]=o.y; pos[i*3+2]=o.z; const k=vel*rand(.7,1.1);
+    v.push(dir.x*k+rand(-abre,abre),dir.y*k+rand(-abre,abre),dir.z*k+rand(-abre,abre)); }
+  const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  const mat=new THREE.PointsMaterial({color:LIN(hex),size:tam,map:DOT_TEX,transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending});
+  const pts=new THREE.Points(geo,mat); scene.add(pts);
+  FX.push({o:pts,life:0,max:vida,upd:(f,dt)=>{ const a=geo.attributes.position.array; for(let i=0;i<n;i++){ v[i*3+1]+=(sobe||0)*dt;
+      a[i*3]+=v[i*3]*dt; a[i*3+1]=Math.max(.05,a[i*3+1]+v[i*3+1]*dt); a[i*3+2]+=v[i*3+2]*dt; } geo.attributes.position.needsUpdate=true;
+      mat.opacity=1-f; mat.size=tam*(1+f*2.5); if(add) mat.color.setRGB(1,.55-f*.4,.15-f*.1); }});
+}
 function tracer(a,b,hex){
-  const geo=new THREE.BufferGeometry().setFromPoints([a,b]);
+  const geo=new THREE.BufferGeometry().setFromPoints(Array.isArray(a)?a:[a,b]);
   const mat=new THREE.LineBasicMaterial({color:hex||0xffe2a0,transparent:true,opacity:.9,blending:THREE.AdditiveBlending,depthWrite:false,toneMapped:false});
   const l=new THREE.Line(geo,mat); scene.add(l);
-  FX.push({o:l,life:0,max:.07,upd:(f)=>{ mat.opacity=.9*(1-f); }});
+  FX.push({o:l,life:0,max:Array.isArray(a)?.15:.07,upd:(f)=>{ mat.opacity=.9*(1-f); }});
 }
-function decal(p,n){ // marquinha de tiro no chão/parede
-  const m=new THREE.Mesh(new THREE.CircleGeometry(.09,8),new THREE.MeshBasicMaterial({color:0x111111,transparent:true,opacity:.75,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+function zigue(a,b){ // raio em zigue-zague
+  const pts=[a.clone()]; const n=8;
+  for(let i=1;i<n;i++){ const p=a.clone().lerp(b,i/n); p.x+=rand(-.35,.35); p.y+=rand(-.35,.35); p.z+=rand(-.35,.35); pts.push(p); }
+  pts.push(b.clone()); tracer(pts,null,0x9fe8ff); tracer(pts.map(p=>p.clone().add(new THREE.Vector3(rand(-.1,.1),rand(-.1,.1),0))),null,0x40a0ff);
+}
+function decal(p,n,tam){ // marquinha de tiro no chão/parede
+  const m=new THREE.Mesh(new THREE.CircleGeometry(tam||.09,10),new THREE.MeshBasicMaterial({color:0x111111,transparent:true,opacity:.75,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
   m.position.copy(p).addScaledVector(n,.01); m.lookAt(p.clone().add(n)); scene.add(m);
-  FX.push({o:m,life:0,max:6,upd:(f)=>{ m.material.opacity=.75*(1-f*f); }});
+  FX.push({o:m,life:0,max:tam?10:6,upd:(f)=>{ m.material.opacity=.75*(1-f*f); }});
 }
 function updateFX(dt){
   for(let i=FX.length-1;i>=0;i--){ const e=FX[i]; e.life+=dt; const f=e.life/e.max;
@@ -903,50 +1055,165 @@ const hitMarker=()=>document.getElementById('hitm');
 function marcaAcerto(matou,cabeca){
   const h=hitMarker(); h.className=''; void h.offsetWidth; h.className='on'+(matou?' kill':cabeca?' head':'');
 }
-const _tmp=new THREE.Vector3(), _dir=new THREE.Vector3();
+const _tmp=new THREE.Vector3(), _dir=new THREE.Vector3(), _UP=new THREE.Vector3(0,1,0);
+let mirando=false, aimK=0, ultimoNum=0, andandoAgora=false;
+const boomLight=new THREE.PointLight(0xff8030,0,30,2); scene.add(boomLight);
+function espalha(base,s){
+  if(!s) return base.clone();
+  const r=new THREE.Vector3().crossVectors(base,_UP).normalize(), u=new THREE.Vector3().crossVectors(r,base).normalize();
+  const a=Math.random()*Math.PI*2, m=Math.sqrt(Math.random())*s;
+  return base.clone().addScaledVector(r,Math.cos(a)*m).addScaledVector(u,Math.sin(a)*m).normalize();
+}
+function spreadAtual(w){
+  const p=w.p; if(!p.spread) return 0;
+  let s=p.spread*(andandoAgora?1.5:1);
+  if(mirando&&p.zoom) s*=p.luneta?0:.25;
+  return s;
+}
+function danoBot(bot,dmg,isHead,ponto,dir,empurra){
+  if(!bot.alive) return false;
+  dmg=Math.round(dmg);
+  bot.hp-=dmg; bot.flash=.09; botFlash(bot,true);
+  const now=performance.now();
+  if(now-ultimoNum>70||isHead){ ultimoNum=now; spawnDmgNum(ponto,(isHead?'HEADSHOT! ':'')+dmg,isHead?'#ff3030':'#ffd24a'); }
+  burst(ponto,isHead?bot.parts.capHex:0xf1e2c8,isHead?12:5,2.5,false);
+  if(dir){ const k=empurra||.25; const np={x:bot.x+dir.x*k,z:bot.z+dir.z*k}; resolveObstacles(np,.6); bot.x=np.x; bot.z=np.z; }
+  const matou=bot.hp<=0; if(matou) killBot(bot); return matou;
+}
+// um tiro "de raio" (bala): acha o inimigo ou a parede na frente
+function tiroBala(w,dir,dmg,cor,leve){
+  raycaster.set(camera.position,dir); raycaster.far=w.range;
+  const hits=raycaster.intersectObjects(hitMeshes.map(h=>h.mesh));
+  const env=raycaster.intersectObjects(solidMeshes,true);
+  let fim=null, bot=null;
+  if(hits.length && (!env.length || hits[0].distance<=env[0].distance+.05)){
+    const h=hitMeshes.find(x=>x.mesh===hits[0].object);
+    if(h && h.bot.alive){ bot=h.bot; const matou=danoBot(bot,dmg*(h.isHead?2:1),h.isHead,hits[0].point,dir); marcaAcerto(matou,h.isHead); if(!leve) sfx(h.isHead?'headshot':'hit'); }
+    fim=hits[0].point;
+  } else if(env.length){
+    fim=env[0].point;
+    const n=env[0].face?env[0].face.normal.clone().transformDirection(env[0].object.matrixWorld):new THREE.Vector3(0,1,0);
+    burst(fim,0xffd080,leve?3:6,3,true,6); if(!leve) burst(fim,LOOK.chao==='neve'?0xffffff:0x9a8a70,6,1.4,false,3);
+    if(!leve||Math.random()<.35) decal(fim,n);
+  }
+  vmMuzzle.getWorldPosition(_tmp);
+  tracer(_tmp.clone(),fim||camera.position.clone().addScaledVector(dir,120),cor);
+  return {fim,bot};
+}
 function doFire(){
-  const w=currentWeapon();
+  const w=currentWeapon(), p=w.p;
   const now=performance.now();
   if(now-lastShot<w.cooldown) return;
   lastShot=now;
-  sfx(w.melee?'knife':'shoot',w.dmg);
-  // tranco da arma
-  if(w.melee) vmSwing=1;
-  else { vmRecoil=Math.min(1.4,vmRecoil+.55+w.dmg/400); camKick+=.012+w.dmg/9000; flashT=.05;
-    flashSpr.visible=true; flashSpr.material.rotation=rand(0,7); flashSpr.scale.setScalar(rand(.16,.24)*(1+w.dmg/300)); muzzleLight.intensity=3; }
   camera.getWorldDirection(_dir);
-  raycaster.set(camera.position,_dir); raycaster.far=w.range;
-  const hits=raycaster.intersectObjects(hitMeshes.map(h=>h.mesh));
-  const env=raycaster.intersectObjects(solidMeshes,true);
-  let fim=null;
-  if(hits.length && (!env.length || hits[0].distance<=env[0].distance+.05)){
-    const hitEntry=hitMeshes.find(h=>h.mesh===hits[0].object);
-    if(hitEntry && hitEntry.bot.alive){
-      const isHead=hitEntry.isHead, bot=hitEntry.bot;
-      const dmg=w.dmg*(isHead?2:1);
-      bot.hp-=dmg; bot.flash=.09; botFlash(bot,true);
-      spawnDmgNum(hits[0].point,(isHead?'HEADSHOT! ':'')+dmg,isHead?'#ff3030':'#ffd24a');
-      sfx(isHead?'headshot':'hit');
-      burst(hits[0].point,isHead?bot.parts.capHex:0xf1e2c8,isHead?14:8,2.5,false);
-      // empurrãozinho pra trás
-      bot.x+=_dir.x*.25; bot.z+=_dir.z*.25;
-      const matou=bot.hp<=0;
-      if(matou) killBot(bot);
-      marcaAcerto(matou,isHead);
+  if(w.melee) return golpe(w,p);
+  const st=weaponStyle(w), cor=st.glow||0xffe2a0;
+  // som + tranco (cada arma de um jeito)
+  sfx(p.fogo?'chamas':p.foguete?'foguete':'shoot',p.fogo?0:w.tiro*(p.chumbos||1));
+  const forca={minigun:.12,metralhadora:.2,rifle:.3,pistola:.5,escopeta:1.2,sniper:1.4,bazuca:1.1,raio:.6,chamas:.03}[w.tipo]||.5;
+  vmRecoil=Math.min(1.4,vmRecoil+forca); camKick+=.004+forca*.02*(mirando&&p.luneta?.4:1);
+  if(w.tipo==='minigun'||w.tipo==='metralhadora') player.yaw+=rand(-.004,.004);
+  if(!p.fogo){ flashT=.05; flashSpr.visible=!(mirando&&p.luneta); flashSpr.material.rotation=rand(0,7);
+    flashSpr.scale.setScalar(rand(.16,.24)*(1+w.dmg/300)*(p.chumbos?1.6:1)); muzzleLight.intensity=3; }
+  if(p.foguete) return lancaFoguete(w);
+  if(p.fogo) return lancaChamas(w);
+  const sp=spreadAtual(w), n=p.chumbos||1;
+  let primeiro=null;
+  for(let i=0;i<n;i++){ const r=tiroBala(w,espalha(_dir,sp),w.tiro,cor,n>1); if(!primeiro) primeiro=r; }
+  // arma de raio: pula pros inimigos perto
+  if(p.pula && primeiro && primeiro.bot){
+    const atingidos=[primeiro.bot]; let de=primeiro.fim.clone();
+    for(let k=0;k<p.pula;k++){
+      let melhor=null, md=10;
+      bots.forEach(b=>{ if(!b.alive||atingidos.includes(b)) return; const d=Math.hypot(b.x-de.x,b.z-de.z); if(d<md){ md=d; melhor=b; } });
+      if(!melhor) break;
+      const para=new THREE.Vector3(melhor.x,1.3,melhor.z);
+      zigue(de,para); atingidos.push(melhor);
+      const m=danoBot(melhor,w.tiro*.7,false,para,null); marcaAcerto(m,false);
+      de=para;
     }
-    fim=hits[0].point;
-  } else if(env.length && !w.melee){
-    fim=env[0].point;
-    const n=env[0].face?env[0].face.normal.clone().transformDirection(env[0].object.matrixWorld):new THREE.Vector3(0,1,0);
-    burst(fim,0xffd080,6,3,true,6); burst(fim,LOOK.chao==='neve'?0xffffff:0x9a8a70,7,1.4,false,3);
-    decal(fim,n);
+    sfx('hit');
   }
-  if(!w.melee){
-    vmMuzzle.getWorldPosition(_tmp);
-    const alvo=fim||camera.position.clone().addScaledVector(_dir,120);
-    const st=weaponStyle(w);
-    tracer(_tmp.clone(),alvo,st.glow||0xffe2a0);
+}
+/* ---- corpo a corpo: golpe com alcance e ângulo ---- */
+function golpe(w,p){
+  vmSwing=1; sfx(p.golpe==='pancada'?'pancada':'corte');
+  raycaster.set(camera.position,_dir); raycaster.far=p.range;
+  const hits=raycaster.intersectObjects(hitMeshes.map(h=>h.mesh));
+  const alvos=new Map();
+  if(hits.length){ const h=hitMeshes.find(x=>x.mesh===hits[0].object); if(h&&h.bot.alive) alvos.set(h.bot,{head:h.isHead,pt:hits[0].point}); }
+  if(p.varios || !alvos.size){
+    const fx=-Math.sin(player.yaw), fz=-Math.cos(player.yaw), lista=[];
+    bots.forEach(b=>{ if(!b.alive||alvos.has(b)) return; const dx=b.x-player.x, dz=b.z-player.z, d=Math.hypot(dx,dz);
+      if(d>p.range+.5||d<.01) return; const ang=Math.acos(clamp((dx*fx+dz*fz)/d,-1,1)); if(ang>p.arco) return;
+      lista.push({b,d}); });
+    lista.sort((a,b)=>a.d-b.d);
+    const max=(p.varios||1)-alvos.size; // cada arma corta no máximo X inimigos por golpe
+    lista.slice(0,Math.max(0,max)).forEach(o=>alvos.set(o.b,{head:false,pt:new THREE.Vector3(o.b.x,1.3,o.b.z)}));
   }
+  let acertou=false, matou=false;
+  alvos.forEach((a,bot)=>{
+    const dir=new THREE.Vector3(bot.x-player.x,0,bot.z-player.z).normalize();
+    matou=danoBot(bot,w.dmg*(a.head?2:1),a.head,a.pt,dir,p.empurra?3.2:.5)||matou; acertou=true;
+    if(p.golpe==='pancada') burst(new THREE.Vector3(bot.x,.1,bot.z),0x9a8a70,10,2.5,false,5);
+  });
+  if(acertou){ sfx('hit'); marcaAcerto(matou,false); camKick-=p.golpe==='pancada'?.03:.012; }
+}
+/* ---- lança-chamas: cone de fogo na frente ---- */
+function lancaChamas(w){
+  vmMuzzle.getWorldPosition(_tmp);
+  jato(_tmp,_dir,5,15,1.4,0xffa030,.5,.35,true,1.5);
+  const fx=_dir.x, fz=_dir.z, L=Math.hypot(fx,fz)||1;
+  let acertou=false, matou=false;
+  bots.forEach(b=>{ if(!b.alive) return; const dx=b.x-player.x, dz=b.z-player.z, d=Math.hypot(dx,dz);
+    if(d>w.range||d<.01) return; const ang=Math.acos(clamp((dx*fx+dz*fz)/(d*L),-1,1)); if(ang>.22+.6/d) return;
+    matou=danoBot(b,w.tiro,false,new THREE.Vector3(b.x,1.4,b.z),null)||matou; acertou=true; });
+  if(acertou) marcaAcerto(matou,false);
+}
+/* ---- bazuca: foguete que voa e explode ---- */
+const foguetes=[];
+const GEO_FOG=new THREE.CylinderGeometry(.07,.07,.45,10), MAT_FOG=new THREE.MeshStandardMaterial({color:LIN(0x6a7050),metalness:.6,roughness:.4});
+const GEO_PONTA=new THREE.ConeGeometry(.07,.16,10), MAT_PONTA=new THREE.MeshStandardMaterial({color:LIN(0xc03020),roughness:.5});
+const MAT_CHAMA=new THREE.MeshBasicMaterial({color:0xffb040,toneMapped:false});
+function lancaFoguete(w){
+  vmMuzzle.getWorldPosition(_tmp);
+  const g=new THREE.Group(); g.add(new THREE.Mesh(GEO_FOG,MAT_FOG));
+  const pt=new THREE.Mesh(GEO_PONTA,MAT_PONTA); pt.position.y=.3; g.add(pt);
+  const ch=new THREE.Mesh(new THREE.SphereGeometry(.08,8,6),MAT_CHAMA); ch.position.y=-.27; ch.scale.set(1,1.8,1); g.add(ch);
+  g.position.copy(_tmp); g.quaternion.setFromUnitVectors(_UP,_dir); scene.add(g);
+  foguetes.push({g,dir:_dir.clone(),t:0,w,fumaca:0});
+}
+function updateFoguetes(dt){
+  for(let i=foguetes.length-1;i>=0;i--){
+    const f=foguetes[i]; f.t+=dt;
+    const passo=Math.min(1.2,38*dt);
+    const subs=Math.ceil(38*dt/.6);
+    let bateu=false;
+    for(let s=0;s<subs&&!bateu;s++){
+      f.g.position.addScaledVector(f.dir,38*dt/subs);
+      const p=f.g.position;
+      if(p.y<=.12||Math.abs(p.x)>BOUND||Math.abs(p.z)>BOUND||f.t>4) bateu=true;
+      for(const o of obstacles){ if(p.y<3.5&&Math.hypot(p.x-o.x,p.z-o.z)<o.r){ bateu=true; break; } }
+      for(const b of bots){ if(b.alive&&p.y<2.7&&Math.hypot(p.x-b.x,p.z-b.z)<.9){ bateu=true; break; } }
+    }
+    f.fumaca+=dt; if(f.fumaca>.03){ f.fumaca=0; jato(f.g.position,f.dir.clone().negate(),2,1.5,.5,0x9a9a9a,.9,.35,false,.8); }
+    if(bateu){ explode(f.g.position.clone(),f.w); scene.remove(f.g); foguetes.splice(i,1); }
+  }
+  if(boomLight.intensity>0) boomLight.intensity=Math.max(0,boomLight.intensity-dt*25);
+}
+function explode(p,w){
+  p.y=Math.max(p.y,.3);
+  sfx('boom');
+  burst(p,0xffa040,40,8,true,2); burst(p,0xff5010,25,5,true,1);
+  jato(p,_UP,14,2.5,2.2,0x5a5a5a,1.4,.9,false,1.2);
+  boomLight.position.copy(p); boomLight.position.y+=1; boomLight.intensity=8;
+  decal(new THREE.Vector3(p.x,.02,p.z),_UP,1.4);
+  const d0=Math.hypot(p.x-player.x,p.z-player.z); camKick+=Math.max(0,.08-d0*.004); swayX+=rand(-.04,.04);
+  const R=4.8; let algum=false, matou=false;
+  bots.forEach(b=>{ if(!b.alive) return; const d=Math.hypot(b.x-p.x,b.z-p.z,(1.1-p.y)*.5); if(d>R) return;
+    const dir=new THREE.Vector3(b.x-p.x,0,b.z-p.z).normalize();
+    matou=danoBot(b,w.tiro*(1-d/R*.6),false,new THREE.Vector3(b.x,1.4,b.z),dir,1.6)||matou; algum=true; });
+  if(algum) marcaAcerto(matou,false);
 }
 
 /* ================= DANO NO JOGADOR ================= */
@@ -976,7 +1243,10 @@ function updateHUDWeapon(){
   const w=currentWeapon();
   buildViewModel(w);
   document.getElementById('hudWeaponName').textContent=w.emoji+' '+w.name;
-  document.getElementById('hudWeaponDmg').textContent=w.dmg+' de dano'+(w.melee?' (corpo a corpo)':'');
+  document.getElementById('hudWeaponDmg').textContent=(w.p.chumbos?w.tiro+' x'+w.p.chumbos:w.tiro)+' de dano · '+w.p.desc+(w.p.zoom?(IS_MOBILE?' · 🎯 mira':' · botão direito = mira'):'');
+  mirando=false;
+  const bm=document.getElementById('btnMira'); if(bm) bm.style.display=(IS_MOBILE&&w.p.zoom)?'flex':'none';
+  const bs=document.getElementById('btnSwitch'); if(bs) bs.textContent=activeSlot===1?'🔫':WEAPONS[game.melee].emoji;
 }
 function toast(text,ms){
   const t=document.getElementById('toast'); t.textContent=text; t.classList.add('show');
@@ -1025,23 +1295,27 @@ document.getElementById('btnVoteConfirm').onclick=()=>{
 /* ---- loja ---- */
 function buildWeaponGrid(){
   const grid=document.getElementById('weaponGrid'); grid.innerHTML='';
-  WEAPONS.forEach(w=>{
-    const owned=game.owned.indexOf(w.id)>=0;
-    const equipped=(w.id===0)|| (w.id===game.equipped);
-    const afford=game.money>=w.price;
-    const c=document.createElement('div');
-    c.className='wcard'+(owned?' owned':'')+(equipped&&w.id!==0?' equipped':'')+(!owned&&!afford?' locked':'');
-    c.innerHTML='<div class="we">'+w.emoji+'</div><div class="wn">'+w.name+'</div>'+
-      '<div class="wd">'+w.dmg+' dano</div>'+
-      '<div class="wp">'+(w.id===0?'sempre com você':owned?(w.id===game.equipped?'EQUIPADA':'equipar'):('💰 '+w.price.toLocaleString('pt-BR')))+'</div>'+
-      (w.id===0?'':'<div class="tag">'+w.desc+'</div>');
-    if(w.id!==0){
+  // v717: duas seções — corpo a corpo (tecla 1) e armas de fogo (tecla 2), da mais barata pra mais cara
+  const secoes=[['🗡️ FACAS, ESPADAS E KATANAS — tecla 1',WEAPONS.filter(w=>w.melee)],['🔫 ARMAS DE FOGO — tecla 2',WEAPONS.filter(w=>!w.melee)]];
+  secoes.forEach(([titulo,lista])=>{
+    const h=document.createElement('div'); h.className='wsec'; h.textContent=titulo; grid.appendChild(h);
+    lista.slice().sort((a,b)=>a.price-b.price).forEach(w=>{
+      const owned=w.id===0||game.owned.indexOf(w.id)>=0;
+      const equipped=w.melee?w.id===game.melee:w.id===game.equipped;
+      const afford=game.money>=w.price;
+      const c=document.createElement('div');
+      c.className='wcard'+(owned?' owned':'')+(equipped?' equipped':'')+(!owned&&!afford?' locked':'');
+      c.innerHTML='<div class="we">'+w.emoji+'</div><div class="wn">'+w.name+'</div>'+
+        '<div class="wd">'+(w.p.chumbos?w.tiro+' x'+w.p.chumbos:w.tiro)+' dano · '+(1000/w.cooldown).toFixed(w.cooldown>500?1:0)+'/s</div>'+
+        '<div class="wp">'+(owned?(equipped?'EQUIPADA':'equipar'):('💰 '+w.price.toLocaleString('pt-BR')))+'</div>'+
+        '<div class="tag">'+w.p.desc+'</div>';
       c.onclick=()=>{
-        if(owned){ game.equipped=w.id; saveEquip(); buildWeaponGrid(); updateHUDWeapon(); }
-        else if(afford){ game.money-=w.price; game.owned.push(w.id); game.equipped=w.id; saveMoney(); saveOwned(); saveEquip(); sfx('buy'); buildWeaponGrid(); updateHUDTop(); updateHUDWeapon(); }
+        const equipa=()=>{ if(w.melee) game.melee=w.id; else game.equipped=w.id; };
+        if(owned){ equipa(); saveEquip(); buildWeaponGrid(); updateHUDWeapon(); }
+        else if(afford){ game.money-=w.price; game.owned.push(w.id); equipa(); saveMoney(); saveOwned(); saveEquip(); sfx('buy'); buildWeaponGrid(); updateHUDTop(); updateHUDWeapon(); }
       };
-    }
-    grid.appendChild(c);
+      grid.appendChild(c);
+    });
   });
   document.getElementById('buyMoney').textContent=game.money.toLocaleString('pt-BR');
   document.getElementById('buyRecorde').textContent=game.recorde;
@@ -1109,16 +1383,20 @@ addEventListener('keydown',e=>{
 addEventListener('keyup',e=>keys[e.code]=false);
 addEventListener('mousemove',e=>{
   if(!document.pointerLockElement) return;
-  player.yaw-=e.movementX*0.0022;
+  const sens=0.0022*camera.fov/72; // com zoom, a mira fica mais lenta (mais precisa)
+  player.yaw-=e.movementX*sens;
   swayX=clamp(swayX+e.movementX*0.00012,-.05,.05); swayY=clamp(swayY+e.movementY*0.00012,-.05,.05);
-  player.pitch=clamp(player.pitch-e.movementY*0.0022,-1.3,1.3);
+  player.pitch=clamp(player.pitch-e.movementY*sens,-1.3,1.3);
 });
-addEventListener('mousedown',()=>{
+addEventListener('mousedown',e=>{
   if(!gameRunning) return;
   if(!document.pointerLockElement && !IS_MOBILE){ document.getElementById('game3d').requestPointerLock(); return; }
+  if(e.button===2){ if(currentWeapon().p.zoom) mirando=true; return; } // botão direito = mira
+  if(e.button!==0) return;
   firing=true; doFire();
 });
-addEventListener('mouseup',()=>firing=false);
+addEventListener('mouseup',e=>{ if(e.button===2) mirando=false; else firing=false; });
+addEventListener('contextmenu',e=>e.preventDefault());
 document.getElementById('game3d').addEventListener('click',()=>{
   if(gameRunning && !document.pointerLockElement && !IS_MOBILE) document.getElementById('game3d').requestPointerLock();
 });
@@ -1163,6 +1441,9 @@ if(IS_MOBILE){
   const switchBtn=document.getElementById('btnSwitch');
   switchBtn.addEventListener('touchstart',e=>{ e.preventDefault();
     activeSlot=activeSlot===1?2:1; switchBtn.textContent=activeSlot===1?'🔫':'🔪'; updateHUDWeapon(); },{passive:false});
+  // v717: botão de mira (rifle e sniper)
+  const miraBtn=document.getElementById('btnMira');
+  miraBtn.addEventListener('touchstart',e=>{ e.preventDefault(); if(gameRunning&&currentWeapon().p.zoom){ mirando=!mirando; miraBtn.style.background=mirando?'rgba(255,204,51,.45)':''; } },{passive:false});
 }
 
 /* ================= LOOP PRINCIPAL ================= */
@@ -1198,12 +1479,34 @@ function update(dt){
   camera.rotation.z=Math.sin(bobT)*.006*bobAmt;
 
   // arma na mão: balanço, tranco e atraso do mouse
-  vmRecoil=Math.max(0,vmRecoil-dt*7); vmSwing=Math.max(0,vmSwing-dt*4);
+  const wAt=currentWeapon(), pAt=wAt.p;
+  andandoAgora=andou>1;
+  vmRecoil=Math.max(0,vmRecoil-dt*7); vmSwing=Math.max(0,vmSwing-dt*clamp(1600/wAt.cooldown,2,6));
   swayX*=Math.pow(.002,dt); swayY*=Math.pow(.002,dt);
-  const sw=Math.sin(vmSwing*Math.PI);
-  vm.position.set(VM_BASE.x+Math.sin(bobT)*.014*bobAmt-swayX*.6-sw*.12, VM_BASE.y-Math.abs(Math.cos(bobT))*.012*bobAmt+swayY*.6+sw*.04, VM_BASE.z+vmRecoil*.07-sw*.1);
-  vm.rotation.set(vmRecoil*.22+swayY-sw*.5, swayX*1.5+sw*.9, -sw*.6);
+  // mira com zoom (rifle e sniper)
+  aimK+=(((mirando&&pAt.zoom)?1:0)-aimK)*Math.min(1,dt*12);
+  const fovAlvo=72+((pAt.zoom||72)-72)*aimK;
+  if(Math.abs(camera.fov-fovAlvo)>.01){ camera.fov=fovAlvo; camera.updateProjectionMatrix(); }
+  const lunetaOn=!!pAt.luneta&&aimK>.85;
+  document.getElementById('luneta').style.display=lunetaOn?'block':'none';
+  vm.visible=!lunetaOn;
+  const bobK=1-aimK*.8;
+  let px=VM_BASE.x*(1-aimK)+Math.sin(bobT)*.014*bobAmt*bobK-swayX*.6, py=VM_BASE.y+(-.15-VM_BASE.y)*aimK-Math.abs(Math.cos(bobT))*.012*bobAmt*bobK+swayY*.6, pz=VM_BASE.z+(-.36-VM_BASE.z)*aimK+vmRecoil*.07;
+  let vrx=vmRecoil*.22*(1-aimK*.6)+swayY, vry=swayX*1.5, vrz=0;
+  if(vmSwing>0){ // golpes: furar, cortar ou pancada
+    const q=1-vmSwing, env=Math.sin(q*Math.PI), g=vm.userData.golpe;
+    if(g==="corte"){ vry+=(1-2*q)*1.3*env; vrz-=env*1.1; px+=(.5-q)*.5*env; py+=env*.05; }
+    else if(g==="pancada"){ vrx+=q<.35?(q/.35)*.8:.8-((q-.35)/.65)*2.0; py+=env*.06; }
+    else { pz-=env*.25; vrx-=env*.2; px-=env*.06; }
+  }
+  vm.position.set(px,py,pz); vm.rotation.set(vrx,vry,vrz);
+  if(vm.userData.spin) vm.userData.spin.rotation.z+=dt*(firing?32:2);
   if(flashT>0){ flashT-=dt; if(flashT<=0){ flashSpr.visible=false; muzzleLight.intensity=0; } }
+  // mira do meio fica maior quando a arma espalha mais
+  const tamMira=Math.round(16+spreadAtual(wAt)*650);
+  const ch=document.getElementById('crosshair');
+  if(ch._t!==tamMira){ ch._t=tamMira; ch.style.width=ch.style.height=tamMira+'px'; }
+  const someMira=lunetaOn; if(ch._s!==someMira){ ch._s=someMira; ch.style.display=someMira?'none':''; }
 
   // mira vermelha quando está mirando na cabeça (4x por segundo, pra não pesar)
   hudCross+=dt;
@@ -1243,15 +1546,16 @@ function loop(){
   const dt=Math.min((now-lastT)/1000,0.08);
   lastT=now;
   const t=now/1000;
-  if(gameRunning){ vm.visible=true; update(dt); }
+  if(gameRunning){ update(dt); }
   else { // nos menus a câmera passeia pelo mapa
-    vm.visible=false; flashSpr.visible=false; muzzleLight.intensity=0;
+    vm.visible=false; flashSpr.visible=false; muzzleLight.intensity=0; mirando=false; aimK=0;
+    if(camera.fov!==72){ camera.fov=72; camera.updateProjectionMatrix(); } document.getElementById("luneta").style.display="none";
     menuAng+=dt*.06;
     camera.position.set(Math.sin(menuAng)*34,7+Math.sin(menuAng*2)*1.5,Math.cos(menuAng)*34);
     camera.rotation.set(0,0,0); camera.lookAt(0,2,0);
   }
   animaBots(dt,now);
-  updateFX(dt);
+  updateFX(dt); updateFoguetes(dt);
   updateAmbientParticles(dt,t);
   lavaPools.forEach((p,i)=>{ p.material.emissiveIntensity=.9+Math.sin(t*2+i)*.25; });
   if(sun){ const d=sun.userData.dir; sun.position.set(camera.position.x+d.x*60,d.y*60,camera.position.z+d.z*60); sun.target.position.set(camera.position.x,0,camera.position.z); }
