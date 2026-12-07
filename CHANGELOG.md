@@ -1,5 +1,15 @@
 # Changelog - Cogumelo Games (site)
 
+## v715 (2026-12-06)
+- 🔫 **Cogumelo Armas ficou MUITO mais bonito e realista!**
+  - ☀️ Céu de verdade em cada mapa: nuvens, montanhas no horizonte, sol, estrelas, planeta gigante na Base Espacial e luzes da cidade à noite.
+  - 🌑 Sombras de verdade, chão com textura (areia, grama, neve, asfalto molhado, rocha com rachaduras de lava brilhando) e paredes de pedra.
+  - 🔫 A arma aparece 3D na sua mão! Cada tipo tem um formato (pistola, rifle, escopeta, sniper com luneta, bazuca, lança-chamas, arma de raio) e cor (dourada, cristal, gelo, fogo...). Ela balança quando você anda, dá tranco quando atira e solta fogo no cano.
+  - ✨ Rastro da bala, faíscas e marcas de tiro no chão e nas paredes, e um X na mira quando você acerta (vermelho quando mata).
+  - 🍄 Inimigos novos: soldados-cogumelo de colete e faca, com chapéu de bolinhas, que andam mexendo braços e pernas, piscam quando levam tiro, têm barrinha de vida e caem pra trás quando morrem.
+  - 🌋 Clima em cada mapa: poeira, folhas, brasas, neve, chuva e brilhos. Som de tiro mais forte e barulho de passos.
+  - 🔒 O jogo continua "em breve" pra todo mundo, mas o Davi pode testar pelo link cogumelogames.com.br/armas/?jogar
+
 ## v714 (2026-12-06)
 - 🏠 **Cogu Rolagem virou um jogo de BASE!** (ideia do Davi)
   - 🍄 Você começa com um **Cogu Comum que faz 💵 3 por segundo**.
