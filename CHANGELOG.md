@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v716 (2026-12-06)
+- 🔧 **Cogumelo Armas: o W e o S estavam ao contrário!** Agora W anda pra frente e S pra trás. As setinhas ⬆️⬇️ também funcionam.
+
 ## v715 (2026-12-06)
 - 🔫 **Cogumelo Armas ficou MUITO mais bonito e realista!**
   - ☀️ Céu de verdade em cada mapa: nuvens, montanhas no horizonte, sol, estrelas, planeta gigante na Base Espacial e luzes da cidade à noite.
