@@ -1,5 +1,15 @@
 # Changelog - Cogumelo Games (site)
 
+## v714 (2026-12-06)
+- 🏠 **Cogu Rolagem virou um jogo de BASE!** (ideia do Davi)
+  - 🍄 Você começa com um **Cogu Comum que faz 💵 3 por segundo**.
+  - 💰 Cada cogu da base vai juntando dinheiro a cada 1 segundo. Aperte **COLETAR** (ou toque no cogu) pra pegar.
+  - 🎰 Use o dinheiro pra **girar a roleta**: as cartas passam e param num cogu aleatório.
+  - 🛒 Pra ficar com o cogu que saiu, você precisa **comprar**. Aí você segura ele ✋ e **coloca numa vaga da base**.
+  - 🔁 Base cheia? Toque 2x num cogu da base pra trocar (o antigo é vendido pela metade), ou compre 🏠 Mais Vagas.
+  - 🛒 Loja nova: Mais Vagas, Dinheiro+, Auto-Coletar, e mais. 💵 Poção do Dinheiro (a base rende x2).
+  - 🌙 Enquanto você está fora, a base continua fazendo dinheiro (até 1 hora).
+
 ## v713 (2026-12-06)
 - 🎬 **Cogu Rolagem: animação de suspense nos itens raros!** Antes de mostrar o cogu, aparece uma bola de luz misteriosa com um ❓ que vai crescendo, com anéis de luz e um som que vai subindo. Quanto mais raro, maior a animação: RARO é rapidinha, ÉPICO tem raios girando, LENDÁRIO faz a tela tremer, e MÍTICO e DIVINO escurecem tudo e mostram mensagens como "Isso é IMPOSSÍVEL..." com arco-íris! Toque na tela pra pular.
 
