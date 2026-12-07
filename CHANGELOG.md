@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v712 (2026-12-06)
+- 🎲 **Jogo novo: Cogu Rolagem (simulador de sorte)!** Aperte ROLAR e tire cogumelos aleatórios: 45 cogus, do Cogu Comum (1 em 2) até o Cogu Criador (1 em 50 milhões!). Tem cogus Dourados e Brilhantes, loja (sorte, velocidade, auto-rolar, rolagem múltipla), poções, eventos que mudam o céu (chuva, lua cheia, vulcão, neve, estrelas e Natal) com cogus exclusivos, missões do dia, coleção com aura e renascer. Por enquanto só pelo link: cogumelogames.com.br/rolagem/
+
 
 ## v711 (2026-12-06)
 - 🎥 **Cogu Tombo: agora dá pra girar a câmera!** Arraste o dedo na tela (celular) ou o mouse (PC), ou use as teclas Q e R. Arrastando pra cima e pra baixo, a câmera sobe e desce. O "pra frente" do controle vai junto com a câmera.
