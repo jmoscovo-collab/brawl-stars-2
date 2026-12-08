@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v724 (2026-12-08)
+- 🎄 **EVENTO DE NATAL!** (ideia do Davi) O botão fica na home, no lugar dos Ranks.
+  - 🎁 **Calendário do Advento:** uma portinha por dia, de 1 a 25 de dezembro, com Cogu Coins **de graça**. Começa com 600, aumenta 100 por dia, e no dia 25 dá 10.000! Perdeu um dia? Dá pra abrir depois.
+  - 🛒 **Loja de Natal (tudo baratinho, de 10 a 30 Cogu Coins):** neve caindo, pisca-pisca, meias, árvore de Natal, estrela, presentes, boneco de neve, trenó do Papai Noel voando, gorro no título, neve nos cards dos jogos, fundo de noite de Natal, sininhos ao clicar e música Jingle Bells. Dá pra ligar e desligar cada uma.
+  - 🎡 **Sorteio de 2,5 BILHÕES de Cogu Coins:** custa 100 Cogu Coins pra participar (precisa estar logado). A roleta mostra o nome de todo mundo que se inscreveu e gira bem devagar, uma volta a cada 15 minutos, até **15/12/2026 às 20h**. Quem estiver no ponteiro ganha, e o prêmio cai na conta quando o ganhador abrir a home.
+  - O evento vai até 31/12, depois o botão some sozinho.
+
 ## v723 (2026-12-08)
 - 🏆 **Ranks (Bronze até ULTRA) desligados** (o Davi pediu). O botão de Ranks sumiu da home, e os 9 jogos não mostram mais o rank depois da partida. Ficou tudo escondido, não apagado: os pontos de todo mundo continuam guardados.
 
