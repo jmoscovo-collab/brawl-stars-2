@@ -5,6 +5,8 @@
    Proteção: perder tira pontos, mas NUNCA te tira do rank que você já alcançou (só da divisão).
    Chegou num rank novo pela 1ª vez = ganha Cogu Coins. Home: botão 🏆 Ranks mostra o rank de todos os jogos. */
 (function () {
+  // v723: o Davi pediu pra tirar os ranks. Fica DESLIGADO (escondido, não apagado): não aparece mais nada e os pontos de todo mundo ficam guardados.
+  var DESLIGADO = true;
   var RANKS = [
     ['Bronze', '🥉', '#cd7f32', 0], ['Prata', '🥈', '#c8d2dc', 20], ['Ouro', '🥇', '#ffd23a', 40],
     ['Platina', '💠', '#4fe0d0', 60], ['Diamante', '💎', '#5ab4ff', 100], ['Lendário', '🔥', '#ff7a2a', 150],
@@ -71,6 +73,7 @@
   }
 
   function painel(p) {
+    if (DESLIGADO) return;
     estilo();
     var velho = document.getElementById('cgRankPainel'); if (velho) velho.remove();
     var m = document.createElement('div'); m.id = 'cgRankPainel';
@@ -107,6 +110,7 @@
 
   var ultimoEm = 0;
   function resultado(tipo, pasta) {
+    if (DESLIGADO) return;
     var p = pasta || pastaAtual();
     if (!p || !NOMES[p]) return;
     var agora = Date.now(); if (agora - ultimoEm < 3000) return; ultimoEm = agora;   // não contar 2x a mesma partida
