@@ -101,6 +101,10 @@ a.home{position:fixed;top:8px;left:10px;z-index:9999;text-decoration:none;color:
 #hitm.kill:after{background:linear-gradient(90deg,#ff2020 0 40%,transparent 40% 60%,#ff2020 60%);height:3px}
 @keyframes hitm{0%{opacity:1;transform:translate(-50%,-50%) rotate(45deg) scale(1.4)}100%{opacity:0;transform:translate(-50%,-50%) rotate(45deg) scale(1)}}
 #vig{position:fixed;inset:0;pointer-events:none;z-index:41;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(160,0,0,.75) 100%)}
+#cocoTela{position:fixed;inset:0;pointer-events:none;z-index:57;opacity:0;overflow:hidden}
+#cocoTela span{position:absolute;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5))}
+#cocoTela i{position:absolute;border-radius:50%;background:radial-gradient(ellipse,rgba(90,45,15,.85) 0,rgba(90,45,15,.6) 45%,rgba(90,45,15,0) 70%)}
+#cocoTela b{position:absolute;top:30%;left:50%;transform:translateX(-50%);font-size:46px;color:#8a4a1a;text-shadow:2px 2px 0 #fff,0 0 12px #fff}
 #escuro{position:fixed;inset:0;pointer-events:none;z-index:39;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 60%,rgba(0,0,0,.35) 100%)}
 #crosshair{width:18px;height:18px;transition:width .12s,height .12s}
 /* ---------- v717: luneta da sniper e seções da loja ---------- */
@@ -177,7 +181,7 @@ if(/jogar/.test(location.search)) document.getElementById('emBreve').style.displ
   <div id="weaponHud"><div class="wn" id="hudWeaponName">🔫 Pistola</div><div class="wd" id="hudWeaponDmg">25 de dano</div></div>
   <div id="toast"></div>
 </div>
-<div id="flash"></div><div id="vig"></div><div id="escuro"></div>
+<div id="flash"></div><div id="vig"></div><div id="escuro"></div><div id="cocoTela"></div>
 
 <!-- ============ CONTROLES MOBILE ============ -->
 <div id="touch" style="display:none">
@@ -226,6 +230,18 @@ function sfx(type,extra){
   } else if(type==='passo'){
     const n=ac.createBufferSource(); n.buffer=noiseBuf(ac,.07); const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.value=LOOK.chao==='neve'?900:380;
     n.connect(f); f.connect(g); g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+.07); n.start(t);
+  } else if(type==='tiroBot'){ // tiro do inimigo: mais baixinho quando está longe
+    const vol=clamp(.3-(extra||10)*.008,.06,.3);
+    const n=ac.createBufferSource(); n.buffer=noiseBuf(ac,.15); const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(1800,t); f.frequency.exponentialRampToValueAtTime(250,t+.14);
+    n.connect(f); f.connect(g); g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+.15); n.start(t);
+  } else if(type==='joga'){
+    const o=ac.createOscillator(); o.type='sine'; o.frequency.setValueAtTime(300,t); o.frequency.exponentialRampToValueAtTime(700,t+.25);
+    g.gain.setValueAtTime(.12,t); g.gain.exponentialRampToValueAtTime(.001,t+.25); o.connect(g); o.start(t); o.stop(t+.26);
+  } else if(type==='splat'){ // PLOFT
+    const n=ac.createBufferSource(); n.buffer=noiseBuf(ac,.25); const f=ac.createBiquadFilter(); f.type='lowpass'; f.frequency.setValueAtTime(900,t); f.frequency.exponentialRampToValueAtTime(120,t+.22);
+    n.connect(f); f.connect(g); g.gain.setValueAtTime(.4,t); g.gain.exponentialRampToValueAtTime(.001,t+.25); n.start(t);
+    const o=ac.createOscillator(), og=ac.createGain(); o.type='sine'; o.frequency.setValueAtTime(180,t); o.frequency.exponentialRampToValueAtTime(60,t+.15);
+    og.gain.setValueAtTime(.3,t); og.gain.exponentialRampToValueAtTime(.001,t+.16); o.connect(og); og.connect(ac.destination); o.start(t); o.stop(t+.17);
   } else if(type==='chamas'){
     const n=ac.createBufferSource(); n.buffer=noiseBuf(ac,.1); const f=ac.createBiquadFilter(); f.type='bandpass'; f.frequency.value=700; f.Q.value=.6;
     n.connect(f); f.connect(g); g.gain.setValueAtTime(.14,t); g.gain.exponentialRampToValueAtTime(.001,t+.1); n.start(t);
@@ -869,8 +885,17 @@ const BG={ // geometrias compartilhadas (economiza memória)
 BG.hpFill=new THREE.PlaneGeometry(1,.11); BG.hpFill.translate(.5,0,0);
 const HIDDEN=new THREE.MeshBasicMaterial({visible:false});
 function stdMat(hex,o){ return new THREE.MeshStandardMaterial(Object.assign({color:LIN(hex),roughness:.78,metalness:0},o||{})); }
-function makeBot(){
-  const capHex=BOT_CAPS[randInt(0,BOT_CAPS.length-1)];
+/* ---- v719: tipos de inimigo (Davi pediu): faca (normal), atirador, tanque (muita vida) e cocozeiro 💩 ---- */
+const COCO_MAT=new THREE.MeshStandardMaterial({color:new THREE.Color(0x6b3a1a).convertSRGBToLinear(),roughness:.35,metalness:0});
+function fazCoco(esc){ // cocô de desenho: 3 bolinhas empilhadas + pontinha
+  const g=new THREE.Group();
+  [[.0,.22],[.1,.17],[.19,.11]].forEach(([y,r])=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),COCO_MAT); m.position.y=y; m.scale.y=.75; g.add(m); });
+  const p=new THREE.Mesh(new THREE.ConeGeometry(.06,.12,8),COCO_MAT); p.position.y=.27; g.add(p);
+  g.scale.setScalar(esc||1); return g;
+}
+function makeBot(tipo){
+  tipo=tipo||'faca';
+  const capHex=tipo==='tanque'?0x3a4a2a:tipo==='coco'?0x8a5a2a:BOT_CAPS[randInt(0,BOT_CAPS.length-1)];
   const camo=[0x3c4a2c,0x4a4632,0x34413a,0x50483a][randInt(0,3)];
   const mats={roupa:stdMat(camo,{roughness:.92}),colete:stdMat(0x2e3324,{roughness:.85}),pele:stdMat(0xf1e2c8,{roughness:.55}),
     chapeu:stdMat(capHex,{roughness:.42}),escuro:stdMat(0x151515,{roughness:.6}),bolinha:stdMat(0xfff8ee,{roughness:.5}),
@@ -885,9 +910,18 @@ function makeBot(){
   [-.18,0,.18].forEach(x=>mk(BG.pouch,mats.colete,x,1.22,.28,null,false));
   mk(BG.belt,mats.escuro,0,.96,0);
   [-.46,.46].forEach(x=>{ const p=new THREE.Group(); p.position.set(x,1.62,0); g.add(p); mk(BG.arm,mats.roupa,0,-.3,0,p); mk(BG.hand,mats.pele,0,-.62,0,p,false); arms.push(p); });
-  // faca na mão direita
-  const faca=new THREE.Group(); faca.position.set(0,-.66,.06); faca.rotation.x=Math.PI/2; arms[1].add(faca);
-  mk(BG.handle,mats.escuro,0,0,0,faca,false); mk(BG.blade,mats.aco,0,.25,0,faca,false);
+  let cano=null;
+  if(tipo==='atirador'){ // fuzil nas duas mãos
+    const arma=new THREE.Group(); arma.position.set(-.23,-.62,.12); arms[1].add(arma); arma.rotation.x=Math.PI; // aponta pra onde o braço aponta
+    mk(new THREE.BoxGeometry(.08,.6,.12),mats.escuro,0,.18,0,arma,false); mk(new THREE.BoxGeometry(.06,.1,.16),mats.escuro,0,-.12,-.02,arma,false);
+    mk(new THREE.CylinderGeometry(.022,.022,.3,8),mats.escuro,0,.6,0,arma,false); mk(new THREE.BoxGeometry(.05,.16,.06),mats.escuro,0,.12,-.1,arma,false);
+    cano=new THREE.Object3D(); cano.position.set(0,.78,0); arma.add(cano);
+  } else if(tipo==='coco'){ // segurando um cocô 💩
+    const c=fazCoco(.7); c.position.set(0,-.78,.02); arms[1].add(c);
+  } else { // faca na mão direita
+    const faca=new THREE.Group(); faca.position.set(0,-.66,.06); faca.rotation.x=Math.PI/2; arms[1].add(faca);
+    mk(BG.handle,mats.escuro,0,0,0,faca,false); mk(BG.blade,mats.aco,0,.25,0,faca,false);
+  }
   // cabeça de cogumelo
   mk(BG.stem,mats.pele,0,1.94,0);
   [-.1,.1].forEach(x=>{ mk(BG.eye,mats.olho,x,2.0,.255,null,false); mk(BG.shine,mats.brilho,x+.02,2.03,.31,null,false); });
@@ -905,7 +939,13 @@ function makeBot(){
   const hb=new THREE.Mesh(BG.hp,new THREE.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.55,depthWrite:false})); hp.add(hb);
   const fill=new THREE.Mesh(BG.hpFill,new THREE.MeshBasicMaterial({color:0x44ff55,depthWrite:false})); fill.position.set(-.5,0,.001); hp.add(fill);
   hp.visible=false;
-  return {g,legs,arms,mats,body,head,hp,fill,capHex};
+  if(tipo==='tanque'){ // capacete de metal e colete grosso
+    const cap2=mk(new THREE.SphereGeometry(.66,20,10,0,Math.PI*2,0,Math.PI/2),stdMat(0x4a5040,{metalness:.7,roughness:.4}),0,2.12,0,null,true); cap2.scale.set(1,.78,1);
+    mk(new THREE.BoxGeometry(.82,.6,.58),stdMat(0x2a2a2a,{metalness:.5,roughness:.5}),0,1.36,0);
+    g.scale.setScalar(1.4);
+  }
+  if(tipo==='coco') mk(new THREE.BoxGeometry(.3,.3,.3),stdMat(0x6b3a1a),0,1.3,-.33); // mochila de cocô
+  return {g,legs,arms,mats,body,head,hp,fill,capHex,cano,tipo};
 }
 function clearBots(){
   bots.forEach(b=>arenaGroup && arenaGroup.remove(b.mesh));
@@ -919,11 +959,18 @@ function spawnWave(count){
     const ang=(i/count)*Math.PI*2+rand(-.15,.15);
     const radius=BOUND-2;
     const x=Math.sin(ang)*radius, z=Math.cos(ang)*radius;
-    const m=makeBot();
+    // quanto maior a rodada, mais inimigos especiais
+    const r=game.round, sorte=Math.random();
+    let tipo='faca';
+    const pT=r>=2?Math.min(.22,.08+r*.02):0, pC=r>=2?Math.min(.2,.1+r*.01):0, pA=r>=3?Math.min(.35,.06+r*.03):0;
+    if(sorte<pT) tipo='tanque'; else if(sorte<pT+pC) tipo='coco'; else if(sorte<pT+pC+pA) tipo='atirador';
+    const m=makeBot(tipo);
     m.g.position.set(x,0,z);
     arenaGroup.add(m.g);
-    const bot={x,z,speed,hp,maxHp:hp,mesh:m.g,parts:m,lastAttack:0,walk:rand(0,6),atkAnim:0,flash:0,dying:-1,
-      atkCooldown:rand(850,1250),dmgMin:14+game.round,dmgMax:26+game.round*2,alive:true};
+    const vida=tipo==='tanque'?hp*3:tipo==='atirador'?hp*.8:hp;
+    const bot={x,z,speed:tipo==='tanque'?speed*.7:speed,hp:vida,maxHp:vida,mesh:m.g,parts:m,tipo,lastAttack:performance.now()+rand(500,2500),walk:rand(0,6),atkAnim:0,flash:0,dying:-1,
+      atkCooldown:tipo==='atirador'?rand(1400,2200):tipo==='coco'?rand(2200,3000):tipo==='tanque'?rand(1100,1500):rand(850,1250),
+      dmgMin:(14+game.round)*(tipo==='tanque'?1.6:1),dmgMax:(26+game.round*2)*(tipo==='tanque'?1.6:1),alive:true,lado:Math.random()<.5?-1:1};
     m.body.userData={isHead:false,bot}; m.head.userData={isHead:true,bot};
     bots.push(bot);
     hitMeshes.push({mesh:m.body,isHead:false,bot},{mesh:m.head,isHead:true,bot});
@@ -936,7 +983,8 @@ function killBot(bot){
   bot.parts.hp.visible=false;
   hitMeshes=hitMeshes.filter(h=>h.bot!==bot);
   game.kills++;
-  const reward=80+game.round*10;
+  const reward=Math.round((80+game.round*10)*({tanque:2.5,atirador:1.5,coco:1.3}[bot.tipo]||1));
+  if(bot.tipo&&bot.tipo!=='faca') spawnDmgNum(new THREE.Vector3(bot.x,3,bot.z),'+💰'+reward,'#7dff9a');
   game.money+=reward; saveMoney(); updateHUDTop(); updateHUDEnemies();
   burst(new THREE.Vector3(bot.x,2.1,bot.z),bot.parts.capHex,26,4,true);
   if(aliveCount()<=0) roundClear();
@@ -964,13 +1012,61 @@ function animaBots(dt,now){
     const sw=Math.sin(bot.walk)*(andando?.7:0);
     P.legs[0].rotation.x=sw; P.legs[1].rotation.x=-sw;
     P.arms[0].rotation.x=-sw*.6;
-    if(bot.atkAnim>0){ bot.atkAnim-=dt*3.5; const a=Math.sin(Math.max(0,bot.atkAnim)*Math.PI); P.arms[1].rotation.x=-1.9*a; }
+    if(bot.tipo==='atirador'){ // segura o fuzil apontado, com tranco quando atira
+      if(bot.atkAnim>0) bot.atkAnim-=dt*6;
+      const k=Math.max(0,bot.atkAnim)*.25; P.arms[1].rotation.x=-1.45+k; P.arms[0].rotation.x=-1.3+k; P.arms[0].rotation.z=-.5;
+    } else if(bot.atkAnim>0){ bot.atkAnim-=dt*3.5; const a=Math.sin(Math.max(0,bot.atkAnim)*Math.PI); P.arms[1].rotation.x=(bot.tipo==='coco'?-2.6:-1.9)*a; }
     else P.arms[1].rotation.x=sw*.6-.3;
     bot.mesh.position.y=Math.abs(Math.cos(bot.walk))*.05*(andando?1:0);
     // barrinha de vida sempre virada pra câmera
     if(bot.hp<bot.maxHp){ P.hp.visible=true; P.hp.quaternion.copy(bot.mesh.quaternion).invert().multiply(camera.quaternion);
       const f=clamp(bot.hp/bot.maxHp,0,1); P.fill.scale.x=Math.max(.001,f); P.fill.material.color.setHex(f>.6?0x44ff55:f>.3?0xffcc22:0xff3333); }
   });
+}
+/* ---- v719: atirador atira de longe (parede no meio segura a bala) ---- */
+const rayBot=new THREE.Raycaster();
+function botAtira(bot,dist){
+  const P=bot.parts, o=new THREE.Vector3(); (P.cano||P.head).getWorldPosition(o);
+  const alvo=camera.position.clone(); alvo.y-=.3;
+  const chance=clamp(.8-dist*.018-(andandoAgora?.22:0),.18,.8), acerta=Math.random()<chance;
+  let fim=acerta?alvo.clone():alvo.clone().add(new THREE.Vector3(rand(-1.6,1.6),rand(-.6,1.2),rand(-1.6,1.6)));
+  const d=fim.clone().sub(o), L=d.length(); d.normalize(); rayBot.set(o,d); rayBot.far=L;
+  const hit=rayBot.intersectObjects(solidMeshes,true);
+  let bloq=false; if(hit.length && hit[0].distance<L-.6){ fim=hit[0].point; bloq=true; burst(fim,0xffd080,4,2,true,6); }
+  tracer(o,fim,0xff6040); burst(o,0xffc060,5,1.5,true,0);
+  sfx('tiroBot',dist);
+  if(acerta&&!bloq) playerTakeDamage(randInt(6,10)+game.round);
+}
+/* ---- v719: cocozeiro taca cocô 💩 (dá pra desviar andando!) ---- */
+const cocos=[];
+function botJogaCoco(bot){
+  const o=new THREE.Vector3(bot.x,2.2,bot.z);
+  const T=clamp(Math.hypot(player.x-bot.x,player.z-bot.z)/13,.55,1.4), g=18;
+  const alvo=new THREE.Vector3(player.x+(player._vx||0)*T*.5,EYE-.4,player.z+(player._vz||0)*T*.5);
+  const v=new THREE.Vector3((alvo.x-o.x)/T,(alvo.y-o.y+.5*g*T*T)/T,(alvo.z-o.z)/T);
+  const m=fazCoco(1.3); m.position.copy(o); scene.add(m);
+  cocos.push({m,v,g,t:0});
+  sfx('joga');
+}
+function updateCocos(dt){
+  for(let i=cocos.length-1;i>=0;i--){ const c=cocos[i]; c.t+=dt;
+    c.v.y-=c.g*dt; c.m.position.addScaledVector(c.v,dt); c.m.rotation.x+=dt*8; c.m.rotation.z+=dt*5;
+    const p=c.m.position; let fim=false;
+    if(gameRunning && Math.hypot(p.x-player.x,p.z-player.z)<1.0 && p.y<EYE+.6 && p.y>0){ fim=true; levaCoco(); }
+    else if(p.y<=.1||c.t>4||Math.abs(p.x)>BOUND||Math.abs(p.z)>BOUND){ fim=true; p.y=Math.max(p.y,.05); burst(p,0x6b3a1a,14,3,false,8); decal(new THREE.Vector3(p.x,.02,p.z),_UP,.45,0x4a2410); sfx('splat'); }
+    else for(const o of obstacles){ if(p.y<3&&Math.hypot(p.x-o.x,p.z-o.z)<o.r){ fim=true; burst(p,0x6b3a1a,12,3,false,8); sfx('splat'); break; } }
+    if(fim){ scene.remove(c.m); cocos.splice(i,1); }
+  }
+}
+function levaCoco(){ // ECA! a tela fica suja de cocô
+  playerTakeDamage(10+game.round*2); sfx('splat');
+  const d=document.getElementById('cocoTela'); let h='';
+  for(let i=0;i<randInt(4,7);i++){ const s=rand(50,130);
+    h+='<span style="left:'+rand(5,85)+'%;top:'+rand(5,75)+'%;font-size:'+s+'px;transform:rotate('+rand(-40,40)+'deg)">💩</span>'+
+       '<i style="left:'+rand(0,85)+'%;top:'+rand(0,80)+'%;width:'+s*1.6+'px;height:'+s*1.2+'px"></i>'; }
+  h+='<b>ECA!! 💩</b>';
+  d.innerHTML=h; d.style.transition='none'; d.style.opacity=1;
+  clearTimeout(levaCoco.t); levaCoco.t=setTimeout(()=>{ d.style.transition='opacity 2.2s'; d.style.opacity=0; },900);
 }
 
 /* ================= TIRO ================= */
@@ -1171,8 +1267,8 @@ function zigue(a,b){ // raio em zigue-zague
   for(let i=1;i<n;i++){ const p=a.clone().lerp(b,i/n); p.x+=rand(-.35,.35); p.y+=rand(-.35,.35); p.z+=rand(-.35,.35); pts.push(p); }
   pts.push(b.clone()); tracer(pts,null,0x9fe8ff); tracer(pts.map(p=>p.clone().add(new THREE.Vector3(rand(-.1,.1),rand(-.1,.1),0))),null,0x40a0ff);
 }
-function decal(p,n,tam){ // marquinha de tiro no chão/parede
-  const m=new THREE.Mesh(new THREE.CircleGeometry(tam||.09,10),new THREE.MeshBasicMaterial({color:0x111111,transparent:true,opacity:.75,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
+function decal(p,n,tam,cor){ // marquinha de tiro no chão/parede (ou mancha de cocô)
+  const m=new THREE.Mesh(new THREE.CircleGeometry(tam||.09,10),new THREE.MeshBasicMaterial({color:cor||0x111111,transparent:true,opacity:.75,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}));
   m.position.copy(p).addScaledVector(n,.01); m.lookAt(p.clone().add(n)); scene.add(m);
   FX.push({o:m,life:0,max:tam?10:6,upd:(f)=>{ m.material.opacity=.75*(1-f*f); }});
 }
@@ -1475,7 +1571,8 @@ function startRound(){
   showOnly(null);
   if(!IS_MOBILE){ document.getElementById('game3d').requestPointerLock(); }
   gameRunning=true;
-  toast('🗺️ '+MAPS[game.mapIdx].emoji+' '+MAPS[game.mapIdx].name+'\nRODADA '+game.round,2600);
+  const qt=t=>bots.filter(b=>b.tipo===t).length, av=[qt('atirador')?'🔫 '+qt('atirador')+' atirador(es)':'',qt('tanque')?'🛡️ '+qt('tanque')+' tanque(s)':'',qt('coco')?'💩 '+qt('coco')+' cocozeiro(s)':''].filter(Boolean).join(' · ');
+  toast('🗺️ '+MAPS[game.mapIdx].emoji+' '+MAPS[game.mapIdx].name+'\nRODADA '+game.round+(av?'\n⚠️ '+av:''),av?3600:2600);
 }
 function roundClear(){
   gameRunning=false;
@@ -1594,6 +1691,7 @@ function update(dt){
   const pos={x:player.x+dx,z:player.z+dz};
   resolveObstacles(pos,0.6);
   const andou=Math.hypot(pos.x-player.x,pos.z-player.z)/Math.max(dt,.001);
+  player._vx=(pos.x-player.x)/Math.max(dt,.001); player._vz=(pos.z-player.z)/Math.max(dt,.001);
   player.x=pos.x; player.z=pos.z;
 
   // balanço da caminhada + passos
@@ -1653,9 +1751,19 @@ function update(dt){
   bots.forEach(bot=>{
     if(!bot.alive) return;
     const bdx=player.x-bot.x, bdz=player.z-bot.z, dist=Math.hypot(bdx,bdz);
-    const ATTACK_RANGE=3.0;
+    const ATTACK_RANGE=bot.tipo==='tanque'?3.6:3.0;
     bot._moveu=false;
-    if(dist>ATTACK_RANGE && dist>0.01){
+    const longe=bot.tipo==='atirador'||bot.tipo==='coco';
+    if(longe && dist>0.01){
+      // atiradores e cocozeiros ficam numa distância boa e andam de lado
+      const [min,max]=bot.tipo==='atirador'?[11,22]:[8,15];
+      const mx=bdx/dist, mz=bdz/dist; let ir=dist>max?1:dist<min?-.7:0;
+      const lado=Math.sin(now/900+bot.walk*3)*.55*bot.lado;
+      const np={x:bot.x+(mx*ir-mz*lado)*bot.speed*dt,z:bot.z+(mz*ir+mx*lado)*bot.speed*dt};
+      resolveObstacles(np,0.6);
+      bot._moveu=Math.hypot(np.x-bot.x,np.z-bot.z)>.001; bot.x=np.x; bot.z=np.z;
+      if(dist<=max+5 && now-bot.lastAttack>=bot.atkCooldown){ bot.lastAttack=now; bot.atkAnim=1; if(bot.tipo==='atirador') botAtira(bot,dist); else botJogaCoco(bot); }
+    } else if(dist>ATTACK_RANGE && dist>0.01){
       const mx=bdx/dist, mz=bdz/dist;
       const np={x:bot.x+mx*bot.speed*dt,z:bot.z+mz*bot.speed*dt};
       resolveObstacles(np,0.6);
@@ -1663,7 +1771,7 @@ function update(dt){
     }
     bot.mesh.position.x=bot.x; bot.mesh.position.z=bot.z;
     bot.mesh.rotation.y=Math.atan2(bdx,bdz);
-    if(dist<=ATTACK_RANGE+0.4 && now-bot.lastAttack>=bot.atkCooldown){
+    if(!longe && dist<=ATTACK_RANGE+0.4 && now-bot.lastAttack>=bot.atkCooldown){
       bot.lastAttack=now; bot.atkAnim=1;
       playerTakeDamage(randInt(bot.dmgMin,bot.dmgMax));
     }
@@ -1685,7 +1793,7 @@ function loop(){
     camera.rotation.set(0,0,0); camera.lookAt(0,2,0);
   }
   animaBots(dt,now);
-  updateFX(dt); updateFoguetes(dt);
+  updateFX(dt); updateFoguetes(dt); updateCocos(dt);
   updateAmbientParticles(dt,t);
   lavaPools.forEach((p,i)=>{ p.material.emissiveIntensity=.9+Math.sin(t*2+i)*.25; });
   if(sun){ const d=sun.userData.dir; sun.position.set(camera.position.x+d.x*60,d.y*60,camera.position.z+d.z*60); sun.target.position.set(camera.position.x,0,camera.position.z); }

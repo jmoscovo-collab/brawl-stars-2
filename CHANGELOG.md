@@ -1,5 +1,13 @@
 # Changelog - Cogumelo Games (site)
 
+## v719 (2026-12-08)
+- 😈 **Cogumelo Armas: inimigos novos!** (ideia do Davi)
+  - 🔫 **Atirador** (a partir da rodada 3): fica longe, anda de lado e **atira em você**. Se você estiver andando, ele erra mais, e se tiver uma parede ou um carro no meio, a bala bate nele.
+  - 🛡️ **Tanque** (a partir da rodada 2): cogumelo **GRANDÃO** de capacete e colete, com **3x mais vida**. É mais lento, mas bate mais forte.
+  - 💩 **Cocozeiro** (a partir da rodada 2): **taca cocô** em você! O cocô voa fazendo uma curva e dá pra desviar andando. Se acertar, a tela fica suja de 💩 (ECA!) e o cocô que cai no chão deixa mancha.
+  - Quanto maior a rodada, mais inimigos especiais aparecem. No começo da rodada aparece um aviso de quantos tem de cada.
+  - Inimigo especial dá mais dinheiro: tanque 2,5x, atirador 1,5x e cocozeiro 1,3x.
+
 ## v718 (2026-12-07)
 - 🚀 **Cogumelo Armas LIBERADO pra todo mundo!** Agora ele tem o selo NOVO! na home.
 - 🏙️ **Mapas muito mais decorados:**
