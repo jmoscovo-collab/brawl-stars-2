@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v722 (2026-12-08)
+- ☂️ **Chuva de Meteoros: o guarda-chuva saiu da loja** (o Davi pediu). Ele ficou escondido no código, não foi apagado. Quem já tinha comprado recebe as 🪙 5.000 moedas de volta. Os recordes e o top global continuam iguais, ninguém perdeu nada.
+
 ## v721 (2026-12-08)
 - ☂️ **Chuva de Meteoros: Guarda-chuva na loja!** (ideia do Davi) Custa 🪙 5.000, na aba de habilidades.
   - Um guarda-chuva gigante vermelho e branco fica em cima de você e **quebra os meteoros que caem nele**, em pedacinhos!
