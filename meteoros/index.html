@@ -250,6 +250,8 @@ var estrelas = [], predios = [];
 var G = 2100;                  // gravidade dos meteoros
 var VEL = 300;                 // velocidade do humano
 var escudoVivo = false;        // 🛡️ aguenta um meteoro na partida
+var guardaVivo = false;        // ☂️ guarda-chuva: quebra os meteoros que caem nele até 212,11s (ideia do Davi)
+var GUARDA_FIM = 212.11, GUARDA_L = 44, GUARDA_Y = 80;
 
 function montaCenario(){
   estrelas = [];
@@ -276,6 +278,7 @@ function comeca(){
   proxMeteoro = 0.9;
   hero = { x: W/2, vx: 0, passo: 0, olhando: 1, vivo: true };
   escudoVivo = temHab('escudo');
+  guardaVivo = temHab('guarda'); guardaQuebrouEm = -10;
   el('relogio').style.display = 'block';
   el('toque').classList.toggle('on', ehToque);
   el('dpad').classList.toggle('on', ehToque);
@@ -372,6 +375,65 @@ function explode(m){
   }
 }
 
+// ☂️ o guarda-chuva quebra o meteoro em pedacinhos (você não morre)
+function quebraNoGuarda(m){
+  var y = CHAO - GUARDA_Y;
+  tom(220, 0.12, 'square', 0.1); tom(520, 0.08, 'triangle', 0.08);
+  shake = Math.max(shake, 0.35);
+  for(var i=0;i<22;i++){
+    var ang = -Math.PI*Math.random(), v = 120 + Math.random()*300;
+    parts.push({ x:m.x, y:y-4, vx:Math.cos(ang)*v, vy:Math.sin(ang)*v*0.8, vida:0.4+Math.random()*0.5, r:1+Math.random()*2.5,
+      cor: Math.random()<0.5 ? '#ffd27a' : '#ff8a3d' });
+  }
+  for(var j=0;j<5;j++) destrocos.push({ x:m.x, y:y-6, vx:(Math.random()-0.5)*380, vy:-(80+Math.random()*200),
+    r:2+Math.random()*3.5, giro:Math.random()*6, vgiro:(Math.random()-0.5)*14, vida:1.2 });
+  for(var k=0;k<4;k++) fumaca.push({ x:m.x+(Math.random()-0.5)*20, y:y-8, r:8+Math.random()*12, vy:-(10+Math.random()*20), vx:(Math.random()-0.5)*20, vida:1.2 });
+}
+// ☂️ chegou em 212,11s: o guarda-chuva quebra!
+function quebraGuarda(){
+  guardaVivo = false;
+  tom(300, 0.25, 'sawtooth', 0.1); tom(180, 0.35, 'sawtooth', 0.08);
+  clarao = Math.max(clarao, 0.25);
+  var cores = ['#ff4d6d','#ffffff','#ff4d6d','#ffd23a'];
+  for(var i=0;i<14;i++) destrocos.push({ x:hero.x+(Math.random()-0.5)*GUARDA_L*2, y:CHAO-GUARDA_Y, vx:(Math.random()-0.5)*260, vy:-(60+Math.random()*180),
+    r:3+Math.random()*5, giro:Math.random()*6, vgiro:(Math.random()-0.5)*16, vida:1.8 });
+  for(var j=0;j<30;j++){ var a=Math.random()*Math.PI*2; parts.push({ x:hero.x, y:CHAO-GUARDA_Y, vx:Math.cos(a)*220, vy:Math.sin(a)*220, vida:0.7, r:2, cor:cores[j%4] }); }
+  guardaQuebrouEm = t;
+}
+var guardaQuebrouEm = -10;
+function desenhaGuarda(){
+  var x = hero.x + hero.olhando*4, y = CHAO - GUARDA_Y, L = GUARDA_L;
+  var falta = GUARDA_FIM - tempoVivo;
+  // cabo
+  ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x, CHAO-30); ctx.arc(x-5, CHAO-30, 5, 0, Math.PI); ctx.stroke();
+  // tecido com gomos vermelhos e brancos
+  var balanca = Math.sin(t*3)*0.04 + hero.vx*0.0002;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(balanca);
+  for(var i=0;i<6;i++){
+    var a0 = Math.PI + i*Math.PI/6, a1 = a0 + Math.PI/6;
+    ctx.fillStyle = i%2 ? '#ffffff' : '#ff4d6d';
+    ctx.beginPath(); ctx.moveTo(0,0); ctx.arc(0, 0, L, a0, a1); ctx.closePath(); ctx.fill();
+  }
+  // bordinha ondulada embaixo
+  ctx.fillStyle = 'rgba(0,0,0,0.18)';
+  for(var k=0;k<6;k++){ ctx.beginPath(); ctx.arc(-L + L/6 + k*L/3, 0, L/6, 0, Math.PI); ctx.fill(); }
+  // rachaduras quando está perto de quebrar (últimos 30s)
+  if(falta < 30){
+    ctx.strokeStyle = 'rgba(40,20,10,' + (0.3 + (30-falta)/30*0.6) + ')'; ctx.lineWidth = 1.5;
+    var n = Math.ceil((30-falta)/6);
+    for(var c=0;c<n;c++){ var ax = -L*0.7 + c*L*0.35; ctx.beginPath(); ctx.moveTo(ax, -L*0.55); ctx.lineTo(ax+6, -L*0.3); ctx.lineTo(ax-3, -L*0.12); ctx.lineTo(ax+4, 0); ctx.stroke(); }
+  }
+  // pontinha em cima
+  ctx.fillStyle = '#3a2a1c'; ctx.fillRect(-1.5, -L-6, 3, 7);
+  ctx.restore();
+  // quanto falta pra quebrar (aparece nos últimos 20s)
+  if(falta < 20){
+    ctx.fillStyle = falta < 5 ? '#ff4d4d' : '#ffd23a'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center';
+    ctx.fillText('☂️ ' + Math.ceil(falta) + 's', x, y - L - 12);
+  }
+}
+
 function morreu(){
   if(!hero.vivo) return;
   hero.vivo = false;
@@ -435,6 +497,7 @@ function passo(dt){
   // conta só o tempo que o jogo rodou de verdade (aba escondida ou PC dormindo não conta mais)
   tempoVivo += dt;
   pintaRelogio();
+  if(guardaVivo && tempoVivo >= GUARDA_FIM) quebraGuarda();
 
   // ---- mexer ----
   var dir = 0;
@@ -471,6 +534,10 @@ function passo(dt){
     me.giro += me.vgiro*dt;
     me.trilha.push({x:me.x, y:me.y});
     if(me.trilha.length > 9) me.trilha.shift();
+    // ☂️ caiu em cima do guarda-chuva? quebra o meteoro no ar!
+    if(guardaVivo && hero.vivo && me.y + me.raio >= CHAO - GUARDA_Y && me.y < CHAO - GUARDA_Y + 30 && Math.abs(me.x - hero.x) < GUARDA_L + me.raio*0.6){
+      quebraNoGuarda(me); meteoros.splice(m,1); continue;
+    }
     if(me.y >= me.alvoY){ explode(me); meteoros.splice(m,1); }
   }
 }
@@ -685,6 +752,8 @@ function desenha(){
   // ---- humano ----
   if(hero && hero.vivo){
     desenhaHumano(hero.x, CHAO, hero.olhando, hero.passo, hero.vx);
+    if(guardaVivo) desenhaGuarda();
+    else if(t - guardaQuebrouEm < 1.5){ ctx.fillStyle = '#ff4d6d'; ctx.font = 'bold 18px Arial'; ctx.textAlign = 'center'; ctx.fillText('☂️ QUEBROU!', hero.x, CHAO - GUARDA_Y - 10 - (t-guardaQuebrouEm)*20); }
     if(escudoVivo){
       ctx.globalAlpha = 0.35 + Math.sin(t*5)*0.15;
       ctx.strokeStyle = '#6bd5ff'; ctx.lineWidth = 3;
@@ -792,6 +861,8 @@ var HABS = [
     desc:'Aguenta UM meteoro por partida sem morrer.' },
   { id:'lento',   nome:'Câmera Lenta', emo:'⏳', preco:2000,
     desc:'Os meteoros caem 15% mais devagar.' },
+  { id:'guarda',  nome:'Guarda-chuva', emo:'☂️', preco:5000,
+    desc:'Um guarda-chuva gigante em cima de você QUEBRA os meteoros que caem nele! Ele aguenta até 212,11 segundos e aí quebra.' },
   { id:'ima',     nome:'Ímã de Moedas', emo:'🧲', preco:3000,
     desc:'Você ganha o DOBRO de moedas por segundo.' }
 ];

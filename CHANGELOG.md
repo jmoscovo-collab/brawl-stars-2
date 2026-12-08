@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v721 (2026-12-08)
+- ☂️ **Chuva de Meteoros: Guarda-chuva na loja!** (ideia do Davi) Custa 🪙 5.000, na aba de habilidades.
+  - Um guarda-chuva gigante vermelho e branco fica em cima de você e **quebra os meteoros que caem nele**, em pedacinhos!
+  - Ele aguenta até **212,11 segundos**. Nos últimos 30 segundos ele vai rachando, nos últimos 20 aparece quanto falta, e aí ele **QUEBRA**.
+  - Cuidado: meteoro que cai do lado do guarda-chuva ainda explode no chão!
+
 ## v720 (2026-12-08)
 - 💬 **Chat entre amigos: a tela está pronta!** (ideia do Davi)
   - No perfil, no menu de cada amigo, vai aparecer **💬 Conversar**. Ele abre uma janelinha de conversa com emojis rápidos e o botão 🚩 de denunciar.
