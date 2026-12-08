@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v720 (2026-12-08)
+- 💬 **Chat entre amigos: a tela está pronta!** (ideia do Davi)
+  - No perfil, no menu de cada amigo, vai aparecer **💬 Conversar**. Ele abre uma janelinha de conversa com emojis rápidos e o botão 🚩 de denunciar.
+  - Se o amigo estiver com o chat aberto, a mensagem aparece lá. Se ele estiver em outra página do site, aparece uma notificação em cima. Se estiver offline, a mensagem fica guardada pra quando ele voltar.
+  - 🛡️ Segurança: filtro de palavrão, e não dá pra mandar telefone, e-mail, link nem endereço.
+  - ⏳ **Ainda não está ligado:** falta o papai colocar a parte do chat no servidor e autorizar (está tudo explicado no PEDIDO-CHAT-PAPAI.md). Quando o servidor estiver pronto, o chat liga sozinho.
+
 ## v719 (2026-12-08)
 - 😈 **Cogumelo Armas: inimigos novos!** (ideia do Davi)
   - 🔫 **Atirador** (a partir da rodada 3): fica longe, anda de lado e **atira em você**. Se você estiver andando, ele erra mais, e se tiver uma parede ou um carro no meio, a bala bate nele.
