@@ -121,7 +121,8 @@ h1,h2,h3,.tit{font-family:'Fredoka','Patrick Hand',sans-serif;}
   <canvas id="arte" width="840" height="440"></canvas>
   <div class="menuBtns">
     <button class="btn amarelo" id="mBot">🤖 Jogar contra o Robô</button>
-    <button class="btn azul" id="m2p">👥 2 Jogadores</button>
+    <button class="btn azul" id="m2p">👥 2 Jogadores (mesmo aparelho)</button>
+    <button class="btn" id="mOn" style="background:#d7c4ff">🌐 Online com amigo</button>
     <button class="btn verde" id="mDes">🧩 Desafios: Mate em 1</button>
     <button class="btn rosa" id="mRegras">📖 Aprender as Regras</button>
     <button class="btn" id="mCfg">⚙️ Tabuleiro e Opções</button>
@@ -144,6 +145,8 @@ h1,h2,h3,.tit{font-family:'Fredoka','Patrick Hand',sans-serif;}
         <button class="btn peq amarelo" id="bDica">💡 Dica</button>
         <button class="btn peq rosa" id="bDesiste">🏳️ Desistir</button>
         <button class="btn peq verde" id="bProx" style="display:none">➡️ Próximo desafio</button>
+      </div>
+      <div class="ctrl" id="emos" style="display:none"><button class="btn peq" data-emo="0">👍</button><button class="btn peq" data-emo="1">😂</button><button class="btn peq" data-emo="2">😮</button><button class="btn peq" data-emo="3">😎</button><button class="btn peq" data-emo="4">🤔</button><button class="btn peq" data-emo="5">👏</button>
       </div>
     </div>
     <div class="lado">
@@ -204,6 +207,11 @@ h1,h2,h3,.tit{font-family:'Fredoka','Patrick Hand',sans-serif;}
   <div class="opt">🔊 Som <div class="chave" data-op="som"></div></div>
   <div class="opt">🔄 Virar o tabuleiro sozinho (2 jogadores) <div class="chave" data-op="autoVira"></div></div>
   <button class="btn amarelo" data-fecha="mdCfg">Pronto!</button>
+</div></div>
+
+<div class="modal" id="mdOn"><div class="caixa">
+  <h2>🌐 Online com amigo</h2>
+  <div id="onCorpo"></div>
 </div></div>
 
 <div class="modal" id="mdDes"><div class="caixa" style="max-width:640px">
@@ -613,17 +621,21 @@ function novoJogo(modo,op){
  var S=parseFEN(op.fen||START);
  G={S:S,modo:modo,bot:op.bot==null?-1:op.bot,nivel:op.nivel||0,hist:[],keys:[key(S)],fim:null,des:op.des,ini:op.fen||START,capt:[[],[]]};
  sel=-1;alvos=[];arr=null;anim=[];seta=null;cursor=-1;
- if(modo==='bot')vira=G.bot===0;else if(modo==='des')vira=S.side===1;else vira=false;
+ G.eu=op.eu==null?-1:op.eu;
+ if(modo==='bot')vira=G.bot===0;else if(modo==='des')vira=S.side===1;else if(modo==='online')vira=G.eu===1;else vira=false;
+ document.querySelectorAll('.modal.on').forEach(function(md){md.classList.remove('on');});
  mostraTela('jogo');ajustaTamanho();
- $('bDica').style.display=modo==='2p'?'none':'';
+ $('bDica').style.display=(modo==='2p'||modo==='online')?'none':'';
  $('bDesiste').style.display=modo==='des'?'none':'';
  $('bProx').style.display='none';
- $('bDesfaz').style.display=modo==='des'?'none':'';
+ $('bDesfaz').style.display=(modo==='des'||modo==='online')?'none':'';
+ $('emos').style.display=modo==='online'?'':'none';
+ $('dicaLado').textContent=modo==='online'?'🌐 Jogando online! Mande um emoji pro seu amigo 👇':'Toque numa peça e depois na casa pra onde ela vai. Ou arraste! 👆';
  atualizaUI();
  if(modo==='des')toast((S.side===0?'Brancas':'Pretas')+' jogam e dão MATE! 🧩');
  vezDoBot();
 }
-function humanoJoga(){if(!G||G.fim||G.espera)return false;if(G.modo==='bot')return G.S.side!==G.bot;return true;}
+function humanoJoga(){if(!G||G.fim||G.espera)return false;if(G.modo==='bot')return G.S.side!==G.bot;if(G.modo==='online')return G.S.side===G.eu&&!!NET.outro;return true;}
 function lancesDe(sq){return legalMoves(G.S).filter(function(m){return m.f===sq;});}
 
 function sanDe(m,legais){
@@ -653,6 +665,7 @@ function fazLance(m,semAnim){
  verificaFim(ck);
  if(G.modo==='2p'&&SV.autoVira&&!G.fim){var nv=G.S.side===1;setTimeout(function(){if(G&&G.modo==='2p'){vira=nv;refazTab();atualizaUI();}},anim.length?300:0);}
  atualizaUI();
+ if(G.modo==='online'&&de===G.eu)netEnvia({t:'lance',g:NET.jogo,L:listaLances()});
  if(G.modo==='des')checaDesafio();
  else vezDoBot();
 }
@@ -674,11 +687,17 @@ function mostraFim(){
  var corN=['Brancas','Pretas'];
  if(f.tipo==='mate'||f.tipo==='desist'){
   var motivo=f.tipo==='mate'?'Xeque-mate!':'Desistiu da partida.';
-  if(G.modo==='bot'){ganhei=f.venc!==G.bot;
+  if(f.tipo==='desist'&&G.modo==='online'&&f.venc===G.eu)motivo=NET.outroNome+' desistiu.';
+  if(G.modo==='online'){ganhei=f.venc===G.eu;
+   if(ganhei){e='🏆';t='VOCÊ VENCEU!';x=motivo+' Você ganhou de '+NET.outroNome+'! 🌐';}
+   else{e='😅';t=NET.outroNome+' venceu...';x=motivo+' Peça uma revanche!';}}
+  else if(G.modo==='bot'){ganhei=f.venc!==G.bot;
    if(ganhei){e='🏆';t='VOCÊ VENCEU!';x=motivo+' Você ganhou do '+NIVEIS[G.nivel].n+' '+NIVEIS[G.nivel].e;}
    else{e='😅';t='O robô venceu...';x=motivo+' Tenta de novo! Use o 💡 Dica se precisar.';}}
   else{e='🏆';t='As '+corN[f.venc].toUpperCase()+' venceram!';x=motivo;ganhei=true;}
- }else{e='🤝';t='EMPATE!';x=RAZAO[f.tipo]||'';}
+ }else if(f.tipo==='saiu'){e='🚪';t=NET.outroNome+' saiu';x='Seu amigo saiu da partida. Você ganhou! 🏆';ganhei=true;}
+ else{e='🤝';t='EMPATE!';x=RAZAO[f.tipo]||'';}
+ $('fimDeNovo').textContent=G.modo==='online'?(NET.outro?(NET.revOutro?'✅ Aceitar revanche':'🔁 Pedir revanche'):'🌐 Nova sala'):'🔁 Jogar de novo';
  if(G.modo==='bot'){if(ganhei===true){SV.vit[G.nivel]=(SV.vit[G.nivel]||0)+1;}else if(ganhei===false)SV.der++;else SV.emp++;salva();}
  $('fimEmoji').textContent=e;$('fimTit').textContent=t;$('fimTxt').textContent=x;
  abre('mdFim');
@@ -722,7 +741,7 @@ function dica(){
 function atualizaUI(){
  if(!G)return;var S=G.S,cores=['Brancas','Pretas'];
  var baixo=vira?1:0,cima=baixo^1;
- function nome(c){if(G.modo==='bot')return c===G.bot?NIVEIS[G.nivel].e+' '+NIVEIS[G.nivel].n:'🙂 Você';if(G.modo==='des')return c===G.S0side?'🙂 Você':'🧩';return (c===0?'⚪ ':'⚫ ')+cores[c];}
+ function nome(c){if(G.modo==='online')return c===G.eu?'🙂 Você':'🌐 '+NET.outroNome;if(G.modo==='bot')return c===G.bot?NIVEIS[G.nivel].e+' '+NIVEIS[G.nivel].n:'🙂 Você';if(G.modo==='des')return c===G.S0side?'🙂 Você':'🧩';return (c===0?'⚪ ':'⚫ ')+cores[c];}
  G.S0side=G.S0side==null?parseFEN(G.ini).side:G.S0side;
  $('nomeCima').textContent=nome(cima);$('nomeBaixo').textContent=nome(baixo);
  $('barCima').classList.toggle('vez',S.side===cima&&!G.fim);$('barBaixo').classList.toggle('vez',S.side===baixo&&!G.fim);
@@ -731,6 +750,7 @@ function atualizaUI(){
  if(G.fim){if(G.fim.tipo==='mate')st.textContent='XEQUE-MATE! '+cores[G.fim.venc]+' venceram 🏆';else if(G.fim.tipo==='desist')st.textContent=cores[G.fim.venc]+' venceram (desistência)';else st.textContent='Empate 🤝';}
  else if(ck){st.textContent='XEQUE! Proteja o rei '+(S.side===0?'branco':'preto')+'! 😱';void st.offsetWidth;st.classList.add('xeque');}
  else if(G.modo==='bot')st.textContent=S.side===G.bot?'Vez do robô...':'Sua vez! ('+cores[S.side]+')';
+ else if(G.modo==='online')st.textContent=!NET.outro?'Esperando o amigo voltar... ⏳':S.side===G.eu?'Sua vez! ('+cores[S.side]+')':'Vez de '+NET.outroNome+'...';
  else st.textContent='Vez das '+cores[S.side];
  var h='',L=G.hist,ini=parseFEN(G.ini),num=ini.full,i=0;
  if(ini.side===1&&L.length){h+='<div class="ln"><span>'+num+'.</span><span>...</span><span'+(L.length===1?' class="ult"':'')+'>'+L[0].san+'</span></div>';i=1;num++;}
@@ -809,6 +829,143 @@ function escolhePromo(cor,cb){var box=$('promoOps');box.innerHTML='';
  [5,4,3,2].forEach(function(t){var c=document.createElement('canvas');c.width=c.height=150;var g=c.getContext('2d');desenhaPeca(g,cor*8+t,0,0,150);c.title=NOMEP[t];
   c.onclick=function(){fecha('mdPromo');cb(t);};box.appendChild(c);});abre('mdPromo');}
 
+/* ---------- ONLINE (sala com código, pelo relay do site) ---------- */
+var WS_URL='wss://zxbmtlkq6b.execute-api.sa-east-1.amazonaws.com/prod?jogo=xadrez';
+var WSC=window.WebSocket;try{if(window.parent!==window&&window.parent.XADREZ_FAKE_WS)WSC=window.parent.XADREZ_FAKE_WS;}catch(e){}
+var meuId=Math.random().toString(36).slice(2,10);
+var NET={on:false,host:false,sala:'',ws:null,outro:null,outroNome:'Amigo',corPedida:0,corHost:0,jogo:0,visto:0,ping:null,checa:null,revPedi:false,revOutro:false,avisou:false};
+var EMOS=['👍','😂','😮','😎','🤔','👏'];
+function meuNome(){var n='';try{n=localStorage.getItem('cogumelo_player_name')||'';}catch(e){}return (n||'Amigo').slice(0,14);}
+function netEnvia(o){if(!NET.on||!NET.ws||NET.ws.readyState!==1)return;try{o.acao='mp';o.sala=NET.sala;o.id=meuId;NET.ws.send(JSON.stringify(o));}catch(e){}}
+function listaLances(){return G?G.hist.map(function(h){return nomeCasa(h.m.f)+nomeCasa(h.m.t)+(h.m.pr?'nbrq'[h.m.pr-2]:'');}).join(','):'';}
+function codigoSala(){var L='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',s='';for(var i=0;i<5;i++)s+=L[Math.floor(Math.random()*L.length)];return s;}
+function abreWs(){
+ var sala=NET.sala;try{NET.ws=new WSC(WS_URL);}catch(e){telaOn('erro','Não deu pra conectar 😕');return;}
+ var ws=NET.ws;
+ ws.onopen=function(){netEnvia({t:'oi',nome:meuNome()});};
+ ws.onmessage=netRecebe;ws.onerror=function(){};
+ ws.onclose=function(){if(NET.ws===ws&&NET.on&&NET.sala===sala){NET.ws=null;setTimeout(function(){if(NET.on&&NET.sala===sala&&!NET.ws)abreWs();},2000);}};
+}
+function netComeca(host,sala){
+ netSai();NET.on=true;NET.host=host;NET.sala=sala;NET.outro=null;NET.outroNome='Amigo';NET.jogo=0;NET.visto=Date.now();NET.revPedi=NET.revOutro=false;NET.avisou=false;
+ abreWs();
+ NET.ping=setInterval(function(){
+  var emJogo=G&&G.modo==='online';
+  netEnvia(emJogo?{t:'ping',g:NET.jogo,L:listaLances()}:{t:'ping'});
+  if(!NET.host&&!NET.outro)netEnvia({t:'oi',nome:meuNome()});
+  if(emJogo&&NET.outro&&!G.fim&&Date.now()-NET.visto>15000&&!NET.avisou){NET.avisou=true;toast('A internet de '+NET.outroNome+' caiu... esperando ⏳');}
+ },3000);
+}
+function criaSala(cor){NET.corPedida=cor;netComeca(true,codigoSala());telaOn('espera');}
+function entraSala(cod){
+ cod=String(cod||'').toUpperCase().replace(/[^A-Z0-9]/g,'');if(cod.length!==5){toast('O código tem 5 letras/números 🙂');return;}
+ netComeca(false,cod);telaOn('entrando');
+ NET.checa=setTimeout(function(){if(NET.on&&!NET.outro)telaOn('erro','Sala não encontrada 😕 Confira o código com o seu amigo.');},9000);
+}
+function netSai(){
+ if(NET.on)netEnvia({t:'sai'});
+ var ws=NET.ws;NET.ws=null;NET.on=false;NET.sala='';NET.outro=null;
+ clearInterval(NET.ping);clearTimeout(NET.checa);if(ws){try{ws.close();}catch(e){}}
+}
+function hostComecaJogo(){
+ NET.jogo++;NET.revPedi=NET.revOutro=false;
+ var c=NET.corPedida<0?(Math.random()<0.5?0:1):NET.corPedida;
+ if(NET.jogo>1)c=NET.corHost^1; // revanche: troca as cores
+ NET.corHost=c;
+ netEnvia({t:'start',g:NET.jogo,cor:c^1,nome:meuNome()});
+ novoJogo('online',{eu:c});toast('Seu amigo entrou! Bora jogar 🎉');
+}
+function sincroniza(L){
+ if(!G||G.modo!=='online'||typeof L!=='string')return;
+ var deles=L?L.split(','):[],meus=G.hist.length;
+ if(deles.length<=meus)return;
+ for(var i=0;i<meus;i++){var h=G.hist[i].m;if(deles[i]!==nomeCasa(h.f)+nomeCasa(h.t)+(h.pr?'nbrq'[h.pr-2]:''))return;}
+ for(var j=meus;j<deles.length;j++){var s=deles[j];if(!G||G.fim)break;
+  var pr=s[4]?'nbrq'.indexOf(s[4])+2:0;fazLance({f:sqN(s.slice(0,2)),t:sqN(s.slice(2,4)),pr:pr},j<deles.length-1);}
+}
+function netRecebe(ev){
+ var m;try{m=JSON.parse(ev.data);}catch(e){return;}
+ if(!m||m.sala!==NET.sala||!m.id||m.id===meuId)return;
+ if(NET.outro&&m.id!==NET.outro){ if(NET.host&&m.t==='oi')netEnvia({t:'cheia',para:m.id}); return; }
+ NET.visto=Date.now();if(NET.avisou){NET.avisou=false;toast(NET.outroNome+' voltou! 🙂');}
+ var emJogo=G&&G.modo==='online';
+ switch(m.t){
+  case 'oi':
+   if(NET.host){var novo=!NET.outro;NET.outro=m.id;NET.outroNome=String(m.nome||'Amigo').slice(0,14);
+    if(novo||!emJogo)hostComecaJogo();
+    else{netEnvia({t:'start',g:NET.jogo,cor:NET.corHost^1,nome:meuNome(),L:listaLances()});atualizaUI();}}
+   else if(NET.outro)netEnvia({t:'ping',g:NET.jogo,L:listaLances()});
+   break;
+  case 'cheia': if(!NET.host&&m.para===meuId&&!NET.outro){netSai();telaOn('erro','Essa sala já está cheia 😕 (o xadrez é de 2 jogadores)');} break;
+  case 'start':
+   if(NET.host)break;clearTimeout(NET.checa);
+   NET.outro=m.id;NET.outroNome=String(m.nome||'Amigo').slice(0,14);
+   if(!emJogo||m.g!==NET.jogo){NET.jogo=m.g;NET.revPedi=NET.revOutro=false;novoJogo('online',{eu:m.cor===1?1:0});toast('Partida começou! Você joga de '+(m.cor===1?'pretas ⚫':'brancas ⚪'));}
+   sincroniza(m.L);atualizaUI();break;
+  case 'lance': case 'ping':
+   if(emJogo&&m.g===NET.jogo)sincroniza(m.L);break;
+  case 'desiste':
+   if(emJogo&&m.g===NET.jogo&&!G.fim){G.fim={tipo:'desist',venc:G.eu};atualizaUI();mostraFim();}break;
+  case 'emo': var e=EMOS[m.e|0];if(e&&emJogo)balaoEmo(false,e);break;
+  case 'rev':
+   if(!emJogo||m.g!==NET.jogo)break;NET.revOutro=true;
+   if(NET.host&&NET.revPedi)hostComecaJogo();
+   else{toast(NET.outroNome+' quer revanche! 🔁');if($('mdFim').classList.contains('on'))$('fimDeNovo').textContent='✅ Aceitar revanche';}
+   break;
+  case 'sai':
+   var nm=NET.outroNome;NET.outro=null;
+   if(!NET.host){netSai();if(emJogo&&!G.fim){G.fim={tipo:'saiu',venc:G.eu};atualizaUI();mostraFim();}else toast(nm+' fechou a sala 😢');}
+   else if(emJogo&&!G.fim){G.fim={tipo:'saiu',venc:G.eu};atualizaUI();mostraFim();}
+   else toast(nm+' saiu 😢');
+   break;
+ }
+}
+function pedeRevanche(){
+ if(!NET.on){telaOn('menu');abre('mdOn');return;}
+ if(!NET.outro){toast('Seu amigo saiu. Crie uma sala nova 🙂');netSai();telaOn('menu');abre('mdOn');return;}
+ NET.revPedi=true;netEnvia({t:'rev',g:NET.jogo});
+ if(NET.host&&NET.revOutro)hostComecaJogo();else toast('Esperando '+NET.outroNome+' aceitar... ⏳');
+}
+var emoT=0;
+function balaoEmo(meu,e){
+ var cor=meu?G.eu:G.eu^1,bar=$(cor===(vira?1:0)?'barBaixo':'barCima');
+ var b=document.createElement('span');b.textContent=e;b.style.cssText='font-size:34px;animation:tremer .4s;margin-left:4px';bar.appendChild(b);setTimeout(function(){b.remove();},2600);
+ if(!meu)SOM.clique();
+}
+document.querySelectorAll('#emos .btn').forEach(function(b){b.onclick=function(){if(Date.now()-emoT<1500)return;emoT=Date.now();var i=+b.dataset.emo;netEnvia({t:'emo',e:i});balaoEmo(true,EMOS[i]);};});
+var corOn=0;
+function telaOn(tipo,msg){
+ var h='';
+ if(tipo==='menu'){
+  h='<div style="font-size:19px;margin-bottom:6px">Jogue com um amigo em <b>outro celular ou computador</b>!</div>'+
+   '<div class="cap" style="margin:10px 0;padding:10px"><b style="font-size:21px">🏠 Criar uma sala</b><div style="font-size:17px">Você joga com:</div>'+
+   '<div class="cores" id="coresOn"><button class="btn peq'+(corOn===0?' sel':'')+'" data-c="0">⚪ Brancas</button><button class="btn peq'+(corOn===1?' sel':'')+'" data-c="1">⚫ Pretas</button><button class="btn peq'+(corOn===-1?' sel':'')+'" data-c="-1">🎲 Sorteio</button></div>'+
+   '<button class="btn amarelo" id="onCria">Criar sala</button></div>'+
+   '<div class="cap" style="margin:10px 0;padding:10px"><b style="font-size:21px">🔑 Entrar na sala do amigo</b><div style="font-size:17px">Digite o código que ele te passou:</div>'+
+   '<input id="onCod" maxlength="5" autocomplete="off" style="font-family:Fredoka,sans-serif;font-size:28px;width:170px;text-align:center;text-transform:uppercase;letter-spacing:4px;border:3px solid var(--tinta);border-radius:12px;padding:4px;margin:8px 0"><br>'+
+   '<button class="btn verde" id="onEntra">Entrar</button></div>'+
+   '<button class="btn" id="onFecha">Fechar</button>';
+ }else if(tipo==='espera'){
+  h='<div style="font-size:20px">Código da sua sala:</div><div style="font-family:Fredoka,sans-serif;font-weight:700;font-size:56px;letter-spacing:8px;background:#fff;border:4px dashed var(--tinta);border-radius:18px;margin:10px auto;padding:4px 10px;display:inline-block">'+NET.sala+'</div>'+
+   '<div style="font-size:20px">Passe esse código pro seu amigo! 📲<br>Ele abre o Cogu Xadrez, toca em <b>🌐 Online com amigo</b> e digita o código.</div><div style="font-size:22px;margin:12px 0">Esperando o amigo entrar... ⏳</div>'+
+   '<button class="btn" id="onCancela">Cancelar</button>';
+ }else if(tipo==='entrando'){
+  h='<div style="font-size:22px;margin:14px 0">Entrando na sala <b>'+NET.sala+'</b>... ⏳</div><button class="btn" id="onCancela">Cancelar</button>';
+ }else{
+  h='<div style="font-size:22px;margin:14px 0">'+(msg||'Ops!')+'</div><button class="btn amarelo" id="onVolta">Voltar</button>';
+ }
+ $('onCorpo').innerHTML=h;
+ var q=function(id){return document.getElementById(id);};
+ if(q('coresOn'))q('coresOn').querySelectorAll('.btn').forEach(function(b){b.onclick=function(){corOn=+b.dataset.c;SOM.clique();telaOn('menu');};});
+ if(q('onCria'))q('onCria').onclick=function(){SOM.clique();criaSala(corOn);};
+ if(q('onEntra'))q('onEntra').onclick=function(){SOM.clique();entraSala(q('onCod').value);};
+ if(q('onCod'))q('onCod').onkeydown=function(e){e.stopPropagation();if(e.key==='Enter')entraSala(q('onCod').value);};
+ if(q('onFecha'))q('onFecha').onclick=function(){fecha('mdOn');};
+ if(q('onCancela'))q('onCancela').onclick=function(){netSai();telaOn('menu');};
+ if(q('onVolta'))q('onVolta').onclick=function(){netSai();telaOn('menu');};
+}
+$('mOn').onclick=function(){ac();SOM.clique();if(!NET.on)telaOn('menu');abre('mdOn');};
+
 /* ---------- TELAS ---------- */
 var telaAtual='menu';
 function mostraTela(id){document.querySelectorAll('.tela').forEach(function(t){t.classList.toggle('on',t.id===id);});telaAtual=id;window.scrollTo(0,0);if(id==='menu')placarMenu();}
@@ -830,7 +987,7 @@ $('rVoltar').onclick=function(){mostraTela('menu');};
 $('rJogar').onclick=function(){montaNiveis();abre('mdBot');};
 $('mCfg').onclick=function(){SOM.clique();montaCfg();abre('mdCfg');};
 $('mDes').onclick=function(){SOM.clique();montaDesafios();abre('mdDes');};
-$('bMenu').onclick=function(){botTok++;$('pensa').style.display='none';G=null;mostraTela('menu');};
+$('bMenu').onclick=function(){if(G&&G.modo==='online')netSai();botTok++;$('pensa').style.display='none';G=null;mostraTela('menu');};
 $('bDesfaz').onclick=desfaz;
 $('bVira').onclick=function(){vira=!vira;refazTab();atualizaUI();SOM.clique();};
 $('bDica').onclick=dica;
@@ -838,10 +995,10 @@ var desConf=0;
 $('bDesiste').onclick=function(){if(!G||G.fim)return;
  if(Date.now()-desConf>3000){desConf=Date.now();toast('Toque de novo em 🏳️ pra desistir mesmo');return;}
  botTok++;$('pensa').style.display='none';
- var perde=G.modo==='bot'?(G.bot^1):G.S.side;G.fim={tipo:'desist',venc:perde^1};atualizaUI();mostraFim();};
-$('fimDeNovo').onclick=function(){fecha('mdFim');if(G.modo==='bot')novoJogo('bot',{bot:G.bot,nivel:G.nivel});else novoJogo(G.modo);};
+ var perde=G.modo==='bot'?(G.bot^1):G.modo==='online'?G.eu:G.S.side;if(G.modo==='online')netEnvia({t:'desiste',g:NET.jogo});G.fim={tipo:'desist',venc:perde^1};atualizaUI();mostraFim();};
+$('fimDeNovo').onclick=function(){fecha('mdFim');if(G.modo==='online'){pedeRevanche();return;}if(G.modo==='bot')novoJogo('bot',{bot:G.bot,nivel:G.nivel});else novoJogo(G.modo);};
 $('fimVer').onclick=function(){fecha('mdFim');};
-$('fimMenu').onclick=function(){fecha('mdFim');G=null;mostraTela('menu');};
+$('fimMenu').onclick=function(){fecha('mdFim');if(G&&G.modo==='online')netSai();G=null;mostraTela('menu');};
 $('bProx').onclick=function(){var i=G&&G.des!=null?G.des+1:0;if(i>=DESAFIOS.length){toast('Você fez todos os desafios! 🎉');mostraTela('menu');return;}iniciaDesafio(i);};
 
 function montaCfg(){var h='';TEMAS.forEach(function(t,i){h+='<div class="tema'+(i===SV.tema?' sel':'')+'" data-t="'+i+'"><div><span style="background:'+t.cla+'"></span><span style="background:'+t.esc+'"></span><span style="background:'+t.esc+'"></span><span style="background:'+t.cla+'"></span></div>'+t.n+'</div>';});

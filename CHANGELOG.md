@@ -1,5 +1,13 @@
 # Changelog - Cogumelo Games (site)
 
+## v729 (2026-12-12)
+- 🌐 **Cogu Xadrez ONLINE!** (ideia do Davi) No menu tem o botão **🌐 Online com amigo**:
+  - 🏠 **Criar sala**: você escolhe se joga de brancas, de pretas ou no sorteio, e ganha um **código de 5 letras** pra passar pro amigo.
+  - 🔑 **Entrar**: o amigo digita o código no celular ou computador dele, e a partida começa na hora!
+  - 😂 Dá pra mandar **emojis** um pro outro durante a partida (só emojis prontos, sem texto, pra ficar seguro).
+  - 🔁 **Revanche** no fim: os dois apertam e as cores trocam. Também dá pra desistir, e se a internet de alguém cair, o jogo espera e continua de onde parou.
+  - A sala é só de 2 pessoas, e só entra quem tem o código.
+
 ## v728 (2026-12-12)
 - 🚀 **Cogu Xadrez LANÇADO na home!** (o Davi mandou postar) O card aparece no fim da lista, com selo NOVO! e capa desenhada.
 - O selo NOVO! ficou só nos 3 jogos mais novos: Cogu Xadrez, Cogumelo Armas e Cogu Tombo 3D. Saiu do Capydash, Pinta o Chão, Super Chute, Cogu Atravessa e Simulador de Vida (os jogos continuam lá, só sem o selo).
