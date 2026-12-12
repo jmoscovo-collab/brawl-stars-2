@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v727 (2026-12-12)
+- ♟️ **Cogu Xadrez: agora tem 2 estilos!** (ideia do Davi) Você escolhe no menu, logo embaixo do título:
+  - ✨ **Fofo**: o desenhado a lápis, com peças de carinha (o que já tinha).
+  - ♟️ **Normal**: xadrez clássico, com peças de verdade (sem carinha) e tabuleiro liso.
+  - O estilo vale pro jogo, pras regras e pros desafios, e fica salvo pra próxima vez. Também dá pra trocar em ⚙️ Opções.
+
 ## v726 (2026-12-12)
 - ♟️ **Cogu Xadrez!** (ideia do Davi) Jogo novo em `/xadrez/`, com cara de desenhado: tabuleiro feito a lápis e peças fofas de carinha.
   - 🤖 **Contra o robô**, com 4 níveis: Cogu Bebê 🐣, Cogu Esperto 🙂, Cogu Sabido 😎 e Cogu Mestre 👑. Você escolhe se joga de brancas, de pretas ou no sorteio.
