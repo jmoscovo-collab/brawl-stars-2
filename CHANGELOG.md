@@ -1,5 +1,14 @@
 # Changelog - Cogumelo Games (site)
 
+## v726 (2026-12-12)
+- ♟️ **Cogu Xadrez!** (ideia do Davi) Jogo novo em `/xadrez/`, com cara de desenhado: tabuleiro feito a lápis e peças fofas de carinha.
+  - 🤖 **Contra o robô**, com 4 níveis: Cogu Bebê 🐣, Cogu Esperto 🙂, Cogu Sabido 😎 e Cogu Mestre 👑. Você escolhe se joga de brancas, de pretas ou no sorteio.
+  - 👥 **2 jogadores** no mesmo aparelho. Dá pra fazer o tabuleiro virar sozinho a cada vez.
+  - 🧩 **Desafios: Mate em 1**, com 9 posições pra achar o xeque-mate.
+  - 📖 **Aprender as Regras**, com desenhos: o tabuleiro, como cada peça anda, xeque e xeque-mate, roque, en passant, promoção, empates, quanto vale cada peça, dicas de ouro e como ler os lances.
+  - Também tem: botão 💡 de dica, voltar lance, lista de lances, 6 cores de tabuleiro, som e confete quando você ganha. Todas as regras oficiais funcionam (roque, en passant, promoção, afogamento, repetição, 50 lances).
+  - Card ainda escondido na home até o Davi lançar.
+
 ## v724 (2026-12-08)
 - 🎄 **EVENTO DE NATAL!** (ideia do Davi) O botão fica na home, no lugar dos Ranks.
   - 🎁 **Calendário do Advento:** uma portinha por dia, de 1 a 25 de dezembro, com Cogu Coins **de graça**. Começa com 600, aumenta 100 por dia, e no dia 25 dá 10.000! Perdeu um dia? Dá pra abrir depois.
