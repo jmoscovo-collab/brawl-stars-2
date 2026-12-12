@@ -57,7 +57,7 @@
     sinal: ['cidade', 'sinalVerde', ['carro:#ff5a3a', 'ambulancia', 'taxi']], chute: ['grama', 'chutador', ['vulcao', 'foguete', 'cacto']],
     atravessa: ['cidade', 'cogu', ['carro:#2f7aff', 'semaforo', 'moeda']],
     entregador: ['cidade', 'hamburguer', ['pizza', 'moeda', 'carro:#ffcc22']],
-    tombo: ['ceu', 'cogu', ['quadriculada', 'coroa', 'estrela']]
+    tombo: ['ceu', 'cogu', ['quadriculada', 'coroa', 'estrela']], xadrez: ['palco', 'cogu', ['coroa', 'quadriculada', 'trofeu']]
   };
   var CEN = { // [céu em cima, céu embaixo, chão, enfeite]
     ceu: ['#3aa0ff', '#bfe6ff', '#4cc44c', 'nuvens'], noite: ['#0b0420', '#3a1a5a', '#1e1530', 'lua'],

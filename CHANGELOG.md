@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v728 (2026-12-12)
+- 🚀 **Cogu Xadrez LANÇADO na home!** (o Davi mandou postar) O card aparece no fim da lista, com selo NOVO! e capa desenhada.
+- O selo NOVO! ficou só nos 3 jogos mais novos: Cogu Xadrez, Cogumelo Armas e Cogu Tombo 3D. Saiu do Capydash, Pinta o Chão, Super Chute, Cogu Atravessa e Simulador de Vida (os jogos continuam lá, só sem o selo).
+
 ## v727 (2026-12-12)
 - ♟️ **Cogu Xadrez: agora tem 2 estilos!** (ideia do Davi) Você escolhe no menu, logo embaixo do título:
   - ✨ **Fofo**: o desenhado a lápis, com peças de carinha (o que já tinha).
