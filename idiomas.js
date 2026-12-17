@@ -69,7 +69,7 @@
         // só impede nova tentativa NESTA sessão, pra tentar de novo na próxima vez que abrir o site
         function pede(k){ if (pend[k] || (k in cache) || falhou[k]) return; pend[k] = 1; fila.push(k); bomba(); }
         function bomba(){
-            while (ativos < 3 && fila.length) {
+            while (ativos < 6 && fila.length) {
                 var k = fila.shift(); ativos++;
                 (function(k){
                     var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=pt&tl=' + encodeURIComponent(atual) + '&dt=t&q=' + encodeURIComponent(k);

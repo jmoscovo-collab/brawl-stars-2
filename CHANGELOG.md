@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v731 (2026-12-17)
+- 🌍 O tradutor não funcionava em 37 jogos (o script dele nem tava sendo carregado lá) — agora funciona em todo jogo do site.
+- ⚡ Tradução mais rápida: traduz 6 textos ao mesmo tempo em vez de 3.
+
 ## v730 (2026-12-17)
 - 🌍 Conserta o tradutor: quando o Google travava um texto por 1 segundo, aquele texto ficava "preso" sem tradução pra sempre (ficava salvo assim no aparelho). Agora, se der um errinho, ele tenta de novo na próxima vez que você abrir o site.
 
