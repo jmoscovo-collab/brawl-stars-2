@@ -54,7 +54,7 @@
 
     // ---- tradução de texto DESENHADO nos jogos (canvas) ----
     if (atual !== 'pt' && window.CanvasRenderingContext2D) {
-        var CK = 'cg_tr_' + atual, cache = {}, fila = [], pend = {}, ativos = 0, salvarT = 0;
+        var CK = 'cg_tr_' + atual, cache = {}, fila = [], pend = {}, falhou = {}, ativos = 0, salvarT = 0;
         try { cache = JSON.parse(localStorage.getItem(CK) || '{}') || {}; } catch(e){ cache = {}; }
         function salvar(){ clearTimeout(salvarT); salvarT = setTimeout(function(){ try { localStorage.setItem(CK, JSON.stringify(cache)); } catch(e){} }, 800); }
         function temLetra(t){ return /[A-Za-zÀ-ÿ]{2,}/.test(t); }
@@ -65,16 +65,18 @@
             var out = tpl.replace(/\{\s*N\s*\}/g, function(m){ return i < nums.length ? nums[i++] : m; });
             return (i < nums.length) ? null : out;
         }
-        function pede(k){ if (pend[k] || (k in cache)) return; pend[k] = 1; fila.push(k); bomba(); }
+        // falha de rede/bloqueio do Google não entra no cache (que é salvo pra sempre):
+        // só impede nova tentativa NESTA sessão, pra tentar de novo na próxima vez que abrir o site
+        function pede(k){ if (pend[k] || (k in cache) || falhou[k]) return; pend[k] = 1; fila.push(k); bomba(); }
         function bomba(){
             while (ativos < 3 && fila.length) {
                 var k = fila.shift(); ativos++;
                 (function(k){
                     var url = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=pt&tl=' + encodeURIComponent(atual) + '&dt=t&q=' + encodeURIComponent(k);
-                    fetch(url).then(function(r){ return r.json(); }).then(function(j){
+                    fetch(url).then(function(r){ if (!r.ok) throw new Error('http ' + r.status); return r.json(); }).then(function(j){
                         var t = ''; try { j[0].forEach(function(p){ if (p && p[0]) t += p[0]; }); } catch(e){}
-                        cache[k] = t ? t : k; salvar();
-                    }).catch(function(){ cache[k] = k; }).then(function(){ ativos--; delete pend[k]; bomba(); });
+                        if (t) { cache[k] = t; salvar(); } else { falhou[k] = 1; }
+                    }).catch(function(){ falhou[k] = 1; }).then(function(){ ativos--; delete pend[k]; bomba(); });
                 })(k);
             }
         }

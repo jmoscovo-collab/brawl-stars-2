@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v730 (2026-12-17)
+- 🌍 Conserta o tradutor: quando o Google travava um texto por 1 segundo, aquele texto ficava "preso" sem tradução pra sempre (ficava salvo assim no aparelho). Agora, se der um errinho, ele tenta de novo na próxima vez que você abrir o site.
+
 ## v729 (2026-12-12)
 - 🌐 **Cogu Xadrez ONLINE!** (ideia do Davi) No menu tem o botão **🌐 Online com amigo**:
   - 🏠 **Criar sala**: você escolhe se joga de brancas, de pretas ou no sorteio, e ganha um **código de 5 letras** pra passar pro amigo.
