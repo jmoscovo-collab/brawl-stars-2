@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v733 (2026-12-18)
+- 🔨 **Cogu Toca-Toupeira!** Jogo novo em `/toupeira/`: bata nos cogumelos que aparecem nos buracos antes que eles se escondam de novo.
+  - 3 dificuldades (Fácil, Médio, Difícil), combo de pontos quando você acerta vários seguidos, cogumelo dourado ⭐ que vale mais e bomba 💣 que tira vida.
+  - Funciona com clique no computador e toque no celular.
+  - Card ainda escondido na home até o Davi lançar.
+
 ## v732 (2026-12-18)
 - 🐍 **Cogu Cobrinha!** Jogo novo em `/cobrinha/`: o clássico jogo da cobrinha com cara do Cogumelo Games. Coma os cogumelos, cresça e não bata na parede nem no seu rabo.
   - 3 velocidades (Fácil, Médio, Difícil) e 2 modos de parede: **Com parede** (bater acaba o jogo) ou **Sem parede** (atravessa pro outro lado da tela).

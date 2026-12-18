@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cogu Toca-Toupeira — Cogumelo Games</title>
+<meta name="description" content="Cogu Toca-Toupeira: bata nos cogumelos que aparecem nos buracos o mais rápido que puder! Cuidado com as bombas. Jogo grátis.">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { width:100%; height:100%; overflow:hidden; background:#5a3a1e; font-family:Arial,sans-serif; color:#fff; user-select:none; -webkit-user-select:none; touch-action:none; }
+#jogo { position:fixed; inset:0; width:100%; height:100%; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.tela { position:fixed; inset:0; display:none; flex-direction:column; align-items:center; overflow-y:auto; padding:50px 14px 30px; z-index:5; touch-action:pan-y;
+    background:linear-gradient(180deg, rgba(60,36,16,0.55), rgba(30,16,6,0.92)); }
+.tela.on { display:flex; }
+h1 { font-size:38px; margin:4px 0 2px; text-align:center; color:#fff; letter-spacing:1px; text-shadow:0 3px 0 #7a4a1f, 0 6px 16px rgba(0,0,0,0.5); }
+h1 small { display:block; font-size:15px; color:#ffd84a; letter-spacing:4px; text-shadow:none; }
+h2 { margin:10px 0 6px; font-size:18px; color:#ffd84a; text-align:center; }
+.sub { color:#ffe9d0; font-size:15px; text-align:center; margin-bottom:10px; max-width:460px; line-height:1.45; text-shadow:0 1px 3px rgba(0,0,0,0.6); }
+button { font-family:inherit; font-size:17px; font-weight:bold; padding:12px 22px; border:none; border-radius:14px; cursor:pointer;
+    background:linear-gradient(135deg,#ffb84a,#e0781f); color:#3a1a00; box-shadow:0 4px 0 rgba(0,0,0,0.35); }
+button:active { transform:translateY(2px); box-shadow:none; }
+button.rosa { background:linear-gradient(135deg,#ffd84a,#ff8a2a); color:#3a1600; }
+button.cinza { background:#3a2a1e; color:#fff; }
+.linha { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:10px 0; }
+.opcoes { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; max-width:640px; margin:6px 0 4px; }
+.opc { min-width:110px; border-radius:14px; padding:9px 10px; cursor:pointer; border:3px solid transparent; background:rgba(255,255,255,0.12); text-align:center; }
+.opc.sel { border-color:#ffb84a; background:rgba(255,184,74,0.2); }
+.opc b { display:block; font-size:15px; }
+.opc span { display:block; font-size:11px; color:#ffe9d0; margin-top:2px; }
+.caixa { background:rgba(40,24,10,0.95); border:3px solid #ffb84a; border-radius:18px; padding:18px; max-width:420px; width:100%; text-align:center; margin-top:2vh; }
+.caixa ul { text-align:left; padding-left:20px; color:#ffe9d0; font-size:14px; line-height:1.6; }
+.num { font-size:54px; font-weight:900; color:#ffd84a; line-height:1.1; }
+.tabela { display:grid; grid-template-columns:1fr auto; gap:4px 16px; text-align:left; margin:10px auto; max-width:240px; font-size:16px; }
+.tabela b { text-align:right; color:#ffd84a; }
+#novoRec { color:#7dff6a; font-weight:900; font-size:20px; margin:4px 0; display:none; }
+a.voltar { color:#ffe9d0; text-decoration:none; margin-top:16px; font-size:15px; }
+#hud { position:fixed; top:0; left:0; right:0; z-index:3; display:none; align-items:flex-start; justify-content:space-between; padding:12px 14px; pointer-events:none; }
+#hud.on { display:flex; }
+.chip { background:rgba(10,20,40,.55); border:2px solid rgba(255,255,255,.35); border-radius:14px; padding:6px 12px; font-weight:bold; font-size:16px; text-shadow:0 2px 0 rgba(0,0,0,.35); white-space:nowrap; pointer-events:auto; }
+#vidas { font-size:20px; letter-spacing:3px; }
+#tempo { font-variant-numeric:tabular-nums; }
+#btPausa { padding:8px 14px; font-size:15px; }
+#combo { position:fixed; top:40%; left:0; right:0; text-align:center; font-size:30px; font-weight:900; pointer-events:none; opacity:0; transition:opacity .2s, transform .2s;
+    color:#ffd84a; text-shadow:0 3px 0 #7a4a0a, 0 6px 14px rgba(0,0,0,0.5); z-index:4; }
+#gramado { width:min(96vw,620px); aspect-ratio:3/2; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); gap:3%; padding:3%;
+    background:linear-gradient(180deg,#6e4a26,#4a3018); border-radius:28px; border:6px solid #3a230f; box-shadow:inset 0 0 40px rgba(0,0,0,0.4); }
+.buraco { position:relative; border-radius:50%; background:radial-gradient(ellipse at center, #1a0f06 0%, #3a230f 55%, #6e4a26 100%); overflow:hidden; cursor:pointer; }
+.bicho { position:absolute; left:50%; bottom:-100%; width:62%; height:62%; transform:translateX(-50%); transition:bottom .12s cubic-bezier(.3,1.6,.6,1); font-size:min(9vw,52px); display:flex; align-items:center; justify-content:center; user-select:none; }
+.buraco.cima .bicho { bottom:8%; }
+.buraco.bateu .bicho { transform:translateX(-50%) scale(1.3); filter:brightness(1.4); }
+#confete { position:fixed; inset:0; z-index:7; pointer-events:none; }
+@media (max-width:520px){ h1{font-size:30px;} .chip{font-size:13px;} }
+</style>
+<script src="/cogucoins.js?v=553"></script>
+</head>
+<body>
+<div id="jogo">
+  <div id="gramado"></div>
+</div>
+<canvas id="confete"></canvas>
+<div id="hud">
+  <div class="chip" id="hPontos">0<span style="opacity:.8"> pts</span></div>
+  <div class="chip" id="vidas">❤❤❤</div>
+  <button class="cinza chip" id="btPausa" onclick="pausar()">⏸</button>
+</div>
+<div id="combo"></div>
+
+<div class="tela on" id="telaMenu">
+    <h1>🍄 Cogu Toca-Toupeira<small>COGUMELO GAMES</small></h1>
+    <div class="sub">Os cogumelos aparecem nos buracos: bata neles rápido antes que voltem a esconder! Cuidado com a bomba 💣 — ela te tira uma vida 💔</div>
+
+    <h2>Dificuldade</h2>
+    <div class="opcoes" id="opVel"></div>
+
+    <div class="linha">
+        <button onclick="comeca()">▶ JOGAR</button>
+        <button class="cinza" onclick="mostra('telaRegras')">📖 Como jogar</button>
+    </div>
+    <a class="voltar" href="/">&larr; Voltar pro Cogumelo Games</a>
+</div>
+
+<div class="tela" id="telaRegras">
+    <div class="caixa">
+        <h2>📖 Como jogar</h2>
+        <ul>
+            <li>Clique ou toque nos <b>cogumelos 🍄</b> assim que eles aparecerem nos buracos.</li>
+            <li>Cada cogumelo vale <b>10 pontos</b>. Acerte vários seguidos pra ganhar <b>combo</b> (mais pontos por acerto)!</li>
+            <li>O <b>cogumelo dourado ⭐</b> vale 50 pontos, mas aparece bem rápido.</li>
+            <li>A <b>bomba 💣</b> parece um cogumelo, mas se você bater nela perde uma <b>vida ❤</b>. Você tem 3 vidas.</li>
+            <li>Você também perde pontos se deixar um cogumelo (que não é bomba) esconder sozinho sem bater nele.</li>
+            <li>O jogo fica mais rápido com o tempo. Dura 45 segundos ou até as vidas acabarem!</li>
+        </ul>
+        <button onclick="mostra('telaMenu')">Entendi!</button>
+    </div>
+</div>
+
+<div class="tela" id="telaFim">
+    <div class="caixa">
+        <h2 id="fimTitulo">⏰ Tempo esgotado!</h2>
+        <div class="num" id="fimPontos">0</div>
+        <div id="novoRec">🏆 NOVO RECORDE!</div>
+        <div class="tabela">
+            <span>Recorde:</span><b id="fimRec">0</b>
+            <span>Acertos:</span><b id="fimAcertos">0</b>
+            <span>Maior combo:</span><b id="fimCombo">0</b>
+        </div>
+        <div class="linha">
+            <button onclick="comeca()">🔁 Jogar de novo</button>
+            <button class="cinza" onclick="mostra('telaMenu')">🏠 Menu</button>
+        </div>
+    </div>
+</div>
+
+<div class="tela" id="telaPausa">
+    <div class="caixa">
+        <h2>⏸ Pausado</h2>
+        <div class="linha">
+            <button onclick="despausar()">▶ Continuar</button>
+            <button class="cinza" onclick="desistir()">🏠 Sair pro menu</button>
+        </div>
+    </div>
+</div>
+
+<script src="/stats.js?v=496"></script>
+<script>
+function $(id){ return document.getElementById(id); }
+function mostra(id){ document.querySelectorAll('.tela').forEach(function(t){ t.classList.remove('on'); }); if(id) $(id).classList.add('on'); }
+
+// ---------------- opções ----------------
+var VELS = [
+    {id:'facil', nome:'Fácil', min:850, max:1300, dur:60},
+    {id:'medio', nome:'Médio', min:600, max:1000, dur:45},
+    {id:'dificil', nome:'Difícil', min:400, max:750, dur:45}
+];
+var velSel = 1;
+try { velSel = Math.max(0, Math.min(VELS.length-1, parseInt(localStorage.getItem('toupeira_vel')||'1',10)||1)); } catch(e){}
+
+function montaVel(){
+    var d = $('opVel'); d.innerHTML='';
+    VELS.forEach(function(v,i){
+        var el = document.createElement('div');
+        el.className = 'opc' + (i===velSel?' sel':'');
+        el.innerHTML = '<b>'+v.nome+'</b><span>'+v.dur+'s</span>';
+        el.onclick = function(){ velSel=i; try{localStorage.setItem('toupeira_vel',String(i));}catch(e){} montaVel(); };
+        d.appendChild(el);
+    });
+}
+montaVel();
+
+function chaveRecorde(){ return 'toupeira_rec_' + VELS[velSel].id; }
+function recorde(){ try{ return parseInt(localStorage.getItem(chaveRecorde())||'0',10)||0; }catch(e){ return 0; } }
+
+// ---------------- som (bip simples) ----------------
+var ac = null;
+function bip(freq, dur, tipo, vol){
+    try{
+        if(!ac) ac = new (window.AudioContext||window.webkitAudioContext)();
+        var o=ac.createOscillator(), g=ac.createGain();
+        o.type=tipo||'sine'; o.frequency.value=freq;
+        g.gain.setValueAtTime(vol||0.15, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(dur||0.15));
+        o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(dur||0.15));
+    }catch(e){}
+}
+var SOM = {
+    acerto: function(){ bip(520,0.07,'square',0.12); setTimeout(function(){bip(720,0.08,'square',0.1);},50); },
+    dourado: function(){ bip(660,0.08,'square',0.14); setTimeout(function(){bip(880,0.08,'square',0.13);},50); setTimeout(function(){bip(1100,0.12,'square',0.12);},100); },
+    bomba: function(){ bip(140,0.25,'sawtooth',0.18); },
+    fim: function(){ bip(220,0.18,'sawtooth',0.15); setTimeout(function(){bip(140,0.25,'sawtooth',0.14);},120); },
+    clique: function(){ bip(440,0.06,'square',0.08); }
+};
+
+// ---------------- gramado ----------------
+var N_BURACOS = 9;
+var gramado = $('gramado');
+var buracos = []; // {el, bichoEl, estado:'vazio'|'cogumelo'|'dourado'|'bomba', timerSobe, timerDesce}
+
+for(var i=0;i<N_BURACOS;i++){
+    var b = document.createElement('div');
+    b.className = 'buraco';
+    var bicho = document.createElement('div');
+    bicho.className = 'bicho';
+    b.appendChild(bicho);
+    gramado.appendChild(b);
+    (function(idx, el, bichoEl){
+        function bater(e){
+            e.preventDefault();
+            acertaBuraco(idx);
+        }
+        el.addEventListener('mousedown', bater);
+        el.addEventListener('touchstart', bater, {passive:false});
+    })(i, b, bicho);
+    buracos.push({el:b, bicho:bicho, estado:'vazio'});
+}
+
+// ---------------- jogo ----------------
+var J = { on:false, pausado:false };
+var pontos, acertos, combo, maiorCombo, vidas, fimEm, agoraFolgas, raf, spawnTimeouts;
+
+function limpaTimeouts(){
+    spawnTimeouts.forEach(function(t){ clearTimeout(t); });
+    spawnTimeouts = [];
+}
+
+function comeca(){
+    pontos = 0; acertos = 0; combo = 0; maiorCombo = 0; vidas = 3;
+    J.on = true; J.pausado = false;
+    spawnTimeouts = [];
+    buracos.forEach(function(b){ b.estado='vazio'; b.el.classList.remove('cima','bateu'); b.bicho.textContent=''; });
+    $('hud').classList.add('on');
+    atualizaHud();
+    mostra(null);
+    fimEm = performance.now() + VELS[velSel].dur*1000;
+    agendaSpawn();
+    if(raf) cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(loop);
+}
+
+function atualizaHud(){
+    $('hPontos').innerHTML = pontos + '<span style="opacity:.8"> pts</span>';
+    var cor = '';
+    for(var i=0;i<3;i++) cor += (i<vidas ? '❤' : '🖤');
+    $('vidas').textContent = cor;
+}
+
+function agendaSpawn(){
+    if(!J.on || J.pausado) return;
+    var v = VELS[velSel];
+    var restante = fimEm - performance.now();
+    if(restante <= 0) return;
+    var progresso = 1 - Math.max(0, restante) / (v.dur*1000);
+    var fatorVel = 1 - progresso*0.5; // acelera até 50% mais rápido no fim
+    var espera = (v.min + Math.random()*(v.max-v.min)) * fatorVel;
+    var t = setTimeout(function(){
+        if(!J.on || J.pausado) return;
+        spawnUm();
+        agendaSpawn();
+    }, espera);
+    spawnTimeouts.push(t);
+}
+
+function buracosLivres(){
+    return buracos.map(function(b,i){return i;}).filter(function(i){ return buracos[i].estado==='vazio'; });
+}
+
+function spawnUm(){
+    var livres = buracosLivres();
+    if(!livres.length) return;
+    var idx = livres[Math.floor(Math.random()*livres.length)];
+    var b = buracos[idx];
+    var ehDourado = acertos>0 && acertos%8===0 && Math.random()<0.6;
+    var ehBomba = !ehDourado && Math.random() < 0.22;
+    var tempoVisivel;
+    if(ehDourado){ b.estado='dourado'; b.bicho.textContent='⭐'; tempoVisivel = 650; }
+    else if(ehBomba){ b.estado='bomba'; b.bicho.textContent='💣'; tempoVisivel = 900 + Math.random()*500; }
+    else { b.estado='cogumelo'; b.bicho.textContent='🍄'; tempoVisivel = 900 + Math.random()*600; }
+    b.el.classList.add('cima');
+    var t = setTimeout(function(){
+        esconde(idx, true);
+    }, tempoVisivel);
+    spawnTimeouts.push(t);
+}
+
+function esconde(idx, pelaDescida){
+    var b = buracos[idx];
+    if(b.estado==='vazio') return;
+    var eraCogumelo = (b.estado==='cogumelo' || b.estado==='dourado');
+    if(pelaDescida && eraCogumelo){
+        // deixou escapar: perde pontinho e quebra combo
+        pontos = Math.max(0, pontos - 2);
+        combo = 0;
+        atualizaHud();
+    }
+    b.estado='vazio';
+    b.el.classList.remove('cima','bateu');
+    setTimeout(function(){ if(b.estado==='vazio') b.bicho.textContent=''; }, 150);
+}
+
+function mostraCombo(txt){
+    var c = $('combo');
+    c.textContent = txt; c.style.opacity='1'; c.style.transform='scale(1.2)';
+    clearTimeout(c._t);
+    c._t = setTimeout(function(){ c.style.opacity='0'; c.style.transform='scale(1)'; }, 400);
+}
+
+function acertaBuraco(idx){
+    if(!J.on || J.pausado) return;
+    var b = buracos[idx];
+    if(b.estado==='vazio') return;
+    b.el.classList.add('bateu');
+    setTimeout(function(){ b.el.classList.remove('bateu'); }, 150);
+
+    if(b.estado==='bomba'){
+        SOM.bomba();
+        vidas--;
+        combo = 0;
+        navigator.vibrate && navigator.vibrate(80);
+        b.estado='vazio'; b.el.classList.remove('cima'); b.bicho.textContent='';
+        atualizaHud();
+        if(vidas<=0){ terminaJogo(false); return; }
+        return;
+    }
+
+    var ganho = b.estado==='dourado' ? 50 : 10;
+    combo++;
+    if(combo>maiorCombo) maiorCombo=combo;
+    var bonus = Math.min(20, (combo-1)*2);
+    ganho += bonus;
+    pontos += ganho;
+    acertos++;
+    if(b.estado==='dourado') SOM.dourado(); else SOM.acerto();
+    if(combo>=3) mostraCombo('🔥 Combo x'+combo);
+    b.estado='vazio'; b.el.classList.remove('cima'); b.bicho.textContent='';
+    atualizaHud();
+}
+
+var pausaEm;
+function pausar(){ if(!J.on || J.pausado) return; pausaEm = performance.now(); J.pausado=true; limpaTimeouts(); mostra('telaPausa'); }
+function despausar(){
+    J.pausado = false; mostra(null);
+    var restante = fimEm - pausaEm;
+    fimEm = performance.now() + Math.max(0, restante);
+    agendaSpawn();
+}
+function desistir(){ J.on=false; J.pausado=false; limpaTimeouts(); $('hud').classList.remove('on'); mostra('telaMenu'); }
+
+function terminaJogo(porTempo){
+    J.on = false;
+    limpaTimeouts();
+    buracos.forEach(function(b){ b.el.classList.remove('cima','bateu'); b.bicho.textContent=''; b.estado='vazio'; });
+    SOM.fim();
+    $('hud').classList.remove('on');
+    var rec = recorde(), novo = pontos > rec;
+    if(novo){ try{ localStorage.setItem(chaveRecorde(), String(pontos)); }catch(e){} rec = pontos; confete(); }
+    $('fimTitulo').textContent = porTempo ? '⏰ Tempo esgotado!' : '💔 Acabaram as vidas!';
+    $('fimPontos').textContent = pontos;
+    $('fimRec').textContent = rec;
+    $('fimAcertos').textContent = acertos;
+    $('fimCombo').textContent = maiorCombo;
+    $('novoRec').style.display = novo ? 'block' : 'none';
+    var moedas = Math.min(20, Math.floor(acertos/2));
+    if(moedas>0){ try{ if(window.CoguCoins) CoguCoins.ganha(moedas); }catch(e){} }
+    mostra('telaFim');
+}
+
+function loop(now){
+    raf = requestAnimationFrame(loop);
+    if(!J.on || J.pausado) return;
+    if(now >= fimEm){ terminaJogo(true); return; }
+}
+
+// ---------------- confete ----------------
+var cf=$('confete'), cg=cf.getContext('2d'), cfP=[], cfOn=false;
+function confete(){
+    cf.width=innerWidth; cf.height=innerHeight;
+    for(var i=0;i<120;i++) cfP.push({x:Math.random()*cf.width, y:-20-Math.random()*cf.height*0.5, vx:(Math.random()-0.5)*3, vy:2+Math.random()*3, r:Math.random()*6, vr:(Math.random()-0.5)*0.3, c:['#ffb84a','#ffd84a','#ff6f91','#5b8fd6','#b48cff'][i%5]});
+    if(!cfOn){
+        cfOn=true;
+        (function anda(){
+            cg.clearRect(0,0,cf.width,cf.height);
+            cfP = cfP.filter(function(p){
+                p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+                cg.save(); cg.translate(p.x,p.y); cg.rotate(p.r); cg.fillStyle=p.c; cg.fillRect(-5,-3,10,6); cg.restore();
+                return p.y < cf.height+20;
+            });
+            if(cfP.length) requestAnimationFrame(anda); else { cfOn=false; cg.clearRect(0,0,cf.width,cf.height); }
+        })();
+    }
+}
+</script>
+<script src="/gamepad.js?v=358"></script>
+<script src="/idiomas.js"></script>
+</body>
+</html>
