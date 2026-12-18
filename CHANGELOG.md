@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v734 (2026-12-18)
+- 🍄 **Cogu Toca-Toupeira agora em 3D!** O jogo ganhou um tabuleiro 3D de verdade (feito com Three.js) no lugar da grade antiga.
+  - **3 modos**: Clássico (como era antes), Zen 🧘 (sem bomba e sem perder vida, só relaxa e pontua) e Caos 🌀 (mais rápido, mais bomba e às vezes 2 cogumelos de uma vez).
+  - **Lojinha de skins**: troque o cogumelo por Ninja 🥷, Robô 🤖, Fantasma 👻, Dino 🦖 ou Alien 👽, comprando com Cogu Coins (a moeda do site, ganha jogando).
+  - Continua funcionando com clique e toque, inclusive no celular.
+  - Card ainda escondido na home até o Davi lançar.
+
 ## v733 (2026-12-18)
 - 🔨 **Cogu Toca-Toupeira!** Jogo novo em `/toupeira/`: bata nos cogumelos que aparecem nos buracos antes que eles se escondam de novo.
   - 3 dificuldades (Fácil, Médio, Difícil), combo de pontos quando você acerta vários seguidos, cogumelo dourado ⭐ que vale mais e bomba 💣 que tira vida.
