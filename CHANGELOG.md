@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v732 (2026-12-18)
+- 🐍 **Cogu Cobrinha!** Jogo novo em `/cobrinha/`: o clássico jogo da cobrinha com cara do Cogumelo Games. Coma os cogumelos, cresça e não bata na parede nem no seu rabo.
+  - 3 velocidades (Fácil, Médio, Difícil) e 2 modos de parede: **Com parede** (bater acaba o jogo) ou **Sem parede** (atravessa pro outro lado da tela).
+  - De vez em quando aparece um **cogumelo dourado ⭐** que vale muito mais pontos.
+  - Funciona com setas/WASD, controle (PS5/Xbox) e no celular com direcional na tela ou deslizando o dedo.
+  - Card ainda escondido na home até o Davi lançar.
+
 ## v731 (2026-12-17)
 - 🌍 O tradutor não funcionava em 37 jogos (o script dele nem tava sendo carregado lá) — agora funciona em todo jogo do site.
 - ⚡ Tradução mais rápida: traduz 6 textos ao mesmo tempo em vez de 3.

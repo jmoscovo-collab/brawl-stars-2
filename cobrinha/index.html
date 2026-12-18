@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Cogu Cobrinha — Cogumelo Games</title>
+<meta name="description" content="Cogu Cobrinha: o clássico jogo da cobrinha com cara de Cogumelo Games! Coma cogumelos, cresça e não bata na parede nem em você mesmo. Jogo grátis.">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { width:100%; height:100%; overflow:hidden; background:#102a16; font-family:Arial,sans-serif; color:#fff; user-select:none; -webkit-user-select:none; touch-action:none; }
+#jogo { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+.tela { position:fixed; inset:0; display:none; flex-direction:column; align-items:center; overflow-y:auto; padding:50px 14px 30px; z-index:5; touch-action:pan-y;
+    background:linear-gradient(180deg, rgba(10,30,16,0.55), rgba(6,16,10,0.92)); }
+.tela.on { display:flex; }
+h1 { font-size:38px; margin:4px 0 2px; text-align:center; color:#fff; letter-spacing:1px; text-shadow:0 3px 0 #1f7a3a, 0 6px 16px rgba(0,0,0,0.5); }
+h1 small { display:block; font-size:15px; color:#ffd84a; letter-spacing:4px; text-shadow:none; }
+h2 { margin:10px 0 6px; font-size:18px; color:#ffd84a; text-align:center; }
+.sub { color:#e6ffe9; font-size:15px; text-align:center; margin-bottom:10px; max-width:460px; line-height:1.45; text-shadow:0 1px 3px rgba(0,0,0,0.6); }
+button { font-family:inherit; font-size:17px; font-weight:bold; padding:12px 22px; border:none; border-radius:14px; cursor:pointer;
+    background:linear-gradient(135deg,#8aff6a,#1f9a3a); color:#07270f; box-shadow:0 4px 0 rgba(0,0,0,0.35); }
+button:active { transform:translateY(2px); box-shadow:none; }
+button.rosa { background:linear-gradient(135deg,#ffd84a,#ff8a2a); color:#3a1600; }
+button.cinza { background:#2a3a2e; color:#fff; }
+.linha { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin:10px 0; }
+.opcoes { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; max-width:640px; margin:6px 0 4px; }
+.opc { min-width:110px; border-radius:14px; padding:9px 10px; cursor:pointer; border:3px solid transparent; background:rgba(255,255,255,0.12); text-align:center; }
+.opc.sel { border-color:#8aff6a; background:rgba(138,255,106,0.2); }
+.opc b { display:block; font-size:15px; }
+.opc span { display:block; font-size:11px; color:#d8ffe0; margin-top:2px; }
+.caixa { background:rgba(10,30,16,0.95); border:3px solid #8aff6a; border-radius:18px; padding:18px; max-width:420px; width:100%; text-align:center; margin-top:2vh; }
+.caixa ul { text-align:left; padding-left:20px; color:#e6ffe9; font-size:14px; line-height:1.6; }
+.num { font-size:54px; font-weight:900; color:#ffd84a; line-height:1.1; }
+.tabela { display:grid; grid-template-columns:1fr auto; gap:4px 16px; text-align:left; margin:10px auto; max-width:220px; font-size:16px; }
+.tabela b { text-align:right; color:#ffd84a; }
+#novoRec { color:#7dff6a; font-weight:900; font-size:20px; margin:4px 0; display:none; }
+a.voltar { color:#d0ffd8; text-decoration:none; margin-top:16px; font-size:15px; }
+#placar { position:fixed; top:14px; left:0; right:0; text-align:center; font-size:30px; font-weight:900; display:none; pointer-events:none; z-index:3;
+    color:#fff; text-shadow:0 3px 0 rgba(0,0,0,0.3), 0 5px 14px rgba(0,0,0,0.4); }
+#placar.on { display:block; }
+#placar small { display:block; font-size:13px; font-weight:bold; letter-spacing:1px; opacity:0.85; color:#d8ffe0; }
+#btPausa { position:fixed; top:12px; right:10px; z-index:4; display:none; padding:8px 14px; font-size:15px; }
+#btPausa.on { display:block; }
+#aviso { position:fixed; top:38%; left:0; right:0; text-align:center; font-size:34px; font-weight:900; pointer-events:none; opacity:0; transition:opacity .2s, transform .2s;
+    color:#ffd84a; text-shadow:0 3px 0 #0a5a1a, 0 6px 14px rgba(0,0,0,0.5); z-index:4; }
+#dpad { position:fixed; right:16px; bottom:16px; z-index:6; display:none; width:148px; height:148px; }
+#dpad.on { display:block; }
+#dpad button { position:absolute; width:48px; height:48px; font-size:20px; padding:0; border-radius:12px; background:rgba(138,255,106,0.5); color:#07270f; box-shadow:0 3px 0 rgba(0,0,0,0.3); }
+#dpad button:active { background:rgba(138,255,106,0.9); }
+#dpBtUp { left:50px; top:0; } #dpBtDown { left:50px; top:100px; } #dpBtLeft { left:0; top:50px; } #dpBtRight { left:100px; top:50px; }
+#confete { position:fixed; inset:0; z-index:7; pointer-events:none; }
+</style>
+<script src="/cogucoins.js?v=553"></script>
+</head>
+<body>
+<canvas id="jogo"></canvas>
+<canvas id="confete"></canvas>
+<div id="placar">0<small>PONTOS</small></div>
+<button class="cinza" id="btPausa" onclick="pausar()">⏸ Pausa</button>
+<div id="aviso"></div>
+
+<div id="dpad">
+  <button id="dpBtUp">▲</button>
+  <button id="dpBtDown">▼</button>
+  <button id="dpBtLeft">◀</button>
+  <button id="dpBtRight">▶</button>
+</div>
+
+<div class="tela on" id="telaMenu">
+    <h1>🍄 Cogu Cobrinha<small>COGUMELO GAMES</small></h1>
+    <div class="sub">O clássico jogo da cobrinha! Coma os cogumelos, cresça bem grande e não bata na parede nem no seu próprio rabo 🐍</div>
+
+    <h2>Velocidade</h2>
+    <div class="opcoes" id="opVel"></div>
+
+    <h2>Parede</h2>
+    <div class="opcoes" id="opParede"></div>
+
+    <div class="linha">
+        <button onclick="comeca()">▶ JOGAR</button>
+        <button class="cinza" onclick="mostra('telaRegras')">📖 Como jogar</button>
+    </div>
+    <a class="voltar" href="/">&larr; Voltar pro Cogumelo Games</a>
+</div>
+
+<div class="tela" id="telaRegras">
+    <div class="caixa">
+        <h2>📖 Como jogar</h2>
+        <ul>
+            <li>Use as <b>setas</b> (ou W A S D) pra virar a cobrinha. No celular, use o direcional no canto ou deslize o dedo na tela.</li>
+            <li>Cada <b>cogumelo 🍄</b> que você comer dá pontos e a cobrinha cresce um pedacinho.</li>
+            <li>De vez em quando aparece um <b>cogumelo dourado ⭐</b>: vale muito mais pontos, mas some rápido!</li>
+            <li>Modo <b>Com parede</b>: bater na borda acaba o jogo. Modo <b>Sem parede</b>: você atravessa pro outro lado da tela.</li>
+            <li>Bater no <b>próprio corpo</b> sempre acaba o jogo, nos dois modos.</li>
+            <li>Quanto mais você come, mais rápido a cobrinha fica!</li>
+        </ul>
+        <button onclick="mostra('telaMenu')">Entendi!</button>
+    </div>
+</div>
+
+<div class="tela" id="telaFim">
+    <div class="caixa">
+        <h2>🐍 Fim de jogo!</h2>
+        <div class="num" id="fimPontos">0</div>
+        <div id="novoRec">🏆 NOVO RECORDE!</div>
+        <div class="tabela">
+            <span>Recorde:</span><b id="fimRec">0</b>
+            <span>Cogumelos comidos:</span><b id="fimComidos">0</b>
+        </div>
+        <div class="linha">
+            <button onclick="comeca()">🔁 Jogar de novo</button>
+            <button class="cinza" onclick="mostra('telaMenu')">🏠 Menu</button>
+        </div>
+    </div>
+</div>
+
+<div class="tela" id="telaPausa">
+    <div class="caixa">
+        <h2>⏸ Pausado</h2>
+        <div class="linha">
+            <button onclick="despausar()">▶ Continuar</button>
+            <button class="cinza" onclick="desistir()">🏠 Sair pro menu</button>
+        </div>
+    </div>
+</div>
+
+<script src="/stats.js?v=496"></script>
+<script>
+function $(id){ return document.getElementById(id); }
+function mostra(id){ document.querySelectorAll('.tela').forEach(function(t){ t.classList.remove('on'); }); if(id) $(id).classList.add('on'); }
+
+// ---------------- opções ----------------
+var VELS = [ {id:'facil', nome:'Fácil', ms:150}, {id:'medio', nome:'Médio', ms:110}, {id:'dificil', nome:'Difícil', ms:75} ];
+var velSel = 1;
+var paredeSel = 1; // 1 = com parede, 0 = sem parede (atravessa)
+try { velSel = Math.max(0, Math.min(VELS.length-1, parseInt(localStorage.getItem('cobrinha_vel')||'1',10)||1)); } catch(e){}
+try { paredeSel = parseInt(localStorage.getItem('cobrinha_parede')||'1',10)===0 ? 0 : 1; } catch(e){}
+
+function montaVel(){
+    var d = $('opVel'); d.innerHTML='';
+    VELS.forEach(function(v,i){
+        var el = document.createElement('div');
+        el.className = 'opc' + (i===velSel?' sel':'');
+        el.innerHTML = '<b>'+v.nome+'</b><span>'+v.ms+'ms</span>';
+        el.onclick = function(){ velSel=i; try{localStorage.setItem('cobrinha_vel',String(i));}catch(e){} montaVel(); };
+        d.appendChild(el);
+    });
+}
+function montaParede(){
+    var opcs = [ {v:1, nome:'Com parede', desc:'bater na borda acaba'}, {v:0, nome:'Sem parede', desc:'atravessa pro outro lado'} ];
+    var d = $('opParede'); d.innerHTML='';
+    opcs.forEach(function(o){
+        var el = document.createElement('div');
+        el.className = 'opc' + (o.v===paredeSel?' sel':'');
+        el.innerHTML = '<b>'+o.nome+'</b><span>'+o.desc+'</span>';
+        el.onclick = function(){ paredeSel=o.v; try{localStorage.setItem('cobrinha_parede',String(o.v));}catch(e){} montaParede(); };
+        d.appendChild(el);
+    });
+}
+montaVel(); montaParede();
+
+function chaveRecorde(){ return 'cobrinha_rec_' + VELS[velSel].id + '_' + (paredeSel?'cp':'sp'); }
+function recorde(){ try{ return parseInt(localStorage.getItem(chaveRecorde())||'0',10)||0; }catch(e){ return 0; } }
+
+// ---------------- som (bip simples) ----------------
+var ac = null;
+function bip(freq, dur, tipo, vol){
+    try{
+        if(!ac) ac = new (window.AudioContext||window.webkitAudioContext)();
+        var o=ac.createOscillator(), g=ac.createGain();
+        o.type=tipo||'sine'; o.frequency.value=freq;
+        g.gain.setValueAtTime(vol||0.15, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime+(dur||0.15));
+        o.connect(g); g.connect(ac.destination); o.start(); o.stop(ac.currentTime+(dur||0.15));
+    }catch(e){}
+}
+var SOM = {
+    come: function(){ bip(520,0.08,'square',0.12); setTimeout(function(){bip(720,0.09,'square',0.1);},60); },
+    dourado: function(){ bip(660,0.08,'square',0.14); setTimeout(function(){bip(880,0.08,'square',0.13);},50); setTimeout(function(){bip(1100,0.12,'square',0.12);},100); },
+    morre: function(){ bip(220,0.18,'sawtooth',0.15); setTimeout(function(){bip(140,0.25,'sawtooth',0.14);},120); },
+    clique: function(){ bip(440,0.06,'square',0.08); }
+};
+
+// ---------------- canvas / grid ----------------
+var cv = $('jogo'), ctx = cv.getContext('2d');
+var COLS = 20, ROWS = 20, CEL = 20;
+function ajustaTamanho(){
+    var dpr = Math.min(window.devicePixelRatio||1, 1.5);
+    var lado = Math.min(window.innerWidth, window.innerHeight) * 0.94;
+    lado = Math.max(260, Math.min(560, lado));
+    CEL = Math.floor(lado / COLS);
+    var tam = CEL * COLS;
+    cv.style.width = tam+'px'; cv.style.height = tam+'px';
+    cv.width = Math.floor(tam*dpr); cv.height = Math.floor(tam*dpr);
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+window.addEventListener('resize', ajustaTamanho);
+ajustaTamanho();
+
+// mostra dpad só se tiver toque
+if('ontouchstart' in window || navigator.maxTouchPoints>0){ $('dpad').classList.add('on'); }
+
+// ---------------- jogo ----------------
+var J = { on:false, pausado:false };
+var cobra, dir, direcaoFila, comida, dourado, dourT, pontos, comidos, velAtual, ultimoTick, rafId;
+
+function posAleatoria(){
+    var p;
+    do {
+        p = { x: Math.floor(Math.random()*COLS), y: Math.floor(Math.random()*ROWS) };
+    } while(cobra.some(function(s){ return s.x===p.x && s.y===p.y; }));
+    return p;
+}
+
+function comeca(){
+    cobra = [ {x:Math.floor(COLS/2), y:Math.floor(ROWS/2)}, {x:Math.floor(COLS/2)-1, y:Math.floor(ROWS/2)}, {x:Math.floor(COLS/2)-2, y:Math.floor(ROWS/2)} ];
+    dir = {x:1,y:0}; direcaoFila = [];
+    comida = posAleatoria();
+    dourado = null; dourT = 0;
+    pontos = 0; comidos = 0;
+    velAtual = VELS[velSel].ms;
+    J.on = true; J.pausado = false;
+    $('placar').classList.add('on'); $('btPausa').classList.add('on');
+    $('placar').innerHTML = '0<small>PONTOS</small>';
+    mostra(null);
+    ultimoTick = performance.now();
+    if(rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(loop);
+}
+
+function pausar(){ if(!J.on || J.pausado) return; J.pausado = true; mostra('telaPausa'); }
+function despausar(){ J.pausado = false; mostra(null); ultimoTick = performance.now(); }
+function desistir(){ J.on = false; J.pausado = false; $('placar').classList.remove('on'); $('btPausa').classList.remove('on'); mostra('telaMenu'); }
+
+function proximaDir(){
+    while(direcaoFila.length){
+        var d = direcaoFila.shift();
+        if(d.x === -dir.x && d.y === -dir.y) continue; // não pode voltar pra trás
+        dir = d; break;
+    }
+}
+function vira(dx,dy){
+    if(!J.on || J.pausado) return;
+    var ult = direcaoFila.length ? direcaoFila[direcaoFila.length-1] : dir;
+    if(dx === -ult.x && dy === -ult.y) return;
+    if(dx === ult.x && dy === ult.y) return;
+    direcaoFila.push({x:dx,y:dy});
+}
+
+function flash(txt){
+    var a = $('aviso'); a.textContent = txt; a.style.opacity='1'; a.style.transform='scale(1.15)';
+    setTimeout(function(){ a.style.opacity='0'; a.style.transform='scale(1)'; }, 450);
+}
+
+function tick(){
+    proximaDir();
+    var cab = cobra[0];
+    var nx = cab.x + dir.x, ny = cab.y + dir.y;
+    if(paredeSel){
+        if(nx<0 || nx>=COLS || ny<0 || ny>=ROWS){ morrer(); return; }
+    } else {
+        nx = (nx + COLS) % COLS; ny = (ny + ROWS) % ROWS;
+    }
+    for(var i=0;i<cobra.length;i++){ if(cobra[i].x===nx && cobra[i].y===ny){ morrer(); return; } }
+
+    var nova = {x:nx, y:ny};
+    cobra.unshift(nova);
+
+    var cresceu = false;
+    if(nx===comida.x && ny===comida.y){
+        pontos += 10; comidos++;
+        SOM.come();
+        comida = posAleatoria();
+        cresceu = true;
+        velAtual = Math.max(45, VELS[velSel].ms - Math.floor(comidos/5)*4);
+        if(comidos>0 && comidos%7===0 && !dourado){ dourado = posAleatoria(); dourT = 60; }
+    } else if(dourado && nx===dourado.x && ny===dourado.y){
+        pontos += 50; comidos++;
+        SOM.dourado(); flash('+50 ⭐');
+        dourado = null;
+        cresceu = true;
+    }
+    if(!cresceu) cobra.pop();
+
+    $('placar').innerHTML = pontos + '<small>PONTOS</small>';
+    if(dourado){ dourT--; if(dourT<=0) dourado=null; }
+}
+
+function morrer(){
+    J.on = false;
+    SOM.morre();
+    $('placar').classList.remove('on'); $('btPausa').classList.remove('on');
+    var rec = recorde(), novo = pontos > rec;
+    if(novo){ try{ localStorage.setItem(chaveRecorde(), String(pontos)); }catch(e){} rec = pontos; confete(); }
+    $('fimPontos').textContent = pontos;
+    $('fimRec').textContent = rec;
+    $('fimComidos').textContent = comidos;
+    $('novoRec').style.display = novo ? 'block' : 'none';
+    var moedas = Math.min(20, Math.floor(comidos/2));
+    if(moedas>0){ try{ if(window.CoguCoins) CoguCoins.ganha(moedas); }catch(e){} }
+    mostra('telaFim');
+}
+
+function desenha(){
+    var tam = CEL*COLS;
+    ctx.clearRect(0,0,tam,tam);
+    // fundo xadrez bem sutil
+    for(var y=0;y<ROWS;y++){
+        for(var x=0;x<COLS;x++){
+            ctx.fillStyle = (x+y)%2===0 ? '#17331e' : '#133018';
+            ctx.fillRect(x*CEL, y*CEL, CEL, CEL);
+        }
+    }
+    // comida (cogumelo)
+    if(comida) desenhaCogumelo(comida.x, comida.y, '#ff4a4a', '#fff');
+    if(dourado) desenhaCogumelo(dourado.x, dourado.y, '#ffd84a', '#fff8d0');
+    // cobra
+    if(!cobra) return;
+    for(var i=cobra.length-1;i>=0;i--){
+        var s = cobra[i];
+        var cx = s.x*CEL + CEL/2, cy = s.y*CEL + CEL/2;
+        var r = CEL*0.46;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI*2);
+        ctx.fillStyle = i===0 ? '#8aff6a' : (i%2===0 ? '#5fd648' : '#49b836');
+        ctx.fill();
+        ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1.5; ctx.stroke();
+        if(i===0){
+            // olhinhos na cabeça
+            var ex = dir.x*CEL*0.18, ey = dir.y*CEL*0.18;
+            ctx.fillStyle = '#07270f';
+            ctx.beginPath(); ctx.arc(cx+ex-dir.y*CEL*0.16, cy+ey+dir.x*CEL*0.16, CEL*0.08, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(cx+ex+dir.y*CEL*0.16, cy+ey-dir.x*CEL*0.16, CEL*0.08, 0, Math.PI*2); ctx.fill();
+        }
+    }
+}
+function desenhaCogumelo(gx,gy,cor,corPonto){
+    var cx = gx*CEL+CEL/2, cy = gy*CEL+CEL/2, r = CEL*0.42;
+    ctx.fillStyle = '#f0e0c0';
+    ctx.fillRect(cx-r*0.3, cy, r*0.6, r*0.9);
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, Math.PI, 0);
+    ctx.fillStyle = cor; ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,0.25)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.fillStyle = corPonto;
+    [[-0.4,-0.15],[0.1,-0.35],[0.45,-0.05]].forEach(function(p){
+        ctx.beginPath(); ctx.arc(cx+p[0]*r, cy+p[1]*r, r*0.14, 0, Math.PI*2); ctx.fill();
+    });
+}
+
+function loop(now){
+    rafId = requestAnimationFrame(loop);
+    if(!J.on || J.pausado) return;
+    if(now - ultimoTick >= velAtual){
+        ultimoTick = now;
+        tick();
+    }
+    desenha();
+}
+
+// ---------------- confete ----------------
+var cf=$('confete'), cg=cf.getContext('2d'), cfP=[], cfOn=false;
+function confete(){
+    cf.width=innerWidth; cf.height=innerHeight;
+    for(var i=0;i<120;i++) cfP.push({x:Math.random()*cf.width, y:-20-Math.random()*cf.height*0.5, vx:(Math.random()-0.5)*3, vy:2+Math.random()*3, r:Math.random()*6, vr:(Math.random()-0.5)*0.3, c:['#8aff6a','#ffd84a','#ff6f91','#5b8fd6','#b48cff'][i%5]});
+    if(!cfOn){
+        cfOn=true;
+        (function anda(){
+            cg.clearRect(0,0,cf.width,cf.height);
+            cfP = cfP.filter(function(p){
+                p.x+=p.vx; p.y+=p.vy; p.r+=p.vr;
+                cg.save(); cg.translate(p.x,p.y); cg.rotate(p.r); cg.fillStyle=p.c; cg.fillRect(-5,-3,10,6); cg.restore();
+                return p.y < cf.height+20;
+            });
+            if(cfP.length) requestAnimationFrame(anda); else { cfOn=false; cg.clearRect(0,0,cf.width,cf.height); }
+        })();
+    }
+}
+
+// ---------------- controles ----------------
+window.addEventListener('keydown', function(e){
+    var k = e.key;
+    if(k==='ArrowUp'||k==='w'||k==='W'){ vira(0,-1); e.preventDefault(); }
+    else if(k==='ArrowDown'||k==='s'||k==='S'){ vira(0,1); e.preventDefault(); }
+    else if(k==='ArrowLeft'||k==='a'||k==='A'){ vira(-1,0); e.preventDefault(); }
+    else if(k==='ArrowRight'||k==='d'||k==='D'){ vira(1,0); e.preventDefault(); }
+    else if(k===' '){ if(J.on){ J.pausado ? despausar() : pausar(); } e.preventDefault(); }
+    else if(k==='Escape'){ if(J.on) pausar(); }
+}, {passive:false});
+
+$('dpBtUp').addEventListener('click', function(){ vira(0,-1); });
+$('dpBtDown').addEventListener('click', function(){ vira(0,1); });
+$('dpBtLeft').addEventListener('click', function(){ vira(-1,0); });
+$('dpBtRight').addEventListener('click', function(){ vira(1,0); });
+['dpBtUp','dpBtDown','dpBtLeft','dpBtRight'].forEach(function(id){
+    $(id).addEventListener('touchstart', function(e){ e.preventDefault(); $(id).click(); }, {passive:false});
+});
+
+// swipe na tela
+var tx0=0, ty0=0;
+cv.addEventListener('touchstart', function(e){ var t=e.touches[0]; tx0=t.clientX; ty0=t.clientY; }, {passive:true});
+cv.addEventListener('touchend', function(e){
+    var t = e.changedTouches[0];
+    var dx = t.clientX - tx0, dy = t.clientY - ty0;
+    if(Math.abs(dx) < 20 && Math.abs(dy) < 20) return;
+    if(Math.abs(dx) > Math.abs(dy)) vira(dx>0?1:-1, 0); else vira(0, dy>0?1:-1);
+}, {passive:true});
+
+desenha();
+</script>
+<script src="/gamepad.js?v=358"></script>
+<script src="/idiomas.js"></script>
+</body>
+</html>
