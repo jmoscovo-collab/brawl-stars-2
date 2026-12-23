@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v740 (2026-12-23)
+- 🙈 Tabela de **jogos escondidos** (Minha Conta) perdeu o botão de **💌 Sugestão** — ficou só o 🗑️ Tirar.
+
 ## v739 (2026-12-23)
 - ⚽ **Cogu Futebol** ganhou card na tabela da home, no fim da lista com selo NOVO!
 
