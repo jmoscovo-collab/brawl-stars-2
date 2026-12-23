@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v763 (2026-12-23)
+- 🚀⚽ **Cogu Turbo** ficou mais bonito e mais parecido com Rocket League! Câmera agora fica de olho na bola por padrão (clicando o botão direito do mouse ela gruda na bola na hora), bola mais quicante, pancadas mais fortes, boost mais forte, carros com farol/lanterna/rodas novas, estádio com torcida, refletores e céu estrelado. E ganhou capa de verdade na home.
+
 ## v762 (2026-12-23)
 - 🚀 O jogo **Cogu Turbo Bol** mudou de nome pra **Cogu Turbo**! E ele agora é só pra computador — em celular aparece um aviso pra jogar no PC, porque esse jogo precisa de teclado pra ficar bom de verdade.
 
