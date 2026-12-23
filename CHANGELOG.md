@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v745 (2026-12-23)
+- 🌐⚽ **Cogu Futebol** ganhou modo ONLINE! Crie uma sala, mande o código pro seu amigo e joguem 1 contra 1 — cada um controla um jogador do seu time, o resto é com o computador.
+
 ## v744 (2026-12-23)
 - ⚽🛡️ **Cogu Futebol**: novo botão de CARRINHO (desarme deslizando, mais forte mas te deixa caído se errar), novo botão de TROCAR pro aliado mais perto de você, e agora dá pra controlar o goleiro também!
 

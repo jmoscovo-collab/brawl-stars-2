@@ -52,6 +52,10 @@ a.voltar { color:#9c9; text-decoration:none; margin-top:14px; font-size:14px; }
 .grande { font-size:46px; }
 #chave { display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin:8px 0; font-size:14px; }
 #chave div { background:rgba(255,255,255,0.08); border-radius:10px; padding:6px 10px; }
+.codigoGrande { font-size:38px; font-weight:bold; letter-spacing:6px; background:#fff; color:#111; border-radius:14px; padding:4px 16px; margin:8px 0; }
+.linhaSala { display:flex; gap:8px; padding:6px 10px; border-radius:10px; background:rgba(255,255,255,0.08); width:100%; max-width:380px; justify-content:center; margin:4px 0; }
+.linhaSala.eu { background:rgba(255,225,74,0.3); }
+#codIn { font-size:20px; padding:8px; border-radius:10px; border:2px solid #7dff6a; width:140px; text-align:center; text-transform:uppercase; font-family:inherit; font-weight:bold; }
 </style>
 <script src="/cogucoins.js?v=554"></script>
 <script src="/rank.js?v=2"></script>
@@ -89,18 +93,21 @@ a.voltar { color:#9c9; text-decoration:none; margin-top:14px; font-size:14px; }
         <button onclick="comecaAmistoso()">⚽ Amistoso</button>
         <button class="amarelo" onclick="comecaCopa()">🏆 Copa Cogumelo</button>
     </div>
+    <div class="linha"><button class="cinza" onclick="abreOnline()">🌐 Jogar Online</button></div>
     <div class="linha"><button class="cinza" onclick="abreComoJogar()">❓ Como jogar</button></div>
     <div class="sub" id="trofeus"></div>
     <a class="voltar" href="/">← Voltar pros jogos</a>
 </div>
 
 <div class="tela" id="telaMsg"><div class="caixa" id="msgCaixa"></div></div>
+<div class="tela" id="telaOnline"><div class="caixa" id="onlineCaixa"></div></div>
 
 <script src="/stats.js?v=496"></script>
 <script>
 if (window.initStats) initStats('futebol');
 
 /* ================= CONFIG ================= */
+var MP_WS = 'wss://zxbmtlkq6b.execute-api.sa-east-1.amazonaws.com/prod?jogo=futebol';
 var SAVE_KEY = 'futebol_save';
 var dados = { meu: 0, rival: 1, dif: 1, tempo: 0, copas: 0, vitorias: 0, jogos: 0 };
 try { var dd = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (dd) for (var k in dd) dados[k] = dd[k]; } catch (e) {}
@@ -132,7 +139,7 @@ var FORMACAO = [
 
 /* ================= MENU ================= */
 function mostra(id) {
-    ['telaMenu', 'telaMsg'].forEach(function (t) { document.getElementById(t).classList.toggle('on', t === id); });
+    ['telaMenu', 'telaMsg', 'telaOnline'].forEach(function (t) { document.getElementById(t).classList.toggle('on', t === id); });
     var jog = !id;
     document.getElementById('placar').classList.toggle('on', jog || (M && id === 'telaMsg'));
     document.getElementById('btPausa').style.display = jog ? 'block' : 'none';
@@ -190,6 +197,7 @@ function abreComoJogar() {
 var AC = null, ruido = null;
 function audio() { try { if (!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} return AC; }
 function som(t, vol) {
+    if (mp.online && mp.host && mp.emJogo) sonsFilaOnline.push(t);
     var a = audio(); if (!a) return;
     try {
         var n = a.currentTime;
@@ -217,13 +225,13 @@ function som(t, vol) {
 var M = null;
 function novoTime(tIdx, lado) {
     return FORMACAO.map(function (f, i) {
-        return { time: lado, i: i, papel: f.papel, num: f.num, fx: f.fx, fy: f.fy, x: 0, y: 0, vx: 0, vy: 0, ang: 0, folego: 1, pensa: Math.random() * 0.3, cd: 0, tonto: 0, carrinho: 0, seg: 0, corre: false };
+        return { time: lado, i: i, papel: f.papel, num: f.num, fx: f.fx, fy: f.fy, x: 0, y: 0, vx: 0, vy: 0, ang: 0, folego: 1, pensa: Math.random() * 0.3, cd: 0, tonto: 0, carrinho: 0, seg: 0, corre: false, _carga: -1, _pA: false, _cA: false, _tA: false, _crA: false };
     });
 }
 function criaPartida(meu, rival, dif, seg, copa) {
     M = { times: [TIMES[meu], TIMES[rival]], dif: DIFS[dif], segTotal: seg, t: 0, tempo: 1, gols: [0, 0], fase: 'pausa', pausaT: 1.5, depois: null,
-        jog: novoTime(meu, 0).concat(novoTime(rival, 1)), bola: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, dono: null, ultimo: 0, chuteDe: null }, ctrl: 9,
-        cam: { x: 0, y: 0 }, copa: copa || null, ouro: false, fim: false, pausado: false, chuteCarga: -1, trocaT: 0, chutesGol: [0, 0], posse: [0, 0] };
+        jog: novoTime(meu, 0).concat(novoTime(rival, 1)), bola: { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, dono: null, ultimo: 0, chuteDe: null }, ctrl: 9, ctrl1: 20,
+        cam: { x: 0, y: 0 }, copa: copa || null, ouro: false, fim: false, pausado: false, chuteCarga: -1, chuteCarga1: -1, trocaT: 0, chutesGol: [0, 0], posse: [0, 0] };
     document.getElementById('pNome0').textContent = M.times[0].sigla;
     document.getElementById('pNome1').textContent = M.times[1].sigla;
     saidaDeBola(0);
@@ -266,13 +274,14 @@ function saidaDeBola(timeComBola) {
     jogadoresDe(1 - timeComBola).forEach(function (p) { if (Math.hypot(p.x, p.y) < 9.6) { var a = Math.atan2(p.y, p.x); p.x = Math.cos(a) * 9.8; p.y = Math.sin(a) * 9.8; } });
     darBola(ata[0]); M.cobrador = ata[0];
     M.fase = 'pausa'; M.pausaT = 1.2;
-    if (timeComBola === 0) setCtrl(ata[0]);
+    setCtrl(ata[0]);
 }
 function darBola(p) { var b = M.bola; b.dono = p; b.ultimo = p.time; b.vx = b.vy = b.vz = 0; b.z = 0; p.seg = 0; b.chuteDe = null; }
 
 function aviso(t, seg) {
     var a = document.getElementById('aviso'); a.textContent = t; a.style.opacity = 1;
     clearTimeout(aviso.t); aviso.t = setTimeout(function () { a.style.opacity = 0; }, (seg || 1.5) * 1000);
+    if (mp.online && mp.host && mp.emJogo) avisoFilaOnline.push([t, seg || 1.5]);
 }
 function relogioTxt() {
     if (M.ouro) return 'GOL DE OURO';
@@ -307,7 +316,7 @@ function passaPara(p, alvo, forte) {
     if (alto) vel = Math.min(26, d * 0.62 + 6);
     chuta(p, tx, ty, vel, alto ? Math.min(9, d * 0.22) : 0);
     M.recebe = alvo;
-    if (p.time === 0) setCtrl(alvo);
+    setCtrl(alvo);
 }
 function chutaGol(p, mira, forca) { // mira -1..1, forca 0..1
     var d = dirTime(p.time), gx = d * (CX + 0.5);
@@ -355,7 +364,6 @@ function melhorPasse(p, dirX, dirY) {
 /* ---------- controles ---------- */
 var TOQUE = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
 var tec = {}, inp = { x: 0, y: 0, corre: false, passe: false, chute: false, troca: false, carrinho: false };
-var passeAntes = false, chuteAntes = false, trocaAntes = false, carrinhoAntes = false;
 window.addEventListener('keydown', function (e) {
     var k = e.key.toLowerCase(); tec[k] = true;
     if (k === ' ' || k.indexOf('arrow') === 0 || k === 'tab') e.preventDefault();
@@ -528,70 +536,76 @@ function perseguidoresDe(t) {
 }
 
 /* ---------- jogador humano ---------- */
-function humano(p, dt) {
+function humano(p, dt, entrada) {
+    entrada = entrada || inp;
     var b = M.bola;
-    if (p.carrinho > 0) { acelera(p, 0, 0, dt); passeAntes = inp.passe; chuteAntes = inp.chute; trocaAntes = inp.troca; carrinhoAntes = inp.carrinho; return; } // deslizando no carrinho, não dá pra controlar
-    if (inp.troca && !trocaAntes) trocaMaisPerto(p);
+    if (p.carrinho > 0) { acelera(p, 0, 0, dt); p._pA = entrada.passe; p._cA = entrada.chute; p._tA = entrada.troca; p._crA = entrada.carrinho; return; } // deslizando no carrinho, não dá pra controlar
+    if (entrada.troca && !p._tA) trocaMaisPerto(p, p.time);
     var temBola = b.dono === p;
-    var mx = inp.x, my = inp.y;
-    var base = 6.6, vmax = inp.corre && p.folego > 0.05 ? base * 1.32 : base;
+    var mx = entrada.x, my = entrada.y;
+    var base = 6.6, vmax = entrada.corre && p.folego > 0.05 ? base * 1.32 : base;
     if (temBola) vmax *= 0.9; if (p.tonto > 0) vmax *= 0.3;
     acelera(p, mx * vmax, my * vmax, dt);
-    if (inp.corre && (mx || my)) p.folego = Math.max(0, p.folego - dt * 0.16); else p.folego = Math.min(1, p.folego + dt * 0.08);
+    if (entrada.corre && (mx || my)) p.folego = Math.max(0, p.folego - dt * 0.16); else p.folego = Math.min(1, p.folego + dt * 0.08);
     if (temBola) p.seg += dt;
     var aimX = mx || Math.cos(p.ang), aimY = my || Math.sin(p.ang);
     // passe
-    if (inp.passe && !passeAntes) {
+    if (entrada.passe && !p._pA) {
         if (temBola) {
             var alvo = melhorPasse(p, aimX, aimY);
             if (alvo) passaPara(p, alvo); else chuta(p, p.x + aimX * 16, p.y + aimY * 16, 15, 0);
             if (M.cobrador === p) M.cobrador = null;
-        } else trocaJogador(true);
+        } else trocaJogador(true, p.time);
     }
     // chute (segura pra carregar)
     if (temBola) {
-        if (inp.chute) { if (M.chuteCarga < 0) M.chuteCarga = 0; M.chuteCarga = Math.min(1, M.chuteCarga + dt * 1.1); }
-        else if (M.chuteCarga >= 0) {
-            var d = dirTime(0), frente = (d * CX - p.x) * d;
-            if (frente < 40) chutaGol(p, Math.max(-1, Math.min(1, my * d === 0 ? my : my)), M.chuteCarga);
-            else chuta(p, p.x + aimX * 40, p.y + aimY * 40, 18 + M.chuteCarga * 10, 2 + M.chuteCarga * 8); // chutão
-            M.chuteCarga = -1; if (M.cobrador === p) M.cobrador = null;
+        if (entrada.chute) { if (p._carga < 0) p._carga = 0; p._carga = Math.min(1, p._carga + dt * 1.1); }
+        else if (p._carga >= 0) {
+            var d = dirTime(p.time), frente = (d * CX - p.x) * d;
+            if (frente < 40) chutaGol(p, Math.max(-1, Math.min(1, my)), p._carga);
+            else chuta(p, p.x + aimX * 40, p.y + aimY * 40, 18 + p._carga * 10, 2 + p._carga * 8); // chutão
+            p._carga = -1; if (M.cobrador === p) M.cobrador = null;
         }
     } else {
-        M.chuteCarga = -1;
-        if (inp.chute && !chuteAntes && p.cd <= 0) { // bote parado
+        p._carga = -1;
+        var rival = 1 - p.time;
+        if (entrada.chute && !p._cA && p.cd <= 0) { // bote parado
             p.cd = 0.6;
-            if (b.dono && b.dono.time === 1 && Math.hypot(b.dono.x - p.x, b.dono.y - p.y) < 2 && b.dono.papel !== 'GOL') {
+            if (b.dono && b.dono.time === rival && Math.hypot(b.dono.x - p.x, b.dono.y - p.y) < 2 && b.dono.papel !== 'GOL') {
                 if (Math.random() < 0.7) { b.dono.tonto = 0.6; darBola(p); som('toque'); }
                 else p.tonto = 0.5;
             } else { p.vx += Math.cos(p.ang) * 4; p.vy += Math.sin(p.ang) * 4; }
         }
-        if (inp.carrinho && !carrinhoAntes && p.cd <= 0) { // carrinho: desarme deslizando
+        if (entrada.carrinho && !p._crA && p.cd <= 0) { // carrinho: desarme deslizando
             p.cd = 1.1; p.carrinho = 0.45;
             p.vx = Math.cos(p.ang) * 11; p.vy = Math.sin(p.ang) * 11;
-            if (b.dono && b.dono.time === 1 && b.dono.papel !== 'GOL' && Math.hypot(b.dono.x - p.x, b.dono.y - p.y) < 2.3) {
+            if (b.dono && b.dono.time === rival && b.dono.papel !== 'GOL' && Math.hypot(b.dono.x - p.x, b.dono.y - p.y) < 2.3) {
                 if (Math.random() < 0.8) { b.dono.tonto = 0.7; darBola(p); som('toque'); aviso('🛡️ CARRINHO!', 1); }
                 else { p.tonto = 0.9; aviso('😬 Carrinho errado!', 1); }
             }
         }
     }
-    passeAntes = inp.passe; chuteAntes = inp.chute; trocaAntes = inp.troca; carrinhoAntes = inp.carrinho;
+    if (p.time === 0) M.chuteCarga = p._carga; else M.chuteCarga1 = p._carga;
+    p._pA = entrada.passe; p._cA = entrada.chute; p._tA = entrada.troca; p._crA = entrada.carrinho;
 }
-function setCtrl(p) { if (p && p.time === 0) M.ctrl = M.jog.indexOf(p); }
-function trocaMaisPerto(atual) {
+function setCtrl(p) { if (!p) return; if (p.time === 0) M.ctrl = M.jog.indexOf(p); else if (mp.doisHumanos) M.ctrl1 = M.jog.indexOf(p); }
+function trocaMaisPerto(atual, time) {
+    time = time == null ? 0 : time;
     var melhor = null, md = 1e9;
-    jogadoresDe(0).forEach(function (p) {
+    jogadoresDe(time).forEach(function (p) {
         if (p === atual) return;
         var dd = Math.hypot(p.x - atual.x, p.y - atual.y);
         if (dd < md) { md = dd; melhor = p; }
     });
     if (melhor) setCtrl(melhor);
 }
-function trocaJogador(forcar) {
-    var b = M.bola, atual = M.jog[M.ctrl];
-    if (b.dono && b.dono.time === 0) { setCtrl(b.dono); return; }
+function trocaJogador(forcar, time) {
+    time = time == null ? 0 : time;
+    var b = M.bola, atual = M.jog[time === 0 ? M.ctrl : M.ctrl1];
+    if (!atual) return;
+    if (b.dono && b.dono.time === time) { setCtrl(b.dono); return; }
     var melhor = null, md = 1e9;
-    jogadoresDe(0).forEach(function (p) {
+    jogadoresDe(time).forEach(function (p) {
         if (p.papel === 'GOL') return;
         var dd = Math.hypot(p.x - b.x, p.y - b.y) + (forcar && p === atual ? 100 : 0);
         if (dd < md) { md = dd; melhor = p; }
@@ -652,7 +666,7 @@ function dominio(dt) {
         if (Math.random() < 0.5) { p.cd = 0.25; return; }
     }
     darBola(p); M.recebe = null; som('toque', 0.6);
-    if (p.time === 0) setCtrl(p);
+    setCtrl(p);
     if (M.cobrador && M.cobrador !== p) M.cobrador = null;
 }
 
@@ -674,7 +688,7 @@ function verificaLinhas() {
             var ataca = 1 - defende, cy = Math.sign(b.y) * (CY - 0.4);
             parar(function () {
                 var p = maisPerto(ataca, lado * CX, cy); p.x = lado * (CX - 0.4); p.y = cy; darBola(p); M.cobrador = p;
-                if (ataca === 0) setCtrl(p);
+                setCtrl(p);
                 // atacantes e zagueiros vão pra área
                 jogadoresDe(0).concat(jogadoresDe(1)).forEach(function (q) { if (q !== p && q.papel !== 'GOL' && q.papel !== 'DEF' || (q.papel === 'DEF' && q.time === defende)) { if (Math.random() < 0.7) { q.x = lado * (CX - 6 - Math.random() * 8); q.y = (Math.random() - 0.5) * 22; } } });
             });
@@ -684,7 +698,7 @@ function verificaLinhas() {
     if (Math.abs(b.y) > CY) {
         aviso('Lateral', 0.8);
         var t2 = 1 - b.ultimo, ly = Math.sign(b.y) * (CY - 0.2), lx = Math.max(-CX + 1, Math.min(CX - 1, b.x));
-        parar(function () { var p = maisPerto(t2, lx, ly); p.x = lx; p.y = ly; darBola(p); M.cobrador = p; if (t2 === 0) setCtrl(p); });
+        parar(function () { var p = maisPerto(t2, lx, ly); p.x = lx; p.y = ly; darBola(p); M.cobrador = p; setCtrl(p); });
     }
 }
 function maisPerto(t, x, y) {
@@ -709,6 +723,7 @@ function gol(t) {
 }
 function fimDeJogo() {
     M.fim = true; M.fase = 'fim'; som('apitoLongo');
+    if (mp.online && mp.host && mp.emJogo) mpEnvia({ t: 'fim', pl: M.gols });
     var g = M.gols, venceu = g[0] > g[1], empate = g[0] === g[1], coins;
     dados.jogos++; if (venceu) dados.vitorias++;
     try{ if(window.CgRank) CgRank.resultado(venceu?'ganhou':empate?'empate':'perdeu'); }catch(_){}
@@ -724,7 +739,8 @@ function fimDeJogo() {
         } else { coins = 8; txt += '<p>❌ Eliminado da Copa... tenta de novo!</p>'; botoesHtml = '<button class="amarelo" onclick="comecaCopa()">🔁 Nova Copa</button><button class="cinza" onclick="M=null;montaMenu()">🏠 Menu</button>'; }
     } else {
         coins = venceu ? 30 : empate ? 12 : 5;
-        botoesHtml = '<button onclick="comecaAmistoso()">🔁 Jogar de novo</button><button class="cinza" onclick="M=null;montaMenu()">🏠 Menu</button>';
+        if (mp.online) botoesHtml = '<button onclick="voltarSalaHost()">🔁 Jogar de novo</button><button class="cinza" onclick="mpSai();M=null;montaMenu()">🏠 Menu</button>';
+        else botoesHtml = '<button onclick="comecaAmistoso()">🔁 Jogar de novo</button><button class="cinza" onclick="M=null;montaMenu()">🏠 Menu</button>';
     }
     salva();
     if (window.CoguCoins) CoguCoins.ganha(coins);
@@ -734,7 +750,7 @@ function fimDeJogo() {
 
 /* ---------- passo principal ---------- */
 function passo(dt) {
-    if (!M || M.fim) return;
+    if (!M || M.fim || mp.cliente) return;
     var b = M.bola;
     if (M.fase === 'pausa' || M.fase === 'gol') {
         M.pausaT -= dt;
@@ -756,15 +772,18 @@ function passo(dt) {
         if (M.copa && M.gols[0] === M.gols[1]) { M.ouro = true; aviso('⚡ GOL DE OURO! Quem marcar ganha!', 2.5); som('apitoLongo'); M.fase = 'gol'; M.pausaT = 2.5; M.depois = function () { saidaDeBola(Math.random() < 0.5 ? 0 : 1); }; return; }
         return fimDeJogo();
     }
+    if (mp.doisHumanos && mp.remotoQuando && Date.now() - mp.remotoQuando > 10000) { mp.doisHumanos = false; mp.remoto = null; aviso('🚪 Seu amigo ficou sem conexão, um robô entrou!', 2); }
     M.jog.forEach(function (p) { if (p.cd > 0) p.cd -= dt; if (p.tonto > 0) p.tonto -= dt; if (p.carrinho > 0) p.carrinho -= dt; });
-    M.trocaT -= dt; if (M.trocaT <= 0) { M.trocaT = 0.4; trocaJogador(false); }
+    M.trocaT -= dt; if (M.trocaT <= 0) { M.trocaT = 0.4; trocaJogador(false, 0); if (mp.doisHumanos) trocaJogador(false, 1); }
     var eu = M.jog[M.ctrl];
+    var eu1 = mp.doisHumanos ? M.jog[M.ctrl1] : null;
     var pers = [perseguidoresDe(0), perseguidoresDe(1)];
     M.jog.forEach(function (p) {
-        if (p === eu) return humano(p, dt);
+        if (p === eu) return humano(p, dt, inp);
+        if (p === eu1) return humano(p, dt, mp.remoto || {});
         if (p.papel === 'GOL') return iaGoleiro(p, dt);
         if (b.dono === p) return iaPortador(p, dt);
-        iaSemBola(p, dt, pers[p.time].filter(function (q) { return q !== eu; }));
+        iaSemBola(p, dt, pers[p.time].filter(function (q) { return q !== eu && q !== eu1; }));
     });
     // empurrão leve pra não ficar todo mundo um em cima do outro
     for (var i = 0; i < M.jog.length; i++) for (var j = i + 1; j < M.jog.length; j++) {
@@ -875,9 +894,9 @@ function desenhaMini(c) {
     c.fillStyle = 'rgba(20,80,30,0.75)'; c.fillRect(x0, y0, w, h);
     c.strokeStyle = 'rgba(255,255,255,0.7)'; c.lineWidth = 1; c.strokeRect(x0, y0, w, h);
     c.beginPath(); c.moveTo(x0 + w / 2, y0); c.lineTo(x0 + w / 2, y0 + h); c.stroke();
-    var sx = w / (CX * 2), sy = h / (CY * 2);
+    var sx = w / (CX * 2), sy = h / (CY * 2), meu = meuCtrl();
     M.jog.forEach(function (p, i) {
-        c.fillStyle = i === M.ctrl ? '#ffe14a' : M.times[p.time].cor; c.beginPath(); c.arc(x0 + (p.x + CX) * sx, y0 + (p.y + CY) * sy, i === M.ctrl ? 3.5 : 2.5, 0, 7); c.fill();
+        c.fillStyle = i === meu ? '#ffe14a' : M.times[p.time].cor; c.beginPath(); c.arc(x0 + (p.x + CX) * sx, y0 + (p.y + CY) * sy, i === meu ? 3.5 : 2.5, 0, 7); c.fill();
     });
     c.fillStyle = '#fff'; c.beginPath(); c.arc(x0 + (M.bola.x + CX) * sx, y0 + (M.bola.y + CY) * sy, 2.5, 0, 7); c.fill();
 }
@@ -898,7 +917,7 @@ function desenha() {
     for (var i = 0; i < 90; i++) { var cor = M.times[i % 2].cor; c.fillStyle = cor; var sx = -CX - 18 + (i * 1.27) % (CX * 2 + 36); c.beginPath(); c.arc(sx, -CY - 9 - (i % 3) * 3 + Math.sin(M.t * 6 + i) * 0.15, 0.45, 0, 7); c.arc(sx + 0.6, CY + 9 + (i % 3) * 3 + Math.cos(M.t * 6 + i) * 0.15, 0.45, 0, 7); c.fill(); }
     desenhaCampo(c);
     desenhaGol(c, -1, false); desenhaGol(c, 1, false);
-    var eu = M.jog[M.ctrl];
+    var eu = M.jog[meuCtrl()];
     M.jog.forEach(function (p) { if (p !== eu) desenhaJogador(c, p, false); });
     desenhaJogador(c, eu, true);
     desenhaBola(c);
@@ -914,13 +933,217 @@ function desenha() {
     desenhaMini(c);
 }
 
+/* ================= ONLINE (dono da sala manda o jogo andar pro amigo) ================= */
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function meuCtrl() { return mp.cliente ? M.ctrl1 : M.ctrl; }
+var meuId = Math.random().toString(36).slice(2, 10);
+var avisoFilaOnline = [], sonsFilaOnline = [];
+var mp = { online: false, host: false, cliente: false, sala: '', ws: null, jog: [], visto: {}, tela: 'inicio', emJogo: false, doisHumanos: false, remoto: null, remotoQuando: 0, envT: 0, inT: 0, snap: null, snapQuando: 0, hostSaiu: false, ping: null, checa: null };
+function mpEnvia(o) { if (!mp.online || !mp.ws || mp.ws.readyState !== 1) return; try { mp.ws.send(JSON.stringify(Object.assign({ acao: 'mp', sala: mp.sala, id: meuId }, o))); } catch (e) {} }
+function codigoSala() { var L = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', s = ''; for (var i = 0; i < 5; i++) s += L[Math.floor(Math.random() * L.length)]; return s; }
+function abreWs(sala) {
+    try { mp.ws = new WebSocket(MP_WS); } catch (e) { mp.tela = 'erro'; onlineRender(); return; }
+    var ws = mp.ws;
+    ws.onopen = function () { mpEnvia({ t: 'oi', nome: pedeNomeOnline() }); onlineRender(); };
+    ws.onmessage = mpRecebe; ws.onerror = function () {};
+    ws.onclose = function () { if (mp.ws === ws && mp.sala === sala) { mp.ws = null; setTimeout(function () { if (mp.sala === sala && !mp.ws) abreWs(sala); }, 2000); } };
+}
+var nomeOnline = '';
+function pedeNomeOnline() {
+    if (!nomeOnline) {
+        try { nomeOnline = localStorage.getItem('cg_usuario') || localStorage.getItem('futebol_nome') || ''; } catch (e) {}
+        if (!nomeOnline) { nomeOnline = (prompt('Seu nome pro online (2 a 14 letras):', '') || '').trim().slice(0, 14); if (nomeOnline) try { localStorage.setItem('futebol_nome', nomeOnline); } catch (e) {} }
+        if (!nomeOnline) nomeOnline = 'Jogador';
+    }
+    return nomeOnline;
+}
+function achaJog(id) { for (var i = 0; i < mp.jog.length; i++) if (mp.jog[i].id === id) return mp.jog[i]; return null; }
+function mpConecta(sala, host) {
+    mpSai();
+    mp.online = true; mp.sala = sala; mp.host = host; mp.hostSaiu = false; mp.visto = {}; mp.emJogo = false; mp.cliente = false; mp.doisHumanos = false;
+    mp.jog = host ? [{ id: meuId, nome: pedeNomeOnline() }] : []; mp.tela = host ? 'host' : 'entrando';
+    abreWs(sala);
+    mp.ping = setInterval(function () {
+        mpEnvia({ t: 'ping' });
+        if (mp.host && !mp.emJogo) {
+            var agora = Date.now(), antes = mp.jog.length;
+            mp.jog = mp.jog.filter(function (j) { return j.id === meuId || agora - (mp.visto[j.id] || agora) < 12000; });
+            if (mp.jog.length !== antes) { mandaLista(); onlineRender(); }
+        }
+    }, 4000);
+    if (!host) mp.checa = setTimeout(function () { if (!mp.jog.length) { mp.tela = 'erro'; onlineRender(); } }, 7000);
+    onlineRender();
+}
+function mpSai() {
+    if (mp.online) mpEnvia({ t: 'sai', host: mp.host });
+    var ws = mp.ws; mp.ws = null; mp.online = false; mp.sala = ''; mp.host = false; mp.jog = []; mp.emJogo = false; mp.cliente = false; mp.doisHumanos = false;
+    clearInterval(mp.ping); clearTimeout(mp.checa); if (ws) try { ws.close(); } catch (e) {}
+}
+function mandaLista() { mpEnvia({ t: 'lista', jog: mp.jog.map(function (j) { return { id: j.id, nome: j.nome }; }), jogo: mp.emJogo }); }
+function mpRecebe(ev) {
+    var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+    if (!m || m.sala !== mp.sala || !m.id || m.id === meuId) return;
+    mp.visto[m.id] = Date.now();
+    if (m.t === 'oi') {
+        if (mp.host) {
+            var nome = String(m.nome || 'Amigo').slice(0, 14), j = achaJog(m.id);
+            if (j) j.nome = nome; else if (mp.jog.length < 2 && !mp.emJogo) mp.jog.push({ id: m.id, nome: nome });
+            mandaLista(); onlineRender();
+        }
+    } else if (m.t === 'lista') {
+        if (mp.host) return;
+        clearTimeout(mp.checa); mp.jog = Array.isArray(m.jog) ? m.jog : [];
+        if (!mp.jog.some(function (j) { return j.id === meuId; })) mp.tela = 'cheia'; else mp.tela = m.jogo ? 'emjogo' : 'esperando';
+        if (!mp.emJogo) onlineRender();
+    } else if (m.t === 'start') {
+        if (mp.host) return;
+        clearTimeout(mp.checa); iniciaCliente(m);
+    } else if (m.t === 'in') {
+        if (mp.host && mp.emJogo && mp.doisHumanos) { mp.remoto = { x: Math.max(-1, Math.min(1, +m.x || 0)), y: Math.max(-1, Math.min(1, +m.y || 0)), corre: !!m.c, passe: !!m.p, chute: !!m.k, troca: !!m.tr, carrinho: !!m.cr }; mp.remotoQuando = Date.now(); }
+    } else if (m.t === 'st') {
+        if (mp.cliente) { mp.snap = m; mp.snapQuando = performance.now(); }
+    } else if (m.t === 'fim') {
+        if (mp.cliente) clienteFim(m);
+    } else if (m.t === 'volta') {
+        if (mp.cliente) { mp.cliente = false; mp.emJogo = false; M = null; mp.tela = 'esperando'; mostra('telaOnline'); onlineRender(); }
+    } else if (m.t === 'sai') {
+        if (mp.host) {
+            mp.jog = mp.jog.filter(function (j) { return j.id !== m.id; });
+            if (mp.emJogo && mp.doisHumanos) { mp.doisHumanos = false; mp.remoto = null; aviso('🚪 Seu amigo saiu, um robô entrou!', 2); }
+            mandaLista(); if (!mp.emJogo) onlineRender();
+        } else if (m.host) {
+            mp.hostSaiu = true; mp.tela = 'erro';
+            if (mp.cliente) { mp.cliente = false; mp.emJogo = false; M = null; mostra('telaOnline'); }
+            onlineRender();
+        }
+    }
+}
+function onlineRender() {
+    var el = document.getElementById('onlineCaixa'); if (!el) return;
+    if (!mp.online || mp.tela === 'inicio') {
+        el.innerHTML = '<h2>🌐 Futebol Online</h2><p class="sub">Jogue 1 contra 1 com um amigo! Cada um controla um jogador do seu time, o resto é com o computador.</p>' +
+            '<div class="linha"><button onclick="mpConecta(codigoSala(),true)">➕ Criar sala</button></div>' +
+            '<p class="sub" style="margin-top:10px">ou digite o código que seu amigo mandou:</p>' +
+            '<div class="linha"><input id="codIn" maxlength="5" placeholder="CÓDIGO" autocomplete="off"><button onclick="entrarCodigo()">ENTRAR</button></div>' +
+            '<div class="linha"><button class="cinza" onclick="mostra(\'telaMenu\')">⬅ Voltar</button></div>';
+        var ci = document.getElementById('codIn');
+        if (ci) ci.addEventListener('keydown', function (e) { if (e.key === 'Enter') entrarCodigo(); });
+        return;
+    }
+    var sair = '<div class="linha"><button class="cinza" onclick="saiDaSala()">🚪 Sair da sala</button></div>';
+    if (mp.tela === 'erro' || mp.tela === 'cheia') {
+        el.innerHTML = '<p class="sub" style="font-size:18px">😢 ' + (mp.tela === 'cheia' ? 'A sala está cheia!' : mp.hostSaiu ? 'O dono da sala saiu.' : 'Não achei essa sala. Confere o código!') + '</p><div class="linha"><button onclick="mpSai();mp.tela=\'inicio\';onlineRender()">🔁 Tentar de novo</button></div>';
+        return;
+    }
+    if (mp.tela === 'entrando') { el.innerHTML = '<p class="sub" style="font-size:18px">🔎 Procurando a sala ' + esc(mp.sala) + '...</p>' + sair; return; }
+    var nome = function (i) { return mp.jog[i] ? esc(mp.jog[i].nome) + (mp.jog[i].id === meuId ? ' (você)' : '') : '🤖 robô'; };
+    var h = '<h2>🌐 Futebol Online</h2><p class="sub">Código da sala:</p><div class="codigoGrande">' + esc(mp.sala) + '</div>' +
+        '<div class="linhaSala' + (mp.jog[0] && mp.jog[0].id === meuId ? ' eu' : '') + '">⚽ ' + TIMES[dados.meu].sigla + ': ' + nome(0) + '</div>' +
+        '<div class="linhaSala' + (mp.jog[1] && mp.jog[1].id === meuId ? ' eu' : '') + '">⚽ ' + TIMES[dados.rival].sigla + ': ' + nome(1) + '</div>';
+    if (mp.host) h += '<p class="sub">Mande o código pro seu amigo! Se o lugar ficar vazio, um robô joga no lugar 🤖</p><div class="linha"><button onclick="hostComeca()">▶️ COMEÇAR!</button></div>';
+    else h += '<p class="sub">' + (mp.tela === 'emjogo' ? '⏳ Tem uma partida rolando, espera acabar...' : '⏳ Esperando o dono da sala começar...') + '</p>';
+    el.innerHTML = h + sair;
+}
+function entrarCodigo() { var ci = document.getElementById('codIn'), c = ci ? ci.value.trim().toUpperCase() : ''; if (c.length === 5) mpConecta(c, false); }
+function saiDaSala() { mpSai(); mp.tela = 'inicio'; onlineRender(); }
+function abreOnline() { audio(); if (!mp.online) mp.tela = 'inicio'; mostra('telaOnline'); onlineRender(); }
+function hostComeca() {
+    if (!mp.host) return;
+    audio();
+    var amigo = mp.jog[1];
+    mp.doisHumanos = !!amigo; mp.remoto = null; mp.remotoQuando = Date.now(); mp.emJogo = true; mp.envT = 0;
+    mpEnvia({ t: 'start', meu: dados.meu, rival: dados.rival, tempo: dados.tempo });
+    mandaLista();
+    criaPartida(dados.meu, dados.rival, 1, TEMPOS[dados.tempo].seg, null);
+    if (!mp.doisHumanos) M.ctrl1 = null;
+}
+function r1(v) { return Math.round(v * 10) / 10; }
+function hostEnvia(dt) {
+    if (mp.doisHumanos && mp.remotoQuando && Date.now() - mp.remotoQuando > 10000) { mp.doisHumanos = false; mp.remoto = null; aviso('🚪 Seu amigo ficou sem conexão, um robô entrou!', 2); }
+    mp.envT -= dt; if (mp.envT > 0) return; mp.envT = 0.066;
+    var b = M.bola;
+    var s = {
+        t: 'st', pl: M.gols.slice(), tp: M.tempo, tt: Math.round(M.t * 10), st: M.segTotal, fs: M.fase, pt: Math.round(M.pausaT * 10), ou: M.ouro ? 1 : 0,
+        c0: M.ctrl, c1: M.ctrl1, cc: Math.round((M.chuteCarga1 == null ? -1 : M.chuteCarga1) * 100),
+        f1: M.ctrl1 != null && M.jog[M.ctrl1] ? Math.round(M.jog[M.ctrl1].folego * 100) : 100,
+        b: [r1(b.x), r1(b.y), r1(b.z), r1(b.vx), r1(b.vy), r1(b.vz)],
+        j: M.jog.map(function (p) { return [r1(p.x), r1(p.y), r1(p.vx), r1(p.vy), Math.round(p.ang * 100) / 100]; }),
+        av: avisoFilaOnline.slice(), so: sonsFilaOnline.slice()
+    };
+    avisoFilaOnline.length = 0; sonsFilaOnline.length = 0;
+    mpEnvia(s);
+}
+function iniciaCliente(m) {
+    audio(); mp.cliente = true; mp.emJogo = true; mp.snap = null;
+    var tempo = Math.max(0, Math.min(2, +m.tempo || 0));
+    criaPartida(m.meu, m.rival, 1, TEMPOS[tempo].seg, null);
+    mostra(null);
+}
+function clienteUpdate(dt) {
+    var s = mp.snap; if (!s || !M) return;
+    var idade = (performance.now() - mp.snapQuando) / 1000, gz = 9.8, b = M.bola;
+    b.x = s.b[0] + s.b[3] * idade; b.y = s.b[1] + s.b[4] * idade;
+    b.z = Math.max(0, s.b[2] + s.b[5] * idade - 0.5 * gz * idade * idade);
+    b.vx = s.b[3]; b.vy = s.b[4]; b.vz = s.b[5] - gz * idade;
+    var meuIdx = s.c1;
+    M.jog.forEach(function (p, i) {
+        var a = s.j[i]; if (!a) return;
+        var nx = a[0] + a[2] * idade, ny = a[1] + a[3] * idade;
+        p.vx = a[2]; p.vy = a[3]; p.ang = a[4];
+        if (i === meuIdx) {
+            var base = 6.6, vmax = inp.corre && p.folego > 0.05 ? base * 1.32 : base;
+            if (p.tonto > 0) vmax *= 0.3;
+            acelera(p, inp.x * vmax, inp.y * vmax, dt);
+            p.x += (nx - p.x) * 0.12; p.y += (ny - p.y) * 0.12;
+        } else { p.x = nx; p.y = ny; }
+    });
+    M.gols[0] = s.pl[0]; M.gols[1] = s.pl[1];
+    M.tempo = s.tp; M.t = s.tt / 10; M.segTotal = s.st; M.fase = s.fs; M.pausaT = s.pt / 10; M.ouro = !!s.ou;
+    M.ctrl = s.c0; M.ctrl1 = s.c1;
+    M.chuteCarga = s.cc < -50 ? -1 : s.cc / 100;
+    if (meuIdx != null && M.jog[meuIdx]) M.jog[meuIdx].folego = (s.f1 != null ? s.f1 : 100) / 100;
+    (s.av || []).forEach(function (a) { aviso(a[0], a[1]); });
+    (s.so || []).forEach(function (n) { som(n); });
+    atualizaPlacar();
+}
+function clienteEnvia(dt) {
+    mp.inT -= dt; if (mp.inT > 0) return; mp.inT = 0.05;
+    mpEnvia({ t: 'in', x: Math.round(inp.x * 100) / 100, y: Math.round(inp.y * 100) / 100, c: inp.corre ? 1 : 0, p: inp.passe ? 1 : 0, k: inp.chute ? 1 : 0, tr: inp.troca ? 1 : 0, cr: inp.carrinho ? 1 : 0 });
+}
+function clienteFim(m) {
+    if (!M) return;
+    M.fim = true; M.fase = 'fim'; M.gols = m.pl.slice();
+    var venceu = m.pl[1] > m.pl[0], empate = m.pl[0] === m.pl[1], coins = venceu ? 30 : empate ? 12 : 5;
+    try { if (window.CgRank) CgRank.resultado(venceu ? 'ganhou' : empate ? 'empate' : 'perdeu'); } catch (_) {}
+    if (window.CoguCoins) CoguCoins.ganha(coins);
+    som(venceu ? 'apitoLongo' : 'apito');
+    setTimeout(function () {
+        msg('<h2>🏁 Fim de jogo</h2><div class="grande">' + (venceu ? '🏆' : empate ? '🤝' : '😢') + '</div>' +
+            '<p style="font-size:22px"><b>' + M.times[0].nome + ' ' + m.pl[0] + ' x ' + m.pl[1] + ' ' + M.times[1].nome + '</b></p>' +
+            '<p>🍄 +' + coins + ' Cogu Coins</p>' +
+            '<div class="linha"><button onclick="voltarSalaCliente()">🔁 Voltar pra sala</button><button class="cinza" onclick="mpSai();M=null;montaMenu()">🏠 Menu</button></div>');
+    }, 800);
+}
+function voltarSalaHost() { mp.emJogo = false; M = null; mpEnvia({ t: 'volta' }); mandaLista(); mp.tela = 'host'; mostra('telaOnline'); onlineRender(); }
+function voltarSalaCliente() { mp.cliente = false; mp.emJogo = false; M = null; mp.tela = 'esperando'; mostra('telaOnline'); onlineRender(); }
+addEventListener('beforeunload', function () { if (mp.online) mpSai(); });
+
 /* ================= LOOP ================= */
+var pausaOnline = false;
 function pausa() {
-    if (!M || M.fim || M.pausado) return; M.pausado = true;
+    if (!M || M.fim) return;
+    if (mp.online) {
+        if (pausaOnline) return; pausaOnline = true;
+        msg('<h2>⏸️ Pausado</h2><p style="font-size:15px">O jogo online continua rolando enquanto isso!</p>' +
+            '<div class="linha"><button onclick="continua()">▶️ Continuar</button><button class="cinza" onclick="saiDoJogoOnline()">🚪 Sair da partida</button></div>');
+        return;
+    }
+    if (M.pausado) return; M.pausado = true;
     msg('<h2>⏸️ Pausado</h2><p style="font-size:20px">' + M.times[0].nome + ' ' + M.gols[0] + ' x ' + M.gols[1] + ' ' + M.times[1].nome + '</p>' +
         '<div class="linha"><button onclick="continua()">▶️ Continuar</button><button class="cinza" onclick="abreComoJogar()">❓ Como jogar</button><button class="cinza" onclick="M=null;montaMenu()">🚪 Sair</button></div>');
 }
-function continua() { M.pausado = false; mostra(null); }
+function continua() { pausaOnline = false; M.pausado = false; mostra(null); }
+function saiDoJogoOnline() { pausaOnline = false; mpSai(); M = null; montaMenu(); }
 var ult = performance.now(), hudT = 0, acum = 0;
 function loop(t) {
     requestAnimationFrame(loop);
@@ -930,8 +1153,12 @@ function loop(t) {
     if (!M) { ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#0a2a12'; ctx.fillRect(0, 0, W, H); return; }
     if (!M.pausado && !M.fim) {
         leEntrada();
-        acum += dt;
-        while (acum >= 1 / 60) { passo(1 / 60); acum -= 1 / 60; }
+        if (mp.cliente) { clienteUpdate(dt); clienteEnvia(dt); }
+        else {
+            acum += dt;
+            while (acum >= 1 / 60) { passo(1 / 60); acum -= 1 / 60; }
+            if (mp.online && mp.host && mp.emJogo) hostEnvia(dt);
+        }
     }
     desenha();
     hudT -= dt; if (hudT <= 0) { hudT = 0.25; atualizaPlacar(); }
