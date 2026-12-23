@@ -488,8 +488,8 @@
     setInterval(tiqueSemConta, 5000);
   }
 
-  // painel ADM do Davi (abre digitando "adm" e colocando o código secreto)
-  try { var sa = document.createElement('script'); sa.src = '/adm.js?t=' + Math.floor(Date.now() / 600000); /* muda a cada 10 min: o painel atualiza sozinho */ sa.async = true; (document.head || document.documentElement).appendChild(sa); } catch (e) {}
+  // painel ADM do Davi — desligado a pedido dele (código fica guardado, só não carrega mais)
+  // try { var sa = document.createElement('script'); sa.src = '/adm.js?t=' + Math.floor(Date.now() / 600000); sa.async = true; (document.head || document.documentElement).appendChild(sa); } catch (e) {}
 })();
 
 /* === 🎃 EVENTO DE HALLOWEEN (até 02/11) ===

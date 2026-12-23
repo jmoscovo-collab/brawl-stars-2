@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v750 (2026-12-23)
+- 🔐 Painel ADM desligado a pedido do Davi (deixou de carregar em todos os jogos).
+
 ## v749 (2026-12-23)
 - 🔐 Painel ADM agora guarda um histórico (data, conta e jogo) de quando foi aberto neste aparelho — só aparece pra quem já sabe o código secreto, então só o Davi consegue ver quem usou.
 
