@@ -1,18 +1,22 @@
-/* === 🎄 EVENTO DE NATAL 2026 — ideia do Davi (v724) ===
+/* === 🎄 EVENTO DE NATAL 2026 — ideia do Davi (v724, v759) ===
    Botão na home (no lugar dos Ranks) abre o painel:
    🎁 Calendário do Advento: 1 portinha por dia de 1 a 25/12 com Cogu Coins de graça (dá pra abrir os dias que passaram)
    🛒 Loja de Natal: decorações bem baratas pra home (neve, pisca-pisca, árvore, trenó, música...) — liga/desliga
    🎡 Sorteio: inscrição de 100 Cogu Coins, roleta com o nome de todo mundo girando bem devagar
        até 15/12/2026 às 20h. Prêmio: 2,5 BILHÕES de Cogu Coins.
-   O sorteio usa o placar global que já existe (ranking_enviar/ranking_top, jogo 'sorteio-natal-2026'):
+   🎡 Mega Sorteio (v759): mesma lista de participantes (quem já tá inscrito já concorre, sem
+       precisar entrar de novo), roleta bem mais rápida, vai até meia-noite de 15/01/2027.
+       Prêmio: 1 TRILHÃO de Cogu Coins.
+   Os sorteios usam o placar global que já existe (ranking_enviar/ranking_top, jogo 'sorteio-natal-2026'):
    todo mundo vê a mesma lista e o ganhador é calculado igual em todos os aparelhos.
-   Depois de 31/12/2026 o botão some sozinho (as decorações compradas também desligam). */
+   Depois do fim do Mega Sorteio o botão some sozinho (as decorações compradas também desligam). */
 (function () {
   var API = 'https://y67msybrr8.execute-api.sa-east-1.amazonaws.com';
   var JOGO = 'sorteio-natal-2026';
   var FIM_SORTEIO = Date.parse('2026-12-15T20:00:00-03:00');
-  var FIM_EVENTO = Date.parse('2027-01-01T00:00:00-03:00');
-  var INSCRICAO = 100, PREMIO = 2500000000;
+  var FIM_SORTEIO2 = Date.parse('2027-01-15T00:00:00-03:00');
+  var FIM_EVENTO = Date.parse('2027-01-16T00:00:00-03:00');
+  var INSCRICAO = 100, PREMIO = 2500000000, PREMIO2 = 1000000000000;
   var CHAVE = 'natal26';                     // não começa com cg_ → viaja pra nuvem junto com a conta
   if (Date.now() > FIM_EVENTO) { var b0 = document.getElementById('btnNatal'); if (b0) b0.style.display = 'none'; return; }
 
@@ -153,18 +157,18 @@
   function paraMusica() { clearTimeout(musTimer); musTimer = null; }
 
   // ================= PAINEL =================
-  var aba = 'cal', painel = null, rodaRaf = 0, lista = [], listaEm = 0, carregando = false;
+  var aba = 'cal', painel = null, rodaRaf = 0, rodaRaf2 = 0, lista = [], listaEm = 0, carregando = false;
   function abre(a) { css(); aba = a || aba; if (!painel) { painel = document.createElement('div'); painel.id = 'natalPainel'; document.body.appendChild(painel);
       painel.addEventListener('click', clique); } desenha(); }
-  function fecha() { if (painel) { painel.remove(); painel = null; } cancelAnimationFrame(rodaRaf); }
+  function fecha() { if (painel) { painel.remove(); painel = null; } cancelAnimationFrame(rodaRaf); cancelAnimationFrame(rodaRaf2); }
   function msg(t) { var m = painel && painel.querySelector('.msg'); if (m) { m.textContent = t; setTimeout(function () { if (m.textContent === t) m.textContent = ''; }, 3500); } }
   function premioDia(d) { return d === 25 ? 10000 : 500 + d * 100; }
   function desenha() {
     if (!painel) return;
-    cancelAnimationFrame(rodaRaf);
+    cancelAnimationFrame(rodaRaf); cancelAnimationFrame(rodaRaf2);
     var h = '<div class="cx"><button class="x" data-a="fecha">✖</button><h2>🎄 Evento de Natal 🎅</h2>' +
       '<div class="sub">Saldo: <b>🍄 ' + (CC() ? CC().texto ? CC().texto() : fmt(CC().saldo()) : '0') + '</b> Cogu Coins</div>' +
-      '<div class="abas">' + [['cal', '🎁 Calendário'], ['loja', '🛒 Loja de Natal'], ['sorteio', '🎡 Sorteio']].map(function (b) { return '<button data-aba="' + b[0] + '" class="' + (aba === b[0] ? 'at' : '') + '">' + b[1] + '</button>'; }).join('') + '</div>';
+      '<div class="abas">' + [['cal', '🎁 Calendário'], ['loja', '🛒 Loja de Natal'], ['sorteio', '🎡 Sorteio'], ['sorteio2', '🎡 Mega Sorteio']].map(function (b) { return '<button data-aba="' + b[0] + '" class="' + (aba === b[0] ? 'at' : '') + '">' + b[1] + '</button>'; }).join('') + '</div>';
     var hoje = dataBR(), dezembro = hoje.ano === 2026 && hoje.mes === 12;
     if (aba === 'cal') {
       h += '<div class="sub">Abra uma portinha por dia e ganhe Cogu Coins <b>de graça</b>! Perdeu um dia? Dá pra abrir depois. 🎁</div><div class="cal">';
@@ -181,7 +185,7 @@
         h += '<div class="it"><div class="e">' + it[1] + '</div><div class="t"><b>' + it[2] + '</b><br>' + it[3] + '</div>' +
           '<button data-item="' + it[0] + '" class="' + (tem ? (on ? 'on' : 'off') : '') + '">' + (tem ? (on ? 'LIGADO' : 'desligado') : '🍄 ' + it[4]) + '</button></div>';
       });
-    } else {
+    } else if (aba === 'sorteio') {
       var acabou = Date.now() >= FIM_SORTEIO;
       h += '<div class="info">Prêmio: <span class="grande">🍄 2,5 BILHÕES</span> de Cogu Coins!</div>' +
         '<canvas width="340" height="340" id="natalRoda"></canvas>' +
@@ -192,10 +196,22 @@
         else h += '<div class="info"><button class="bt" data-a="inscreve">🎟️ Participar por 🍄 ' + INSCRICAO + '</button></div>';
       }
       h += '<div class="sub">A roleta gira bem devagar e para no dia <b>15/12/2026 às 20h</b>. Quem estiver no ponteiro ganha!</div>';
+    } else {
+      var acabou2 = Date.now() >= FIM_SORTEIO2;
+      h += '<div class="info">Prêmio: <span class="grande">🍄 1 TRILHÃO</span> de Cogu Coins!</div>' +
+        '<canvas width="340" height="340" id="natalRoda2"></canvas>' +
+        '<div class="info" id="natalConta2"></div><div class="info" id="natalQtd2">' + (carregando && !lista.length ? 'Carregando os nomes... ⏳' : lista.length + ' participante(s)') + '</div>';
+      if (!acabou2) {
+        if (!eu()) h += '<div class="info">🔑 <a href="/conta/" style="color:#ffd23a">Entre na sua conta</a> pra participar (o prêmio vai pra conta!)</div>';
+        else if (S.inscrito || lista.indexOf(eu()) >= 0) h += '<div class="info">✅ <b>Quem já participa do Sorteio já concorre aqui também!</b> Boa sorte, ' + esc(eu()) + '! 🍀</div>';
+        else h += '<div class="info"><button class="bt" data-a="inscreve">🎟️ Participar por 🍄 ' + INSCRICAO + '</button></div>';
+      }
+      h += '<div class="sub">Essa roleta gira bem mais rápido e para na <b>meia-noite do dia 15/01/2027</b>. Quem estiver no ponteiro ganha o TRILHÃO!</div>';
     }
     h += '<div class="info msg" style="color:#ffd23a;min-height:20px"></div></div>';
     painel.innerHTML = h;
     if (aba === 'sorteio') { carregaLista(); roda(); }
+    if (aba === 'sorteio2') { carregaLista(); roda2(); }
   }
   function clique(e) {
     if (e.target === painel) return fecha();
@@ -233,18 +249,27 @@
         nomes = nomes.filter(function (n, i) { return nomes.indexOf(n) === i; }).sort(function (a, b) { return a.localeCompare(b); });
         lista = nomes;
         var q = document.getElementById('natalQtd'); if (q) q.textContent = lista.length + ' participante(s)';
-        if (painel && aba === 'sorteio' && eu() && lista.indexOf(eu()) >= 0 && !S.inscrito) { S.inscrito = true; grava(); desenha(); }
-        confereGanhador();
+        var q2 = document.getElementById('natalQtd2'); if (q2) q2.textContent = lista.length + ' participante(s)';
+        if (painel && (aba === 'sorteio' || aba === 'sorteio2') && eu() && lista.indexOf(eu()) >= 0 && !S.inscrito) { S.inscrito = true; grava(); desenha(); }
+        confereGanhador(); confereGanhador2();
       }).catch(function () { carregando = false; });
   }
   function hashStr(s) { var h = 2166136261; for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
   function ganhador() { return lista.length ? lista[hashStr('natal2026|' + lista.join('|')) % lista.length] : null; }
+  function ganhador2() { return lista.length ? lista[hashStr('natal2026-mega|' + lista.join('|')) % lista.length] : null; }
   var VOLTA = 15 * 60 * 1000; // uma volta inteira a cada 15 minutos: super devagar!
+  var VOLTA2 = 3 * 60 * 1000; // mega sorteio gira bem mais rápido: uma volta a cada 3 minutos!
   function anguloAgora() {
     var n = Math.max(1, lista.length), seg = Math.PI * 2 / n, w = lista.length ? lista.indexOf(ganhador()) : 0;
     var alvo = -Math.PI / 2 - (w + .5) * seg;
     var falta = Math.max(0, FIM_SORTEIO - Date.now());
     return alvo - (falta / VOLTA) * Math.PI * 2;
+  }
+  function anguloAgora2() {
+    var n = Math.max(1, lista.length), seg = Math.PI * 2 / n, w = lista.length ? lista.indexOf(ganhador2()) : 0;
+    var alvo = -Math.PI / 2 - (w + .5) * seg;
+    var falta = Math.max(0, FIM_SORTEIO2 - Date.now());
+    return alvo - (falta / VOLTA2) * Math.PI * 2;
   }
   function roda() {
     var cv = document.getElementById('natalRoda'); if (!cv) return;
@@ -280,9 +305,43 @@
     }
     rodaRaf = requestAnimationFrame(q);
   }
+  function roda2() {
+    var cv = document.getElementById('natalRoda2'); if (!cv) return;
+    var x = cv.getContext('2d'), R = 160, C = 170, ult = 0;
+    var cores = ['#c8102e', '#1f7a2e', '#ffd23a', '#2a5ab0', '#e85a9a', '#f07a1a'];
+    function q(ts) {
+      rodaRaf2 = requestAnimationFrame(q);
+      if (ts - ult < 100) return; ult = ts; // 10 desenhos por segundo bastam mesmo girando rápido
+      var n = lista.length, ang = anguloAgora2(), seg = Math.PI * 2 / Math.max(1, n);
+      x.clearRect(0, 0, 340, 340);
+      x.save(); x.translate(C, C);
+      x.beginPath(); x.arc(0, 0, R + 8, 0, 7); x.fillStyle = '#ffd23a'; x.fill();
+      if (!n) { x.beginPath(); x.arc(0, 0, R, 0, 7); x.fillStyle = '#1f7a2e'; x.fill(); x.fillStyle = '#fff'; x.font = 'bold 16px sans-serif'; x.textAlign = 'center'; x.fillText('Ninguém ainda...', 0, -10); x.fillText('Seja o primeiro! 🎟️', 0, 14); }
+      for (var i = 0; i < n; i++) {
+        var a0 = ang + i * seg;
+        x.beginPath(); x.moveTo(0, 0); x.arc(0, 0, R, a0, a0 + seg); x.closePath();
+        x.fillStyle = cores[i % cores.length]; if (n % cores.length === 1 && i === n - 1) x.fillStyle = cores[1]; x.fill();
+        if (n <= 120) { x.save(); x.rotate(a0 + seg / 2); x.fillStyle = i % cores.length === 2 ? '#5a0f12' : '#fff';
+          x.font = 'bold ' + Math.max(7, Math.min(15, 300 / n + 4)) + 'px sans-serif'; x.textAlign = 'right'; x.textBaseline = 'middle';
+          x.fillText(lista[i].slice(0, 14), R - 8, 0); x.restore(); }
+      }
+      x.beginPath(); x.arc(0, 0, 26, 0, 7); x.fillStyle = '#fff'; x.fill(); x.font = '30px serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('🎄', 0, 2);
+      x.restore();
+      x.beginPath(); x.moveTo(C - 14, 2); x.lineTo(C + 14, 2); x.lineTo(C, 30); x.closePath(); x.fillStyle = '#fff'; x.fill(); x.strokeStyle = '#c8102e'; x.lineWidth = 3; x.stroke();
+      var el = document.getElementById('natalConta2');
+      if (el) {
+        var falta = FIM_SORTEIO2 - Date.now();
+        if (falta > 0) { var d = Math.floor(falta / 864e5), h = Math.floor(falta / 36e5) % 24, m = Math.floor(falta / 6e4) % 60, s = Math.floor(falta / 1e3) % 60;
+          el.innerHTML = '⏳ Para de girar em <b>' + (d ? d + 'd ' : '') + h + 'h ' + m + 'min ' + s + 's</b>'; }
+        else el.innerHTML = n ? '🏆 <span class="grande">GANHADOR: ' + esc(ganhador2()) + '</span>' : 'O sorteio acabou.';
+      }
+      if (Date.now() - listaEm > 30000) carregaLista();
+    }
+    rodaRaf2 = requestAnimationFrame(q);
+  }
   function inscreve() {
     if (!eu()) return msg('🔑 Entre na sua conta primeiro!');
-    if (Date.now() >= FIM_SORTEIO) return msg('O sorteio já acabou!');
+    if (Date.now() >= FIM_SORTEIO2) return msg('O sorteio já acabou!');
     if (!CC() || !CC().gasta(INSCRICAO)) return msg('😕 Precisa de 🍄 ' + INSCRICAO + ' Cogu Coins. Abra o calendário 🎁');
     try { CC().atualiza && CC().atualiza(); } catch (e) {}
     msg('Inscrevendo... ⏳');
@@ -299,6 +358,13 @@
     if (CC()) CC().ganha(PREMIO);
     setTimeout(function () { alert('🏆🎄 VOCÊ GANHOU O SORTEIO DE NATAL!\n\n+ 2.500.000.000 Cogu Coins! 🍄🍄🍄'); }, 300);
   }
+  function confereGanhador2() {
+    if (Date.now() < FIM_SORTEIO2 || !lista.length || !eu() || S.premioPego2) return;
+    if (ganhador2() !== eu()) return;
+    S.premioPego2 = true; grava();
+    if (CC()) CC().ganha(PREMIO2);
+    setTimeout(function () { alert('🏆🎄 VOCÊ GANHOU O MEGA SORTEIO DE NATAL!\n\n+ 1.000.000.000.000 Cogu Coins! 🍄🍄🍄'); }, 300);
+  }
 
   // ================= COMEÇO =================
   window.CgNatal = { abre: abre, aplicaDecor: function () { S = le(); S.itens = S.itens || []; S.ligados = S.ligados || {}; S.cal = S.cal || []; aplicaDecor(); } };
@@ -306,7 +372,7 @@
     var bt = document.getElementById('btnNatal');
     if (bt) { bt.style.display = 'block'; bt.onclick = function () { abre(); }; }
     aplicaDecor();
-    if (Date.now() >= FIM_SORTEIO && eu() && !S.premioPego) carregaLista(true);
+    if (((Date.now() >= FIM_SORTEIO && !S.premioPego) || (Date.now() >= FIM_SORTEIO2 && !S.premioPego2)) && eu()) carregaLista(true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', inicia); else inicia();
 })();

@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v759 (2026-12-23)
+- 🎡 Novo **Mega Sorteio** no Evento de Natal: prêmio de **1 TRILHÃO** de Cogu Coins! Quem já tava participando do sorteio normal já concorre também, sem precisar entrar de novo. A roleta gira bem mais rápido e para na meia-noite do dia **15/01/2027**.
+
 ## v758 (2026-12-23)
 - 🧊 Jogos da Comunidade agora têm **Modo 3D**! Dá pra jogar qualquer jogo criado pela IA numa versão em 3D de verdade, com câmera, luz e sombra (botão "Modo 3D" na tela do jogo).
 - ✏️ Agora dá pra **editar** o jogo que a IA criou: mudar título, herói, cores, dificuldade e até o tipo de jogo, antes de publicar ou depois (nos seus próprios jogos).
