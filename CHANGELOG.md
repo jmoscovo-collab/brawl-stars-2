@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v736 (2026-12-23)
+- 👤 Minha Conta ficou mais organizada: na tela direto só ficam amigos, seu nome e seus Cogu Coins. Trocar foto, mascote, tempo nos jogos, cor do nome, mudar nome e salvar progresso agora ficam dentro da ⚙️ (engrenagem), com texto em vez de emoji nos botões.
+
 ## v735 (2026-12-23)
 - 🙈 A tabela secreta de **jogos escondidos** (Minha Conta > código `/jogos.escondidos`) agora tem rolagem (dá pra ver todos mesmo com a lista grande, tipo o Cogu Futebol e o Cogu Rolagem) e, em cada jogo, dois botões novos: **🗑️ Tirar** (some da tabela, só prá você) e **💌 Sugestão** (manda uma ideia ou comentário sobre aquele jogo escondido).
 
