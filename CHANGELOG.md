@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v743 (2026-12-23)
+- 🎰➡️▶ **Cogu Rolagem**: o botão de ROLAR estava com o ícone de caça-níquel torto, agora usa a setinha ▶ reta igual o botão de jogar dos outros jogos.
+
 ## v742 (2026-12-23)
 - 🍄💣 **Cogu Toca-Toupeira** agora tem cogumelo e bomba de verdade em 3D (chapéu, haste, pintinhas e bomba com pavio e faísca piscando), em vez de emoji achatado.
 
