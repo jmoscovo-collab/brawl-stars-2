@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v747 (2026-12-23)
+- 👕⚽ **Cogu Futebol** ganhou o modo ELENCO: uma tela com o campo e as 11 posições do time, cada uma mostrando o nível do jogador escalado.
+- 🎯 Toda partida tem uma MISSÃO (roubar a bola, fazer gol, passar certo, chutar a gol) — completar dá um 📦 pacotinho.
+- 📦 Pacotinhos abrem e dão uma CARTA de jogador aleatória (nível 1 a 110: bronze, prata, ouro, platina ou lendário) que corre, dribla e defende melhor quanto maior o nível. Só dá pra trocar um jogador por outro de nível igual ou maior.
+- 🤸 Novo botão/tecla de DRIBLE — só aparece pra quem está com um jogador de carta nível 80+ escalado.
+- 🛒 Nova LOJA do jogo: gasta Cogu Coins pra deixar o time mais rápido, driblador e com chute mais forte.
+
 ## v746 (2026-12-23)
 - 👟 **Cogu Futebol**: o botão de PASSE agora segura pra carregar, igual o chute — toque rápido sai fraquinho, segurando sai forte, no meio fica balanceado.
 
