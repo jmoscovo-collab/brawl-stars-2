@@ -194,19 +194,18 @@ function recorde(){ try{ return parseInt(localStorage.getItem(chaveRecorde())||'
 
 // ---------------- skins ----------------
 var SKINS = [
-    {id:'classico', nome:'Clássico', emoji:'🍄', preco:0},
-    {id:'ninja', nome:'Ninja', emoji:'🥷', preco:30},
-    {id:'robo', nome:'Robô', emoji:'🤖', preco:50},
-    {id:'fantasma', nome:'Fantasma', emoji:'👻', preco:70},
-    {id:'dino', nome:'Dino', emoji:'🦖', preco:90},
-    {id:'alien', nome:'Alien', emoji:'👽', preco:120}
+    {id:'classico', nome:'Clássico', emoji:'🍄', preco:0, cor:{cap:0xe6453f, stem:0xf3e9cf, spot:0xffffff, metal:0.05}},
+    {id:'ninja', nome:'Ninja', emoji:'🥷', preco:30, cor:{cap:0x262830, stem:0x565c66, spot:0xff3b3b, metal:0.1}},
+    {id:'robo', nome:'Robô', emoji:'🤖', preco:50, cor:{cap:0x8fa6c7, stem:0xcfd4da, spot:0xffe066, metal:0.65}},
+    {id:'fantasma', nome:'Fantasma', emoji:'👻', preco:70, cor:{cap:0xeaf6ff, stem:0xdce9f2, spot:0xbfe0ff, metal:0.05}},
+    {id:'dino', nome:'Dino', emoji:'🦖', preco:90, cor:{cap:0x4caf50, stem:0x6d8c3f, spot:0xffb74d, metal:0.05}},
+    {id:'alien', nome:'Alien', emoji:'👽', preco:120, cor:{cap:0x8f5fe0, stem:0x5a8f6a, spot:0x39ff14, metal:0.3}}
 ];
 function skinId(s){ return 'toupeira_skin_'+s.id; }
 function skinPossuida(s){ return s.preco===0 || (window.CoguCoins && CoguCoins.tem(skinId(s))); }
 var skinSel = 0;
 try { skinSel = Math.max(0, Math.min(SKINS.length-1, parseInt(localStorage.getItem('toupeira_skin')||'0',10)||0)); } catch(e){}
 if(!skinPossuida(SKINS[skinSel])) skinSel = 0;
-function emojiCogumelo(){ return SKINS[skinSel].emoji; }
 
 function montaSkins(){
     var d = $('gradeSkins'); d.innerHTML='';
@@ -256,21 +255,60 @@ var SOM = {
 var N_BURACOS = 9;
 var arenaEl = $('arena'), canvas3d = $('cena3d');
 var cena, camera, renderer, grupoTabuleiro, raycaster;
-var buracos3d = []; // {x,z,hit,sprite,estado,escala,escalaAlvo,bateuT}
-var texCache = {};
+var buracos3d = []; // {x,z,hit,grupo,modCogumelo,modDourado,modBomba,estado,escala,escalaAlvo,bateuT}
 var ehMobile = /Mobi|Android|iPhone|iPad/i.test(navigator.userAgent);
 var pulaFrame = false;
 
-function getTexture(emoji){
-    if(texCache[emoji]) return texCache[emoji];
-    var c = document.createElement('canvas'); c.width=128; c.height=128;
-    var ctx = c.getContext('2d');
-    ctx.font = '92px sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.fillText(emoji, 64, 68);
-    var tex = new THREE.CanvasTexture(c);
-    tex.needsUpdate = true;
-    texCache[emoji] = tex;
-    return tex;
+// ---------------- materiais e modelos 3D (cogumelo e bomba de verdade, sem emoji) ----------------
+var MAT = {};
+function construirMateriais(){
+    var c = SKINS[skinSel].cor;
+    if(!MAT.capNormal){
+        MAT.capNormal = new THREE.MeshStandardMaterial({ color:c.cap, roughness:0.55, metalness:c.metal });
+        MAT.stemNormal = new THREE.MeshStandardMaterial({ color:c.stem, roughness:0.85 });
+        MAT.spotNormal = new THREE.MeshStandardMaterial({ color:c.spot, roughness:0.6 });
+        MAT.capDourado = new THREE.MeshStandardMaterial({ color:0xffd84a, roughness:0.3, metalness:0.7, emissive:0x7a4a00, emissiveIntensity:0.55 });
+        MAT.stemDourado = new THREE.MeshStandardMaterial({ color:0xfff2cc, roughness:0.5 });
+        MAT.spotDourado = new THREE.MeshStandardMaterial({ color:0xfff7da, roughness:0.4 });
+        MAT.bombaCorpo = new THREE.MeshStandardMaterial({ color:0x1c1c1c, roughness:0.4, metalness:0.35 });
+        MAT.bombaFusil = new THREE.MeshStandardMaterial({ color:0x8a5a2a, roughness:0.9 });
+        MAT.bombaFaisca = new THREE.MeshStandardMaterial({ color:0xffcc33, emissive:0xff8800, emissiveIntensity:1 });
+    } else {
+        MAT.capNormal.color.setHex(c.cap); MAT.capNormal.metalness = c.metal;
+        MAT.stemNormal.color.setHex(c.stem);
+        MAT.spotNormal.color.setHex(c.spot);
+    }
+}
+
+function criaCogumelo(matCap, matStem, matSpot){
+    var g = new THREE.Group();
+    var stem = new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.19,0.5,12), matStem);
+    stem.position.y = 0.25;
+    g.add(stem);
+    var cap = new THREE.Mesh(new THREE.SphereGeometry(0.42,16,12,0,Math.PI*2,0,Math.PI/1.9), matCap);
+    cap.position.y = 0.5; cap.scale.y = 0.75;
+    g.add(cap);
+    [[0.18,0.62,0.1],[-0.16,0.66,-0.12],[0.05,0.72,-0.2],[-0.2,0.58,0.15]].forEach(function(p){
+        var spot = new THREE.Mesh(new THREE.SphereGeometry(0.06,8,8), matSpot);
+        spot.position.set(p[0],p[1],p[2]);
+        g.add(spot);
+    });
+    return g;
+}
+
+function criaBomba(){
+    var g = new THREE.Group();
+    var corpo = new THREE.Mesh(new THREE.SphereGeometry(0.4,16,14), MAT.bombaCorpo);
+    corpo.position.y = 0.4;
+    g.add(corpo);
+    var fusivel = new THREE.Mesh(new THREE.CylinderGeometry(0.035,0.05,0.26,8), MAT.bombaFusil);
+    fusivel.position.set(0.08,0.78,0); fusivel.rotation.z = -0.5;
+    g.add(fusivel);
+    var faisca = new THREE.Mesh(new THREE.SphereGeometry(0.07,8,8), MAT.bombaFaisca);
+    faisca.position.set(0.2,0.92,0);
+    g.add(faisca);
+    g.userData.faisca = faisca;
+    return g;
 }
 
 function initCena3d(){
@@ -317,12 +355,18 @@ function initCena3d(){
         hit.userData.idx = i;
         grupoTabuleiro.add(hit);
 
-        var sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map:getTexture('🍄'), transparent:true }));
-        sprite.scale.set(0.001, 0.001, 0.001);
-        sprite.position.set(x, 0.15, z);
-        grupoTabuleiro.add(sprite);
+        construirMateriais();
+        var grupo = new THREE.Group();
+        grupo.scale.set(0.001, 0.001, 0.001);
+        grupo.position.set(x, -0.55, z);
+        var modCogumelo = criaCogumelo(MAT.capNormal, MAT.stemNormal, MAT.spotNormal);
+        var modDourado = criaCogumelo(MAT.capDourado, MAT.stemDourado, MAT.spotDourado);
+        var modBomba = criaBomba();
+        modDourado.visible = false; modBomba.visible = false;
+        grupo.add(modCogumelo, modDourado, modBomba);
+        grupoTabuleiro.add(grupo);
 
-        buracos3d.push({ x:x, z:z, hit:hit, sprite:sprite, estado:'vazio', escala:0, escalaAlvo:0, bateuT:0 });
+        buracos3d.push({ x:x, z:z, hit:hit, grupo:grupo, modCogumelo:modCogumelo, modDourado:modDourado, modBomba:modBomba, estado:'vazio', escala:0, escalaAlvo:0, bateuT:0 });
     }
 
     raycaster = new THREE.Raycaster();
@@ -359,8 +403,13 @@ function atualizaCena3d(dt, now){
         if(b.bateuT>0) b.bateuT = Math.max(0, b.bateuT - dt*5);
         var bump = 1 + b.bateuT*0.35;
         var s = Math.max(0.001, b.escala) * bump;
-        b.sprite.scale.set(s, s, s);
-        b.sprite.position.set(b.x, 0.15 + b.escala*0.55, b.z);
+        b.grupo.scale.set(s, s, s);
+        b.grupo.position.set(b.x, -0.55 * (1 - b.escala), b.z);
+        b.grupo.rotation.y = Math.sin(now/650 + b.x) * 0.08 * b.escala;
+        if(b.estado==='bomba' && b.modBomba.userData.faisca){
+            var pisca = 1 + Math.sin(now/70 + b.x) * 0.4;
+            b.modBomba.userData.faisca.scale.set(pisca, pisca, pisca);
+        }
     }
     grupoTabuleiro.rotation.y = (!J.on || J.pausado) ? Math.sin(now/2500)*0.12 : 0;
     if(ehMobile){ pulaFrame = !pulaFrame; if(pulaFrame) return; }
@@ -381,7 +430,8 @@ function comeca(){
     vidas = MODOS[modoSel].id==='zen' ? 99 : 3;
     J.on = true; J.pausado = false;
     spawnTimeouts = [];
-    buracos3d.forEach(function(b){ b.estado='vazio'; b.escala=0; b.escalaAlvo=0; b.bateuT=0; });
+    construirMateriais();
+    buracos3d.forEach(function(b){ b.estado='vazio'; b.escala=0; b.escalaAlvo=0; b.bateuT=0; b.modCogumelo.visible=false; b.modDourado.visible=false; b.modBomba.visible=false; });
     $('hud').classList.add('on');
     atualizaHud();
     mostra(null);
@@ -438,10 +488,12 @@ function spawnUm(){
     var ehBomba = modo!=='zen' && !ehDourado && Math.random() < (modo==='caos' ? 0.32 : 0.22);
     var fatorTempo = modo==='caos' ? 0.8 : 1;
     var tempoVisivel;
-    if(ehDourado){ b.estado='dourado'; b.sprite.material.map=getTexture('⭐'); tempoVisivel = 650*fatorTempo; }
-    else if(ehBomba){ b.estado='bomba'; b.sprite.material.map=getTexture('💣'); tempoVisivel = (900+Math.random()*500)*fatorTempo; }
-    else { b.estado='cogumelo'; b.sprite.material.map=getTexture(emojiCogumelo()); tempoVisivel = (900+Math.random()*600)*fatorTempo; }
-    b.sprite.material.needsUpdate = true;
+    if(ehDourado){ b.estado='dourado'; tempoVisivel = 650*fatorTempo; }
+    else if(ehBomba){ b.estado='bomba'; tempoVisivel = (900+Math.random()*500)*fatorTempo; }
+    else { b.estado='cogumelo'; tempoVisivel = (900+Math.random()*600)*fatorTempo; }
+    b.modCogumelo.visible = (b.estado==='cogumelo');
+    b.modDourado.visible = (b.estado==='dourado');
+    b.modBomba.visible = (b.estado==='bomba');
     b.escalaAlvo = 1;
     var t = setTimeout(function(){ esconde(idx, true); }, tempoVisivel);
     spawnTimeouts.push(t);

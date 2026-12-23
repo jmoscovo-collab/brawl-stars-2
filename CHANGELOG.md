@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v742 (2026-12-23)
+- 🍄💣 **Cogu Toca-Toupeira** agora tem cogumelo e bomba de verdade em 3D (chapéu, haste, pintinhas e bomba com pavio e faísca piscando), em vez de emoji achatado.
+
 ## v741 (2026-12-23)
 - 🎨 **Cogu Rolagem** ganhou desenho de verdade na home (caça-níquel roxo com cogumelo dourado, trevo e moeda), igual aos outros jogos. Cogu Futebol já tinha desenho desde que lançou.
 
