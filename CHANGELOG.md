@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v761 (2026-12-23)
+- ⚽🖱️ **Cogu Futebol**: no PC agora também dá pra jogar clicando em botões de **Passe**, **Chute** e **Correr** na tela, igual no celular! É só escolher "Botões na tela" em Controles, no menu.
+- 🌐🔧 **Cogu Futebol Online**: corrigido um bug — se você tentasse entrar numa sala enquanto a partida já estava rolando, aparecia errado "sala cheia". Agora mostra certinho que tem uma partida acontecendo, e você entra automaticamente assim que ela acabar (sem precisar entrar no meio do jogo do seu amigo).
+
 ## v760 (2026-12-23)
 - 🚀⚽ O jogo **Cogu Turbo Bol** (futebol de carro-foguete em 3D) agora tem card na home! Antes só dava pra jogar sabendo o link.
 

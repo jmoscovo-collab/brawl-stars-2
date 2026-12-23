@@ -97,6 +97,8 @@ a.voltar { color:#9c9; text-decoration:none; margin-top:14px; font-size:14px; }
     <div class="opcoes" id="escDif"></div>
     <h2>Tempo de jogo</h2>
     <div class="opcoes" id="escTempo"></div>
+    <h2>Controles</h2>
+    <div class="opcoes" id="escCtrl"></div>
     <div class="linha" style="margin-top:14px">
         <button onclick="comecaAmistoso()">⚽ Amistoso</button>
         <button class="amarelo" onclick="comecaCopa()">🏆 Copa Cogumelo</button>
@@ -120,7 +122,7 @@ if (window.initStats) initStats('futebol');
 /* ================= CONFIG ================= */
 var MP_WS = 'wss://zxbmtlkq6b.execute-api.sa-east-1.amazonaws.com/prod?jogo=futebol';
 var SAVE_KEY = 'futebol_save';
-var dados = { meu: 0, rival: 1, dif: 1, tempo: 0, copas: 0, vitorias: 0, jogos: 0, cartas: [], escalacao: {}, pacotinhos: 0, proxCartaId: 0, missaoAtual: null };
+var dados = { meu: 0, rival: 1, dif: 1, tempo: 0, botoesPc: 0, copas: 0, vitorias: 0, jogos: 0, cartas: [], escalacao: {}, pacotinhos: 0, proxCartaId: 0, missaoAtual: null };
 try { var dd = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); if (dd) for (var k in dd) dados[k] = dd[k]; } catch (e) {}
 function salva() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(dados)); } catch (e) {} }
 
@@ -137,6 +139,7 @@ var TIMES = [
 var PELES = ['#f4c8a0', '#c8875a', '#7a4a2a'];
 var DIFS = [{ nome: '😊 Fácil', vel: 0.86, desarme: 0.55, mira: 0.5, pensa: 0.55 }, { nome: '😎 Médio', vel: 0.97, desarme: 0.95, mira: 0.75, pensa: 0.38 }, { nome: '😈 Difícil', vel: 1.06, desarme: 1.45, mira: 0.92, pensa: 0.25 }];
 var TEMPOS = [{ nome: '⏱️ 4 min', seg: 240 }, { nome: '⏱️ 8 min', seg: 480 }, { nome: '⏱️ 2 min', seg: 120 }];
+var CTRL_OPCOES = [{ nome: '⌨️ Teclado' }, { nome: '👆 Botões na tela' }];
 
 // medidas oficiais (metros)
 var CX = 52.5, CY = 34, GOL = 3.66, TRAVE = 2.44;
@@ -365,7 +368,7 @@ function mostra(id) {
     document.getElementById('placar').classList.toggle('on', jog || (M && id === 'telaMsg'));
     document.getElementById('missaoHud').classList.toggle('on', jog && !!dados.missaoAtual);
     document.getElementById('btPausa').style.display = jog ? 'block' : 'none';
-    document.getElementById('controles').classList.toggle('on', jog && TOQUE);
+    document.getElementById('controles').classList.toggle('on', jog && (TOQUE || !!dados.botoesPc));
     if (jog) { atualizaBotaoDrible(); atualizaMissaoHud(); }
 }
 function escudo(c, t, s) {
@@ -397,7 +400,7 @@ function montaMenu() {
         var box = document.getElementById(id); box.innerHTML = '';
         lista.forEach(function (x, i) { var d = document.createElement('div'); d.className = 'chip' + (dados[campo] === i ? ' sel' : ''); d.textContent = x.nome; d.onclick = function () { dados[campo] = i; salva(); montaMenu(); }; box.appendChild(d); });
     }
-    chips('escDif', DIFS, 'dif'); chips('escTempo', TEMPOS, 'tempo');
+    chips('escDif', DIFS, 'dif'); chips('escTempo', TEMPOS, 'tempo'); chips('escCtrl', CTRL_OPCOES, 'botoesPc');
     document.getElementById('trofeus').textContent = '🏆 Copas: ' + dados.copas + ' · ✅ Vitórias: ' + dados.vitorias + ' · ⚽ Jogos: ' + dados.jogos + ' · 📦 ' + (dados.pacotinhos || 0) + ' · ' + missaoTxt();
     mostra('telaMenu');
 }
@@ -406,6 +409,7 @@ function abreComoJogar() {
     msg('<h2>❓ Como jogar</h2><ul>' +
         '<li>🎮 Você controla o jogador com o <b>anel amarelo</b></li>' +
         '<li>⌨️ <b>PC:</b> WASD/setas = andar · <b>J</b> ou Espaço = passe · <b>K</b> = chute (SEGURE pra chutar mais forte) · <b>Shift</b> = correr · <b>C</b> = carrinho · <b>Tab</b> = trocar jogador</li>' +
+        '<li>👆 Prefere clicar em vez de teclado? No <b>Menu</b>, em "Controles", escolha "Botões na tela" pra jogar com os mesmos botões do celular!</li>' +
         '<li>📱 <b>Celular:</b> arraste o dedo no lado esquerdo pra andar; botões Passe, Chute, Correr, Carrinho e Trocar na direita</li>' +
         '<li>🎮 <b>Controle:</b> analógico anda · A = passe · X/B = chute · R2 = correr · Y = carrinho · LB = trocar</li>' +
         '<li>👟 O passe vai pro amigo que está na direção que você aponta</li>' +
@@ -1215,6 +1219,8 @@ function mpConecta(sala, host) {
             var agora = Date.now(), antes = mp.jog.length;
             mp.jog = mp.jog.filter(function (j) { return j.id === meuId || agora - (mp.visto[j.id] || agora) < 12000; });
             if (mp.jog.length !== antes) { mandaLista(); onlineRender(); }
+        } else if (!mp.host && (mp.tela === 'emjogo' || mp.tela === 'cheia')) {
+            mpEnvia({ t: 'oi', nome: pedeNomeOnline() });
         }
     }, 4000);
     if (!host) mp.checa = setTimeout(function () { if (!mp.jog.length) { mp.tela = 'erro'; onlineRender(); } }, 7000);
@@ -1239,7 +1245,7 @@ function mpRecebe(ev) {
     } else if (m.t === 'lista') {
         if (mp.host) return;
         clearTimeout(mp.checa); mp.jog = Array.isArray(m.jog) ? m.jog : [];
-        if (!mp.jog.some(function (j) { return j.id === meuId; })) mp.tela = 'cheia'; else mp.tela = m.jogo ? 'emjogo' : 'esperando';
+        if (!mp.jog.some(function (j) { return j.id === meuId; })) mp.tela = m.jogo ? 'emjogo' : 'cheia'; else mp.tela = m.jogo ? 'emjogo' : 'esperando';
         if (!mp.emJogo) onlineRender();
     } else if (m.t === 'start') {
         if (mp.host) return;
