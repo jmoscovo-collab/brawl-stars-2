@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v754 (2026-12-23)
+- 🚀⚽ Novo jogo **Cogu Turbo Bol**: futebol de carro-foguete 3D tipo Rocket League! Acelera, freia, pula, dá pulo duplo e air roll (esquerda/direita) pra chutar a bola com boost.
+- 🏋️ Treino livre, 🤖 modo contra bots (1v1/2v2/3v3, 3 dificuldades) e 👥 sala online com amigo (casual ou rankeada, com rank Bronze até Campeão).
+- 🎥 Câmera no carro ou na bola, com opções de distância, altura e sensibilidade. Tela de opções pra trocar todas as teclas e escolher celular ou computador.
+- Ainda sem card na home (o Davi libera quando quiser) — já dá pra jogar em /turbobol/.
+
 ## v753 (2026-12-23)
 - 🔐 Corrige um bug que fazia o Painel ADM nunca carregar de verdade (nem pelo código secreto)!
 - 🛠️ A Minha Conta agora tem um botão "Painel ADM" (dentro da ⚙️) que abre o painel na hora — só aparece pras contas samuel9 e davi0.
