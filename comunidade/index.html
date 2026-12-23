@@ -1,5 +1,12 @@
 <script src="/letra.js"></script>
 <script src="/cogucoins.js?v=558"></script>
+<!-- 3D: three 0.160.1 via importmap (mesmo do /cg3d.js) -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"
+} }
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Jogos da Comunidade 🍄 — Cogumelo Games</title>
@@ -94,6 +101,46 @@
   #fraseIA { font-size:19px; color:#ffe700; font-weight:bold; min-height:26px; }
   #erroBox { display:none; font-size:17px; background:rgba(213,0,0,.3); border:2px solid #ff5252; border-radius:16px; padding:14px; }
   #erroBox.on { display:block; }
+  #dicaFundo { font-size:14px; color:#c9b3ff; margin-top:-4px; }
+
+  /* ===== CRIANDO EM SEGUNDO PLANO ===== */
+  #pillCriando {
+    position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:300;
+    background:rgba(20,8,40,.95); border:2px solid #ffe700; border-radius:18px;
+    padding:10px 16px; display:none; align-items:center; gap:10px; max-width:92vw;
+    box-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+  #pillCriando.on { display:flex; }
+  #pillCriando .gira { font-size:22px; animation:gira 1.3s linear infinite; }
+  #pillCriando span.txt { font-size:14px; font-weight:bold; }
+  #cartaoPronto {
+    position:fixed; left:50%; bottom:16px; transform:translateX(-50%); z-index:300;
+    background:rgba(0,80,40,.95); border:2px solid #00e676; border-radius:18px;
+    padding:12px 16px; display:none; flex-direction:column; align-items:center; gap:8px; max-width:92vw;
+    box-shadow:0 8px 24px rgba(0,0,0,.5);
+  }
+  #cartaoPronto.on { display:flex; }
+
+  /* ===== EDITOR ===== */
+  #telaEditar .campo { width:100%; text-align:left; }
+  #telaEditar label { font-size:14px; color:#c9b3ff; display:block; margin-bottom:4px; }
+  #telaEditar input[type=text] {
+    width:100%; border-radius:12px; border:2px solid rgba(255,255,255,.25); background:rgba(0,0,0,.25);
+    color:#fff; font-family:inherit; font-size:16px; padding:9px 12px;
+  }
+  #telaEditar input[type=color] { width:56px; height:38px; border:none; border-radius:10px; background:none; }
+  #telaEditar input[type=range] { width:100%; }
+  #telaEditar .linha { display:flex; gap:14px; align-items:center; flex-wrap:wrap; }
+  #telaEditar select {
+    border-radius:12px; border:2px solid rgba(255,255,255,.25); background:rgba(0,0,0,.25); color:#fff;
+    font-family:inherit; font-size:15px; padding:8px 10px;
+  }
+
+  /* ===== 3D ===== */
+  #palco3d { width:100%; display:none; }
+  #palco3d.on { display:block; }
+  #cv3d { width:100%; height:100%; display:block; touch-action:none; }
+  #btn3d.ativo { background:linear-gradient(135deg,#00e5ff,#2962ff); box-shadow:0 4px 0 #0d47a1; }
 
   /* ===== JOGO ===== */
   #telaJogo { max-width:720px; }
@@ -153,6 +200,7 @@
     <span id="cogu">🍄</span>
     <div id="fraseIA"></div>
     <p class="sub">A IA está montando seu jogo...</p>
+    <p id="dicaFundo">👉 Pode voltar pra galeria e jogar outra coisa! A gente avisa quando ficar pronto.</p>
   </div>
   <button class="btn azul" id="btnVoltaGaleria" onclick="abreGaleria()">⬅️ Voltar pra galeria</button>
 </div>
@@ -166,7 +214,10 @@
   </div>
   <h2 id="tituloJogo"></h2>
   <div id="comoJogarTxt"></div>
-  <div id="palco"><canvas id="cv"></canvas></div>
+  <div id="palco">
+    <canvas id="cv"></canvas>
+    <div id="palco3d"><canvas id="cv3d"></canvas></div>
+  </div>
   <div id="controles">
     <div class="dpad" id="dpad">
       <button class="dbtn vazio" id="dCima">⬆️</button>
@@ -177,7 +228,69 @@
       <button class="dbtn vazio"></button>
     </div>
   </div>
-  <button class="btn azul pequeno" onclick="sairDoJogo()">⬅️ Sair</button>
+  <div style="display:flex;gap:8px;">
+    <button class="btn azul pequeno" onclick="sairDoJogo()">⬅️ Sair</button>
+    <button class="btn pequeno" id="btn3d" onclick="alterna3D()" style="display:none;">🧊 Modo 3D</button>
+  </div>
+</div>
+
+<!-- ================= EDITOR ================= -->
+<div id="telaEditar" class="tela">
+  <h1>✏️ Editar jogo</h1>
+  <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+    <div class="campo">
+      <label>Título</label>
+      <input type="text" id="edTitulo" maxlength="40">
+    </div>
+    <div class="campo">
+      <label>Como jogar</label>
+      <input type="text" id="edComoJogar" maxlength="120">
+    </div>
+    <div class="campo">
+      <label>Tipo de jogo</label>
+      <select id="edModo"></select>
+    </div>
+    <div class="linha">
+      <div class="campo" style="width:auto;">
+        <label>Herói (emoji)</label>
+        <input type="text" id="edHeroi" maxlength="4" style="width:70px;text-align:center;font-size:22px;">
+      </div>
+      <div class="campo" style="width:auto;">
+        <label>Céu</label>
+        <input type="color" id="edCorCeu">
+      </div>
+      <div class="campo" style="width:auto;">
+        <label>Chão</label>
+        <input type="color" id="edCorChao">
+      </div>
+    </div>
+    <div class="campo">
+      <label>Coisas boas (cole até 4 emojis juntos)</label>
+      <input type="text" id="edBons" maxlength="12" style="font-size:22px;">
+    </div>
+    <div class="campo">
+      <label>Coisas ruins (cole até 4 emojis juntos, pode deixar vazio)</label>
+      <input type="text" id="edRuins" maxlength="12" style="font-size:22px;">
+    </div>
+    <div class="campo">
+      <label>Velocidade: <span id="edVelocidadeV"></span></label>
+      <input type="range" id="edVelocidade" min="1" max="10">
+    </div>
+    <div class="campo">
+      <label>Quantidade: <span id="edQuantidadeV"></span></label>
+      <input type="range" id="edQuantidade" min="1" max="10">
+    </div>
+    <div class="campo">
+      <label>Vidas: <span id="edVidasV"></span></label>
+      <input type="range" id="edVidas" min="1" max="5">
+    </div>
+    <div class="campo">
+      <label>Tempo (0 = sem tempo): <span id="edTempoV"></span></label>
+      <input type="range" id="edTempo" min="0" max="180" step="5">
+    </div>
+  </div>
+  <button class="btn verde grandao" onclick="salvarEdicao()">💾 Salvar edição</button>
+  <button class="btn azul" onclick="cancelarEdicao()">⬅️ Cancelar</button>
 </div>
 
 <!-- ================= FIM ================= -->
@@ -192,6 +305,15 @@
 </div>
 
 <div id="msg"></div>
+<div id="pillCriando"><span class="gira">🍄</span><span class="txt" id="pillCriandoTxt">Criando seu jogo...</span></div>
+<div id="cartaoPronto">
+  <div style="font-size:18px;font-weight:bold;">🎉 Seu jogo ficou pronto!</div>
+  <div id="cartaoProntoTitulo" style="color:#ffe700;font-weight:bold;"></div>
+  <div style="display:flex;gap:8px;">
+    <button class="btn verde pequeno" onclick="abrirPendente()">🎮 Ver jogo</button>
+    <button class="btn pequeno" style="background:#445;box-shadow:0 3px 0 #223;" onclick="fecharCartaoPronto()">Depois</button>
+  </div>
+</div>
 
 <script>
 /* =========================================================
@@ -610,7 +732,8 @@ var EXEMPLOS = [
 ];
 
 var FRASES = ['misturando ingredientes... 🧪','escolhendo os emojis... 🎨','pintando o céu... 🌈',
-  'colocando as regras... 📏','chamando o cogumelo chefe... 🍄','testando se é divertido... 🎮'];
+  'colocando as regras... 📏','chamando o cogumelo chefe... 🍄','construindo o mundo 3D... 🏗️',
+  'testando se é divertido... 🎮'];
 var EXEMPLOS_IDEIA = ['um sapo pegando moscas','fugir das abelhas pegando sorvete','um gato pulando nas nuvens',
   'um rato no labirinto atrás de queijo','um dinossauro correndo e pulando cactos','tocar nas toupeiras e desviar das bombas'];
 
@@ -623,10 +746,12 @@ function mostraMsg(txt, cor, ms){
   clearTimeout(el._t);
   el._t = setTimeout(function(){ el.style.display = 'none'; }, ms || 2200);
 }
+var telaAtual = 'telaGaleria';
 function mostraTela(id){
   var t = document.querySelectorAll('.tela');
   for (var i = 0; i < t.length; i++) t[i].classList.remove('on');
   document.getElementById(id).classList.add('on');
+  telaAtual = id;
   window.scrollTo(0, 0);
 }
 async function api(payload){
@@ -673,8 +798,16 @@ async function carregaGaleria(){
   carregando.style.display = 'none';
   pintaGaleria(jogos);
 }
+function edicaoLocalDe(id){
+  if (!id) return null;
+  try { return JSON.parse(localStorage.getItem('comunidade_edicao_' + id) || 'null'); } catch(e){ return null; }
+}
+function salvaEdicaoLocal(id, spec){
+  if (!id) return;
+  try { localStorage.setItem('comunidade_edicao_' + id, JSON.stringify(spec)); } catch(e){}
+}
 function specDe(g){
-  var raw = g.spec;
+  var raw = edicaoLocalDe(g.id) || g.spec;
   if (typeof raw === 'string'){ try { raw = JSON.parse(raw); } catch(e){ return null; } }
   try { return validaSpec(raw); } catch(e){ return null; }
 }
@@ -752,10 +885,18 @@ function abrePopup(card, idx, meu){
   if (jaTinha) return;
   var pop = document.createElement('div');
   pop.className = 'popup';
-  var b = document.createElement('button');
-  if (meu){ b.textContent = '🗑️ Apagar meu jogo'; b.onclick = function(){ fechaPopups(); apagar(idx); }; }
-  else { b.textContent = '🚩 Denunciar'; b.onclick = function(){ fechaPopups(); denunciar(idx); }; }
-  pop.appendChild(b);
+  if (meu){
+    var e = document.createElement('button');
+    e.textContent = '✏️ Editar'; e.onclick = function(){ fechaPopups(); abreEditorExistente(idx); };
+    pop.appendChild(e);
+    var b = document.createElement('button');
+    b.textContent = '🗑️ Apagar meu jogo'; b.onclick = function(){ fechaPopups(); apagar(idx); };
+    pop.appendChild(b);
+  } else {
+    var d = document.createElement('button');
+    d.textContent = '🚩 Denunciar'; d.onclick = function(){ fechaPopups(); denunciar(idx); };
+    pop.appendChild(d);
+  }
   card.appendChild(pop);
 }
 document.addEventListener('click', fechaPopups);
@@ -813,8 +954,13 @@ function abreCriador(){
   if (!logado()) return vaiProLogin();
   mostraTela('telaCriar');
   document.getElementById('erroBox').classList.remove('on');
-  document.getElementById('carregando').classList.remove('on');
-  document.getElementById('cardCriar').style.display = 'block';
+  if (criandoAtivo){
+    document.getElementById('cardCriar').style.display = 'none';
+    document.getElementById('carregando').classList.add('on');
+  } else {
+    document.getElementById('carregando').classList.remove('on');
+    document.getElementById('cardCriar').style.display = 'block';
+  }
 }
 function montaChips(){
   var box = document.getElementById('chips');
@@ -853,28 +999,64 @@ function ligaFrases(){
 }
 function desligaFrases(){ if (fraseTimer){ clearInterval(fraseTimer); fraseTimer = null; } }
 
+var criandoAtivo = false;
+var jogoPendente = null;   // {id, spec} pronto, esperando o jogador abrir
+function statusCriando(ligar){
+  document.getElementById('pillCriando').classList.toggle('on', !!ligar);
+}
+function mostraCartaoPronto(spec){
+  document.getElementById('cartaoProntoTitulo').textContent = spec.titulo;
+  document.getElementById('cartaoPronto').classList.add('on');
+}
+function fecharCartaoPronto(){
+  document.getElementById('cartaoPronto').classList.remove('on');
+}
+function abrirPendente(){
+  if (!jogoPendente) return;
+  fecharCartaoPronto();
+  criadoAgora = jogoPendente;
+  jogoPendente = null;
+  abrePreview();
+}
 async function criarJogo(){
   if (!logado()) return vaiProLogin();
+  if (criandoAtivo){ mostraMsg('🍄 Calma, já tem um jogo sendo criado!', '#ffe700', 1800); return; }
   var ideia = document.getElementById('ideia').value.trim().slice(0, 200);
   if (ideia.length < 4){ mostraMsg('✍️ Escreva sua ideia primeiro!', '#ffe700', 1800); return; }
   document.getElementById('erroBox').classList.remove('on');
   document.getElementById('cardCriar').style.display = 'none';
   document.getElementById('carregando').classList.add('on');
   ligaFrases();
+  criandoAtivo = true;
+  statusCriando(true);
   try {
     var d = await api({ acao: 'comunidade_criar', ideia: ideia });
     var spec = validaSpec(typeof d.spec === 'string' ? JSON.parse(d.spec) : d.spec);
-    criadoAgora = { id: String(d.id || ''), spec: spec };
+    var resultado = { id: String(d.id || ''), spec: spec };
+    criandoAtivo = false;
+    statusCriando(false);
     desligaFrases();
     document.getElementById('carregando').classList.remove('on');
-    abrePreview();
+    if (telaAtual === 'telaCriar'){
+      criadoAgora = resultado;
+      abrePreview();
+    } else {
+      jogoPendente = resultado;
+      mostraCartaoPronto(spec);
+    }
   } catch(e){
+    criandoAtivo = false;
+    statusCriando(false);
     desligaFrases();
     document.getElementById('carregando').classList.remove('on');
-    document.getElementById('cardCriar').style.display = 'block';
-    var box = document.getElementById('erroBox');
-    box.textContent = erroAmigavel(e && e.message);
-    box.classList.add('on');
+    if (telaAtual === 'telaCriar'){
+      document.getElementById('cardCriar').style.display = 'block';
+      var box = document.getElementById('erroBox');
+      box.textContent = erroAmigavel(e && e.message);
+      box.classList.add('on');
+    } else {
+      mostraMsg('😕 Não consegui criar seu jogo agora. Tenta de novo!', '#ff8a80', 2400);
+    }
   }
 }
 function abrePreview(){
@@ -891,6 +1073,88 @@ function publicarNaGaleria(){
   criadoAgora = null;
   mostraMsg('🎉 Seu jogo está na galeria!', '#00e676', 2200);
   abreGaleria();
+}
+
+/* ---------- EDITOR ---------- */
+var MODOS_INFO = { coletar:'🧺 Coletar', desviar:'🤸 Desviar', plataforma:'☁️ Plataforma',
+  clicker:'🔨 Toque rápido', labirinto:'🌀 Labirinto', corrida:'🏃 Corrida' };
+var editandoAlvo = null;
+(function montaSelectModo(){
+  var sel = document.getElementById('edModo');
+  for (var i = 0; i < MODOS.length; i++){
+    var o = document.createElement('option');
+    o.value = MODOS[i]; o.textContent = MODOS_INFO[MODOS[i]] || MODOS[i];
+    sel.appendChild(o);
+  }
+})();
+function preencheEditor(spec){
+  document.getElementById('edTitulo').value = spec.titulo;
+  document.getElementById('edComoJogar').value = spec.comoJogar;
+  document.getElementById('edModo').value = spec.modo;
+  document.getElementById('edHeroi').value = spec.heroi;
+  document.getElementById('edCorCeu').value = spec.corCeu;
+  document.getElementById('edCorChao').value = spec.corChao;
+  document.getElementById('edBons').value = spec.bons.join('');
+  document.getElementById('edRuins').value = spec.ruins.join('');
+  ['Velocidade','Quantidade','Vidas','Tempo'].forEach(function(campo){
+    var el = document.getElementById('ed' + campo);
+    el.value = spec[campo.toLowerCase()];
+    document.getElementById('ed' + campo + 'V').textContent = el.value;
+    el.oninput = function(){ document.getElementById(el.id + 'V').textContent = el.value; };
+  });
+}
+function abreEditorPreview(){
+  editandoAlvo = { tipo: 'preview' };
+  preencheEditor(criadoAgora.spec);
+  mostraTela('telaEditar');
+}
+function abreEditorExistente(idx){
+  var reg = jogosNaTela[idx];
+  if (!reg) return;
+  editandoAlvo = { tipo: 'galeria', idx: idx };
+  preencheEditor(reg.spec);
+  mostraTela('telaEditar');
+}
+function cancelarEdicao(){
+  if (editandoAlvo && editandoAlvo.tipo === 'preview') mostraTela('telaFim');
+  else abreGaleria();
+}
+async function salvarEdicao(){
+  if (!editandoAlvo) return;
+  var raw = {
+    modo: document.getElementById('edModo').value,
+    titulo: document.getElementById('edTitulo').value,
+    comoJogar: document.getElementById('edComoJogar').value,
+    heroi: document.getElementById('edHeroi').value,
+    bons: Array.from(document.getElementById('edBons').value),
+    ruins: Array.from(document.getElementById('edRuins').value),
+    corCeu: document.getElementById('edCorCeu').value,
+    corChao: document.getElementById('edCorChao').value,
+    velocidade: document.getElementById('edVelocidade').value,
+    quantidade: document.getElementById('edQuantidade').value,
+    vidas: document.getElementById('edVidas').value,
+    tempo: document.getElementById('edTempo').value
+  };
+  var novoSpec;
+  try { novoSpec = validaSpec(raw); }
+  catch(e){ mostraMsg('😕 Esse jogo ficou sem jeito, confira os campos', '#ff8a80', 2200); return; }
+
+  if (editandoAlvo.tipo === 'preview'){
+    criadoAgora.spec = novoSpec;
+    if (criadoAgora.id && !DEV_FAKE) api({ acao: 'comunidade_editar', id: criadoAgora.id, spec: JSON.stringify(novoSpec) }).catch(function(){});
+    salvaEdicaoLocal(criadoAgora.id, novoSpec);
+    mostraMsg('✅ Jogo editado!', '#00e676', 1800);
+    jogarSpec(novoSpec, criadoAgora.id, true);
+  } else {
+    var reg = jogosNaTela[editandoAlvo.idx];
+    if (reg){
+      reg.spec = novoSpec;
+      if (reg.id && !DEV_FAKE) api({ acao: 'comunidade_editar', id: reg.id, spec: JSON.stringify(novoSpec) }).catch(function(){});
+      salvaEdicaoLocal(reg.id, novoSpec);
+    }
+    mostraMsg('✅ Jogo editado nesse aparelho!', '#00e676', 2200);
+    abreGaleria();
+  }
 }
 
 /* ---------- JOGO (cola DOM <-> motor) ---------- */
@@ -923,7 +1187,53 @@ function jogarSpec(spec, id, preview){
   atualizaHud();
   ultimo = 0;
   cancelAnimationFrame(rafId);
+  modoAtual3D = false;
+  document.getElementById('palco3d').classList.remove('on');
+  document.getElementById('cv').style.display = 'block';
+  if (window.Cogu3D) window.Cogu3D.parar();
+  atualizaBotao3D();
+  if (pref3D && cogu3dDisponivel()) ligaRender3D();
   rafId = requestAnimationFrame(loop);
+}
+
+/* ---------- 3D (opcional, usa /cg3d.js) ---------- */
+var modoAtual3D = false;
+var pref3D = localStorage.getItem('comunidade_modo3d') === '1';
+function cogu3dDisponivel(){ return !!(window.Cogu3D && window.Cogu3D.ok); }
+function atualizaBotao3D(){
+  var b = document.getElementById('btn3d');
+  if (!cogu3dDisponivel()){ b.style.display = 'none'; return; }
+  b.style.display = 'inline-block';
+  b.classList.toggle('ativo', modoAtual3D);
+  b.textContent = modoAtual3D ? '🧊 3D: ligado' : '🧊 Modo 3D';
+}
+function ligaRender3D(){
+  document.getElementById('cv').style.display = 'none';
+  document.getElementById('palco3d').classList.add('on');
+  document.getElementById('palco3d').style.height = CH + 'px';
+  try {
+    window.Cogu3D.iniciar(document.getElementById('cv3d'), specAtual);
+    modoAtual3D = true;
+  } catch(e){
+    document.getElementById('palco3d').classList.remove('on');
+    document.getElementById('cv').style.display = 'block';
+    modoAtual3D = false;
+    mostraMsg('😕 Esse aparelho não aguenta o modo 3D agora', '#ff8a80', 2200);
+  }
+  atualizaBotao3D();
+}
+function desligaRender3D(){
+  if (window.Cogu3D) window.Cogu3D.parar();
+  document.getElementById('palco3d').classList.remove('on');
+  document.getElementById('cv').style.display = 'block';
+  modoAtual3D = false;
+  atualizaBotao3D();
+}
+function alterna3D(){
+  if (!jogoAtual) return;
+  if (modoAtual3D) desligaRender3D(); else ligaRender3D();
+  pref3D = modoAtual3D;
+  try { localStorage.setItem('comunidade_modo3d', pref3D ? '1' : '0'); } catch(e){}
 }
 function configuraDpad(modo){
   var precisaCima = (modo === 'labirinto');
@@ -940,7 +1250,7 @@ function loop(ts){
   if (!ultimo) ultimo = ts;
   var dt = (ts - ultimo) / 1000; ultimo = ts;
   jogoAtual.passo(dt);
-  jogoAtual.desenha();
+  if (modoAtual3D && window.Cogu3D) window.Cogu3D.atualizar(jogoAtual); else jogoAtual.desenha();
   atualizaHud();
   if (jogoAtual.fim){ terminaJogo(); return; }
   rafId = requestAnimationFrame(loop);
@@ -953,10 +1263,14 @@ function atualizaHud(){
 }
 function sairDoJogo(){
   cancelAnimationFrame(rafId); jogoAtual = null;
+  if (window.Cogu3D) window.Cogu3D.parar();
+  modoAtual3D = false;
   if (ehPreview) abreCriador(); else abreGaleria();
 }
 function terminaJogo(){
   cancelAnimationFrame(rafId);
+  if (window.Cogu3D) window.Cogu3D.parar();
+  modoAtual3D = false;
   var pts = jogoAtual.pontos;
   var chave = 'comunidade_rec_' + idAtual;
   var rec = parseInt(localStorage.getItem(chave) || '0', 10);
@@ -972,6 +1286,7 @@ function terminaJogo(){
   box.textContent = '';
   box.appendChild(botao('🎮 Jogar de novo', 'verde', function(){ jogarSpec(specAtual, idAtual, ehPreview); }));
   if (ehPreview){
+    box.appendChild(botao('✏️ Editar antes de publicar', 'azul', function(){ abreEditorPreview(); }));
     box.appendChild(botao('🔄 Tentar outra ideia', 'laranja', tentarOutra));
     box.appendChild(botao('✅ Publicar na galeria', 'amarelo', publicarNaGaleria));
   } else {
@@ -1039,6 +1354,164 @@ document.getElementById('ideia').addEventListener('input', contaIdeia);
   montaChips();
   carregaGaleria();
 })();
+</script>
+
+<!-- =========================================================
+     MOTOR 3D (opcional) — usa /cg3d.js (three.js) pra desenhar
+     o MESMO jogo que o motor 2D calcula, só que com câmera,
+     luz e sombra de verdade. Se o aparelho não aguentar, o
+     botão "Modo 3D" some sozinho e o jogo continua em 2D.
+     ========================================================= -->
+<script type="module">
+import { THREE, criaCena } from '/cg3d.js';
+
+var CELULAR = matchMedia('(pointer:coarse)').matches || ('ontouchstart' in window);
+var ESC = 0.045;
+var cena = null, heroSprite = null, chaoMesh = null;
+var itemPool = [], plataformaPool = [], paredePool = [];
+var nivelLabirintoMontado = -1;
+var texCache = {};
+
+function emojiTex(e){
+  if (texCache[e]) return texCache[e];
+  var c = document.createElement('canvas'); c.width = c.height = 128;
+  var g = c.getContext('2d');
+  g.font = '100px "Segoe UI Emoji","Apple Color Emoji",sans-serif';
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText(e, 64, 72);
+  var t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  texCache[e] = t;
+  return t;
+}
+function criaSprite(emoji){
+  var s = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTex(emoji), transparent: true, fog: false }));
+  s.userData.emoji = emoji;
+  cena.scene.add(s);
+  return s;
+}
+function ajustaSprite(s, emoji, x, y, z, escala){
+  if (s.userData.emoji !== emoji){ s.material.map = emojiTex(emoji); s.material.needsUpdate = true; s.userData.emoji = emoji; }
+  s.position.set(x, y, z);
+  s.scale.set(escala, escala, 1);
+  s.visible = true;
+}
+function posEntidade(modo, cx, cy, j, z3d){
+  if (modo === 'labirinto'){
+    return { x: (cx - j.ox) / j.cel - j.cols / 2, y: 0.65, z: (cy - j.oy) / j.cel - j.rows / 2 };
+  }
+  if (modo === 'plataforma'){
+    return { x: (cx - j.W / 2) * ESC, y: (j.H - cy) * ESC, z: 0 };
+  }
+  if (modo === 'corrida'){
+    return { x: 0, y: (j.chaoY - cy) * ESC, z: -(cx - j.heroi.x) * ESC };
+  }
+  return { x: (cx - j.W / 2) * ESC, y: Math.max(0.35, (j.H - cy) * ESC * 0.55), z: z3d || 0 };
+}
+function montaChaoPlano(cor){
+  if (chaoMesh) cena.scene.remove(chaoMesh);
+  chaoMesh = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshStandardMaterial({ color: cor, roughness: .92 }));
+  chaoMesh.rotation.x = -Math.PI / 2;
+  chaoMesh.receiveShadow = true;
+  cena.scene.add(chaoMesh);
+}
+function montaLabirinto3D(j){
+  for (var i = 0; i < paredePool.length; i++) cena.scene.remove(paredePool[i]);
+  paredePool = [];
+  var geo = new THREE.BoxGeometry(1, 1.8, 1);
+  var mat = new THREE.MeshStandardMaterial({ color: j.spec.corChao, roughness: .95 });
+  for (var l = 0; l < j.rows; l++){
+    for (var c = 0; c < j.cols; c++){
+      if (j.grade[l][c] === 1){
+        var box = new THREE.Mesh(geo, mat);
+        box.position.set(c - j.cols / 2, 0.9, l - j.rows / 2);
+        box.castShadow = true; box.receiveShadow = true;
+        cena.scene.add(box);
+        paredePool.push(box);
+      }
+    }
+  }
+  if (chaoMesh) cena.scene.remove(chaoMesh);
+  chaoMesh = new THREE.Mesh(new THREE.PlaneGeometry(j.cols + 2, j.rows + 2), new THREE.MeshStandardMaterial({ color: '#cbb994', roughness: 1 }));
+  chaoMesh.rotation.x = -Math.PI / 2;
+  chaoMesh.receiveShadow = true;
+  cena.scene.add(chaoMesh);
+  nivelLabirintoMontado = j.nivel;
+}
+function ajustaPlataformas(j){
+  for (var i = 0; i < j.plataformas.length; i++){
+    var pl = j.plataformas[i];
+    var box = plataformaPool[i];
+    if (!box){
+      box = new THREE.Mesh(new THREE.BoxGeometry(1, 0.3, 1.4), new THREE.MeshStandardMaterial({ color: j.spec.corChao, roughness: .8 }));
+      box.castShadow = true; box.receiveShadow = true;
+      cena.scene.add(box);
+      plataformaPool[i] = box;
+    }
+    var p = posEntidade('plataforma', pl.x + pl.w / 2, pl.y, j);
+    box.scale.x = Math.max(0.6, pl.w * ESC);
+    box.position.set(p.x, p.y, p.z);
+  }
+}
+function limpaCena(){
+  if (!cena) return;
+  [heroSprite].concat(itemPool, plataformaPool, paredePool).forEach(function(o){ if (o) cena.scene.remove(o); });
+  if (chaoMesh) cena.scene.remove(chaoMesh);
+  heroSprite = null; itemPool = []; plataformaPool = []; paredePool = []; chaoMesh = null;
+  nivelLabirintoMontado = -1;
+}
+
+function iniciar(canvas, spec){
+  parar();
+  cena = criaCena({ canvas: canvas, ceu: spec.corCeu, sombras: !CELULAR, pixelRatioMax: 1.5 });
+  cena.scene.fog = new THREE.Fog(spec.corCeu, 14, 50);
+  heroSprite = criaSprite(spec.heroi);
+  if (spec.modo !== 'labirinto') montaChaoPlano(spec.corChao);
+}
+function atualizar(j){
+  if (!cena) return;
+  var modo = j.modo;
+  if (modo === 'labirinto' && nivelLabirintoMontado !== j.nivel) montaLabirinto3D(j);
+  if (modo === 'plataforma') ajustaPlataformas(j);
+
+  var hc = posEntidade(modo, j.heroi.x + j.heroi.w / 2, j.heroi.y + j.heroi.h / 2, j);
+  ajustaSprite(heroSprite, j.spec.heroi, hc.x, hc.y, hc.z, Math.max(0.8, j.heroi.w * ESC * 1.4));
+
+  var usados = 0;
+  for (var i = 0; i < j.itens.length; i++){
+    var it = j.itens[i];
+    if (it._z3d === undefined) it._z3d = (modo === 'coletar' || modo === 'desviar' || modo === 'clicker') ? (Math.random() - 0.5) * 4 : 0;
+    var p = posEntidade(modo, it.x + it.w / 2, it.y + it.h / 2, j, it._z3d);
+    var s = itemPool[usados];
+    if (!s){ s = criaSprite(it.emoji); itemPool[usados] = s; }
+    ajustaSprite(s, it.emoji, p.x, p.y, p.z, Math.max(0.6, it.w * ESC * 1.6));
+    usados++;
+  }
+  for (var k = usados; k < itemPool.length; k++) if (itemPool[k]) itemPool[k].visible = false;
+
+  if (modo === 'labirinto'){
+    cena.camera.position.set(hc.x, hc.y + 6, hc.z + 6);
+    cena.camera.lookAt(hc.x, 0, hc.z);
+  } else if (modo === 'corrida'){
+    cena.camera.position.set(0, 2.8, 6);
+    cena.camera.lookAt(0, hc.y + 0.6, hc.z - 5);
+  } else if (modo === 'plataforma'){
+    cena.camera.position.set(hc.x, hc.y + 3, 9);
+    cena.camera.lookAt(hc.x, hc.y, 0);
+  } else {
+    cena.camera.position.set(0, 4.2, 10);
+    cena.camera.lookAt(0, 2, 0);
+  }
+  cena.render();
+}
+function parar(){
+  if (!cena) return;
+  limpaCena();
+  try { cena.renderer.dispose(); } catch(e){}
+  try { var ext = cena.renderer.getContext().getExtension('WEBGL_lose_context'); if (ext) ext.loseContext(); } catch(e){}
+  cena = null;
+}
+
+window.Cogu3D = { ok: true, iniciar: iniciar, atualizar: atualizar, parar: parar };
 </script>
 
 <script src="/stats.js?v=496"></script>

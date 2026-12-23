@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v758 (2026-12-23)
+- 🧊 Jogos da Comunidade agora têm **Modo 3D**! Dá pra jogar qualquer jogo criado pela IA numa versão em 3D de verdade, com câmera, luz e sombra (botão "Modo 3D" na tela do jogo).
+- ✏️ Agora dá pra **editar** o jogo que a IA criou: mudar título, herói, cores, dificuldade e até o tipo de jogo, antes de publicar ou depois (nos seus próprios jogos).
+- 🍄 Criar um jogo com a IA não trava mais a tela: dá pra voltar pra galeria e jogar outra coisa enquanto o jogo fica pronto — e aparece um avisinho quando terminar.
+
 ## v757 (2026-12-23)
 - 🔨 O jogo de bater nos cogumelos que saem dos buracos mudou de nome: agora é **Cogu Toca** (antes era Cogu Toca-Toupeira).
 
