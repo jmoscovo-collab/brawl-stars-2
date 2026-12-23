@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v741 (2026-12-23)
+- 🎨 **Cogu Rolagem** ganhou desenho de verdade na home (caça-níquel roxo com cogumelo dourado, trevo e moeda), igual aos outros jogos. Cogu Futebol já tinha desenho desde que lançou.
+
 ## v740 (2026-12-23)
 - 🙈 Tabela de **jogos escondidos** (Minha Conta) perdeu o botão de **💌 Sugestão** — ficou só o 🗑️ Tirar.
 

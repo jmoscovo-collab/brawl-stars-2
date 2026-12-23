@@ -22,6 +22,7 @@
     pais: ['mar', 'globo', ['bandeira', 'aviao', 'mapa']], golf: ['grama', 'bandeiraGolf', ['taco', 'trofeu', 'bolaGolf']],
     boliche: ['arena', 'pino', ['bolaBoliche', 'pino', 'estrela']], aviao: ['ceu', 'aviao', ['nuvem', 'quadriculada', 'estrela']],
     sorte: ['palco', 'cacaniquel', ['trevo', 'moeda', 'diamante']], ladrao: ['cidade', 'policia', ['saco', 'sirene', 'moeda']],
+    rolagem: ['roxo', 'cacaniquel', ['coguDourado', 'trevo', 'moeda']],
     laser: ['espaco', 'cogu', ['laser', 'estrela', 'laser']], piso: ['roxo', 'pisos', ['nota', 'cogu', 'estrela']],
     chuva: ['ceu', 'cogu', ['coguVeneno', 'cesta', 'moeda']], chuva2: ['noite', 'cogu', ['raio', 'nuvemChuva', 'coguVeneno']],
     cogumelo: ['ceu', 'cesta', ['cogu', 'coguDourado', 'estrela']], luta: ['arena', 'capivara', ['luva', 'explosao', 'estrela']],
