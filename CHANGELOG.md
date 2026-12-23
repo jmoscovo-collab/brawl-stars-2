@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v737 (2026-12-23)
+- 🎲 **Cogu Rolagem LANÇADO na home!** (o Davi mandou postar) Gire a roleta, compre cogumelos raros e coloque na sua base pra fazer dinheiro a cada segundo, do comum ao 1 em 50 MILHÕES. Card aparece no fim da lista, com selo NOVO! (saiu do Cogumelo Armas, que era o mais antigo dos 3).
+
 ## v736 (2026-12-23)
 - 👤 Minha Conta ficou mais organizada: na tela direto só ficam amigos, seu nome e seus Cogu Coins. Trocar foto, mascote, tempo nos jogos, cor do nome, mudar nome e salvar progresso agora ficam dentro da ⚙️ (engrenagem), com texto em vez de emoji nos botões.
 
