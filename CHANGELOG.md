@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v744 (2026-12-23)
+- ⚽🛡️ **Cogu Futebol**: novo botão de CARRINHO (desarme deslizando, mais forte mas te deixa caído se errar), novo botão de TROCAR pro aliado mais perto de você, e agora dá pra controlar o goleiro também!
+
 ## v743 (2026-12-23)
 - 🎰➡️▶ **Cogu Rolagem**: o botão de ROLAR estava com o ícone de caça-níquel torto, agora usa a setinha ▶ reta igual o botão de jogar dos outros jogos.
 
