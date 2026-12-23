@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v751 (2026-12-23)
+- 🔐 Painel ADM volta a carregar, mas só pras contas samuel9 e davi0.
+
 ## v750 (2026-12-23)
 - 🔐 Painel ADM desligado a pedido do Davi (deixou de carregar em todos os jogos).
 
