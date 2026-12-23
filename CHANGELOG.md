@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v739 (2026-12-23)
+- ⚽ **Cogu Futebol** ganhou card na tabela da home, no fim da lista com selo NOVO!
+
 ## v738 (2026-12-23)
 - 🔑 Página de **Doar Cogu Coins** ganhou uma caixinha de **código secreto**: digite um código certo e ganha Cogu Coins na hora! Cada código só funciona 1 vez por conta.
 
