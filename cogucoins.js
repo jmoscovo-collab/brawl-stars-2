@@ -17,6 +17,26 @@
 
   var CHAVE = 'cg_cogucoins';
   var CHAVE_ITENS = 'cg_cogu_itens';
+  var CHAVE_CODIGOS = 'cg_cogu_codigos';
+
+  // ---- códigos secretos: dão Cogu Coins uma vez só por conta ----
+  var CODIGOS = { '140626': 15000, '609371': 23000, '676767': 67000 };
+  function codigosUsados() {
+    try { return JSON.parse(localStorage.getItem(CHAVE_CODIGOS) || '[]') || []; }
+    catch (e) { return []; }
+  }
+  function resgatar(codigo) {
+    var c = String(codigo || '').trim();
+    var valor = CODIGOS[c];
+    if (!valor) return { ok: false, motivo: 'invalido' };
+    var usados = codigosUsados();
+    if (usados.indexOf(c) >= 0) return { ok: false, motivo: 'usado' };
+    usados.push(c);
+    try { localStorage.setItem(CHAVE_CODIGOS, JSON.stringify(usados)); } catch (e) {}
+    ganha(valor);
+    try { if (window.cgNuvem) window.cgNuvem.salva(true); } catch (e) {}
+    return { ok: true, valor: valor };
+  }
 
   // essas duas contas têm Cogu Coins INFINITAS: nunca acaba e nunca desconta
   var INFINITOS = ['samuel9', 'davi0'];
@@ -142,6 +162,7 @@
     atualiza: pinta,
     infinito: ehInfinito,
     texto: texto,
+    resgatar: resgatar,
 
     // histórico dos presentes: quem te deu e pra quem você deu
     historico: function () {
@@ -337,7 +358,7 @@
    em outro aparelho. Quem joga SEM conta perde tudo depois de 15 min. */
 (function () {
   var API = 'https://y67msybrr8.execute-api.sa-east-1.amazonaws.com';
-  var EXTRAS = ['cg_cogucoins', 'cg_cogu_hist', 'cg_favoritos', 'cg_fundo'];   // chaves cg_ que também viajam
+  var EXTRAS = ['cg_cogucoins', 'cg_cogu_hist', 'cg_favoritos', 'cg_fundo', 'cg_cogu_codigos'];   // chaves cg_ que também viajam
   var TS = 'cg_nuvem_ts';
   function ls(k){ try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v){ try { localStorage.setItem(k, v); } catch (e) {} }

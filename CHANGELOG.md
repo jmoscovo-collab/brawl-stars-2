@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v738 (2026-12-23)
+- 🔑 Página de **Doar Cogu Coins** ganhou uma caixinha de **código secreto**: digite um código certo e ganha Cogu Coins na hora! Cada código só funciona 1 vez por conta.
+
 ## v737 (2026-12-23)
 - 🎲 **Cogu Rolagem LANÇADO na home!** (o Davi mandou postar) Gire a roleta, compre cogumelos raros e coloque na sua base pra fazer dinheiro a cada segundo, do comum ao 1 em 50 MILHÕES. Card aparece no fim da lista, com selo NOVO! (saiu do Cogumelo Armas, que era o mais antigo dos 3).
 
