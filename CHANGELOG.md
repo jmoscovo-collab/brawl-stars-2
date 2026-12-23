@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v735 (2026-12-23)
+- 🙈 A tabela secreta de **jogos escondidos** (Minha Conta > código `/jogos.escondidos`) agora tem rolagem (dá pra ver todos mesmo com a lista grande, tipo o Cogu Futebol e o Cogu Rolagem) e, em cada jogo, dois botões novos: **🗑️ Tirar** (some da tabela, só prá você) e **💌 Sugestão** (manda uma ideia ou comentário sobre aquele jogo escondido).
+
 ## v734 (2026-12-18)
 - 🍄 **Cogu Toca-Toupeira agora em 3D!** O jogo ganhou um tabuleiro 3D de verdade (feito com Three.js) no lugar da grade antiga.
   - **3 modos**: Clássico (como era antes), Zen 🧘 (sem bomba e sem perder vida, só relaxa e pontua) e Caos 🌀 (mais rápido, mais bomba e às vezes 2 cogumelos de uma vez).
