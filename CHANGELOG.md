@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v749 (2026-12-23)
+- 🔐 Painel ADM agora guarda um histórico (data, conta e jogo) de quando foi aberto neste aparelho — só aparece pra quem já sabe o código secreto, então só o Davi consegue ver quem usou.
+
 ## v748 (2026-12-23)
 - 🎨 **Cogu Futebol**: as cartas de jogador agora têm um desenho do jogador (cabelo, camisa colorida pela raridade e detalhe por posição: luvas do goleiro, escudo do zagueiro, faixa do meia, bola do atacante)!
 

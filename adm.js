@@ -22,9 +22,30 @@
     if (!c) return;
     if (!window.crypto || !crypto.subtle) { alert('Esse navegador não deixa abrir o painel 😕'); return; }
     sha(c.trim()).then(function (h) {
-      if (h === HASH) { try { sessionStorage.setItem('cg_adm', '1'); } catch (e) {} abre(); }
+      if (h === HASH) { try { sessionStorage.setItem('cg_adm', '1'); } catch (e) {} registraAcesso(); abre(); }
       else alert('❌ Código errado!');
     });
+  }
+
+  // ---- histórico de quem abriu o painel (fica neste aparelho; só quem sabe o código secreto consegue ver) ----
+  var LOG_CHAVE = 'cg_adm_log';
+  function registraAcesso() {
+    try {
+      var log = JSON.parse(localStorage.getItem(LOG_CHAVE) || '[]');
+      if (!Array.isArray(log)) log = [];
+      log.push({ t: Date.now(), u: (localStorage.getItem('cg_usuario') || '').trim() || null, jogo: location.pathname });
+      if (log.length > 50) log = log.slice(-50);
+      localStorage.setItem(LOG_CHAVE, JSON.stringify(log));
+    } catch (e) {}
+  }
+  function leLog() {
+    try { var l = JSON.parse(localStorage.getItem(LOG_CHAVE) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; }
+  }
+  function escapa(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function formataData(t) {
+    var d = new Date(t);
+    function p2(n) { return (n < 10 ? '0' : '') + n; }
+    return p2(d.getDate()) + '/' + p2(d.getMonth() + 1) + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes());
   }
 
   // ---- acha o save do jogo que está aberto ----
@@ -205,6 +226,23 @@
     painel.appendChild(cx);
     cx.appendChild(el('div', 'font:bold 22px Arial;text-align:center;color:#ffcc33', '🛠️ PAINEL ADM'));
     cx.appendChild(el('div', 'font-size:12px;opacity:.75;text-align:center;margin-top:4px', 'Mexe só nas coisas deste aparelho • jogo: ' + (location.pathname || '/')));
+
+    // quem já abriu o painel neste aparelho — só aparece aqui dentro, e só entra quem sabe o código secreto
+    cx.appendChild(secao('📋 Quem já abriu esse painel'));
+    var log = leLog();
+    if (!log.length) cx.appendChild(el('div', 'font-size:13px;opacity:.8', 'Ainda não tem histórico neste aparelho.'));
+    else {
+      var boxLog = el('div', 'max-height:160px;overflow-y:auto;border:1px solid #333;border-radius:8px;padding:6px;font-size:12px');
+      log.slice().reverse().forEach(function (it) {
+        boxLog.appendChild(el('div', 'padding:2px 0;border-bottom:1px solid #2a2a2a',
+          '🕒 ' + escapa(formataData(it.t)) + ' — ' + (it.u ? '👤 ' + escapa(it.u) : '❓ sem conta logada') +
+          ' <span style="opacity:.6">(' + escapa(it.jogo) + ')</span>'));
+      });
+      cx.appendChild(boxLog);
+      var bLimpa = el('button', BT + ';background:#ff6b6b;margin-top:6px', '🗑️ Limpar histórico');
+      bLimpa.onclick = function () { try { localStorage.removeItem(LOG_CHAVE); } catch (e) {} abre(); };
+      cx.appendChild(bLimpa);
+    }
 
     // Cogu Coins
     cx.appendChild(secao('🍄 Cogu Coins'));
