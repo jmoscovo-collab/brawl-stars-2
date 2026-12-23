@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v760 (2026-12-23)
+- 🚀⚽ O jogo **Cogu Turbo Bol** (futebol de carro-foguete em 3D) agora tem card na home! Antes só dava pra jogar sabendo o link.
+
 ## v759 (2026-12-23)
 - 🎡 Novo **Mega Sorteio** no Evento de Natal: prêmio de **1 TRILHÃO** de Cogu Coins! Quem já tava participando do sorteio normal já concorre também, sem precisar entrar de novo. A roleta gira bem mais rápido e para na meia-noite do dia **15/01/2027**.
 
