@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v757 (2026-12-23)
+- 🔨 O jogo de bater nos cogumelos que saem dos buracos mudou de nome: agora é **Cogu Toca** (antes era Cogu Toca-Toupeira).
+
 ## v756 (2026-12-23)
 - 🛠️ Painel ADM: agora cada item do jogo mostra "quantidade:" do lado antes da caixa de número, pra ficar claro o que é cada coisa.
 - 🎁 Painel ADM: itens de quantidade sem máximo (tipo peixes, iscas, materiais) ganharam o botão "PEGAR TUDO" que já deixa 999 de cada um — em qualquer jogo.
