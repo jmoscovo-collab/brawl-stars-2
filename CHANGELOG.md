@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v752 (2026-12-23)
+- 🔐 Corrige o Painel ADM: faltava a conta "ovo gostoso" na lista de quem pode abrir (só tinha samuel9 e davi0).
+
 ## v751 (2026-12-23)
 - 🔐 Painel ADM volta a carregar, mas só pras contas samuel9 e davi0.
 

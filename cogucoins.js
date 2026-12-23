@@ -39,7 +39,7 @@
   }
 
   // essas duas contas têm Cogu Coins INFINITAS: nunca acaba e nunca desconta
-  var INFINITOS = ['samuel9', 'davi0'];
+  var INFINITOS = ['samuel9', 'ovo gostoso', 'davi0'];
   var INFINITO_N = 9007199254740991;   // o maior número que o navegador conta certo
 
   function ehInfinito() {
