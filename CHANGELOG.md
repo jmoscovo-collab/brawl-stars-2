@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v755 (2026-12-23)
+- 🍄🪽 A capa do Cogumelo Voador na home agora é um desenho novo (cogumelo com asas de verdade), no mesmo estilo das capas dos outros jogos.
+- ⚽ A capa do Cogu Futebol ficou mais bonita: agora é a bola voando, com o gol, um cogumelo e o troféu ao redor.
+
 ## v754 (2026-12-23)
 - 🚀⚽ Novo jogo **Cogu Turbo Bol**: futebol de carro-foguete 3D tipo Rocket League! Acelera, freia, pula, dá pulo duplo e air roll (esquerda/direita) pra chutar a bola com boost.
 - 🏋️ Treino livre, 🤖 modo contra bots (1v1/2v2/3v3, 3 dificuldades) e 👥 sala online com amigo (casual ou rankeada, com rank Bronze até Campeão).

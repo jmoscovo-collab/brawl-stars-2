@@ -6,7 +6,7 @@
    Cenários: ceu noite mar espaco cidade deserto grama arena cozinha palco caverna roxo pista praia neve.
    Pra usar um desenho pronto (svg/jpg) em vez do gerado: coloque em FOTOS. */
 (function () {
-  var FOTOS = { voador: '/fotos/voador.svg?v=2', 'cogumelo-detetive': '/fotos/cogumelo-detetive.svg?v=1' };
+  var FOTOS = { 'cogumelo-detetive': '/fotos/cogumelo-detetive.svg?v=1' };
   var CAPAS = {
     cogucoins: ['palco', 'cogu', ['moeda', 'presente', 'estrela']], comunidade: ['ceu', 'controle', ['tijolo', 'lampada', 'cogu']],
     brawl: ['arena', 'robo', ['explosao', 'estrela', 'cogu']], capivara: ['grama', 'capivara', ['moeda', 'arvore', 'estrela']],
@@ -49,7 +49,7 @@
     trem: ['grama', 'trem', ['arvore', 'moeda', 'nuvem']], pinta: ['palco', 'pincel', ['paleta', 'estrela', 'cogu']],
     detetive: ['cidade', 'lupa', ['osso', 'interrogacao', 'estrela']], monstro: ['roxo', 'monstro', ['ovo', 'fogo', 'estrela']],
     espacial: ['espaco', 'foguete', ['planeta', 'meteoro', 'alien']], pizzaria: ['cozinha', 'pizza', ['cogu', 'fogo', 'moeda']],
-    'cogu-zumbis': ['grama', 'zumbi', ['cogu', 'arvore', 'gota:#3ab8ff']], futebol: ['grama', 'gol', ['bolinha', 'cogu', 'trofeu']],
+    'cogu-zumbis': ['grama', 'zumbi', ['cogu', 'arvore', 'gota:#3ab8ff']], futebol: ['grama', 'bolaFutebol', ['gol', 'cogu', 'trofeu']],
     esqui: ['neve', 'coguEsqui', ['bonecoNeve', 'floco', 'pinheiro']],
     empilha: ['ceu', 'blocos', ['cogu', 'estrela', 'tijolo']],
     basquete: ['arena', 'cogu', ['bolinha:#ff7a1a', 'trofeu', 'estrela']], lava: ['arena', 'cogu', ['vulcao', 'explosao', 'estrela']],
@@ -58,7 +58,8 @@
     sinal: ['cidade', 'sinalVerde', ['carro:#ff5a3a', 'ambulancia', 'taxi']], chute: ['grama', 'chutador', ['vulcao', 'foguete', 'cacto']],
     atravessa: ['cidade', 'cogu', ['carro:#2f7aff', 'semaforo', 'moeda']],
     entregador: ['cidade', 'hamburguer', ['pizza', 'moeda', 'carro:#ffcc22']],
-    tombo: ['ceu', 'cogu', ['quadriculada', 'coroa', 'estrela']], xadrez: ['palco', 'cogu', ['coroa', 'quadriculada', 'trofeu']]
+    tombo: ['ceu', 'cogu', ['quadriculada', 'coroa', 'estrela']], xadrez: ['palco', 'cogu', ['coroa', 'quadriculada', 'trofeu']],
+    voador: ['ceu', 'coguVoador', ['nuvem', 'moeda', 'estrela']]
   };
   var CEN = { // [céu em cima, céu embaixo, chão, enfeite]
     ceu: ['#3aa0ff', '#bfe6ff', '#4cc44c', 'nuvens'], noite: ['#0b0420', '#3a1a5a', '#1e1530', 'lua'],
@@ -108,6 +109,21 @@
       g.beginPath(); g.ellipse(0, -4, 50, 42, 0, Math.PI, 0); g.closePath(); pinta(g, cor || '#e8322a');
       el(g, -26, -20, 8, 6, '#fff8ea'); el(g, 2, -34, 10, 6, '#fff8ea'); el(g, 28, -18, 8, 6, '#fff8ea'); el(g, -6, -14, 5, 4, '#fff8ea');
       brilho(g, -22, -30, 10);
+    },
+    coguVoador: function (g) {
+      [-1, 1].forEach(function (s) {
+        g.beginPath(); g.moveTo(s * 20, 2);
+        g.quadraticCurveTo(s * 26, -28, s * 62, -24);
+        g.quadraticCurveTo(s * 86, -20, s * 78, -2);
+        g.quadraticCurveTo(s * 58, 2, s * 52, 16);
+        g.quadraticCurveTo(s * 34, 16, s * 20, 2);
+        g.closePath(); pinta(g, '#fff');
+        g.save(); g.lineWidth /= 2.2;
+        g.beginPath(); g.moveTo(s * 30, -6); g.quadraticCurveTo(s * 54, -16, s * 72, -8); g.stroke();
+        g.beginPath(); g.moveTo(s * 30, 4); g.quadraticCurveTo(s * 46, 2, s * 56, 10); g.stroke();
+        g.restore();
+      });
+      DES.cogu(g);
     },
     // ---- neve (Cogu Esqui 3D) ----
     coguEsqui: function (g) {
