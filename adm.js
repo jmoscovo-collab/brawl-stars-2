@@ -51,15 +51,19 @@
   // ---- acha o save do jogo que está aberto ----
   var NOMES_SAVE = ['save', 'SAVE', 'sv', 'estado', 'dados', 'progresso', 'jogador', 'player'];
   var NOMES_GRAVA = ['grava', 'salva', 'salvar', 'gravar', 'salvaJogo', 'saveGame', 'salvaLoja', 'salvaSave'];
-  function global(n) { try { return (0, eval)('typeof ' + n + '!=="undefined"?' + n + ':undefined'); } catch (e) { return undefined; } }
-  function achaSave() {
-    if (window.cgAdmJogo && window.cgAdmJogo.save) return window.cgAdmJogo.save;
-    for (var i = 0; i < NOMES_SAVE.length; i++) { var s = global(NOMES_SAVE[i]); if (s && typeof s === 'object' && !Array.isArray(s)) return s; }
+  // win = janela onde procurar (a própria, ou de um <iframe> de OUTRO jogo aberto escondido)
+  function globalEm(win, n) { try { return (0, win.eval)('typeof ' + n + '!=="undefined"?' + n + ':undefined'); } catch (e) { return undefined; } }
+  function global(n) { return globalEm(window, n); }
+  function achaSave(win) {
+    win = win || window;
+    if (win.cgAdmJogo && win.cgAdmJogo.save) return win.cgAdmJogo.save;
+    for (var i = 0; i < NOMES_SAVE.length; i++) { var s = globalEm(win, NOMES_SAVE[i]); if (s && typeof s === 'object' && !Array.isArray(s)) return s; }
     return null;
   }
-  function gravaJogo() {
-    if (window.cgAdmJogo && typeof window.cgAdmJogo.grava === 'function') { try { window.cgAdmJogo.grava(); } catch (e) {} return true; }
-    for (var i = 0; i < NOMES_GRAVA.length; i++) { var f = global(NOMES_GRAVA[i]); if (typeof f === 'function') { try { f(); } catch (e) {} return true; } }
+  function gravaJogo(win) {
+    win = win || window;
+    if (win.cgAdmJogo && typeof win.cgAdmJogo.grava === 'function') { try { win.cgAdmJogo.grava(); } catch (e) {} return true; }
+    for (var i = 0; i < NOMES_GRAVA.length; i++) { var f = globalEm(win, NOMES_GRAVA[i]); if (typeof f === 'function') { try { f(); } catch (e) {} return true; } }
     return false;
   }
   function numeros(o, pre, out, prof) {
@@ -88,19 +92,21 @@
     if (it && typeof it === 'object') return (it.ic ? it.ic + ' ' : '') + (it.n || it.nome || it.name || it.id || it.k || ('#' + i));
     return '#' + i;
   }
-  function catalogos() {
+  function catalogos(win) {
+    win = win || window;
     var out = [];
-    var extra = (window.cgAdmJogo && window.cgAdmJogo.cats) || {};
+    var extra = (win.cgAdmJogo && win.cgAdmJogo.cats) || {};
     Object.keys(extra).forEach(function (n) { if (Array.isArray(extra[n]) && extra[n].length) out.push({ nome: n, arr: extra[n] }); });
-    CATS.forEach(function (n) { if (extra[n]) return; var v = global(n); if (Array.isArray(v) && v.length && v.length < 3000) out.push({ nome: n, arr: v }); });
+    CATS.forEach(function (n) { if (extra[n]) return; var v = globalEm(win, n); if (Array.isArray(v) && v.length && v.length < 3000) out.push({ nome: n, arr: v }); });
     return out;
   }
   function parecido(campo, cat) {
     var a = campo.toLowerCase(), b = cat.toLowerCase();
     return a === b || b.indexOf(a) === 0 || a.indexOf(b) === 0 || (a.length > 3 && b.indexOf(a.slice(0, 4)) === 0);
   }
-  function itensDoJogo(s, cx) {
-    var cats = catalogos(); if (!cats.length) return;
+  function itensDoJogo(s, cx, win, refresh) {
+    win = win || window; refresh = refresh || abre;
+    var cats = catalogos(win); if (!cats.length) return;
     var achou = [];
     Object.keys(s).forEach(function (campo) {
       var v = s[campo];
@@ -146,9 +152,9 @@
         var sel = el('select', IN + ';width:200px');
         arr.forEach(function (it, i) { var o = el('option', '', rotulo(it, i)); o.value = i; sel.appendChild(o); });
         var b1 = el('button', BT, '🎁 DAR');
-        b1.onclick = function () { var i = +sel.value, val = a.tipo === 'lista' ? idDe(arr[i]) : i; if (s[a.campo].indexOf(val) < 0) s[a.campo].push(val); gravaJogo(); b1.textContent = '✅'; setTimeout(function () { b1.textContent = '🎁 DAR'; }, 900); };
+        b1.onclick = function () { var i = +sel.value, val = a.tipo === 'lista' ? idDe(arr[i]) : i; if (s[a.campo].indexOf(val) < 0) s[a.campo].push(val); gravaJogo(win); b1.textContent = '✅'; setTimeout(function () { b1.textContent = '🎁 DAR'; }, 900); };
         var b2 = el('button', BT + ';background:#7dff6a', '🎁 DAR TODOS');
-        b2.onclick = function () { arr.forEach(function (it, i) { var val = a.tipo === 'lista' ? idDe(it) : i; if (s[a.campo].indexOf(val) < 0) s[a.campo].push(val); }); gravaJogo(); b2.textContent = '✅ TODOS!'; };
+        b2.onclick = function () { arr.forEach(function (it, i) { var val = a.tipo === 'lista' ? idDe(it) : i; if (s[a.campo].indexOf(val) < 0) s[a.campo].push(val); }); gravaJogo(win); b2.textContent = '✅ TODOS!'; };
         l.appendChild(sel); l.appendChild(b1); l.appendChild(b2); cx.appendChild(l);
       } else {
         var box = el('div', 'max-height:260px;overflow-y:auto;border:1px solid #333;border-radius:8px;padding:4px');
@@ -157,12 +163,12 @@
           li.appendChild(el('span', 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', rotulo(it, i) + (a.temMax ? ' <span style="opacity:.6">(máx ' + it.max + ')</span>' : '')));
           var inp = el('input', IN + ';width:80px'); inp.type = 'number'; inp.value = s[a.campo][k] || 0; li.appendChild(inp);
           var b = el('button', BT, 'OK');
-          b.onclick = function () { var n = Math.max(0, Math.min(a.temMax ? it.max : MAX, Math.round(+inp.value || 0))); s[a.campo][k] = n; inp.value = n; gravaJogo(); b.textContent = '✅'; setTimeout(function () { b.textContent = 'OK'; }, 900); };
+          b.onclick = function () { var n = Math.max(0, Math.min(a.temMax ? it.max : MAX, Math.round(+inp.value || 0))); s[a.campo][k] = n; inp.value = n; gravaJogo(win); b.textContent = '✅'; setTimeout(function () { b.textContent = 'OK'; }, 900); };
           li.appendChild(b); box.appendChild(li);
         });
         cx.appendChild(box);
         var bm = el('button', BT + ';background:#7dff6a', a.temMax ? '⬆ TUDO NO MÁXIMO' : '🎁 +10 DE CADA');
-        bm.onclick = function () { arr.forEach(function (it) { var k = idDe(it); s[a.campo][k] = a.temMax ? it.max : Math.min(MAX, (s[a.campo][k] || 0) + 10); }); gravaJogo(); abre(); };
+        bm.onclick = function () { arr.forEach(function (it) { var k = idDe(it); s[a.campo][k] = a.temMax ? it.max : Math.min(MAX, (s[a.campo][k] || 0) + 10); }); gravaJogo(win); refresh(); };
         cx.appendChild(bm);
       }
     });
@@ -211,6 +217,71 @@
       location.reload();
     };
     cx.appendChild(b);
+  }
+
+  // ---- dar prêmio em OUTRO jogo: abre ele escondido numa <iframe> (mesmo site, mesmo localStorage) ----
+  // e mexe nele igualzinho mexe no jogo que está na tela — sem precisar sair da Minha Conta.
+  var jogosCache = null;
+  function listaJogos(cb) {
+    if (jogosCache) return cb(jogosCache);
+    fetch('/').then(function (r) { return r.text(); }).then(function (html) {
+      var doc = new DOMParser().parseFromString(html, 'text/html');
+      var out = [];
+      doc.querySelectorAll('a.game-card[href]').forEach(function (a) {
+        var href = a.getAttribute('href');
+        if (!/^\/[a-z0-9_-]+\/$/i.test(href)) return;
+        var ic = a.querySelector('.game-icon'), nm = a.querySelector('.game-name');
+        out.push({ href: href, nome: (ic ? ic.textContent + ' ' : '') + (nm ? nm.textContent : href) });
+      });
+      jogosCache = out; cb(out);
+    }).catch(function () { cb([]); });
+  }
+  function montaPainelOutroJogo(ifr, nomeJogo, box) {
+    var win = ifr.contentWindow;
+    box.innerHTML = '';
+    var fechar = function () { ifr.remove(); box.innerHTML = ''; };
+    var head = el('div', 'display:flex;align-items:center;justify-content:space-between;gap:6px;margin:4px 0');
+    head.appendChild(el('span', 'font:bold 14px Arial;color:#7dff6a', '🎮 ' + nomeJogo));
+    var bx = el('button', BT + ';background:#ff6b6b;padding:4px 10px', '✖ Fechar');
+    bx.onclick = fechar;
+    head.appendChild(bx); box.appendChild(head);
+
+    var refresh = function () { montaPainelOutroJogo(ifr, nomeJogo, box); };
+    var s = achaSave(win);
+    if (!s) {
+      box.appendChild(el('div', 'font-size:13px;opacity:.8', 'Esse jogo não achou um save pra mexer aqui (alguns escondem o save — abra ele de verdade e use o painel lá dentro).'));
+      return;
+    }
+    var campos = numeros(s, '', [], 0);
+    campos.forEach(function (c) {
+      var l = el('div', 'display:flex;align-items:center;gap:6px;margin:3px 0;font-size:13px');
+      l.appendChild(el('span', 'flex:1;overflow:hidden;text-overflow:ellipsis', c.nome));
+      var i = el('input', IN); i.type = 'number'; i.value = c.obj[c.k]; l.appendChild(i);
+      var b = el('button', BT, 'OK');
+      b.onclick = function () { var v = Number(i.value); if (!isFinite(v)) return; c.obj[c.k] = Math.max(-MAX, Math.min(MAX, v)); gravaJogo(win); b.textContent = '✅'; setTimeout(function () { b.textContent = 'OK'; }, 900); };
+      l.appendChild(b); box.appendChild(l);
+    });
+    if (!campos.length) box.appendChild(el('div', 'font-size:13px;opacity:.8', 'Esse save não tem números pra mudar.'));
+    itensDoJogo(s, box, win, refresh);
+  }
+  function abreOutroJogo(href, nomeJogo, box) {
+    if (!href) return;
+    box.innerHTML = '';
+    box.appendChild(el('div', 'font-size:13px;opacity:.8', '⏳ Abrindo ' + nomeJogo + '...'));
+    var ifr = document.createElement('iframe');
+    ifr.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:480px;height:360px;border:0';
+    var pronto = false;
+    ifr.onload = function () {
+      if (pronto) return; pronto = true;
+      setTimeout(function () { montaPainelOutroJogo(ifr, nomeJogo, box); }, 500);
+    };
+    setTimeout(function () {
+      if (pronto) return; pronto = true;
+      box.innerHTML = ''; box.appendChild(el('div', 'font-size:13px;color:#ff6b6b', '😕 Esse jogo demorou demais pra abrir. Tenta de novo!'));
+      ifr.remove();
+    }, 9000);
+    ifr.src = href;
+    document.body.appendChild(ifr);
   }
 
   // ---- tela ----
@@ -330,6 +401,22 @@
       l2.appendChild(bo); l2.appendChild(bp); l2.appendChild(el('span', 'font-size:12px', 'nível:')); l2.appendChild(nv); cx.appendChild(l2);
     }
 
+    cx.appendChild(secao('🌍 Dar prêmio em OUTRO jogo'));
+    cx.appendChild(el('div', 'font-size:12px;opacity:.75;margin-bottom:6px', 'Escolhe um jogo da lista — eu abro ele escondidinho aqui atrás e você mexe nele sem sair da tela.'));
+    var linhaJ = el('div', 'display:flex;flex-wrap:wrap;gap:6px;align-items:center');
+    var selJ = el('select', IN + ';width:220px');
+    selJ.appendChild(el('option', '', '⏳ Carregando lista de jogos...'));
+    var boxJ = el('div', 'margin-top:8px');
+    listaJogos(function (lista) {
+      selJ.innerHTML = '';
+      if (!lista.length) { selJ.appendChild(el('option', '', '😕 Não consegui ler a lista')); return; }
+      lista.forEach(function (j) { var o = el('option', '', j.nome); o.value = j.href; o.title = j.nome; selJ.appendChild(o); });
+    });
+    var btnJ = el('button', BT, '🔎 ABRIR ESSE JOGO AQUI');
+    btnJ.onclick = function () { abreOutroJogo(selJ.value, selJ.options[selJ.selectedIndex] ? selJ.options[selJ.selectedIndex].text : '', boxJ); };
+    linhaJ.appendChild(selJ); linhaJ.appendChild(btnJ);
+    cx.appendChild(linhaJ); cx.appendChild(boxJ);
+
     cx.appendChild(secao('🚫 Banir / dar pra outros jogadores'));
     cx.appendChild(el('div', 'font-size:12px;opacity:.75;line-height:1.5', 'Isso precisa do servidor (só o seu pai mexe). Quando ele fizer, esse pedaço do painel vai funcionar aqui!'));
     var rod = el('div', 'text-align:center;margin-top:16px');
@@ -362,5 +449,9 @@
     if (segura === 'ok' && e.target.closest && e.target.closest('#cg-cogucoins')) { e.preventDefault(); segura = null; }
   }, true);
 
-  window.cgAdm = { abre: function () { if (liberado()) abre(); else pede(); } };
+  window.cgAdm = {
+    abre: function () { if (liberado()) abre(); else pede(); },
+    // usado pelo botão "🛠️ Painel ADM" da Minha Conta: a conta já provou quem é (login+senha), sem pedir o código de novo
+    abreDireto: function () { try { sessionStorage.setItem('cg_adm', '1'); } catch (e) {} registraAcesso(); abre(); }
+  };
 })();

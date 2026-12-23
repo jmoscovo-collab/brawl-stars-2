@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v753 (2026-12-23)
+- 🔐 Corrige um bug que fazia o Painel ADM nunca carregar de verdade (nem pelo código secreto)!
+- 🛠️ A Minha Conta agora tem um botão "Painel ADM" (dentro da ⚙️) que abre o painel na hora — só aparece pras contas samuel9 e davi0.
+- 🌍 O Painel ADM ganhou "Dar prêmio em OUTRO jogo": escolhe qualquer jogo da lista e dá moedas/itens nele sem precisar abrir o jogo de verdade.
+
 ## v752 (2026-12-23)
 - 🔐 Corrige o Painel ADM: faltava a conta "ovo gostoso" na lista de quem pode abrir (só tinha samuel9 e davi0).
 

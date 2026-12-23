@@ -488,9 +488,10 @@
     setInterval(tiqueSemConta, 5000);
   }
 
-  // painel ADM do Davi — só carrega pra essas duas contas
+  // painel ADM do Davi — só carrega pra essas contas (usa a função pública: esse pedaço do arquivo é outra função,
+  // não enxerga o "ehInfinito" de lá de cima)
   try {
-    if (ehInfinito()) {
+    if (window.CoguCoins && window.CoguCoins.infinito()) {
       var sa = document.createElement('script'); sa.src = '/adm.js?t=' + Math.floor(Date.now() / 600000); sa.async = true; (document.head || document.documentElement).appendChild(sa);
     }
   } catch (e) {}
