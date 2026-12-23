@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v746 (2026-12-23)
+- 👟 **Cogu Futebol**: o botão de PASSE agora segura pra carregar, igual o chute — toque rápido sai fraquinho, segurando sai forte, no meio fica balanceado.
+
 ## v745 (2026-12-23)
 - 🌐⚽ **Cogu Futebol** ganhou modo ONLINE! Crie uma sala, mande o código pro seu amigo e joguem 1 contra 1 — cada um controla um jogador do seu time, o resto é com o computador.
 
