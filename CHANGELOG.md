@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v756 (2026-12-23)
+- 🛠️ Painel ADM: agora cada item do jogo mostra "quantidade:" do lado antes da caixa de número, pra ficar claro o que é cada coisa.
+- 🎁 Painel ADM: itens de quantidade sem máximo (tipo peixes, iscas, materiais) ganharam o botão "PEGAR TUDO" que já deixa 999 de cada um — em qualquer jogo.
+
 ## v755 (2026-12-23)
 - 🍄🪽 A capa do Cogumelo Voador na home agora é um desenho novo (cogumelo com asas de verdade), no mesmo estilo das capas dos outros jogos.
 - ⚽ A capa do Cogu Futebol ficou mais bonita: agora é a bola voando, com o gol, um cogumelo e o troféu ao redor.

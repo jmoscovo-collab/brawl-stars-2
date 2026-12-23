@@ -161,6 +161,7 @@
         arr.forEach(function (it, i) {
           var k = idDe(it), li = el('div', 'display:flex;align-items:center;gap:6px;margin:2px 0;font-size:12px');
           li.appendChild(el('span', 'flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap', rotulo(it, i) + (a.temMax ? ' <span style="opacity:.6">(máx ' + it.max + ')</span>' : '')));
+          li.appendChild(el('span', 'opacity:.6;font-size:11px', 'quantidade:'));
           var inp = el('input', IN + ';width:80px'); inp.type = 'number'; inp.value = s[a.campo][k] || 0; li.appendChild(inp);
           var b = el('button', BT, 'OK');
           b.onclick = function () { var n = Math.max(0, Math.min(a.temMax ? it.max : MAX, Math.round(+inp.value || 0))); s[a.campo][k] = n; inp.value = n; gravaJogo(win); b.textContent = '✅'; setTimeout(function () { b.textContent = 'OK'; }, 900); };
@@ -170,6 +171,11 @@
         var bm = el('button', BT + ';background:#7dff6a', a.temMax ? '⬆ TUDO NO MÁXIMO' : '🎁 +10 DE CADA');
         bm.onclick = function () { arr.forEach(function (it) { var k = idDe(it); s[a.campo][k] = a.temMax ? it.max : Math.min(MAX, (s[a.campo][k] || 0) + 10); }); gravaJogo(win); refresh(); };
         cx.appendChild(bm);
+        if (!a.temMax) {
+          var bt = el('button', BT + ';background:#7dff6a', '🎁 PEGAR TUDO (999 de cada)');
+          bt.onclick = function () { arr.forEach(function (it) { s[a.campo][idDe(it)] = 999; }); gravaJogo(win); refresh(); };
+          cx.appendChild(bt);
+        }
       }
     });
     cx.appendChild(el('div', 'font-size:11px;opacity:.6;margin-top:4px', 'Se o item não aparecer no jogo na hora, saia e entre de novo.'));
