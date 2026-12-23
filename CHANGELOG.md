@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v748 (2026-12-23)
+- 🎨 **Cogu Futebol**: as cartas de jogador agora têm um desenho do jogador (cabelo, camisa colorida pela raridade e detalhe por posição: luvas do goleiro, escudo do zagueiro, faixa do meia, bola do atacante)!
+
 ## v747 (2026-12-23)
 - 👕⚽ **Cogu Futebol** ganhou o modo ELENCO: uma tela com o campo e as 11 posições do time, cada uma mostrando o nível do jogador escalado.
 - 🎯 Toda partida tem uma MISSÃO (roubar a bola, fazer gol, passar certo, chutar a gol) — completar dá um 📦 pacotinho.
