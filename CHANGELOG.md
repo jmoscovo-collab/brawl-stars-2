@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v765 (2026-12-24)
+- 🛠️ **Painel ADM** ficou mais seguro: não dá mais pra abrir digitando um código secreto no teclado nem segurando o 🍄 — agora só abre pelo botão da tela **Minha Conta**, e só pras contas samuel9 e davi0. E ficou mais fácil dar item/Cogu Coins pra qualquer jogo direto da Minha Conta: é só clicar no jogo da lista.
+
 ## v764 (2026-12-24)
 - 🎲 **Cogu Rolagem**: 5 cogus novos e ainda mais raros (até 1 em 10 bilhões!), mais níveis pra evoluir na Loja, e o **Renascer** ficou muito mais recompensador — cada ⭐ agora dá +200% de sorte e +100% de dinheiro pra sempre, e você só perde os cogus da base, nunca mais o seu dinheiro!
 

@@ -1,33 +1,14 @@
 /* === COGUMELO GAMES — painel ADM do Davi ===
-   Abre digitando "adm" no teclado (ou segurando o 🍄 das Cogu Coins no celular)
-   e colocando o código secreto. O código NÃO fica aqui: só um "embaralhado" dele
-   (SHA-256), que não dá pra desembaralhar.
-   Ele mexe só nas coisas DESTE aparelho (Cogu Coins e o save do jogo aberto).
+   Só abre pelo botão "🛠️ Painel ADM" da tela Minha Conta, e só pras contas
+   samuel9 e davi0 (conta/index.html já esconde o botão pros outros).
+   Ele mexe só nas coisas DESTE aparelho (Cogu Coins e o save do jogo escolhido).
    Banir e dar coisas pra outros jogadores precisa do servidor (só o Julio mexe). */
 (function () {
   if (window.cgAdm) return;
-  var HASH = '2ac33e66e2a7e2941dd4b3f627daad37937f53e9f7107570959ea845a423b27e';
   var MAX = 1e12;
   var painel = null;
 
-  function sha(t) {
-    return crypto.subtle.digest('SHA-256', new TextEncoder().encode('cogumelo-adm:' + t)).then(function (b) {
-      return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
-    });
-  }
-  function liberado() { try { return sessionStorage.getItem('cg_adm') === '1'; } catch (e) { return false; } }
-  function pede() {
-    if (liberado()) return abre();
-    var c = prompt('🔐 Código secreto do ADM:');
-    if (!c) return;
-    if (!window.crypto || !crypto.subtle) { alert('Esse navegador não deixa abrir o painel 😕'); return; }
-    sha(c.trim()).then(function (h) {
-      if (h === HASH) { try { sessionStorage.setItem('cg_adm', '1'); } catch (e) {} registraAcesso(); abre(); }
-      else alert('❌ Código errado!');
-    });
-  }
-
-  // ---- histórico de quem abriu o painel (fica neste aparelho; só quem sabe o código secreto consegue ver) ----
+  // ---- histórico de quem abriu o painel (fica neste aparelho) ----
   var LOG_CHAVE = 'cg_adm_log';
   function registraAcesso() {
     try {
@@ -358,22 +339,27 @@
       });
     }
 
-    // save do jogo
-    var s = achaSave();
-    cx.appendChild(secao('🎮 Números do save deste jogo'));
-    if (!s) guardados(cx);
-    else {
-      var campos = numeros(s, '', [], 0);
-      if (!campos.length) cx.appendChild(el('div', 'font-size:13px;opacity:.8', 'Esse save não tem números pra mudar.'));
-      campos.forEach(function (c) {
-        var l = el('div', 'display:flex;align-items:center;gap:6px;margin:3px 0;font-size:13px');
-        l.appendChild(el('span', 'flex:1;overflow:hidden;text-overflow:ellipsis', c.nome));
-        var i = el('input', IN); i.type = 'number'; i.value = c.obj[c.k]; l.appendChild(i);
-        var b = el('button', BT, 'OK');
-        b.onclick = function () { var v = Number(i.value); if (!isFinite(v)) return; c.obj[c.k] = Math.max(-MAX, Math.min(MAX, v)); gravaJogo(); b.textContent = '✅'; setTimeout(function () { b.textContent = 'OK'; }, 900); };
-        l.appendChild(b); cx.appendChild(l);
-      });
-      cx.appendChild(el('div', 'font-size:11px;opacity:.6;margin-top:4px', 'Mudou e o jogo não atualizou? Saia e entre de novo no jogo.'));
+    // save do jogo (a tela Minha Conta não é um jogo: só dá pra mexer clicando num jogo lá embaixo)
+    var naContaPage = /^\/conta\/?$/.test(location.pathname);
+    var s = naContaPage ? null : achaSave();
+    if (naContaPage) {
+      cx.appendChild(el('div', 'font-size:13px;opacity:.85;margin:4px 0', '👇 Clica num jogo lá embaixo pra mexer nele (dar itens, Cogu Coins, etc).'));
+    } else {
+      cx.appendChild(secao('🎮 Números do save deste jogo'));
+      if (!s) guardados(cx);
+      else {
+        var campos = numeros(s, '', [], 0);
+        if (!campos.length) cx.appendChild(el('div', 'font-size:13px;opacity:.8', 'Esse save não tem números pra mudar.'));
+        campos.forEach(function (c) {
+          var l = el('div', 'display:flex;align-items:center;gap:6px;margin:3px 0;font-size:13px');
+          l.appendChild(el('span', 'flex:1;overflow:hidden;text-overflow:ellipsis', c.nome));
+          var i = el('input', IN); i.type = 'number'; i.value = c.obj[c.k]; l.appendChild(i);
+          var b = el('button', BT, 'OK');
+          b.onclick = function () { var v = Number(i.value); if (!isFinite(v)) return; c.obj[c.k] = Math.max(-MAX, Math.min(MAX, v)); gravaJogo(); b.textContent = '✅'; setTimeout(function () { b.textContent = 'OK'; }, 900); };
+          l.appendChild(b); cx.appendChild(l);
+        });
+        cx.appendChild(el('div', 'font-size:11px;opacity:.6;margin-top:4px', 'Mudou e o jogo não atualizou? Saia e entre de novo no jogo.'));
+      }
     }
 
     // itens do jogo (acha sozinho as listas de itens de cada jogo)
@@ -432,32 +418,9 @@
     document.body.appendChild(painel);
   }
 
-  // ---- como abre: digitar "adm" ou segurar o 🍄 no celular ----
-  var seq = '';
-  window.addEventListener('keydown', function (e) {
-    var t = e.target && e.target.tagName;
-    if (t === 'INPUT' || t === 'TEXTAREA' || t === 'SELECT') return;
-    if (!e.key || e.key.length !== 1) return;
-    seq = (seq + e.key.toLowerCase()).slice(-3);
-    if (seq === 'adm') { seq = ''; pede(); }
-  });
-  var segura = null;
-  document.addEventListener('touchstart', function (e) {
-    var h = e.target && e.target.closest && e.target.closest('#cg-cogucoins');
-    if (!h) return;
-    segura = setTimeout(function () { segura = 'ok'; pede(); }, 1500);
-  }, { passive: true });
-  document.addEventListener('touchend', function (e) {
-    if (segura === 'ok') { e.preventDefault(); segura = null; return; }
-    if (segura) { clearTimeout(segura); segura = null; }
-  }, { passive: false });
-  document.addEventListener('click', function (e) {
-    if (segura === 'ok' && e.target.closest && e.target.closest('#cg-cogucoins')) { e.preventDefault(); segura = null; }
-  }, true);
-
+  // ---- única forma de abrir: botão "🛠️ Painel ADM" da Minha Conta ----
   window.cgAdm = {
-    abre: function () { if (liberado()) abre(); else pede(); },
-    // usado pelo botão "🛠️ Painel ADM" da Minha Conta: a conta já provou quem é (login+senha), sem pedir o código de novo
+    // a conta já provou quem é (login+senha) na tela Minha Conta antes de chamar isso
     abreDireto: function () { try { sessionStorage.setItem('cg_adm', '1'); } catch (e) {} registraAcesso(); abre(); }
   };
 })();
