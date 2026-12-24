@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v764 (2026-12-24)
+- 🎲 **Cogu Rolagem**: 5 cogus novos e ainda mais raros (até 1 em 10 bilhões!), mais níveis pra evoluir na Loja, e o **Renascer** ficou muito mais recompensador — cada ⭐ agora dá +200% de sorte e +100% de dinheiro pra sempre, e você só perde os cogus da base, nunca mais o seu dinheiro!
+
 ## v763 (2026-12-23)
 - 🚀⚽ **Cogu Turbo** ficou mais bonito e mais parecido com Rocket League! Câmera agora fica de olho na bola por padrão (clicando o botão direito do mouse ela gruda na bola na hora), bola mais quicante, pancadas mais fortes, boost mais forte, carros com farol/lanterna/rodas novas, estádio com torcida, refletores e céu estrelado. E ganhou capa de verdade na home.
 
