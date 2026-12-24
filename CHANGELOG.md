@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v766 (2026-12-24)
+- 🎲 **Cogu Rolagem**: mais 300 cogumelos novos pra achar na roleta! De bichinhos fofos até seres cósmicos supremos — a coleção ficou gigante, com raridades preenchendo todos os níveis e indo muito além do Cogu Eterno.
+
 ## v765 (2026-12-24)
 - 🛠️ **Painel ADM** ficou mais seguro: não dá mais pra abrir digitando um código secreto no teclado nem segurando o 🍄 — agora só abre pelo botão da tela **Minha Conta**, e só pras contas samuel9 e davi0. E ficou mais fácil dar item/Cogu Coins pra qualquer jogo direto da Minha Conta: é só clicar no jogo da lista.
 
