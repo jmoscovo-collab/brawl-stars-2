@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v768 (2026-12-24)
+- 📜 Agora é só clicar no número da versão, lá em cima na página inicial, pra ver **todas as atualizações** do Cogumelo Games, desde a primeira! Dá pra procurar pelo nome do jogo.
+
 ## v767 (2026-12-24)
 - 🚀⚽ **Cogu Turbo** ganhou um estádio novo no estilo Rocket League: cantos redondos, parede de vidro com hexágonos, rampinha que faz a bola subir, torcida em volta do campo inteiro, letreiro de LED, telão com o placar e os boosts espalhados igual no jogo de verdade.
 - 🎥 A câmera agora fica atrás do carro, olhando pra frente. Na câmera da bola (tecla **C**, botão 🎥 ou segurando o botão direito do mouse) ela não desgruda da bola.
