@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v816 (2026-12-25)
+- 🥋 **Cogu Sumô**: tiradas as bolinhas brancas de cima da luta. Agora aparecem só os troféus de quem ganhou o round.
+
 ## v815 (2026-12-25)
 - 🗣️ **Cogu Bingo: voz nova!** Agora uma voz gravada canta os números, igual em todo aparelho, e avisa quando falta só um.
 - 🎱 **Cogu Bingo: modo SÓ O SORTEIO**, pra quem tem cartela de papel. Bola e quadro gigantes, e um botão BINGO! pra quando alguém gritar.
