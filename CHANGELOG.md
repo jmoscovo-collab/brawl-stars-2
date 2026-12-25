@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v773 (2026-12-25)
+- ⚽ **Cogu Turbo**: a bola ficou mais pesada e cai mais rápido.
+- 🤸 Consertado: depois do pulo duplo pra frente o carro ficava quicando no chão. Agora ele dá o mortal e cai certinho nas rodas.
+
 ## v772 (2026-12-25)
 - 🎯 **Cogu Turbo**: o treino livre agora é colorido, sem placar, e tem teclas pra treinar: **1** bola na frente, **2** bola em cima do carro, **3** receber um passe, **4** bola pro alto e **5** defender um chute no gol! Dá pra clicar nos botões da tela também.
 

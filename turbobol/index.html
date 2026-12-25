@@ -187,7 +187,7 @@ const GOAL_HW=893*U, GOAL_H=643*U, GOAL_D=880*U;            // gol 41 x 15, fund
 const CANTO_R=27, RAMPA_R=5;
 const CS=1.5; // tamanho do carro
 const BALL_R=3.3, BOLA_MAX=46, REST=0.56*CS, EXT={x:0.95*CS,y:0.42*CS,z:1.45*CS};
-const GRAV=-15.5, V_MAX=16, V_BOOST=25, ACEL=24, BOOST_ACEL=15, BOOST_GASTO=33;
+const GRAV=-15.5, GRAV_BOLA=-26, V_MAX=16, V_BOOST=25, ACEL=24, BOOST_ACEL=15, BOOST_GASTO=33;
 const PULO=9.6, PULO2=7.6, FLIP=8.5, FLIP_T=0.62;
 const TEAM_COR=[0x2f8dff,0xff7420];
 const DURACAO=300;
@@ -687,7 +687,9 @@ const _f=new V3(),_u=new V3(),_r=new V3(),_n=new V3(),_q=new Q4(),_e=new THREE.E
 function vetores(q){_f.set(0,0,-1).applyQuaternion(q);_u.set(0,1,0).applyQuaternion(q);_r.set(1,0,0).applyQuaternion(q);}
 // quanto o carro "ocupa" na direção da superfície: girando de lado ou de cabeça pra baixo ele não entra no chão
 function apoio(n){return Math.max(REST-0.02,Math.abs(n.dot(_r))*EXT.x+Math.abs(n.dot(_u))*EXT.y+Math.abs(n.dot(_f))*EXT.z);}
+const CIMA0=new V3(0,1,0);
 function fisicaCarro(c,dt,I){
+  c.encosta=Math.max(0,(c.encosta||0)-dt);
   c.boostAtivo=false;c.vira=(I.esq?1:0)-(I.dir?1:0);
   if(c.capotado&&(I.pulo||I.esq||I.dir||I.airEsq||I.airDir)){ // desvira com um pulinho
     const k=superficie(c.x,c.y,c.z,0.3);_n.set(k.x,k.y,k.z);I.pulo=false;c.capotado=false;c.pulos=1;c.vx+=_n.x*6.5;c.vy+=_n.y*6.5;c.vz+=_n.z*6.5;
@@ -717,12 +719,15 @@ function fisicaCarro(c,dt,I){
     if(I.pulo){I.pulo=false;c.noChao=false;c.pulos=1;c.vx+=_n.x*PULO;c.vy+=_n.y*PULO;c.vz+=_n.z*PULO;if(c.jog)bip(300,0.1,'triangle',0.1);}
   }else{
     if(c.flip){
-      const k=Math.min(dt,FLIP_T-c.flip.t);c.flip.t+=dt;_q.setFromAxisAngle(c.flip.eixo,k/FLIP_T*Math.PI*2);c.quat.multiply(_q);
+      c.flip.t+=dt;const k=Math.min(1,c.flip.t/FLIP_T);c.quat.copy(c.flip.de).slerp(c.flip.reto,Math.min(1,k*2)).multiply(_q.setFromAxisAngle(c.flip.eixo,k*Math.PI*2)); // endireita enquanto roda
       if(c.flip.t<0.25)c.vy=Math.max(c.vy,-1);
       if(c.flip.t>=FLIP_T)c.flip=null;
     }else if(c.desvira){
       c.desvira.t+=dt;c.quat.copy(c.desvira.de).slerp(c.desvira.q,Math.min(1,c.desvira.t/0.45));if(c.desvira.t>=0.45)c.desvira=null;
-    }else if(!c.capotado){
+    }else if(c.trava){ // acabou o mortal: endireita sozinho até soltar as teclas ou pousar
+      if(!(I.acel||I.freio||I.esq||I.dir))c.trava=false;
+      _q.setFromUnitVectors(_u.set(0,1,0).applyQuaternion(c.quat),CIMA0).multiply(c.quat);c.quat.slerp(_q,1-Math.exp(-7*dt));
+    }else if(!c.capotado&&!(c.encosta>0)){
       _e.set(((I.freio?1:0)-(I.acel?1:0))*3.4*dt,c.vira*2.6*dt,((I.airEsq?1:0)-(I.airDir?1:0))*5.2*dt,'XYZ');c.quat.multiply(_q.setFromEuler(_e));
     }
     c.quat.normalize();vetores(c.quat);
@@ -732,8 +737,10 @@ function fisicaCarro(c,dt,I){
       const ff=(I.acel?1:0)-(I.freio?1:0),fl=(I.dir?1:0)-(I.esq?1:0);
       if(ff||fl){ // segundo pulo com direção = mortal pra aquele lado
         const k=1/Math.hypot(ff,fl);_w.set(_f.x,0,_f.z);if(_w.lengthSq()<0.05)_w.set(-_u.x,0,-_u.z);_w.normalize();
-        c.vx+=(_w.x*ff-_w.z*fl)*k*FLIP;c.vz+=(_w.z*ff+_w.x*fl)*k*FLIP;c.vy=Math.max(c.vy*0.5,2.6);
-        c.flip={t:0,eixo:new V3(-ff*k,0,-fl*k)};
+        c.vx+=(_w.x*ff-_w.z*fl)*k*FLIP;c.vz+=(_w.z*ff+_w.x*fl)*k*FLIP;c.trava=true;
+        // sobe o suficiente pra rodar sem bater o bico no chão
+        c.vy=Math.max(c.vy*0.5,2.6,Math.min(9,(EXT.z+0.3-superficie(c.x,c.y,c.z,0.3).d)/(FLIP_T*0.25)+2));
+        c.flip={t:0,eixo:new V3(-ff*k,0,-fl*k),de:c.quat.clone(),reto:new Q4().setFromAxisAngle(CIMA0,Math.atan2(-_w.x,-_w.z))};
       }else c.vy=Math.max(c.vy,0)+PULO2;
       if(c.jog)bip(430,0.12,'triangle',0.1);
     }
@@ -750,14 +757,14 @@ function fisicaCarro(c,dt,I){
     if(s.d<ap){
       const f=ap-s.d;c.x+=_n.x*f;c.y+=_n.y*f;c.z+=_n.z*f;
       if(vn<0){
-        const pousa=emPe>0.6&&_n.y>-0.35&&(!c.flip||c.flip.t>FLIP_T*0.7),k=pousa?1:1.25;c.vx-=_n.x*vn*k;c.vy-=_n.y*vn*k;c.vz-=_n.z*vn*k;
-        if(pousa){c.noChao=true;c.pulos=0;c.flip=null;c.desvira=null;c.capotado=false;_q.setFromUnitVectors(_u,_n);c.quat.premultiply(_q).normalize();}
+        const pousa=emPe>0.93&&_n.y>-0.35&&(!c.flip||c.flip.t>FLIP_T*0.7),k=pousa||c.flip||emPe>0.35?1:1.25;c.vx-=_n.x*vn*k;c.vy-=_n.y*vn*k;c.vz-=_n.z*vn*k;
+        if(pousa){c.noChao=true;c.pulos=0;c.flip=null;c.desvira=null;c.trava=false;c.capotado=false;_q.setFromUnitVectors(_u,_n);c.quat.premultiply(_q).normalize();}
       }
       if(!c.noChao&&_n.y>-0.35&&!c.flip&&!c.desvira){ // caiu torto: deita de teto, de lado ou nas rodas
         const at=Math.exp(-1.8*dt),lado=_r.dot(_n);c.vx*=at;c.vz*=at;
-        if(emPe>0.35)_q.setFromUnitVectors(_u,_n);
+        if(emPe>0.35){_q.setFromUnitVectors(_u,_n);c.encosta=0.15;}
         else{c.capotado=true;if(Math.abs(lado)>0.72)_q.setFromUnitVectors(_w.copy(_r).multiplyScalar(Math.sign(lado)),_n);else _q.setFromUnitVectors(_w.copy(_u).negate(),_n);}
-        _q.multiply(c.quat);c.quat.slerp(_q,1-Math.exp(-9*dt));
+        _q.multiply(c.quat);c.quat.slerp(_q,1-Math.exp(-(emPe>0.35?16:9)*dt));
       }
     }
   }
@@ -770,7 +777,7 @@ function fisicaCarro(c,dt,I){
 
 // ================= FÍSICA DA BOLA =================
 function fisicaBola(dt){
-  bola.vy+=GRAV*dt;const ar=Math.exp(-0.03*dt);bola.vx*=ar;bola.vy*=ar;bola.vz*=ar;
+  bola.vy+=GRAV_BOLA*dt;const ar=Math.exp(-0.03*dt);bola.vx*=ar;bola.vy*=ar;bola.vz*=ar;
   const v=Math.hypot(bola.vx,bola.vy,bola.vz);if(v>BOLA_MAX){const k=BOLA_MAX/v;bola.vx*=k;bola.vy*=k;bola.vz*=k;}
   bola.x+=bola.vx*dt;bola.y+=bola.vy*dt;bola.z+=bola.vz*dt;
   const s=superficie(bola.x,bola.y,bola.z,BALL_R*0.45);
@@ -985,12 +992,12 @@ function treinoBola(n){
   }else if(n===3){
     const[x,z]=pertoDoCarro(42,0.9),T=1.7,at=0.31,ax=c.x+c.vx*T*0.8-x,az=c.z+c.vz*T*0.8-z,k=at/(1-Math.exp(-at*T));
     Object.assign(bola,{x,z,vx:ax*k,vz:az*k});avisa('🎯 Lá vem o passe!',1.2);
-  }else if(n===4){[bola.x,bola.z]=pertoDoCarro(EXT.z+BALL_R+3);bola.vy=31;avisa('🚀 Bola pro alto!',1.2);}
+  }else if(n===4){[bola.x,bola.z]=pertoDoCarro(EXT.z+BALL_R+3);bola.vy=40;avisa('🚀 Bola pro alto!',1.2);}
   else if(n===5){
-    const L=c.time?1:-1,T=2.6,rola=Math.random()<0.5; // o carro vai pra frente do próprio gol e o chute vem do meio
+    const L=c.time?1:-1,rola=Math.random()<0.5,T=rola?2.6:2; // o carro vai pra frente do próprio gol e o chute vem do meio
     c.x=L*(ARENA_L-3);c.z=0;c.y=REST;c.vx=c.vy=c.vz=0;c.noChao=true;c.pulos=0;c.flip=c.desvira=null;c.capotado=false;c.quat.setFromAxisAngle(new V3(0,1,0),L*Math.PI/2);c.vq.copy(c.quat);camInstant=true;
     const x=L*(ARENA_L-66),z=(Math.random()-0.5)*60,tx=L*(ARENA_L+BALL_R),tz=(Math.random()-0.5)*22,ty=BALL_R+0.5+Math.random()*4.5,at=rola?0.31:0.03,ar=at/(1-Math.exp(-at*T)); // metade rasteiro, metade pelo alto
-    Object.assign(bola,{x,z,vx:(tx-x)*ar,vz:(tz-z)*ar,vy:rola?0:(ty-BALL_R)/T-GRAV*T/2*1.02});partida.defesa=true;avisa('🧤 Defenda!',1.4);
+    Object.assign(bola,{x,z,vx:(tx-x)*ar,vz:(tz-z)*ar,vy:rola?0:(ty-BALL_R)/T-GRAV_BOLA*T/2*1.01});partida.defesa=true;avisa('🧤 Defenda!',1.4);
   }
   bip(500+n*60,0.1,'triangle',0.09);
 }
