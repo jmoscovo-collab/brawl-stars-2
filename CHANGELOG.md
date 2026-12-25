@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v815 (2026-12-25)
+- 🗣️ **Cogu Bingo: voz nova!** Agora uma voz gravada canta os números, igual em todo aparelho, e avisa quando falta só um.
+- 🎱 **Cogu Bingo: modo SÓ O SORTEIO**, pra quem tem cartela de papel. Bola e quadro gigantes, e um botão BINGO! pra quando alguém gritar.
+- 🥋 **Cogu Sumô: faixas pra desbloquear!** Branca, amarela, laranja, verde, azul, roxa, marrom, preta e a Super Cogu colorida. Cada rank do competitivo libera uma, e ela é sua pra sempre.
+- 🏅 **Cogu Sumô**: cada rank agora tem 1, 2 e 3 (Bronze 1, Bronze 2, Bronze 3...). Os pontos de cada rank continuam iguais.
+
 ## v814 (2026-12-25)
 - 🎨 **Cogu Bingo mais bonito!** Noite de festa com bandeirinhas, lua e cogumelos, bolas brilhando, cartelas novas, luzinhas piscando e aviso de "FALTA 1!".
 - 👑 **Cogu Sumô: rank novo, SUPER COGU!** Vem depois do Campeão, com 4.500 pontos. O desenho do Campeão também mudou: agora tem um troféu.
