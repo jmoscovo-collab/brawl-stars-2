@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v791 (2026-12-25)
+- 🎁 **Cogu Turbo**: completou uma missão? Quando você volta pro menu, o prêmio aparece na tela! Na Caixa Rara dá pra **abrir agora** ou **coletar** e guardar na garagem. No XP é só coletar.
+
 ## v790 (2026-12-25)
 - 🎯 **Cogu Turbo**: mais missões! Agora são 5 por dia e 4 por semana (2 dão Caixa Rara e 2 dão 600 XP), e elas ocupam o lado direito inteiro do menu.
 
