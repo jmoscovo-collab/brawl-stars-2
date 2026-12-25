@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v786 (2026-12-25)
+- ⏭️ **Cogu Turbo**: o botão de pular nível do passe agora é pequeno e preto, e fica bem no meio do seu nível e do próximo.
+
 ## v785 (2026-12-25)
 - 🎁 **Caixas Raras de verdade no Cogu Turbo!** Elas ficam guardadas na garagem, na aba nova **Caixas**. Clicou, abriu!
 - ✨ Animação nova em 3D: a caixa pula e treme cada vez mais, a tampa voa, sai uma luz e aparece o seu item.
