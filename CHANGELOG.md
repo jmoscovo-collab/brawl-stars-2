@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v778 (2026-12-25)
+- 📊 **Cogu Turbo**: aperte **TAB** na partida pra ver os pontos de todo mundo: gols, assistências, defesas, chutes e ping.
+- 🏅 Gol vale 100, defesa épica 75, defesa 50, assistência 50, chute 10 e cada toque na bola 2. Quando você faz um lance, os pontos aparecem na tela.
+
 ## v777 (2026-12-25)
 - 🎬 **Cogu Turbo**: depois de cada gol aparece o **replay**, com botão pra pular. No online, pula quando todo mundo apertar.
 - ⏸️ O **ESC** agora abre a pausa: voltar à partida, configurações e sair (ou abandonar) a partida.
