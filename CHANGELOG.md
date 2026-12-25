@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v767 (2026-12-24)
+- 🚀⚽ **Cogu Turbo** ganhou um estádio novo no estilo Rocket League: cantos redondos, parede de vidro com hexágonos, rampinha que faz a bola subir, torcida em volta do campo inteiro, letreiro de LED, telão com o placar e os boosts espalhados igual no jogo de verdade.
+- 🎥 A câmera agora fica atrás do carro, olhando pra frente. Na câmera da bola (tecla **C**, botão 🎥 ou segurando o botão direito do mouse) ela não desgruda da bola.
+- 🥅 Gol retinho, e dá pra entrar nele com o carro. A bola começa parada no meio do campo.
+- 🔧 Consertos: o carro andava de lado, o gol contava pro time errado e os bots fugiam da bola.
+
 ## v766 (2026-12-24)
 - 🎲 **Cogu Rolagem**: mais 300 cogumelos novos pra achar na roleta! De bichinhos fofos até seres cósmicos supremos — a coleção ficou gigante, com raridades preenchendo todos os níveis e indo muito além do Cogu Eterno.
 
