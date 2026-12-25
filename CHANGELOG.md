@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v809 (2026-12-25)
+- 📱 **Cogu Sumô: conserto de verdade no iPhone**: achado o motivo real da janela bege tomando a tela toda (um jeito de centralizar que iPhone mais antigo não entende) e trocado por um jeito que funciona em qualquer iPhone. Reforçado também o bloqueio do zoom de 2 dedos.
+- 🔓 **Tirado de novo o limite de contas por aparelho.**
+
 ## v808 (2026-12-25)
 - 📱 **Cogu Sumô: conserto no iPhone**: as janelas (como jogar, loja, resultado da luta...) estavam ficando bege e ocupando a tela inteira em vez de aparecer como um cartão no meio. Agora aparecem certinho, no início e na partida.
 
