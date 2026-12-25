@@ -6,7 +6,7 @@
    Cenários: ceu noite mar espaco cidade deserto grama arena cozinha palco caverna roxo pista praia neve.
    Pra usar um desenho pronto (svg/jpg) em vez do gerado: coloque em FOTOS. */
 (function () {
-  var FOTOS = { 'cogumelo-detetive': '/fotos/cogumelo-detetive.svg?v=1' };
+  var FOTOS = { 'cogumelo-detetive': '/fotos/cogumelo-detetive.svg?v=1', sumo: '/fotos/cogu-sumo.jpg?v=1' };
   var CAPAS = {
     cogucoins: ['palco', 'cogu', ['moeda', 'presente', 'estrela']], comunidade: ['ceu', 'controle', ['tijolo', 'lampada', 'cogu']],
     brawl: ['arena', 'robo', ['explosao', 'estrela', 'cogu']], capivara: ['grama', 'capivara', ['moeda', 'arvore', 'estrela']],
