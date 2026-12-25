@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v770 (2026-12-25)
+- 🧹 A versão v721 saiu da lista de atualizações (o Davi pediu). Só ficou escondida, não foi apagada.
+
 ## v769 (2026-12-24)
 - 🚀⚽ **Cogu Turbo** virou um jogo novo! Tela de início com o seu carro, **Jogar**, **Garagem**, **Loja**, **Passe** e **Sair**.
 - 🎮 Jogar: casual, ranqueada, contra bots, sala privada e treino livre, de **1x1 até 4x4**. A ranqueada procura gente de verdade e só chama bots se não tiver ninguém.
@@ -196,11 +199,13 @@
 ## v722 (2026-12-08)
 - ☂️ **Chuva de Meteoros: o guarda-chuva saiu da loja** (o Davi pediu). Ele ficou escondido no código, não foi apagado. Quem já tinha comprado recebe as 🪙 5.000 moedas de volta. Os recordes e o top global continuam iguais, ninguém perdeu nada.
 
+<!-- v721 escondido da lista a pedido do Davi, não apagado
 ## v721 (2026-12-08)
 - ☂️ **Chuva de Meteoros: Guarda-chuva na loja!** (ideia do Davi) Custa 🪙 5.000, na aba de habilidades.
   - Um guarda-chuva gigante vermelho e branco fica em cima de você e **quebra os meteoros que caem nele**, em pedacinhos!
   - Ele aguenta até **212,11 segundos**. Nos últimos 30 segundos ele vai rachando, nos últimos 20 aparece quanto falta, e aí ele **QUEBRA**.
   - Cuidado: meteoro que cai do lado do guarda-chuva ainda explode no chão!
+-->
 
 ## v720 (2026-12-08)
 - 💬 **Chat entre amigos: a tela está pronta!** (ideia do Davi)

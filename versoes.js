@@ -60,7 +60,7 @@
   function carrega() {
     lista.textContent = ''; lista.appendChild(cria('div', 'cgv-msg', '⏳ Carregando...'));
     fetch('/CHANGELOG.md').then(function (r) { if (!r.ok) throw 0; return r.text(); })
-      .then(function (t) { versoes = le(t); if (!versoes.length) throw 0; filtra(); })
+      .then(function (t) { versoes = le(t.replace(/<!--[\s\S]*?-->/g, '')); if (!versoes.length) throw 0; filtra(); })
       .catch(function () { versoes = null; lista.textContent = ''; lista.appendChild(cria('div', 'cgv-msg', '😢 Não consegui carregar. Feche e tente de novo!')); });
   }
   function fecha() { caixa.style.display = 'none'; document.body.style.overflow = ''; bt.focus(); }
