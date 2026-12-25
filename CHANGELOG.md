@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v798 (2026-12-25)
+- 🥋 **Cogu Sumô lançado!** Agora ele está na página inicial, no final da lista de jogos.
+
 ## v797 (2026-12-25)
 - 🪙 **Cogu Sumô**: loja nova! Troque Cogu Coins por moedas de sumô e compre 10 lutadores novos, como o Cogu Ninja, o Dragão de Gelo e o Cogu Galáxia. Vencer lutas também dá moedas.
 
