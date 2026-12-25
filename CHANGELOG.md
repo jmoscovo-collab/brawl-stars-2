@@ -1,5 +1,15 @@
 # Changelog - Cogumelo Games (site)
 
+## v769 (2026-12-24)
+- 🚀⚽ **Cogu Turbo** virou um jogo novo! Tela de início com o seu carro, **Jogar**, **Garagem**, **Loja**, **Passe** e **Sair**.
+- 🎮 Jogar: casual, ranqueada, contra bots, sala privada e treino livre, de **1x1 até 4x4**. A ranqueada procura gente de verdade e só chama bots se não tiver ninguém.
+- 🔧 Garagem e loja: carros, rodas, boosts e explosões de gol, comprados com Cogu Coins. O **Passe Turbo** libera prêmios jogando.
+- 🏎️ Carro inicial novo, direto do catálogo 3D. Carros e bola maiores, campo gigante e câmera mais perto.
+- 🕹️ Direção nova: mais lenta, vira na hora e sem derrapar. Pulo duplo com mortal pra frente, dá pra **subir a parede** e o carro não atravessa mais o chão. Se capotar, vire ou pule pra desvirar.
+- 🔋 Boost numa bolinha do lado direito. No campo, a plaquinha fica no chão e o boost renasce nela.
+- ⚪ Treino livre todo branco, com boost infinito e tempo contando de 0 pra cima.
+- 👥 Grupo no canto de baixo: chame as amizades pra jogar junto.
+
 ## v768 (2026-12-24)
 - 📜 Agora é só clicar no número da versão, lá em cima na página inicial, pra ver **todas as atualizações** do Cogumelo Games, desde a primeira! Dá pra procurar pelo nome do jogo.
 
