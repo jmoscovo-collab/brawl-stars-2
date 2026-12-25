@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v821 (2026-12-25)
+- 💾 **Cogu Sumô: o progresso volta sozinho!** Se um save antigo passar por cima do novo, o jogo confere a classificação do site e devolve os pontos, as vitórias e as seguidas da sua conta.
+
 ## v820 (2026-12-25)
 - 💾 **Cogu Sumô: progresso mais protegido!** Com o jogo aberto em duas abas, a aba antiga podia gravar por cima do progresso novo. Agora todas as abas mostram sempre o mais novo.
 - 🏅 **Cogu Sumô**: na tela do Competitivo os ranks aparecem no desenho 3. No cartão do canto de cima fica a evolução em que você está.

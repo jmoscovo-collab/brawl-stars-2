@@ -617,6 +617,18 @@ function mandaRec(){ // manda só o que mudou desde a última vez
   const n=conta();if(!n)return Promise.resolve();if(!save.env||save.env.n!==n)save.env={n,v:0,rec:0};const E=save.env;
   return Promise.all(TOPS.map(([jogo,,k])=>{const p=save[k];if(!(p>(E[k]||0)))return 0;return api({acao:'ranking_enviar',jogo,nome:n,pontos:p}).then(r=>{if(r&&r.ok!==false){E[k]=p;salva();}},()=>0);}));
 }
+// save velho passou por cima do novo? A classificação guarda o recorde da conta: devolve o que faltar.
+// (vitórias, seguidas e pmax nunca descem jogando, então save menor que a classificação = save velho)
+function resgata(){
+  const n=conta();if(!n)return Promise.resolve();
+  return Promise.all(TOPS.map(([jogo])=>api({acao:'ranking_top',jogo}).then(r=>{const x=(r&&Array.isArray(r.top)?r.top:[]).find(x=>String(x.nome||'').toLowerCase()===n.toLowerCase());return x?Math.max(0,Math.floor(Number(x.pontos)||0)):0;}))).then(([v,rec,p])=>{
+    if(conta()!==n||L&&L.fase!=='fim')return;const dv=v-save.v,dr=rec-save.rec,dp=p-save.pmax;if(dv<=0&&dr<=0&&dp<=0)return;
+    if(dv>0){save.v=v;save.lutas+=dv;save.moe+=dv*20;if(dp>0)save.cv+=dv;}
+    if(dr>0){if(save.seq>=save.rec)save.seq=rec;save.rec=rec;}
+    if(dp>0){const topo=save.cor===CORES[rk(save.pmax)];save.pts=save.pmax=p;if(topo)save.cor=CORES[rk(p)];}
+    salva();if(estado==='lobby')cartao();aviso('💾 Seu progresso voltou!');
+  }).catch(()=>{});
+}
 function janRec(){
   const n=conta();janela('<h1>📊 Classificações</h1><div class="tops">'+TOPS.map(t=>'<div class="top" id="'+t[0]+'"><h2>'+t[1]+'</h2><div class="ls"><p class="s">⏳ Carregando...</p></div></div>').join('')+'</div><p style="margin-top:10px">Você: <b>🥋 '+mil(save.v)+' vitórias</b> · <b>🔥 '+mil(save.rec)+' seguidas</b> · <b>🏅 '+mil(save.pmax)+' pontos</b></p>'+(n?'':'<p style="font-size:13px;color:var(--rui)"><b>Entre na sua conta pra aparecer na tabela!</b></p>'),(n?[]:[['👤 Entrar','v',()=>{location.href='/conta/';}]]).concat([['Voltar','c',fechaJan]]));
   mandaRec().then(()=>TOPS.forEach(([jogo])=>api({acao:'ranking_top',jogo}).then(r=>{
@@ -744,7 +756,7 @@ const clica=(i,f)=>$(i).onclick=()=>{audio();f();};
 clica('mJ',janJogar);clica('mT',janTorneio);clica('mO',()=>janOnline());clica('m2',()=>TOUCH?aviso('⌨️ 2 jogadores precisa de teclado. No celular, use o ONLINE!'):jan2());clica('mV',janVest);clica('mL',janLoja);clica('mR',janRec);clica('mK',janComp);clica('mC',janComo);clica('mS',()=>{location.href='/';});clica('btPausa',telaPausa);
 clica('btSom',()=>{save.mudo=!save.mudo;salva();$('btSom').textContent=save.mudo?'🔇':'🔊';});$('btSom').textContent=save.mudo?'🔇':'🔊';
 const EL=document.documentElement,entraT=EL.requestFullscreen||EL.webkitRequestFullscreen;if(!entraT)$('btTela').remove();else clica('btTela',()=>{try{const r=document.fullscreenElement||document.webkitFullscreenElement?(document.exitFullscreen||document.webkitExitFullscreen).call(document):entraT.call(EL);if(r&&r.catch)r.catch(()=>{});}catch(e){}});
-criaTorcida();tamanho();voltaLobby();requestAnimationFrame(quadro);
+criaTorcida();tamanho();voltaLobby();requestAnimationFrame(quadro);resgata();
 /*TESTE*/
 })();
 </script>
