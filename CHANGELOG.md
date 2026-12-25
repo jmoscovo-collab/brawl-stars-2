@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v817 (2026-12-25)
+- 🏅 **Cogu Sumô: ranks que evoluem!** Bronze, Prata, Ouro, Platina, Diamante, Sônico e Campeão agora têm 3 desenhos cada. O 1 é simples, o 2 ganha enfeites e o 3 é o maior de todos, com asas, coroa e brilho.
+
 ## v816 (2026-12-25)
 - 🥋 **Cogu Sumô**: tiradas as bolinhas brancas de cima da luta. Agora aparecem só os troféus de quem ganhou o round.
 
