@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v790 (2026-12-25)
+- 🎯 **Cogu Turbo**: mais missões! Agora são 5 por dia e 4 por semana (2 dão Caixa Rara e 2 dão 600 XP), e elas ocupam o lado direito inteiro do menu.
+
 ## v789 (2026-12-25)
 - 🏎️ **Cogu Turbo**: carro mais rápido! Agora chega a 100 km/h sem boost e a 155 km/h com boost.
 
