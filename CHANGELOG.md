@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v807 (2026-12-25)
+- 📱 **Cogu Sumô: conserto no iPhone**: quando apertava dois botões ao mesmo tempo (ex: ir pro lado + empurrar), a tela dava zoom sozinha e bugava a luta. Agora não buga mais.
+
 ## v806 (2026-12-25)
 - 🔒 **Limite de contas por aparelho de volta**: cada aparelho só pode criar até 3 contas diferentes de novo.
 
