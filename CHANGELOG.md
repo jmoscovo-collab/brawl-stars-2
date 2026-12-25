@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v802 (2026-12-25)
+- 🏅 **Cogu Sumô**: vencer no competitivo agora dá um pouco menos de pontos, então subir de rank ficou mais difícil.
+
 ## v801 (2026-12-25)
 - 🎨 **Cogu Sumô**: capa mais simples, no mesmo estilo dos outros jogos.
 
