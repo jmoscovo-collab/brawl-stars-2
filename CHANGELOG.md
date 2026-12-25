@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v801 (2026-12-25)
+- 🎨 **Cogu Sumô**: capa mais simples, no mesmo estilo dos outros jogos.
+
 ## v800 (2026-12-25)
 - 🏅 **Cogu Sumô: modo COMPETITIVO!** Ganhe pontos vencendo e suba de rank: Bronze, Prata, Ouro, Platina, Diamante, Sônico e Campeão. Perdeu, desce! Lutar bem dá mais pontos. Cada rank tem seu desenho.
 - 📊 **Cogu Sumô**: a tabela de recordes agora também mostra quem fez mais pontos no competitivo.
