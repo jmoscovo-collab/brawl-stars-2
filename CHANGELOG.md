@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v781 (2026-12-25)
+- 📱 **Cogu Turbo agora funciona no celular e no tablet!** Arraste a bolinha pra andar e use os botões de pular, boost, girar e câmera, todos separados. É só virar o celular de lado.
+- 🏆 Ranks novos: Bronze, Prata, Ouro, Cogu Platina, Diamante, Cogu Campeão e Grand Cogu, cada um com 1, 2 e 3. No topo fica o **MegaSuper Cogu**, o melhor de todos!
+- ⬆️ A tela da ranqueada mostra todos os ranks e quantos pontos faltam pro próximo.
+
 ## v780 (2026-12-25)
 - 🛒 **Cogu Turbo**: a **loja nova** chegou! Tem destaque do dia, ofertas de hoje e 11 **pacotes** de carros, rodas, chapéus e papéis, mais baratos que comprar separado.
 - 🎨 Categoria nova: **papéis de carro**! Zebra, onça, chamas, galáxia, bolinhas, caveiras e mais.
