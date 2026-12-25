@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v819 (2026-12-25)
+- 🏅 **Cogu Sumô**: na tela do Competitivo, a lista mostra o desenho 3 (o mais evoluído) de cada rank. No seu rank, aparece a evolução em que você está.
+
 ## v818 (2026-12-25)
 - 🏅 **Cogu Sumô**: na tela do Competitivo, a lista de ranks agora mostra o desenho 1 de cada um.
 
