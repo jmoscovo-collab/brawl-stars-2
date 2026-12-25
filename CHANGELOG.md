@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v787 (2026-12-25)
+- 👕 **Provador no Cogu Turbo!** Clique em qualquer coisa da loja ou do passe: a tela vai pra esquerda e o seu carro aparece na direita já usando o item.
+- 🛒 Na loja, o botão de comprar fica embaixo do carro. No passe aparece PEGAR, ou em que nível libera.
+- 📦 Nos pacotes dá pra ver tudo junto ou um item de cada vez.
+
 ## v786 (2026-12-25)
 - ⏭️ **Cogu Turbo**: o botão de pular nível do passe agora é pequeno e preto, e fica bem no meio do seu nível e do próximo.
 
