@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v822 (2026-12-25)
+- 😂 **Cogu Bingo: PIADINHAS!** Aperte o 😂 na partida e cada número ganha uma piada: 22 é "dois patinhos na lagoa"! Tem piada pros 75 números.
+- 🎙️ **Cogu Bingo: voz de homem** cantando os números. O 67 é "SIX SEVEN!" e o 42 é "FOUR TWO!".
+- ⏱️ **Cogu Bingo**: no automático dá pra escolher de quantos em quantos segundos sai um número, de 3 a 30.
+
 ## v821 (2026-12-25)
 - 💾 **Cogu Sumô: o progresso volta sozinho!** Se um save antigo passar por cima do novo, o jogo confere a classificação do site e devolve os pontos, as vitórias e as seguidas da sua conta.
 
