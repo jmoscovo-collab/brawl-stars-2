@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v793 (2026-12-25)
+- ⛶ **Botão de tela cheia no site!** Fica no canto de cima, na esquerda da página inicial.
+
 ## v792 (2026-12-25)
 - 🎟️ **Cogu Turbo**: subiu de nível no passe? Quando você volta da partida, o prêmio aparece na tela! Dá pra equipar na hora, coletar, ou abrir se for Caixa Rara.
 
