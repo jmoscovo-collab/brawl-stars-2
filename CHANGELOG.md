@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v828 (2026-12-25)
+- 🥋 **Cogu Sumô**: volta a partida de antes! É melhor de 3 rodadas de novo (quem fizer 2 primeiro ganha, se empatar 1x1 decide na 3ª), em vez de 1 vida só.
+
 ## v827 (2026-12-25)
 - 🥋💥 **Cogu Sumô e Cogu Smash**: clicou em LUTAR, já vai direto pra tela de procurar luta, sem escolher nada. Se ninguém aparecer em 8 segundos, vem um robô, que fica mais forte a cada vitória seguida.
 - ☝️ **1 vida só** em todas as lutas dos dois jogos: caiu, perdeu!
