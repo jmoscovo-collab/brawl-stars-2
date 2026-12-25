@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v811 (2026-12-25)
+- 🥋 **Cogu Sumô**: os botões da esquerda na tela inicial ficaram mais para baixo.
+
 ## v810 (2026-12-25)
 - 📱 **Cogu Sumô no iPhone**: achado o erro que deixava a tela toda bege: o jogo nem começava! Agora abre, e o iPhone ganhou um visual próprio, com janelas escuras, botões sempre à vista e controles em que dá pra escorregar o dedo.
 - 🥋 **Cogu Sumô**: tela inicial mais limpa. A **Loja** foi pra dentro do Vestiário, e **Online** e **2 jogadores** foram pra dentro do LUTAR.
