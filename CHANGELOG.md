@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v813 (2026-12-25)
+- 🎱 **Jogo novo: Cogu Bingo!** Coloque o nome de 2 a 12 pessoas, sorteie os números (um por um ou no automático, com voz) e veja as cartelas marcarem sozinhas. Dá pra ganhar com uma linha ou com a cartela cheia. Está na página inicial, no final da lista.
+- 🥋 **Cogu Sumô**: os adversários do competitivo agora têm nomes comuns.
+
 ## v812 (2026-12-25)
 - 🏅 **Cogu Sumô**: no competitivo dá pra cair com gente de rank diferente do seu, no máximo 1 rank acima ou abaixo.
 

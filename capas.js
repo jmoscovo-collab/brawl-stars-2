@@ -27,7 +27,7 @@
     chuva: ['ceu', 'cogu', ['coguVeneno', 'cesta', 'moeda']], chuva2: ['noite', 'cogu', ['raio', 'nuvemChuva', 'coguVeneno']],
     cogumelo: ['ceu', 'cesta', ['cogu', 'coguDourado', 'estrela']], luta: ['arena', 'capivara', ['luva', 'explosao', 'estrela']],
     parkour2d: ['ceu', 'cogu', ['tijolo', 'quadriculada', 'moeda']], pescaria: ['mar', 'peixe:#ffa82a', ['vara', 'peixe:#4ac0ff', 'coroa']],
-    sumo: ['arena', 'sumo', ['trofeu', 'cogu', 'estrela']],
+    sumo: ['arena', 'sumo', ['trofeu', 'cogu', 'estrela']], bingo: ['palco', 'bingo', ['bolinha:#e8322a', 'bolinha:#2a7de8', 'estrela']],
     caindo: ['ceu', 'capivaraPara', ['nuvem', 'moeda', 'passaro']], caboguerra: ['grama', 'corda', ['capivara', 'cogu', 'estrela']],
     salsicha: ['grama', 'salsichao', ['salsicha', 'osso', 'coracao']], meteoros: ['espaco', 'meteoro', ['planeta', 'explosao', 'estrela']],
     capivara2: ['noite', 'capivara', ['sombra', 'cogu', 'estrela']], 'capivara-pet': ['grama', 'capivara', ['coracao', 'melancia', 'patinho']],
@@ -111,6 +111,17 @@
       g.beginPath(); g.ellipse(0, -4, 50, 42, 0, Math.PI, 0); g.closePath(); pinta(g, cor || '#e8322a');
       el(g, -26, -20, 8, 6, '#fff8ea'); el(g, 2, -34, 10, 6, '#fff8ea'); el(g, 28, -18, 8, 6, '#fff8ea'); el(g, -6, -14, 5, 4, '#fff8ea');
       brilho(g, -22, -30, 10);
+    },
+    bingo: function (g) { // cartela de bingo com um cogumelo no meio
+      re(g, -44, -54, 88, 106, '#fff', 9); re(g, -44, -54, 88, 25, '#7a3ae0', 9);
+      ['#ffd23a', '#ff6a5a', '#5ad08a', '#5ab4ff'].forEach(function (c, i) { ci(g, -28 + i * 18.7, -41.5, 6, c); });
+      for (var l = 0; l < 3; l++) for (var k = 0; k < 3; k++) {
+        var x = -27 + k * 27, y = -14 + l * 25;
+        if (l === 1 && k === 1) continue;
+        if (l === k || (l === 0 && k === 2)) ci(g, x, y, 9.5, '#e8322a'); else re(g, x - 9, y - 8, 18, 16, '#e0d4fa', 4);
+      }
+      g.save(); g.translate(0, 11); g.scale(.27, .27); g.lineWidth *= 2.4; DES.cogu(g); g.restore();
+      brilho(g, -34, -46, 5);
     },
     sumo: function (g) { // lutador de sumô
       el(g, -23, 46, 15, 7, '#ffd0a0'); el(g, 23, 46, 15, 7, '#ffd0a0');
