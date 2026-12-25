@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v826 (2026-12-25)
+- 💥 **Cogu Smash**: o competitivo agora é com 1 vida só: caiu, perdeu! E em luta de 1 vida não aparecem os cogumelos de vida.
+
 ## v825 (2026-12-25)
 - 💥 **Cogu Smash**: na tela inicial, o lutador e a ilha ficaram mais pra esquerda.
 
