@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v814 (2026-12-25)
+- 🎨 **Cogu Bingo mais bonito!** Noite de festa com bandeirinhas, lua e cogumelos, bolas brilhando, cartelas novas, luzinhas piscando e aviso de "FALTA 1!".
+- 👑 **Cogu Sumô: rank novo, SUPER COGU!** Vem depois do Campeão, com 4.500 pontos. O desenho do Campeão também mudou: agora tem um troféu.
+
 ## v813 (2026-12-25)
 - 🎱 **Jogo novo: Cogu Bingo!** Coloque o nome de 2 a 12 pessoas, sorteie os números (um por um ou no automático, com voz) e veja as cartelas marcarem sozinhas. Dá pra ganhar com uma linha ou com a cartela cheia. Está na página inicial, no final da lista.
 - 🥋 **Cogu Sumô**: os adversários do competitivo agora têm nomes comuns.
