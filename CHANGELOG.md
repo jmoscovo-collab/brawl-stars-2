@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v805 (2026-12-25)
+- 🔓 **Tirado o limite de contas por aparelho**: agora dá pra criar quantas contas quiser no mesmo aparelho de novo.
+
 ## v804 (2026-12-25)
 - 🔒 **Limite de contas por aparelho**: cada aparelho só pode criar até 3 contas diferentes.
 
