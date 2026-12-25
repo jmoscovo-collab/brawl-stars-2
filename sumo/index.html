@@ -335,15 +335,15 @@ function aplica(m){
   if(Array.isArray(m.e))m.e.slice(0,12).forEach(e=>{if(Array.isArray(e))L.ev.push([String(e[0]),num(e[1],-2000,2000),num(e[2],-2000,2000),num(e[3],0,1)]);});
 }
 function procura(rank){ // luta com qualquer um: quem tiver o menor número cria a sala
-  sairNet();const ini=Date.now();let feito=false;
-  net.fila=canal(rank?'sumo-filarank':'sumo-fila',m=>{
-    if(feito)return;
+  sairNet();const ini=Date.now(),meuR=rk(save.pts);let feito=false;
+  net.fila=canal(rank?'sumo-filarank2':'sumo-fila',m=>{
+    if(feito||(rank&&!(Math.abs(m.r-meuR)<=1)))return; // competitivo: no máximo 1 rank de diferença
     if(m.t==='par'&&m.para===meuId&&/^[A-Z0-9]{4}$/.test(m.sala)){feito=true;abreSala(m.sala,false,true,rank);return;}
-    if(m.t==='fila'&&meuId<m.id){feito=true;const s=codigo(),f=net.fila;f.envia({t:'par',para:m.id,sala:s});net.fila=null;setTimeout(()=>f.fecha(),400);abreSala(s,true,true,rank);}
-  },()=>net.fila&&net.fila.envia({t:'fila'}));
-  const tick=setInterval(()=>{if(!net.fila&&!net.c||net.on){clearInterval(tick);return;}const s=Math.floor((Date.now()-ini)/1000);if($('esp'))$('esp').textContent=s+'s';if(net.fila)net.fila.envia({t:'fila'});
+    if(m.t==='fila'&&meuId<m.id){feito=true;const s=codigo(),f=net.fila;f.envia({t:'par',para:m.id,sala:s,r:meuR});net.fila=null;setTimeout(()=>f.fecha(),400);abreSala(s,true,true,rank);}
+  },()=>net.fila&&net.fila.envia({t:'fila',r:meuR}));
+  const tick=setInterval(()=>{if(!net.fila&&!net.c||net.on){clearInterval(tick);return;}const s=Math.floor((Date.now()-ini)/1000);if($('esp'))$('esp').textContent=s+'s';if(net.fila)net.fila.envia({t:'fila',r:meuR});
     if(s>=20){clearInterval(tick);sairNet();fechaJan();if(rank)lutaRank();else{aviso('🤖 Ninguém apareceu, então chamei um robô!');lutaBot(.55);}}},1000);
-  janela('<h1>'+(rank?'🏅':'🌍')+' Procurando...</h1><p>Procurando alguém pra lutar: <b id="esp">0s</b></p>'+(rank?'<p>Buscando um adversário do seu nível!</p>':'<p>Se ninguém aparecer em 20 segundos, você luta com um robô!</p>'),[['Cancelar','c',()=>{sairNet();fechaJan();}]]);
+  janela('<h1>'+(rank?'🏅':'🌍')+' Procurando...</h1><p>Procurando alguém pra lutar: <b id="esp">0s</b></p>'+(rank?'<p>Buscando alguém do seu rank, ou 1 rank acima ou abaixo!</p>':'<p>Se ninguém aparecer em 20 segundos, você luta com um robô!</p>'),[['Cancelar','c',()=>{sairNet();fechaJan();}]]);
 }
 
 // ================= DESENHO DO LUTADOR =================
@@ -523,8 +523,9 @@ function lutaBot(h){const r=sorteia(LUT.filter(l=>l.id!==save.lut&&l.id!=='ouro'
 const AP1=['capi','pipoca','trovao','ninja','batata','foguete','tubarao','panda','coxinha','raio','dragao','pinguim','biscoito','cometa','urso','mestre','turbo','sapo','lobo','pastel'],AP2=['fugido','veloz','brabo','zika','maluco','gamer','top','bravo','feroz','doido','pro','br','sumo','lendario','x',''],AP3=['','','7','10','12','99','123','321','2k','_','007','77','55'];let ultAp='';
 function apelido(){let n='';do{n=sorteia(AP1)+sorteia(['','','','_'])+sorteia(AP2)+sorteia(AP3);if(Math.random()<.3)n=n[0].toUpperCase()+n.slice(1);}while(n.length>16||n.length<6||n===ultAp||/__|^_|_$/.test(n));return ultAp=n;}
 function lutaRank(){ // robô na força do seu rank; depois de Campeão ele também vai ficando mais pesado
-  const p=save.pts,r=sorteia(LUT.filter(l=>l.id!==save.lut&&(p>=2200||l.id!=='ouro'))),h=lim(.06+p/3000*.94,0,1);
-  novaLuta(lutador(eu(),0),lutador({nome:apelido(),lut:r.id,cor:sorteia(CORES),pts:Math.max(0,p+Math.round(Math.random()*80-40))},1,{bot:criaBot(h),massa:1+lim((p-3000)/12000,0,.25)}),{modo:'bot',rank:true,h,melhor:2});entraLuta();}
+  const e=save.pts,k=rk(e),v=Math.random()<.4?lim(k+(Math.random()<.5?-1:1),0,7):k,ini=RK[v][1],fim=v<7?RK[v+1][1]-1:Math.max(e,ini)+150; // às vezes vem do rank vizinho
+  const p=Math.round(v===k?lim(e+Math.random()*80-40,ini,fim):ini+Math.random()*(fim-ini)),r=sorteia(LUT.filter(l=>l.id!==save.lut&&(p>=2200||l.id!=='ouro'))),h=lim(.06+p/3000*.94,0,1);
+  novaLuta(lutador(eu(),0),lutador({nome:apelido(),lut:r.id,cor:sorteia(CORES),pts:p},1,{bot:criaBot(h),massa:1+lim((p-3000)/12000,0,.25)}),{modo:'bot',rank:true,h,melhor:2});entraLuta();}
 function lutaTorneio(n){const r=RIVAIS[n],D=lut(r[0]);novaLuta(lutador(eu(),0),lutador({nome:D.n,lut:r[0],cor:CORES[(n*3+1)%8]},1,{bot:criaBot(r[1]),massa:r[2],tam:n===7?1.16:n===3||n===4?1.08:1}),{modo:'torneio',n,melhor:2});entraLuta();}
 function luta2(){const o=sorteia(LUT.filter(l=>livre(l)&&l.id!==save.lut));novaLuta(lutador(Object.assign(eu(),{nome:'Jogador 1'}),0),lutador({nome:'Jogador 2',lut:o.id,cor:sorteia(CORES.filter(c=>c!==save.cor))},1),{modo:'2p',melhor:save.melhor});entraLuta();}
 const botoesMelhor=()=>'<h2>QUEM GANHA A PARTIDA?</h2><div class="lin" style="margin:0"><button class="b '+(save.melhor===2?'v':'c')+'" data-m="2">Quem fizer 2</button><button class="b '+(save.melhor===3?'v':'c')+'" data-m="3">Quem fizer 3</button></div>';

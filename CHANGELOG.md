@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v812 (2026-12-25)
+- 🏅 **Cogu Sumô**: no competitivo dá pra cair com gente de rank diferente do seu, no máximo 1 rank acima ou abaixo.
+
 ## v811 (2026-12-25)
 - 🥋 **Cogu Sumô**: os botões da esquerda na tela inicial ficaram mais para baixo.
 
