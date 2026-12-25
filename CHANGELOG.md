@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v789 (2026-12-25)
+- 🏎️ **Cogu Turbo**: carro mais rápido! Agora chega a 100 km/h sem boost e a 155 km/h com boost.
+
 ## v788 (2026-12-25)
 - 🚗 **Cogu Turbo**: no menu, o carro foi mais pra esquerda e não fica mais atrás das missões.
 
