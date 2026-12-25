@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v804 (2026-12-25)
+- 🔒 **Limite de contas por aparelho**: cada aparelho só pode criar até 3 contas diferentes.
+
 ## v803 (2026-12-25)
 - 📱 **Cogu Sumô no celular**: arrumado! Os botões não ficam mais um em cima do outro, o torneio cabe na tela, o seu lutador aparece no lobby e o jogo ficou mais leve.
 
