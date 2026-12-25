@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v794 (2026-12-25)
+- ⚽ **Cogu Turbo**: quando a bola está no chão e você bate nela, ela vai só pra frente e não pula mais. Quer levantar a bola? Pule nela!
+
 ## v793 (2026-12-25)
 - ⛶ **Botão de tela cheia no site!** Fica no canto de cima, na esquerda da página inicial.
 
