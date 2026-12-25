@@ -1,5 +1,16 @@
 # Changelog - Cogumelo Games (site)
 
+## v779 (2026-12-25)
+- 🏎️ **Cogu Turbo**: 12 carros novos! Magros, gordos, pequenos e grandes: Agulha, Bolota, Pulguinha, Caminhão, Busão, Hipopótamo e mais.
+- 🎟️ O passe agora vai até o **nível 100**, e seu nível aparece no lobby.
+- 🎩 Categoria nova na garagem: **chapéus**! Eles só saem nas 🎁 **Caixas Raras** do passe premium, junto com carros, rodas e explosões raras. Nunca vem repetido.
+- 🛞 Muitas rodas, boosts e explosões de gol novas.
+- 👑 O Rei Dourado ganhou uma coroa de verdade.
+- 🤖 Bots muito mais espertos: ficam mais fortes conforme seu rank ou nível. E tem duas dificuldades novas: Craque e Lenda.
+- ⏱️ Se faltar gente, entram bots depois de 10 segundos na casual e 30 na ranqueada.
+- ⏸️ Na casual e na ranqueada o ESC abre o menu, mas a partida não para.
+- ⚽ A bola ficou um pouquinho mais pesada.
+
 ## v778 (2026-12-25)
 - 📊 **Cogu Turbo**: aperte **TAB** na partida pra ver os pontos de todo mundo: gols, assistências, defesas, chutes e ping.
 - 🏅 Gol vale 100, defesa épica 75, defesa 50, assistência 50, chute 10 e cada toque na bola 2. Quando você faz um lance, os pontos aparecem na tela.
