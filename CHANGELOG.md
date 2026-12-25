@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v797 (2026-12-25)
+- 🪙 **Cogu Sumô**: loja nova! Troque Cogu Coins por moedas de sumô e compre 10 lutadores novos, como o Cogu Ninja, o Dragão de Gelo e o Cogu Galáxia. Vencer lutas também dá moedas.
+
 ## v796 (2026-12-25)
 - 🥋 **Cogu Sumô** (jogo novo, em teste): luta de sumô em 2D, vista de lado. Jogue o outro na água! Tem lobby, torneio, 2 jogadores, online e 12 lutadores.
 
