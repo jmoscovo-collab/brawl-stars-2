@@ -1,5 +1,13 @@
 # Changelog - Cogumelo Games (site)
 
+## v780 (2026-12-25)
+- 🛒 **Cogu Turbo**: a **loja nova** chegou! Tem destaque do dia, ofertas de hoje e 11 **pacotes** de carros, rodas, chapéus e papéis, mais baratos que comprar separado.
+- 🎨 Categoria nova: **papéis de carro**! Zebra, onça, chamas, galáxia, bolinhas, caveiras e mais.
+- 🎩 8 chapéus novos na loja: pirata, unicórnio, sombrero, fone gamer e outros.
+- 🤖 Bots bem melhores: miram no gol, pegam boost no caminho e pulam pra defender.
+- 🏳️ Se você abrir 4 gols de vantagem num time só de bots, eles desistem e você vence.
+- 🏎️ O carro está mais rápido sem boost.
+
 ## v779 (2026-12-25)
 - 🏎️ **Cogu Turbo**: 12 carros novos! Magros, gordos, pequenos e grandes: Agulha, Bolota, Pulguinha, Caminhão, Busão, Hipopótamo e mais.
 - 🎟️ O passe agora vai até o **nível 100**, e seu nível aparece no lobby.
