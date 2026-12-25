@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v799 (2026-12-25)
+- 📊 **Cogu Sumô**: botão RECORDES no lobby! Veja quem tem mais vitórias e quem ganhou mais lutas seguidas no mundo. Precisa ter conta no site pra aparecer.
+
 ## v798 (2026-12-25)
 - 🥋 **Cogu Sumô lançado!** Agora ele está na página inicial, no final da lista de jogos.
 
