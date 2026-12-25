@@ -37,6 +37,10 @@ button{font-family:inherit;color:#fff;cursor:pointer}
 #hFase{top:76px;left:50%;transform:translateX(-50%);font-size:14px;white-space:nowrap}
 #hGol{top:30%;left:50%;transform:translate(-50%,-50%);font-size:60px;text-align:center;color:#ffdd33;width:94vw}
 #hGol small{display:block;font-size:22px;color:#fff}
+#hReplay{left:26px;top:20px;font-size:30px;font-style:italic}#hReplay b{color:#ff5a4d}#hReplay span{display:block;font-size:17px;margin-top:3px}
+.jogando #hReplay{display:none}.jogando.replay #hReplay{display:block}
+#btPula{display:none;position:fixed;left:50%;bottom:34px;transform:translateX(-50%);z-index:6}.jogando.replay #btPula{display:block}
+.replay #hBoost,.replay #hVel{display:none!important}
 #hAviso{top:20%;left:50%;transform:translateX(-50%);font-size:34px;white-space:nowrap}
 #hBoost{right:26px;bottom:24px;width:132px;height:132px;border-radius:50%;background:conic-gradient(from 210deg,#ffb020 var(--b,0deg),rgba(255,255,255,.16) 0);box-shadow:0 0 22px rgba(255,150,0,.35)}
 #hBoost::before{content:'';position:absolute;inset:13px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#27304f,#0a0e1f)}
@@ -50,7 +54,8 @@ button{font-family:inherit;color:#fff;cursor:pointer}
 #btTelaM{position:absolute;right:22px;top:128px}
 .tela{position:fixed;inset:0;display:none;z-index:10}
 .tela.on{display:block}
-.meio.on{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;background:rgba(4,7,20,.8);overflow-y:auto;text-align:center}
+.meio>:first-child{margin-top:auto}.meio>:last-child{margin-bottom:auto}
+.meio.on{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;padding:20px;background:rgba(4,7,20,.8);overflow-y:auto;text-align:center}
 h1{font-size:34px;font-style:italic;letter-spacing:1px}
 .sub{font-size:15px;color:#c9d3f0;line-height:1.5}
 /* menu principal */
@@ -123,6 +128,8 @@ input.cod{width:170px;padding:11px;font-size:22px;font-weight:900;text-align:cen
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="hReplay" class="hud"><b>🎬 REPLAY</b><span id="hRepQuem"></span></div>
+<button id="btPula" class="big o">⏭ PULAR REPLAY</button>
 <div id="treinoBar" class="hud"><button data-t="1"><b>1</b>Bola na frente</button><button data-t="2"><b>2</b>Bola em cima</button><button data-t="3"><b>3</b>Receber passe</button><button data-t="4"><b>4</b>Bola pro alto</button><button data-t="5"><b>5</b>Defender chute</button></div>
 <div id="placar" class="hud"><div id="pA">0</div><div id="hTempo">5:00</div><div id="pB">0</div></div>
 <div id="hFase" class="hud"></div>
@@ -164,6 +171,7 @@ input.cod{width:170px;padding:11px;font-size:22px;font-weight:900;text-align:cen
 <div id="telaPasse" class="tela meio"><div class="caixa" style="max-width:1000px" id="cxPasse"></div></div>
 <div id="telaFila" class="tela meio"><div class="caixa" id="cxFila" style="max-width:520px"></div></div>
 <div id="sala" class="tela meio"><div class="caixa" id="cxSala"></div></div>
+<div id="pausa" class="tela meio"><div class="caixa" id="cxPausa" style="max-width:440px"></div></div>
 <div id="opcoes" class="tela meio"><div class="caixa" id="cxOpcoes"></div></div>
 <div id="fim" class="tela meio"><div class="caixa" id="cxFim" style="max-width:520px"></div></div>
 <div id="modal" class="tela meio" style="z-index:40"><div class="caixa" id="cxModal" style="max-width:520px"></div></div>
@@ -193,7 +201,7 @@ const GOAL_HW=893*U, GOAL_H=643*U, GOAL_D=880*U;            // gol 41 x 15, fund
 const CANTO_R=27, RAMPA_R=5;
 const CS=1.5; // tamanho do carro
 const BALL_R=3.3, BOLA_MAX=46, REST=0.56*CS, EXT={x:0.95*CS,y:0.42*CS,z:1.45*CS};
-const GRAV=-15.5, GRAV_BOLA=-26, V_MAX=16, V_BOOST=38, ACEL=24, BOOST_ACEL=27, BOOST_GASTO=33;
+const GRAV=-15.5, GRAV_BOLA=-18.5, V_MAX=16, V_BOOST=38, ACEL=24, BOOST_ACEL=27, BOOST_GASTO=33;
 const PULO=9.6, PULO2=7.6, FLIP=8.5, FLIP_T=0.62;
 const TEAM_COR=[0x2f8dff,0xff7420];
 const DURACAO=300;
@@ -690,9 +698,9 @@ function limpaCarros(){carros.forEach(c=>c.vis.limpa());carros=[];jogador=null;}
 function criaBola(){
   const m=new THREE.Mesh(new THREE.SphereGeometry(BALL_R,40,28),new THREE.MeshStandardMaterial({map:texBola,roughness:0.4,metalness:0.1}));m.castShadow=true;scene.add(m);
   const alvo=new THREE.Mesh(new THREE.RingGeometry(BALL_R*0.75,BALL_R*0.95,32),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0.55,depthWrite:false}));alvo.rotation.x=-Math.PI/2;scene.add(alvo);
-  return{m,alvo,x:0,y:BALL_R,z:0,vx:0,vy:0,vz:0,ultimo:null,segura:0};
+  return{m,alvo,x:0,y:BALL_R,z:0,vx:0,vy:0,vz:0,ultimo:null,segura:0,max:BOLA_MAX};
 }
-function resetBola(){Object.assign(bola,{x:0,y:BALL_R,z:0,vx:0,vy:0,vz:0,ultimo:null,segura:0});}
+function resetBola(){Object.assign(bola,{x:0,y:BALL_R,z:0,vx:0,vy:0,vz:0,ultimo:null,segura:0,max:BOLA_MAX});}
 const SAIDA=[[2560,2048],[2560,-2048],[3840,256],[3840,-256],[4608,0]];
 function resetPosicoes(){
   resetBola();
@@ -799,13 +807,13 @@ function fisicaCarro(c,dt,I){
 // ================= FÍSICA DA BOLA =================
 function fisicaBola(dt){
   bola.vy+=GRAV_BOLA*dt;const ar=Math.exp(-0.03*dt);bola.vx*=ar;bola.vy*=ar;bola.vz*=ar;
-  const v=Math.hypot(bola.vx,bola.vy,bola.vz);if(v>BOLA_MAX){const k=BOLA_MAX/v;bola.vx*=k;bola.vy*=k;bola.vz*=k;}
+  const v=Math.hypot(bola.vx,bola.vy,bola.vz);if(v>bola.max){const k=bola.max/v;bola.vx*=k;bola.vy*=k;bola.vz*=k;}
   bola.x+=bola.vx*dt;bola.y+=bola.vy*dt;bola.z+=bola.vz*dt;
   const s=superficie(bola.x,bola.y,bola.z,BALL_R*0.45);
   if(s.d<BALL_R){
     const f=Math.min(BALL_R-s.d,s.d<-1?99:1.2);bola.x+=s.x*f;bola.y+=s.y*f;bola.z+=s.z*f;
     const vn=bola.vx*s.x+bola.vy*s.y+bola.vz*s.z;
-    if(vn<0){const k=vn>-1.6?1:1.62;bola.vx-=s.x*vn*k;bola.vy-=s.y*vn*k;bola.vz-=s.z*vn*k;if(vn<-9)bip(110,0.07,'sine',Math.min(0.12,-vn/200));}
+    if(vn<0){const k=vn>-1.6?1:1.68;bola.vx-=s.x*vn*k;bola.vy-=s.y*vn*k;bola.vz-=s.z*vn*k;if(vn<-9)bip(110,0.07,'sine',Math.min(0.12,-vn/200));}
     const r=Math.exp(-0.28*dt);bola.vx*=r;bola.vz*=r;
   }
   if(Math.abs(bola.x)>ARENA_L-BALL_R&&s.boca){
@@ -824,7 +832,7 @@ function colideCarroBola(c){
   if(d<0.01){_b.set(0,1,0);d=1;}
   const rel=Math.hypot(bola.vx-c.vx,bola.vy-c.vy,bola.vz-c.vz),hz=Math.hypot(_b.x,_b.z);let sobra=BALL_R-d;
   if(c.noChao&&hz>0.6&&superficie(bola.x,bola.y,bola.z,BALL_R*0.45).d<BALL_R+0.5){ // os dois no chão: empurra reto; só pancada forte levanta um pouco
-    sobra=Math.max(0,Math.sqrt(Math.max(0,BALL_R*BALL_R-_b.y*_b.y))-hz);_b.y=0;_b.divideScalar(hz);_b.y=Math.max(0,Math.min(0.3,(rel-19)/45));_b.normalize();
+    sobra=Math.max(0,Math.sqrt(Math.max(0,BALL_R*BALL_R-_b.y*_b.y))-hz);_b.y=0;_b.divideScalar(hz);_b.y=Math.max(0,Math.min(0.42,(rel-14)/38));_b.normalize();
   }else _b.divideScalar(d);
   _b.applyQuaternion(c.quat);
   bola.x+=_b.x*sobra;bola.y+=_b.y*sobra;bola.z+=_b.z*sobra;
@@ -836,7 +844,7 @@ function colideCarroBola(c){
   vetores(c.quat);_w.set(bola.x-c.x,(bola.y-c.y)*0.4,bola.z-c.z);const fr=_w.dot(_f);_w.addScaledVector(_f,-0.35*fr);if(c.noChao&&superficie(bola.x,bola.y,bola.z,BALL_R*0.45).d<BALL_R+0.5){vetores(c.quat);_w.addScaledVector(_u,-_w.dot(_u));}_w.normalize();
   const ex=rel*(rel<10?0.18:0.3);bola.vx+=_w.x*ex;bola.vy+=_w.y*ex;bola.vz+=_w.z*ex;
   if(!c.remoto){c.vx-=_b.x*imp*0.08;c.vz-=_b.z*imp*0.08;}
-  bola.ultimo=c.id;if(rel>4)bip(150+Math.min(260,rel*5),0.09,'triangle',Math.min(0.2,0.05+rel/300));
+  bola.ultimo=c.id;bola.max=BOLA_MAX;if(rel>4)bip(150+Math.min(260,rel*5),0.09,'triangle',Math.min(0.2,0.05+rel/300));
   return true;
 }
 function colisoesCarros(){
@@ -891,7 +899,7 @@ function salvaCam(){gravaJ('tb_cam',{v:4,modo:camModo,dist:camDist,alt:camAlt,se
 function trocaCam(){camModo=camModo==='carro'?'bola':'carro';salvaCam();avisa(camModo==='bola'?'⚽ Câmera na bola':'🚗 Câmera pra frente',1.2);}
 let olharYaw=0,olharPitch=0,camInstant=true,mouseEsq=false;
 const camPos=new V3(),camAlvo=new V3(),camTmp=new V3(),camAT=new V3(),camDir=new V3(1,0,0),camUp=new V3(0,1,0),CIMA=new V3(0,1,0);
-let vitrine=null,vitChave='',vitPerto=false,vitGiro=0;
+let vitrine=null,vitChave='',vitPerto=false;
 function mostraVitrine(eq,perto){
   vitPerto=!!perto;const k=JSON.stringify(eq);if(k===vitChave&&vitrine)return;
   if(vitrine)vitrine.limpa();vitrine=criaCarroMesh(0,eq);vitrine.eq=eq;scene.add(vitrine.g);vitChave=k;
@@ -899,9 +907,16 @@ function mostraVitrine(eq,perto){
 function tiraVitrine(){if(vitrine){vitrine.limpa();vitrine=null;vitChave='';}}
 function atualizaCamera(dt){
   const c=jogador;
+  if(replay){camReplay(dt);return;}
+  if(cena){ // de frente pro gol, deixando ele do lado direito (o painel cobre a esquerda)
+    camPos.set(ARENA_L-66,15,-3);camAT.set(ARENA_L,9,-21);camera.up.set(0,1,0);camera.position.copy(camPos);
+    if(tremor>0.02){camera.position.y+=(Math.random()-0.5)*tremor*0.6;camera.position.z+=(Math.random()-0.5)*tremor*0.6;}
+    camera.lookAt(camAT);if(camera.fov!==48){camera.fov=48;camera.updateProjectionMatrix();}
+    sol.position.set(ARENA_L-40,60,30);sol.target.position.set(ARENA_L-12,0,0);return;
+  }
   if(estado==='menu'||!c){
-    vitGiro+=dt*0.35;
-    if(vitrine){vitrine.g.position.set(0,0,0);vitrine.g.rotation.y=vitPerto?vitGiro:2.25;}
+    
+    if(vitrine){vitrine.g.position.set(0,0,0);vitrine.g.rotation.y=2.25;}
     const d=vitPerto?5.6:6.4;camTmp.set(-2,1.75,d);camAT.set(vitPerto?-1.55:-1.5,vitPerto?0.35:0.95,0);
     if(camInstant){camPos.copy(camTmp);camInstant=false;}else camPos.lerp(camTmp,1-Math.exp(-4*dt));
     camera.up.set(0,1,0);camera.position.copy(camPos);if(tremor>0.02){camera.position.x+=(Math.random()-0.5)*tremor*0.2;camera.position.y+=(Math.random()-0.5)*tremor*0.2;}
@@ -964,7 +979,7 @@ function somMotor(){
       const r=ac.createBufferSource(),f=ac.createBiquadFilter(),v=ac.createGain();r.buffer=b;r.loop=true;f.type='bandpass';f.frequency.value=900;f.Q.value=0.6;v.gain.value=0;r.connect(f);f.connect(v);v.connect(ac.destination);r.start();
       motor={o,g,f,v};
     }
-    const on=jogador&&(estado==='jogando'||estado==='contagem'),v=on?Math.hypot(jogador.vx,jogador.vy,jogador.vz):0,t=ac.currentTime,bo=on&&jogador.boostAtivo;
+    const on=jogador&&!replay&&!(pausado&&!mp.online)&&(estado==='jogando'||estado==='contagem'),v=on?Math.hypot(jogador.vx,jogador.vy,jogador.vz):0,t=ac.currentTime,bo=on&&jogador.boostAtivo;
     motor.g.gain.setTargetAtTime(on?0.022:0,t,0.08);motor.o.frequency.setTargetAtTime(85+v*4,t,0.08);
     motor.v.gain.setTargetAtTime(bo?0.09:0,t,bo?0.05:0.12);motor.f.frequency.setTargetAtTime(700+v*32,t,0.1);
   }catch(e){}
@@ -982,13 +997,14 @@ addEventListener('keydown',e=>{
   audio();if(e.target&&e.target.tagName==='INPUT')return;
   const k=nomeTecla(e);
   if(esperando){e.preventDefault();if(k!=='escape'){teclas[esperando]=k;gravaJ('tb_teclas',teclas);}esperando=null;telaOpcoes();return;}
-  if(/^[1-5]$/.test(k)&&partida.treino&&estado==='jogando'&&Object.values(teclas).indexOf(k)<0){if(!e.repeat)treinoBola(+k);return;}
+  if(/^[1-5]$/.test(k)&&!pausado&&partida.treino&&estado==='jogando'&&Object.values(teclas).indexOf(k)<0){if(!e.repeat)treinoBola(+k);return;}
   const jogando=estado==='jogando'||estado==='contagem';
   if(jogando&&(Object.values(teclas).indexOf(k)>=0||k.indexOf('arrow')===0||k==='enter'))e.preventDefault();
   if(e.repeat)return;tec[k]=true;
-  if(k==='escape'){if($('modal').classList.contains('on'))fechaModal();else if(jogando)pedeSair();}
+  if(k==='escape'){if($('modal').classList.contains('on'))fechaModal();else if(pausado){if($('opcoes').classList.contains('on'))telaPausa();else voltaPartida();}else if(jogando)pedeSair();return;}
   if(k==='f'&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&Object.values(teclas).indexOf('f')<0&&$('btTela'))trocaTela();
-  if(jogando&&k===teclas.cam)trocaCam();
+  if(jogando&&!pausado&&k===teclas.cam)trocaCam();
+  if(replay&&!pausado&&k==='enter')pulaReplay();
 });
 addEventListener('keyup',e=>{tec[nomeTecla(e)]=false;});
 addEventListener('blur',()=>{for(const k in tec)tec[k]=false;mouseEsq=false;});
@@ -1022,30 +1038,37 @@ function pertoDoCarro(dist,abre){ // ponto livre no chão, o mais na frente do c
   for(let i=0;i<24;i++){const b=a+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/12,x=c.x+Math.cos(b)*dist,z=c.z+Math.sin(b)*dist;if(bolaCabe(x,z))return[x,z];}
   return[Math.sign(c.x)*(ARENA_L-BALL_R-10),0]; // dentro do gol
 }
+// chuta a bola de onde ela está pra chegar em (x,y,z) depois de T segundos
+function chuta(x,y,z,T,rola){
+  const at=rola?0.31:0.03,k=at/(1-Math.exp(-at*T));bola.max=95;
+  bola.vx=(x-bola.x)*k;bola.vz=(z-bola.z)*k;bola.vy=rola?0:(y-bola.y)/T-GRAV_BOLA*T/2*1.01;
+}
 function treinoBola(n){
   if(!partida.treino||estado!=='jogando'||!jogador)return;
-  const c=jogador;partida.golT=0;partida.defesa=false;$('hGol').textContent='';bola.m.visible=bola.alvo.visible=true;resetBola();
+  const c=jogador,noGol=partida.golT>0;partida.golT=0;partida.defesa=false;$('hGol').textContent='';bola.m.visible=bola.alvo.visible=true;
+  if(n<3||noGol||Math.abs(bola.x)>ARENA_L-BALL_R*0.5)resetBola();else{bola.ultimo=null;bola.segura=0;}
   if(n===1){[bola.x,bola.z]=pertoDoCarro(EXT.z+BALL_R+4);avisa('⚽ Bola na sua frente',1);}
   else if(n===2){
     if(c.capotado||c.y>REST+0.5||!c.noChao){vetores(c.quat);const g=Math.atan2(-_f.x,-_f.z);c.y=REST;c.vy=0;c.quat.setFromAxisAngle(new V3(0,1,0),g);c.noChao=true;c.capotado=false;c.flip=c.desvira=null;c.pulos=0;const l=ARENA_W-RAMPA_R-4;c.z=Math.max(-l,Math.min(l,c.z));}
     Object.assign(bola,{x:c.x,z:c.z,y:c.y+EXT.y+BALL_R+0.1,vx:c.vx,vz:c.vz});avisa('🤹 Bola em cima do carro',1);
   }else if(n===3){
-    const[x,z]=pertoDoCarro(42,0.9),T=1.7,at=0.31,ax=c.x+c.vx*T*0.8-x,az=c.z+c.vz*T*0.8-z,k=at/(1-Math.exp(-at*T));
-    Object.assign(bola,{x,z,vx:ax*k,vz:az*k});avisa('🎯 Lá vem o passe!',1.2);
-  }else if(n===4){[bola.x,bola.z]=pertoDoCarro(EXT.z+BALL_R+3);bola.vy=40;avisa('🚀 Bola pro alto!',1.2);}
+    const d=Math.hypot(c.x-bola.x,c.z-bola.z),alto=d>60||bola.y>BALL_R+3,T=Math.max(0.7,Math.min(alto?3.6:2.4,d/(alto?38:25)));
+    if(d<9){vetores(c.quat);chuta(c.x+c.vx*1.3+_f.x*11,BALL_R,c.z+c.vz*1.3+_f.z*11,1.3,false);} // já está colada no carro: toque por cima, pra frente
+    else chuta(c.x+c.vx*T*0.8,BALL_R,c.z+c.vz*T*0.8,T,!alto);avisa('🎯 Lá vem o passe!',1.2);
+  }else if(n===4){bola.vx=bola.vz=0;bola.vy=33;avisa('🚀 Bola pro alto!',1.2);}
   else if(n===5){
-    const L=c.time?1:-1,rola=Math.random()<0.5,T=rola?2.6:2; // o carro vai pra frente do próprio gol e o chute vem do meio
-    c.x=L*(ARENA_L-3);c.z=0;c.y=REST;c.vx=c.vy=c.vz=0;c.noChao=true;c.pulos=0;c.flip=c.desvira=null;c.capotado=false;c.quat.setFromAxisAngle(new V3(0,1,0),L*Math.PI/2);c.vq.copy(c.quat);camInstant=true;
-    const x=L*(ARENA_L-66),z=(Math.random()-0.5)*60,tx=L*(ARENA_L+BALL_R),tz=(Math.random()-0.5)*22,ty=BALL_R+0.5+Math.random()*4.5,at=rola?0.31:0.03,ar=at/(1-Math.exp(-at*T)); // metade rasteiro, metade pelo alto
-    Object.assign(bola,{x,z,vx:(tx-x)*ar,vz:(tz-z)*ar,vy:rola?0:(ty-BALL_R)/T-GRAV_BOLA*T/2*1.01});partida.defesa=true;avisa('🧤 Defenda!',1.4);
+    const L=c.time?1:-1,tx=L*(ARENA_L+BALL_R),d=Math.hypot(tx-bola.x,bola.z),rola=d<85&&bola.y<BALL_R+3&&Math.random()<0.5,T=Math.max(1.3,Math.min(3.8,d/(rola?27:34)));
+    chuta(tx,rola?BALL_R:BALL_R+0.5+Math.random()*4.5,(Math.random()-0.5)*22,T,rola); // no seu gol: metade rasteiro, metade pelo alto
+    partida.defesa=true;avisa('🧤 Defenda!',1.4);
   }
   bip(500+n*60,0.1,'triangle',0.09);
 }
 $('treinoBar').querySelectorAll('button').forEach(b=>b.onclick=()=>{b.blur();treinoBola(+b.dataset.t);});
 let remoto=false; // true = outro computador é o dono da bola e do placar
-const partida={placar:[0,0],tempoRestante:DURACAO,treino:false,rankeada:false,modo2:'normal',dif:1,golT:0,meusGols:0,opts:null,contagem:0};
-const TELAS=['menu','telaJogar','telaItens','telaPasse','telaFila','sala','opcoes','fim','modal'];
-function abre(id){TELAS.forEach(t=>$(t).classList.toggle('on',t===id));document.body.classList.toggle('nomenu',estado==='menu'&&(id==='menu'));}
+const partida={placar:[0,0],tempoRestante:DURACAO,treino:false,rankeada:false,modo2:'normal',dif:1,golT:0,meusGols:0,opts:null,contagem:0,pulos:new Set()};
+const TELAS=['menu','telaJogar','telaItens','telaPasse','telaFila','sala','opcoes','pausa','fim','modal'];
+let pausado=false; // menu de pausa (ou configurações) aberto no meio da partida
+function abre(id){if(id!=='telaItens')fimCena();pausado=estado!=='menu'&&(id==='pausa'||id==='opcoes');TELAS.forEach(t=>$(t).classList.toggle('on',t===id));document.body.classList.toggle('nomenu',estado==='menu'&&(id==='menu'));}
 const meuNomeConta=(()=>{try{return localStorage.getItem('cg_usuario')||'';}catch(e){return'';}})();
 const meuNome=meuNomeConta||'Piloto '+(10+Math.floor(Math.random()*90));
 const euMesmo=()=>({id:meuId,nome:meuNome,eq:save.eq});
@@ -1054,8 +1077,9 @@ function novoBot(time){const eq={};CATS.forEach(c=>eq[c[0]]=sorteia(ITENS[c[0]])
 function escala(jog,tam,bots){const l=jog.map(j=>Object.assign({},j));if(bots)[0,1].forEach(t=>{while(l.filter(j=>j.time===t).length<tam)l.push(novoBot(t));});return l;}
 function aplicaTema(b,tam){branco=b;medeArena(tam);document.body.classList.toggle('branco',b);criaArena();}
 function iniciaPartida(o){
+  fimCena();fimReplay();
   audio();tiraVitrine();aplicaTema(false,Math.max(...[0,1].map(t=>o.escala.filter(j=>j.time===t).length)));document.body.classList.toggle('treino',!!o.treino);
-  Object.assign(partida,{placar:[0,0],tempoRestante:DURACAO,tempoTreino:0,modo2:'normal',treino:!!o.treino,rankeada:!!o.rankeada,dif:o.dif===undefined?1:o.dif,golT:0,meusGols:0,opts:o,temHumanos:o.escala.filter(j=>!j.bot).length>1&&new Set(o.escala.filter(j=>!j.bot).map(j=>j.time)).size>1});
+  Object.assign(partida,{placar:[0,0],tempoRestante:DURACAO,tempoTreino:0,modo2:'normal',treino:!!o.treino,privada:!!(mp.online&&mp.lobby),rankeada:!!o.rankeada,dif:o.dif===undefined?1:o.dif,golT:0,meusGols:0,opts:o,temHumanos:o.escala.filter(j=>!j.bot).length>1&&new Set(o.escala.filter(j=>!j.bot).map(j=>j.time)).size>1});
   remoto=!!o.remoto;limpaCarros();
   o.escala.forEach(j=>carros.push(novoCarro({time:j.time?1:0,id:j.id,nome:String(j.nome||'Piloto'),eq:j.eq,jog:j.id===meuId,bot:!!j.bot,remoto:j.id!==meuId&&(remoto||!j.bot)})));
   jogador=carros.find(c=>c.jog)||null;bola.m.visible=bola.alvo.visible=true;resetPosicoes();
@@ -1063,10 +1087,60 @@ function iniciaPartida(o){
   estado=partida.treino?'jogando':'contagem';partida.contagem=3.4;abre('');
   if(document.activeElement)document.activeElement.blur();
 }
+// ================= REPLAY DO GOL =================
+const fita=[],FITA_S=4.5;let fitaT=0,replay=null; // fita: posição de tudo nos últimos segundos
+function gravaFita(dt){
+  fitaT+=dt;const a=new Float32Array(8+carros.length*8),p=bola.m.position,q=bola.m.quaternion;a.set([p.x,p.y,p.z,q.x,q.y,q.z,q.w,0]);
+  carros.forEach((c,i)=>{const g=c.vis.g,r=g.quaternion;a.set([g.position.x,g.position.y,g.position.z,r.x,r.y,r.z,r.w,c.boostAtivo?1:0],8+i*8);});
+  fita.push({t:fitaT,a});while(fita.length&&fitaT-fita[0].t>FITA_S)fita.shift();
+}
+function iniciaReplay(){
+  if(fita.length<5)return false;
+  const f=fita.splice(0),g=partida.gol;agenda=[];PT.p.forEach(p=>p.v=0);tremor=0;$('hGol').textContent='';
+  const autor=carros.findIndex(c=>c.id===g.quem);
+  replay={f,t:f[0].t,fim:f[f.length-1].t,i:0,autor,foi:false,pos:new V3()};
+  partida.golT=replay.fim-replay.t+1.5;$('hRepQuem').textContent=g.nome;bola.m.visible=true;bola.alvo.visible=false;camInstant=true;
+  document.body.classList.add('replay');pintaPula();contaPulos();return true;
+}
+function fimReplay(){fita.length=0;partida.replay=false;if(!replay)return;replay=null;agenda=[];PT.p.forEach(p=>p.v=0);document.body.classList.remove('replay');camInstant=true;}
+const _qa=new Q4(),_qb=new Q4();
+function atualizaReplay(dt){
+  const R=replay;R.t+=dt;
+  while(R.i<R.f.length-2&&R.f[R.i+1].t<R.t)R.i++;
+  const A=R.f[R.i],B=R.f[R.i+1],k=Math.max(0,Math.min(1,(R.t-A.t)/((B.t-A.t)||1))),h=(B.t-A.t)||0.016;
+  const poe=(o,m)=>{m.position.set(A.a[o]+(B.a[o]-A.a[o])*k,A.a[o+1]+(B.a[o+1]-A.a[o+1])*k,A.a[o+2]+(B.a[o+2]-A.a[o+2])*k);_qa.set(A.a[o+3],A.a[o+4],A.a[o+5],A.a[o+6]);_qb.set(B.a[o+3],B.a[o+4],B.a[o+5],B.a[o+6]);m.quaternion.copy(_qa.slerp(_qb,k));};
+  poe(0,bola.m);
+  carros.forEach((c,i)=>{
+    const o=8+i*8;if(o>=A.a.length)return;const g=c.vis.g;poe(o,g);if(c.vis.placa)c.vis.placa.position.set(g.position.x,g.position.y+4.8,g.position.z);
+    if(R.t<R.fim){const vx=(B.a[o]-A.a[o])/h,vy=(B.a[o+1]-A.a[o+1])/h,vz=(B.a[o+2]-A.a[o+2])/h;vetores(g.quaternion);const vf=vx*_f.x+vy*_f.y+vz*_f.z;c.vis.rodas.forEach(r=>{r.giro.rotation.x-=vf/(c.vis.rr*CS)*dt;});
+      if(A.a[o+7])rastro(c.eq.boost,g.position.x-_f.x*2.4+_u.x*0.8,g.position.y-_f.y*2.4+_u.y*0.8,g.position.z-_f.z*2.4+_u.z*0.8,_f.x,_f.y,_f.z,vx,vy,vz,dt);}
+  });
+  if(R.t>=R.fim&&!R.foi){R.foi=true;const g=partida.gol;bola.m.visible=false;explode(g.expl,g.x,g.y,g.z,g.time,1);}
+}
+function camReplay(dt){ // atrás de quem fez o gol, olhando pra bola
+  const R=replay,b=bola.m.position,c=R.autor>=0?carros[R.autor]:null,foco=c?c.vis.g.position:null;
+  if(foco){camTmp.set(foco.x-b.x,0,foco.z-b.z);if(camTmp.lengthSq()<1)camTmp.set(foco.x>0?-1:1,0,0);camTmp.normalize().multiplyScalar(12);camTmp.x+=foco.x;camTmp.z+=foco.z;camTmp.y=foco.y+6;}
+  else camTmp.set(b.x-Math.sign(partida.gol.x)*26,b.y+11,b.z+9);
+  for(let i=0;i<2;i++){const s=superficie(camTmp.x,camTmp.y,camTmp.z,0.5);if(s.d<1.2){const f=1.2-s.d;camTmp.x+=s.x*f;camTmp.y+=s.y*f;camTmp.z+=s.z*f;}}
+  const mx=ARENA_L-1.5;camTmp.x=Math.max(-mx,Math.min(mx,camTmp.x));
+  if(camInstant){camPos.copy(camTmp);camAlvo.copy(b);camInstant=false;}else{camPos.lerp(camTmp,1-Math.exp(-5*dt));camAlvo.lerp(b,1-Math.exp(-14*dt));}
+  camera.up.set(0,1,0);camera.position.copy(camPos);if(tremor>0.02){camera.position.x+=(Math.random()-0.5)*tremor;camera.position.y+=(Math.random()-0.5)*tremor;}
+  camera.lookAt(camAlvo);if(camera.fov!==62){camera.fov=62;camera.updateProjectionMatrix();}
+  sol.position.set(b.x-25,60,b.z+25);sol.target.position.set(b.x,0,b.z);
+}
+// pular: sozinho pula na hora; online, quando todo mundo apertar
+const pessoas=()=>carros.filter(c=>c.jog||(!c.bot&&c.remoto)).map(c=>c.id);
+function pintaPula(){const l=pessoas(),n=l.filter(i=>partida.pulos.has(i)).length;$('btPula').textContent=partida.pulos.has(meuId)?'⏳ ESPERANDO OS OUTROS ('+n+'/'+l.length+')':'⏭ PULAR REPLAY'+(l.length>1?' ('+n+'/'+l.length+')':'');}
+function contaPulos(){if(!replay)return;pintaPula();if(pessoas().every(i=>partida.pulos.has(i))){partida.golT=0;fimDoGol();}}
+function pulaReplay(){if(!replay||partida.pulos.has(meuId))return;partida.pulos.add(meuId);if(mp.online)mpEnvia({t:'pula'});contaPulos();}
+$('btPula').onclick=()=>{$('btPula').blur();pulaReplay();};
+
 function marcaGol(time,quem){if(partida.golT>0||estado!=='jogando')return;partida.placar[time]++;festaGol(time,quem);}
 function festaGol(time,quem){
   const c=carros.find(k=>k.id===quem&&k.time===time),x=bola.x,y=bola.y,z=bola.z;
-  partida.golT=partida.treino?1.6:3;bola.m.visible=bola.alvo.visible=false;
+  partida.golT=partida.treino?1.6:1.9;partida.replay=!partida.treino;partida.pulos=new Set();
+  partida.gol={x,y:Math.max(3,y),z,time,quem:c?c.id:null,expl:c?c.eq.gol:'boom',nome:c?c.nome+' marcou!':time?'Gol do time laranja!':'Gol do time azul!'};
+  bola.m.visible=bola.alvo.visible=false;
   if(c&&c.jog)partida.meusGols++;
   $('hGol').innerHTML=partida.treino?(partida.defesa?'ENTROU!<small>Aperte 5 pra tentar de novo</small>':'GOOOL!'):'GOOOL!<small>'+(c?esc(c.nome)+' marcou':time?'Time laranja':'Time azul')+'</small>';
   explode(c?c.eq.gol:'boom',x,Math.max(3,y),z,time,1);
@@ -1074,6 +1148,8 @@ function festaGol(time,quem){
   carros.forEach(k=>{if(k.remoto)return;const dx=k.x-x,dz=k.z-z,d=Math.hypot(dx,dz)||1;if(d>32)return;const f=26*(1-d/32);k.vx+=dx/d*f;k.vz+=dz/d*f;k.vy+=f*0.5+3;k.noChao=false;k.pulos=1;k.y+=0.3;});
 }
 function fimDoGol(){
+  if(partida.replay){partida.replay=false;if(iniciaReplay())return;}
+  fimReplay();
   $('hGol').textContent='';
   if(partida.modo2==='prorrogacao'){if(!remoto)terminaPartida();return;}
   bola.m.visible=bola.alvo.visible=true;resetPosicoes();if(!partida.treino){estado='contagem';partida.contagem=3.4;}
@@ -1083,7 +1159,7 @@ function tituloRank(p){return p<800?'🥉 Bronze':p<1100?'🥈 Prata':p<1400?'�
 function mudaRank(d){const r=leRank();r.pontos=Math.max(0,r.pontos+d);if(d>0)r.vit++;else if(d<0)r.der++;gravaJ('tb_rank',r);return r;}
 function terminaPartida(){
   if(estado==='fim')return;
-  estado='fim';partida.golT=0;const[a,b]=partida.placar,eu=jogador?jogador.time:0,venci=eu?b>a:a>b,emp=a===b;
+  fimReplay();estado='fim';partida.golT=0;const[a,b]=partida.placar,eu=jogador?jogador.time:0,venci=eu?b>a:a>b,emp=a===b;
   const antes=nivelPasse(),xp=120+(venci?80:0)+Math.min(5,partida.meusGols)*20;save.xp+=xp;salva();
   let t='';
   if(partida.rankeada){const d=emp?0:(venci?22:-18)*(partida.temHumanos?1:0.5),r=mudaRank(d);t='<p>'+(d>=0?'📈 +':'📉 ')+d+' pontos · '+tituloRank(r.pontos)+' ('+r.pontos+')</p>'+(partida.temHumanos?'':'<p class="sub">Contra bots a ranqueada vale metade.</p>');}
@@ -1101,12 +1177,20 @@ function terminaPartida(){
 }
 function voltarMenu(){
   if(partida.rankeada&&(estado==='jogando'||estado==='contagem')){mudaRank(-18);toast('Você saiu da ranqueada: -18 pontos');}
-  mpSai();estado='menu';document.body.classList.remove('jogando');limpaCarros();agenda=[];partida.golT=0;partida.rankeada=false;if(bola)bola.m.visible=bola.alvo.visible=false;aplicaTema(false);camInstant=true;
+  fimReplay();mpSai();estado='menu';document.body.classList.remove('jogando');limpaCarros();agenda=[];partida.golT=0;partida.rankeada=false;if(bola)bola.m.visible=bola.alvo.visible=false;aplicaTema(false);camInstant=true;
   telaMenu();
 }
+function telaPausa(){
+  const treinoOuSala=partida.treino||partida.privada;for(const k in tec)tec[k]=false;
+  $('cxPausa').innerHTML='<h1>⏸️ PAUSA</h1>'+(mp.online?'<p class="sub">O jogo online continua enquanto você está aqui!</p>':'')+
+    '<div style="display:flex;flex-direction:column;gap:12px;margin-top:16px"><button class="big g" id="bPVolta">▶ VOLTAR À PARTIDA</button><button class="big" id="bPConf">⚙️ CONFIGURAÇÕES</button><button class="big o" id="bPSai">'+(treinoOuSala?'🚪 SAIR DA PARTIDA':'🏳️ ABANDONAR PARTIDA')+'</button></div>'+
+    (partida.rankeada?'<p class="sub" style="margin-top:12px">Abandonar a ranqueada tira 18 pontos.</p>':'');
+  $('bPVolta').onclick=voltaPartida;$('bPConf').onclick=telaOpcoes;$('bPSai').onclick=voltarMenu;abre('pausa');
+}
+function voltaPartida(){abre('');if(document.activeElement)document.activeElement.blur();}
 function pedeSair(){
-  if(estado==='menu'||estado==='fim'||partida.treino){voltarMenu();return;}
-  modal('<h1>Sair da partida?</h1><p class="sub">'+(partida.rankeada?'Sair da ranqueada tira 18 pontos.':'A partida vai continuar sem você.')+'</p>',[['Continuar jogando','g',fechaModal],['Sair','o',()=>{fechaModal();voltarMenu();}]]);
+  if(estado==='menu'||estado==='fim'){voltarMenu();return;}
+telaPausa();
 }
 function modal(html,bts){
   $('cxModal').innerHTML=html+'<div class="linha" style="margin-top:14px" id="bsModal"></div>';
@@ -1196,9 +1280,11 @@ function mpRecebe(m){
       {const e=m.escala.slice(0,8).map(limpaJog);if(!e.some(j=>j.id===meuId))break;mp.hostId=m.id;mp.comecou=true;clearTimeout(mp.espera);iniciaPartida({escala:e,rankeada:!!m.rankeada,dif:1,fila:m.fila||null,remoto:true});}break;
     case'st':poeCarro(m.id,m.a);break;
     case'bots':if(doHost&&Array.isArray(m.l))m.l.forEach(o=>{const c=carros.find(k=>k.id===o.id);if(c&&!c.jog)c.bot=true;poeCarro(o.id,o.a);});break;
+    case'pula':partida.pulos.add(m.id);contaPulos();break;
     case'toque':if(mp.host&&bolaOk(m.b)&&partida.golT<=0&&estado==='jogando'){[bola.x,bola.y,bola.z,bola.vx,bola.vy,bola.vz]=m.b;bola.ultimo=m.id;}break;
     case'bola':
       if(!doHost||mp.host||!Array.isArray(m.p)||!remoto)break;
+      if(replay&&!m.gol&&m.p[0]===partida.placar[0]&&m.p[1]===partida.placar[1]){partida.golT=0;fimDoGol();break;}
       if(m.p[0]!==partida.placar[0]||m.p[1]!==partida.placar[1]){const t=m.p[0]>partida.placar[0]?0:1;partida.placar=[+m.p[0]||0,+m.p[1]||0];if(bolaOk(m.b))[bola.x,bola.y,bola.z]=m.b;estado='jogando';festaGol(t,m.g);}
       else if(partida.golT<=0&&estado==='jogando'&&bola.segura<=0&&bolaOk(m.b)&&!m.gol){
         const b=m.b,longe=Math.hypot(b[0]-bola.x,b[1]-bola.y,b[2]-bola.z)>9,k=longe?1:0.35;bola.x+=(b[0]-bola.x)*k;bola.y+=(b[1]-bola.y)*k;bola.z+=(b[2]-bola.z)*k;bola.vx=b[3];bola.vy=b[4];bola.vz=b[5];}
@@ -1385,6 +1471,7 @@ function vaiJogar(){
 // ---- garagem e loja ----
 let itModo='garagem',itCat='carro',itSel='futuro';
 function telaItens(modo,cat){
+  if(cat!=='gol')fimCena();
   itModo=modo;itCat=cat||itCat;itSel=save.eq[itCat];
   if(modo==='loja'){const f=ITENS[itCat].find(i=>i.p>0&&!temItem(itCat,i.id));if(f)itSel=f.id;}
   pintaItens();abre('telaItens');
@@ -1395,7 +1482,7 @@ function pintaItens(){
   $('abasItens').querySelectorAll('button').forEach(b=>b.onclick=()=>telaItens(itModo,b.dataset.c));
   const l=ITENS[itCat].filter(i=>!loja||i.p>0),g=$('gradeItens'),rol=g.scrollTop;
   g.innerHTML=l.map(i=>{const t=temItem(itCat,i.id),u=save.eq[itCat]===i.id;return'<button class="item'+(t?'':' trancado')+(i.id===itSel?' vendo':'')+(u?' usando':'')+'" data-i="'+i.id+'"><span class="ic">'+fotoImg(itCat,i.id)+'</span><b>'+i.n+'</b><em>'+(u?'✅ Usando':t?'Seu':i.passe?'🎟️ No passe':'🍄 '+i.p.toLocaleString('pt-BR'))+'</em></button>';}).join('');g.scrollTop=rol;
-  g.querySelectorAll('.item').forEach(b=>b.onclick=()=>{audio();itSel=b.dataset.i;pintaItens();if(itCat==='gol')testaGol();});
+  g.querySelectorAll('.item').forEach(b=>b.onclick=()=>{audio();itSel=b.dataset.i;if(itCat==='gol')testaGol();pintaItens();});
   const it=acha(itCat,itSel),t=temItem(itCat,itSel),a=$('acaoItem');
   a.innerHTML='<b style="font-size:21px">'+it.n+'</b>'+(itCat==='gol'?'<button class="op" id="bTesta">▶ Ver explosão</button>':'')+
     (t?(save.eq[itCat]===itSel?'<span class="sub">Você está usando</span>':'<button class="big g" id="bEquipa">EQUIPAR</button>'):it.passe?'<span class="sub">Ganhe no Passe Turbo</span><button class="big" id="bIrPasse">🎟️ VER PASSE</button>':'<button class="big o" id="bCompra">COMPRAR · 🍄 '+it.p.toLocaleString('pt-BR')+'</button><span class="sub">Você tem 🍄 '+(window.CoguCoins?CoguCoins.texto():'0')+'</span>');
@@ -1405,7 +1492,18 @@ function pintaItens(){
   if($('bCompra'))$('bCompra').onclick=()=>compra(itCat,it);
   mostraVitrine(Object.assign({},save.eq,{[itCat]:itSel}),true);
 }
-function testaGol(){agenda=[];explode(itSel,2.2,0.6,-5,0,0.17);}
+// ver a explosão: a bola entra no gol e explode lá dentro
+let cena=null;
+function testaGol(){agenda=[];PT.p.forEach(p=>p.v=0);cena={t:0,id:itSel,foi:false};resetBola();bola.m.visible=true;camInstant=true;}
+function fimCena(){if(!cena)return;cena=null;agenda=[];PT.p.forEach(p=>p.v=0);tremor=0;clarao.intensity=0;bola.m.visible=bola.alvo.visible=false;resetBola();camInstant=true;}
+function atualizaCena(dt){
+  const T=1.15;cena.t+=dt;const k=Math.min(1,cena.t/T),x0=ARENA_L-44,x1=ARENA_L+6;
+  if(!cena.foi){
+    bola.x=x0+(x1-x0)*k;bola.z=-13+16*k;bola.y=BALL_R+2.5*k+16*k*(1-k);bola.vx=(x1-x0)/T;bola.vz=16/T;
+    if(k>=1){cena.foi=true;bola.m.visible=false;explode(cena.id,bola.x-3,bola.y+1,bola.z,0,0.85);bip(660,0.2,'square',0.1);}
+  }
+  if(cena.t>T+3.1)fimCena();
+}
 function paga(preco,ok){
   if(!window.CoguCoins||!CoguCoins.gasta(preco)){modal('<h1>🍄 Faltam Cogu Coins</h1><p class="sub">Você tem '+(window.CoguCoins?CoguCoins.texto():0)+' e precisa de '+preco.toLocaleString('pt-BR')+'. Pegue seu presente diário na página inicial!</p>',[['Entendi','',fechaModal]]);return;}
   ok();salva();try{if(window.cgNuvem)window.cgNuvem.salva(true);}catch(e){}
@@ -1434,10 +1532,10 @@ function telaPasse(){
 // ---- opções ----
 function telaOpcoes(){
   const nt=k=>k===' '?'ESPAÇO':/^mouse/.test(k)?'🖱️ '+({mouse0:'ESQUERDO',mouse1:'DO MEIO',mouse2:'DIREITO'}[k]||'BOTÃO '+k.slice(5)):String(k||'').toUpperCase();
-  $('cxOpcoes').innerHTML='<div class="linha" style="justify-content:space-between"><h1>⚙️ OPÇÕES</h1><button class="op" id="bVO">⬅ Voltar</button></div><div class="rot">🎥 CÂMERA</div><div class="linha"><button class="op'+(camModo==='carro'?' sel':'')+'" data-cam="carro">🚗 Pra frente</button><button class="op'+(camModo==='bola'?' sel':'')+'" data-cam="bola">⚽ Na bola</button></div>'+
+  $('cxOpcoes').innerHTML='<div class="linha" style="justify-content:space-between"><h1>⚙️ '+(estado==='menu'?'OPÇÕES':'CONFIGURAÇÕES')+'</h1><button class="op" id="bVO">⬅ Voltar</button></div><div class="rot">🎥 CÂMERA</div><div class="linha"><button class="op'+(camModo==='carro'?' sel':'')+'" data-cam="carro">🚗 Pra frente</button><button class="op'+(camModo==='bola'?' sel':'')+'" data-cam="bola">⚽ Na bola</button></div>'+
     [['📏 Distância','dist',6,16,0.5,camDist],['📐 Altura','alt',1.5,8,0.1,camAlt],['🖱️ Mouse','sens',0.2,2.5,0.1,camSens]].map(s=>'<label class="linhaConf"><span>'+s[0]+'</span><input type="range" data-s="'+s[1]+'" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'" value="'+s[5]+'"></label>').join('')+
     '<div class="rot">🎮 BOTÕES (clique e aperte uma tecla ou um botão do mouse)</div>'+ACOES.map(a=>'<div class="linhaConf"><span>'+a[1]+'</span><button class="tecla'+(esperando===a[0]?' esperando':'')+'" data-a="'+a[0]+'">'+(esperando===a[0]?'Aperte...':nt(teclas[a[0]]))+'</button></div>').join('')+'<button class="op" id="bPadrao" style="margin-top:10px">↩️ Teclas padrão</button><p class="sub" style="margin-top:8px;font-size:13px">Pulo duplo: aperte pular duas vezes. Com uma direção apertada no segundo pulo, o carro dá uma cambalhota pra lá!</p>';
-  const el=$('cxOpcoes');$('bVO').onclick=()=>{esperando=null;telaMenu();};
+  const el=$('cxOpcoes');$('bVO').onclick=()=>{esperando=null;if(pausado)telaPausa();else telaMenu();};
   el.querySelectorAll('[data-cam]').forEach(b=>b.onclick=()=>{camModo=b.dataset.cam;salvaCam();telaOpcoes();});
   el.querySelectorAll('[data-s]').forEach(i=>i.oninput=()=>{const v=+i.value;if(i.dataset.s==='dist')camDist=v;else if(i.dataset.s==='alt')camAlt=v;else camSens=v;salvaCam();});
   el.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{b.blur();esperando=b.dataset.a;telaOpcoes();});
@@ -1448,7 +1546,8 @@ $('bJogar').onclick=()=>{audio();telaJogar();};$('bGaragem').onclick=()=>{audio(
 // ---- tela cheia (botão ou tecla F) ----
 const telaCheia=()=>!!(document.fullscreenElement||document.webkitFullscreenElement);
 function trocaTela(){const e=document.documentElement,f=telaCheia()?document.exitFullscreen||document.webkitExitFullscreen:e.requestFullscreen||e.webkitRequestFullscreen;try{const r=f.call(telaCheia()?document:e);if(r&&r.catch)r.catch(()=>{});}catch(x){}}
-function pintaTela(){const c=telaCheia();$('btTela').textContent=c?'✕':'⛶';$('btTela').title=c?'Sair da tela cheia (F)':'Tela cheia (F)';$('btTelaM').textContent=c?'✕ Sair da tela cheia':'⛶ Tela cheia';}
+function pintaTela(){const c=telaCheia();try{if(navigator.keyboard&&navigator.keyboard.lock){if(c)navigator.keyboard.lock(['Escape']).catch(()=>{});else navigator.keyboard.unlock();}}catch(x){} // em tela cheia o ESC abre a pausa (segurar ESC sai da tela cheia)
+  $('btTela').textContent=c?'✕':'⛶';$('btTela').title=c?'Sair da tela cheia (F)':'Tela cheia (F)';$('btTelaM').textContent=c?'✕ Sair da tela cheia':'⛶ Tela cheia';}
 ['btTela','btTelaM'].forEach(i=>{$(i).onclick=()=>{$(i).blur();trocaTela();};if(!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen)$(i).remove();});
 if($('btTela'))['fullscreenchange','webkitfullscreenchange'].forEach(v=>document.addEventListener(v,pintaTela));
 $('bSairSite').onclick=()=>{location.href='/';};$('bVoltarItens').onclick=telaMenu;$('sair').onclick=()=>{$('sair').blur();pedeSair();};$('btCam').onclick=()=>{trocaCam();$('btCam').blur();};
@@ -1460,6 +1559,8 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(0.05,Math.max(0,(
 try{const w=new Worker(URL.createObjectURL(new Blob(['setInterval(()=>postMessage(0),40)'],{type:'text/javascript'})));
   w.onmessage=()=>{const t=performance.now();if(pronto&&mp.online&&estado!=='menu'&&t-ultimo>110){let d=Math.min(0.5,(t-ultimo)/1000);ultimo=t;while(d>0){passo(Math.min(0.05,d));d-=0.05;}}};}catch(e){}
 function passo(dt){
+  const parado=pausado&&!mp.online; // sozinho a pausa congela tudo; online o jogo segue
+  if(parado){somMotor();hudT+=dt;return;}
   if(estado==='contagem'){
     partida.contagem-=dt;const n=Math.ceil(partida.contagem-0.4);$('hAviso').textContent=n>0?n:'VAI!';avisoT=0;
     if(partida.contagem<=0.4){estado='jogando';avisa('VAI!',0.7);bip(880,0.25,'square',0.08);}
@@ -1470,10 +1571,10 @@ function passo(dt){
       if(partida.tempoRestante<=0){partida.tempoRestante=0;if(partida.placar[0]===partida.placar[1]){partida.modo2='prorrogacao';avisa('⏱️ MORTE SÚBITA!',3);resetPosicoes();estado='contagem';partida.contagem=3.4;}else terminaPartida();}
     }
   }
-  if(estado==='jogando'){
+  if(estado==='jogando'&&!replay){
     if(jogador&&jogador.capotado&&avisoT<=0.1)avisa('🙃 Capotou! Vire ou pule pra desvirar',0.3);
     if(partida.treino){partida.tempoTreino+=dt;if(partida.defesa&&partida.golT<=0&&bola.ultimo===meuId){partida.defesa=false;avisa('🧤 DEFENDEU!',1.6);}if(jogador)jogador.boost=100;}
-    const I=entrada(),n=Math.max(1,Math.ceil(dt/0.0115)),h=dt/n;
+    const I=pausado?{}:entrada(),n=Math.max(1,Math.ceil(dt/0.0115)),h=dt/n;
     for(let k=0;k<n&&estado==='jogando';k++){
       carros.forEach(c=>{if(c.remoto)passoRemoto(c,h);else if(c.jog)fisicaCarro(c,h,I);else moveBot(c,h);});
       colisoesCarros();
@@ -1486,7 +1587,8 @@ function passo(dt){
     if(bola.manda){bola.manda=false;mpEnvia({t:'toque',b:arrBola()});}
     atualizaPads(dt);
   }
-  carros.forEach(c=>{
+  if(replay)atualizaReplay(dt);
+  else carros.forEach(c=>{
     const v=c.vis;if(c.noChao)c.vq.slerp(c.quat,1-Math.exp(-20*dt));else c.vq.copy(c.quat);
     vetores(c.vq);const s=superficie(c.x,c.y,c.z,0.3);_n.set(s.x,s.y,s.z);let lev=Math.max(0,apoio(_n)-Math.max(s.d,0));
     if(!s.boca&&s.d<4){ // na curva da rampa, levanta o carro até nenhuma ponta entrar nela
@@ -1500,10 +1602,12 @@ function passo(dt){
     if(c.boostAtivo&&estado!=='fim')rastro(c.eq.boost,c.x-_f.x*2.4,c.y-_f.y*2.4+0.05,c.z-_f.z*2.4,_f.x,_f.y,_f.z,c.vx,c.vy,c.vz,dt);
   });
   if(vitrine&&estado==='menu'&&vitPerto&&itCat==='boost'){vetores(vitrine.g.quaternion);rastro(vitrine.eq.boost,-_f.x*1.6,0.65,-_f.z*1.6,_f.x*0.6,0,_f.z*0.6,0,0,0,dt);}
-  if(bola.m.visible){
+  if(bola.m.visible&&!replay){
     bola.m.position.set(bola.x,bola.y,bola.z);const v=Math.hypot(bola.vx,bola.vz);if(v>0.05){_w.set(bola.vz/v,0,-bola.vx/v);_q.setFromAxisAngle(_w,Math.min(1.2,v/BALL_R*dt));bola.m.quaternion.premultiply(_q);}
     bola.alvo.position.set(bola.x,0.07,bola.z);bola.alvo.material.opacity=Math.min(0.6,Math.max(0,(bola.y-BALL_R-0.6)/8));
   }
+  if(estado==='jogando'&&!partida.treino&&partida.golT<=0)gravaFita(dt);
+  if(cena)atualizaCena(dt);
   atualizaParticulas(dt);atualizaCamera(dt);somMotor();texLed.offset.x+=dt*0.008;enviaEstado(dt);
   hudT+=dt;if(hudT>0.08){hudT=0;if(estado!=='menu')atualizaHud();atualizaTelao();}
   if(avisoT>0){avisoT-=dt;if(avisoT<=0)$('hAviso').textContent='';}

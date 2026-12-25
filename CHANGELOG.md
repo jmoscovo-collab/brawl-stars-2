@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v777 (2026-12-25)
+- 🎬 **Cogu Turbo**: depois de cada gol aparece o **replay**, com botão pra pular. No online, pula quando todo mundo apertar.
+- ⏸️ O **ESC** agora abre a pausa: voltar à partida, configurações e sair (ou abandonar) a partida.
+- 💥 Na garagem e na loja, ao ver uma explosão de gol, a bola entra no gol e explode lá dentro. E o carro não gira mais.
+- ⚽ A bola ficou mais leve e quica melhor.
+- 🎯 No treino livre, as teclas 3, 4 e 5 (passe, bola pro alto e chute) saem de onde a bola estiver.
+
 ## v776 (2026-12-25)
 - 🏟️ **Cogu Turbo**: o estádio ganhou **teto**, com vidro em cima do campo e vigas e refletores lá no alto.
 - 📏 O campo cresce com o tamanho dos times: 2x2 é maior que o 1x1, 3x3 maior ainda, e o 4x4 é o gigante.
