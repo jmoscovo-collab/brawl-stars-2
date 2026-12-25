@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v775 (2026-12-25)
+- 🚀 **Cogu Turbo**: o boost ficou bem mais rápido e com barulho de foguete.
+- ⚽ Empurrar a bola andando não faz mais ela subir. Só pancada forte levanta.
+- 🎥 A câmera na bola agora é um botão: o **botão direito do mouse** liga e desliga. Dá pra trocar nas Opções, por uma tecla ou outro botão do mouse.
+- ⛶ Botão de **tela cheia** no menu e na partida (ou tecla F). E o carro do menu fica parado, sem girar.
+- 🔑 Os códigos secretos de Cogu Coins agora também funcionam na **Minha Conta**, no botão Códigos secretos.
+
 ## v774 (2026-12-25)
 - 🔑 Tem um **código secreto novo** de Cogu Coins, com o maior prêmio até hoje! Funciona 1 vez por conta, na página de **Cogu Coins**.
 
