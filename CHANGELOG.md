@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v783 (2026-12-25)
+- 💬 **Chat rápido no Cogu Turbo!** 24 frases prontas pra usar no grupo, na sala e durante o jogo. No computador é a tecla C, no celular é o botão 💬.
+- 🐛 Consertei um erro que às vezes deixava a tela azul e fazia tudo sumir na partida online.
+
 ## v782 (2026-12-25)
 - 🎯 **Cogu Turbo tem missões!** Ficam em cima do grupo: 3 por dia, que dão XP do passe, e 2 por semana, que dão **Caixa Rara**.
 - 🛒 A loja agora muda toda segunda-feira: destaque, ofertas e pacotes novos a cada semana.
