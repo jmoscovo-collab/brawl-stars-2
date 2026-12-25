@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v824 (2026-12-25)
+- 💥 **Jogo novo em teste: COGU SMASH!** Jogue os outros pra fora da ilha: quanto maior a %, mais longe voa. Tem 12 lutadores, 3 arenas, até 4 lutando juntos, torneio, online e competitivo com ranks. Por enquanto só pelo link /smash/.
+- 🏷️ **Cogu Sumô**: os nomes no competitivo agora variam mais, com números, sobrenomes e apelidos esquisitos.
+
 ## v823 (2026-12-25)
 - ⚖️ **Cogu Sumô**: agora, quanto mais alto o rank, menos pontos você ganha e mais pontos perde. A tela do Competitivo mostra quanto vale no seu rank.
 
