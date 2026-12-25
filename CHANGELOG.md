@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v795 (2026-12-25)
+- ⚽ **Cogu Turbo**: quando sai um gol, agora aparece na tela o nome de quem fez: **"Fulano marcou!"**
+
 ## v794 (2026-12-25)
 - ⚽ **Cogu Turbo**: quando a bola está no chão e você bate nela, ela vai só pra frente e não pula mais. Quer levantar a bola? Pule nela!
 
