@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v823 (2026-12-25)
+- ⚖️ **Cogu Sumô**: agora, quanto mais alto o rank, menos pontos você ganha e mais pontos perde. A tela do Competitivo mostra quanto vale no seu rank.
+
 ## v822 (2026-12-25)
 - 😂 **Cogu Bingo: PIADINHAS!** Aperte o 😂 na partida e cada número ganha uma piada: 22 é "dois patinhos na lagoa"! Tem piada pros 75 números.
 - 🎙️ **Cogu Bingo: voz de homem** cantando os números. O 67 é "SIX SEVEN!" e o 42 é "FOUR TWO!".
