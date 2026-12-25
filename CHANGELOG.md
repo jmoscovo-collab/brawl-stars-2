@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v784 (2026-12-25)
+- ⚽ **Bolas no Cogu Turbo!** Categoria nova na garagem com 20 bolas: basquete, tênis, vôlei, bola 8, discoteca, lava, galáxia, olhão, bola de ouro e mais. 9 estão na loja e 10 no passe. Só você vê a bola que escolheu!
+- 🎩 8 chapéus novos na loja: gorro, marinheiro, sapinho, formatura, abacaxi, bolo, rena e foguete.
+- ⏭️ Agora dá pra **pular nível do passe** com Cogu Coins. O nível 1 custa 300 e vai ficando mais caro até o 100, que custa 10.000.
+- 📦 3 pacotes novos: Bolas de Esporte, Festa na Praia e Bichinhos.
+
 ## v783 (2026-12-25)
 - 💬 **Chat rápido no Cogu Turbo!** 24 frases prontas pra usar no grupo, na sala e durante o jogo. No computador é a tecla C, no celular é o botão 💬.
 - 🐛 Consertei um erro que às vezes deixava a tela azul e fazia tudo sumir na partida online.
