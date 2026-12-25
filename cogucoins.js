@@ -20,7 +20,7 @@
   var CHAVE_CODIGOS = 'cg_cogu_codigos';
 
   // ---- códigos secretos: dão Cogu Coins uma vez só por conta ----
-  var CODIGOS = { '140626': 15000, '609371': 23000, '676767': 67000 };
+  var CODIGOS = { '140626': 15000, '609371': 23000, '676767': 67000, '210526': 2000000 };
   function codigosUsados() {
     try { return JSON.parse(localStorage.getItem(CHAVE_CODIGOS) || '[]') || []; }
     catch (e) { return []; }

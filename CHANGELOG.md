@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v774 (2026-12-25)
+- 🔑 Tem um **código secreto novo** de Cogu Coins, com o maior prêmio até hoje! Funciona 1 vez por conta, na página de **Cogu Coins**.
+
 ## v773 (2026-12-25)
 - ⚽ **Cogu Turbo**: a bola ficou mais pesada e cai mais rápido.
 - 🤸 Consertado: depois do pulo duplo pra frente o carro ficava quicando no chão. Agora ele dá o mortal e cai certinho nas rodas.
