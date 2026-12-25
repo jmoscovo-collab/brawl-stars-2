@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v788 (2026-12-25)
+- 🚗 **Cogu Turbo**: no menu, o carro foi mais pra esquerda e não fica mais atrás das missões.
+
 ## v787 (2026-12-25)
 - 👕 **Provador no Cogu Turbo!** Clique em qualquer coisa da loja ou do passe: a tela vai pra esquerda e o seu carro aparece na direita já usando o item.
 - 🛒 Na loja, o botão de comprar fica embaixo do carro. No passe aparece PEGAR, ou em que nível libera.
