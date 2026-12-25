@@ -27,6 +27,7 @@
     chuva: ['ceu', 'cogu', ['coguVeneno', 'cesta', 'moeda']], chuva2: ['noite', 'cogu', ['raio', 'nuvemChuva', 'coguVeneno']],
     cogumelo: ['ceu', 'cesta', ['cogu', 'coguDourado', 'estrela']], luta: ['arena', 'capivara', ['luva', 'explosao', 'estrela']],
     parkour2d: ['ceu', 'cogu', ['tijolo', 'quadriculada', 'moeda']], pescaria: ['mar', 'peixe:#ffa82a', ['vara', 'peixe:#4ac0ff', 'coroa']],
+    sumo: ['arena', 'cogu', ['trofeu', 'explosao', 'estrela']],
     caindo: ['ceu', 'capivaraPara', ['nuvem', 'moeda', 'passaro']], caboguerra: ['grama', 'corda', ['capivara', 'cogu', 'estrela']],
     salsicha: ['grama', 'salsichao', ['salsicha', 'osso', 'coracao']], meteoros: ['espaco', 'meteoro', ['planeta', 'explosao', 'estrela']],
     capivara2: ['noite', 'capivara', ['sombra', 'cogu', 'estrela']], 'capivara-pet': ['grama', 'capivara', ['coracao', 'melancia', 'patinho']],

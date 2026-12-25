@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v796 (2026-12-25)
+- 🥋 **Cogu Sumô** (jogo novo, em teste): luta de sumô em 2D, vista de lado. Jogue o outro na água! Tem lobby, torneio, 2 jogadores, online e 12 lutadores.
+
 ## v795 (2026-12-25)
 - ⚽ **Cogu Turbo**: quando sai um gol, agora aparece na tela o nome de quem fez: **"Fulano marcou!"**
 
