@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v827 (2026-12-25)
+- 🥋💥 **Cogu Sumô e Cogu Smash**: clicou em LUTAR, já vai direto pra tela de procurar luta, sem escolher nada. Se ninguém aparecer em 8 segundos, vem um robô, que fica mais forte a cada vitória seguida.
+- ☝️ **1 vida só** em todas as lutas dos dois jogos: caiu, perdeu!
+- 🤝 Jogar com amigo (código ou 2 jogadores) agora fica num botão na tela de procurar.
+- 🔧 Conserto no Cogu Sumô: às vezes duas pessoas procurando luta não se achavam.
+
 ## v826 (2026-12-25)
 - 💥 **Cogu Smash**: o competitivo agora é com 1 vida só: caiu, perdeu! E em luta de 1 vida não aparecem os cogumelos de vida.
 
