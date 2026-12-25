@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v820 (2026-12-25)
+- 💾 **Cogu Sumô: progresso mais protegido!** Com o jogo aberto em duas abas, a aba antiga podia gravar por cima do progresso novo. Agora todas as abas mostram sempre o mais novo.
+- 🏅 **Cogu Sumô**: na tela do Competitivo os ranks aparecem no desenho 3. No cartão do canto de cima fica a evolução em que você está.
+
 ## v819 (2026-12-25)
 - 🏅 **Cogu Sumô**: na tela do Competitivo, a lista mostra o desenho 3 (o mais evoluído) de cada rank. No seu rank, aparece a evolução em que você está.
 

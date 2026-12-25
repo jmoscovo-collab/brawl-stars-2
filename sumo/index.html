@@ -170,7 +170,9 @@ const lut=id=>LUT.find(l=>l.id===id)||LUT[0];
 const FAIXAS=[['Branca','#f4f4f4'],['Amarela','#ffd62e'],['Laranja','#ff8a1f'],['Verde','#1f9d55'],['Azul','#2a6fe0'],['Roxa','#7a35b8'],['Marrom','#7a4524'],['Preta','#1a1a1a'],['Super Cogu','#ff2fa0']],CORES=FAIXAS.map(f=>f[1]);
 const temFaixa=i=>rk(save.pmax)>=i,corDe=c=>{if(c!==CORES[8])return c;const d=g.createLinearGradient(-38,0,38,0);['#ff3a4a','#ff9a1f','#ffe14a','#3fd67f','#3fb4ff','#b04aff'].forEach((q,k)=>d.addColorStop(k/5,q));return d;};
 const RIVAIS=[['capi',.08,1],['gato',.22,.95],['sapo',.36,1],['panda',.48,1.12],['robo',.6,1.1],['onca',.72,1.05],['drag',.85,1.12],['ouro',1,1.2]];
-let save=leJ('sumo_save',{lut:'verm',cor:'#f4f4f4',v:0,lutas:0,seq:0,rec:0,torneio:0,mudo:false,melhor:2,moe:0,tem:[],pts:0,pmax:0,cv:0,cd:0});['pts','pmax','cv','cd'].forEach(k=>save[k]=Math.max(0,Math.floor(Number(save[k])||0)));if(!Array.isArray(save.tem))save.tem=[];save.moe=Math.max(0,Math.floor(Number(save.moe)||0));
+// lê o save do aparelho (também quando outra aba ou a conta grava um mais novo)
+function leSave(){const save=leJ('sumo_save',{lut:'verm',cor:'#f4f4f4',v:0,lutas:0,seq:0,rec:0,torneio:0,mudo:false,melhor:2,moe:0,tem:[],pts:0,pmax:0,cv:0,cd:0});['pts','pmax','cv','cd'].forEach(k=>save[k]=Math.max(0,Math.floor(Number(save[k])||0)));if(!Array.isArray(save.tem))save.tem=[];save.moe=Math.max(0,Math.floor(Number(save.moe)||0));return save;}
+let save=leSave();
 const salva=()=>{try{localStorage.setItem('sumo_save',JSON.stringify(save));}catch(e){}};
 const livre=l=>l.m?save.tem.indexOf(l.id)>=0:save.torneio>=l.t;
 // moedas de sumô: trocadas por Cogu Coins ou ganhas vencendo (nunca viram Cogu Coins de volta)
@@ -523,6 +525,10 @@ function fechaJan(){if(document.activeElement&&document.activeElement.tagName===
 function cartao(){
   const c=$('cartao');c.innerHTML='<h3></h3><div class="rk"><span></span></div><p>🥋 Vitórias <b>'+save.v+'</b></p><p>🔥 Seguidas <b>'+save.seq+' (recorde '+save.rec+')</b></p><p>🏆 Torneio <b>'+(save.torneio>=8?'CAMPEÃO! 👑':save.torneio+' de 8')+'</b></p><p>🪙 Moedas <b>'+mil(save.moe)+'</b></p>';const q=c.querySelector('.rk'),ri=rk(save.pts);q.prepend(emblema(ri,38,sub(save.pts)));q.querySelector('span').textContent=nomeRk(save.pts)+' · '+mil(save.pts)+' pts';c.querySelector('h3').textContent=(save.torneio>=8?'👑 ':'🍄 ')+meuNome();
 }
+// duas abas abertas: a velha pega o progresso novo em vez de gravar por cima
+function pegaNovo(){save=leSave();if(estado==='lobby')cartao();}
+addEventListener('storage',e=>{if(e.key==='sumo_save'||e.key===null)pegaNovo();});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)pegaNovo();});
 function voltaLobby(){estado='lobby';L=null;part=[];textos=[];fechaJan();$('lobby').classList.remove('off');$('hud').classList.add('off');$('dedos').classList.add('off');$('btPausa').classList.add('off');posBotoes();cartao();}
 function posBotoes(){const l=estado==='lobby';['btSom','btTela','btPausa'].forEach(i=>{const b=$(i);if(!b)return;const s=b.style;/* no iPhone o botão de tela cheia não existe */if(l){s.top='auto';s.bottom=W<=560&&H>560?'auto':'16px';if(W<=560&&H>560)s.top='16px';}else{s.bottom='auto';s.top=H<=560?'76px':'104px';}});}
 function entraLuta(){estado='luta';pausa=false;teclas={};dedo=vazio();BOT.forEach(([i])=>$(i).classList.remove('on'));cam.x=0;ultHud='';$('lobby').classList.add('off');$('hud').classList.remove('off');$('btPausa').classList.remove('off');$('dedos').classList.toggle('off',!TOUCH);posBotoes();
@@ -594,10 +600,10 @@ function emblema(i,tam,num){
   g=o;return c;
 }
 function barraRank(){const p=save.pts,i=rk(p);if(i>=RK.length-1)return'<div class="prog"><i style="width:100%"></i></div><p><b>🍄 Você é SUPER COGU!</b> Agora é ver até onde você chega!</p>';const a=sub(p)?corte(i,sub(p)):0,[b,nb]=proxRk(p);return'<div class="prog"><i style="width:'+Math.round((p-a)/(b-a)*100)+'%"></i></div><p>Faltam <b>'+mil(b-p)+' pontos</b> pra <b>'+nb+'</b></p>';}
-function poeEmb(p,t,cl){const c=emblema(rk(p),t,sub(p));c.style.cssText='width:'+t+'px;height:'+t+'px';if(cl)c.className=cl;$('emb').appendChild(c);}
+function poeEmb(p,t,cl,n){const c=emblema(rk(p),t,n||sub(p));c.style.cssText='width:'+t+'px;height:'+t+'px';if(cl)c.className=cl;$('emb').appendChild(c);}
 function janComp(){
-  const i=rk(save.pts),b=H<=560;janela('<h1>🏅 Competitivo</h1><div id="emb"></div><p style="font-size:22px"><b>'+nomeRk(save.pts)+' · '+mil(save.pts)+' pontos</b></p>'+barraRank()+'<div class="rks"></div><p style="font-size:13px;margin-top:8px">Ganhou, sobe! Perdeu, desce. Lutar bem dá <b>mais pontos</b>! Cada rank tem <b>3 evoluções</b>.<br>✅ '+save.cv+' vitórias · ❌ '+save.cd+' derrotas</p>',[['⚔️ LUTAR!','v',()=>procura(true)],['Voltar','c',fechaJan]]);if(!b)poeEmb(save.pts,130);
-  RK.slice(1).forEach((r,k)=>{const d=document.createElement('div');d.className=(save.pts>=r[1]?'ja':'')+(k+1===i?' eu':'');d.appendChild(emblema(k+1,58,k+1===i?sub(save.pts):3));d.appendChild(document.createTextNode(r[0]));const m=document.createElement('small');m.textContent=mil(r[1]);d.appendChild(m);$('cx').querySelector('.rks').appendChild(d);});
+  const i=rk(save.pts),b=H<=560;janela('<h1>🏅 Competitivo</h1><div id="emb"></div><p style="font-size:22px"><b>'+nomeRk(save.pts)+' · '+mil(save.pts)+' pontos</b></p>'+barraRank()+'<div class="rks"></div><p style="font-size:13px;margin-top:8px">Ganhou, sobe! Perdeu, desce. Lutar bem dá <b>mais pontos</b>! Cada rank tem <b>3 evoluções</b>.<br>✅ '+save.cv+' vitórias · ❌ '+save.cd+' derrotas</p>',[['⚔️ LUTAR!','v',()=>procura(true)],['Voltar','c',fechaJan]]);if(!b)poeEmb(save.pts,130,'',3);
+  RK.slice(1).forEach((r,k)=>{const d=document.createElement('div');d.className=(save.pts>=r[1]?'ja':'')+(k+1===i?' eu':'');d.appendChild(emblema(k+1,58,3));d.appendChild(document.createTextNode(r[0]));const m=document.createElement('small');m.textContent=mil(r[1]);d.appendChild(m);$('cx').querySelector('.rks').appendChild(d);});
 }
 function janPontos(r,tit,pl,gm){
   const p1=r.antes+r.d,sobe=grau(p1)>grau(r.antes),desce=grau(p1)<grau(r.antes),b=H<=560;janela('<h1></h1>'+(pl?'<p style="font-size:22px;font-weight:900">'+pl+'</p>':'')+'<div id="emb"></div>'+(sobe?'<p class="sobe" style="font-size:22px"><b>🎉 SUBIU PRA '+nomeRk(p1).toUpperCase()+'!</b></p>':desce?'<p><b>⬇️ Desceu pra '+nomeRk(p1)+'</b></p>':'')+(r.faixa?'<p class="sobe" style="font-size:18px"><b>🥋 Faixa nova: '+FAIXAS[r.faixa][0].toUpperCase()+'!</b></p>':'')+'<p class="delta" style="color:'+(r.d>=0?'var(--bom)':'var(--rui)')+'">'+(r.d>=0?'+':'')+r.d+' pontos</p><p>Seu desempenho: <b>nota '+notaDe(r.des)+'</b> · Total: <b>🏅 '+mil(save.pts)+'</b>'+(gm?' · <b>🪙 +'+gm+'</b>':'')+'</p>'+barraRank(),
