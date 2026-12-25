@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v808 (2026-12-25)
+- 📱 **Cogu Sumô: conserto no iPhone**: as janelas (como jogar, loja, resultado da luta...) estavam ficando bege e ocupando a tela inteira em vez de aparecer como um cartão no meio. Agora aparecem certinho, no início e na partida.
+
 ## v807 (2026-12-25)
 - 📱 **Cogu Sumô: conserto no iPhone**: quando apertava dois botões ao mesmo tempo (ex: ir pro lado + empurrar), a tela dava zoom sozinha e bugava a luta. Agora não buga mais.
 
