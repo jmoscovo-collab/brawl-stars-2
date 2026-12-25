@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v782 (2026-12-25)
+- 🎯 **Cogu Turbo tem missões!** Ficam em cima do grupo: 3 por dia, que dão XP do passe, e 2 por semana, que dão **Caixa Rara**.
+- 🛒 A loja agora muda toda segunda-feira: destaque, ofertas e pacotes novos a cada semana.
+- 🎟️ O Passe Premium agora custa 12.500 Cogu Coins. Quem já tem continua com ele.
+- 🙃 Tirei o texto que aparecia quando o carro capotava.
+
 ## v781 (2026-12-25)
 - 📱 **Cogu Turbo agora funciona no celular e no tablet!** Arraste a bolinha pra andar e use os botões de pular, boost, girar e câmera, todos separados. É só virar o celular de lado.
 - 🏆 Ranks novos: Bronze, Prata, Ouro, Cogu Platina, Diamante, Cogu Campeão e Grand Cogu, cada um com 1, 2 e 3. No topo fica o **MegaSuper Cogu**, o melhor de todos!
