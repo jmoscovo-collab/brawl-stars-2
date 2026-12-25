@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v785 (2026-12-25)
+- 🎁 **Caixas Raras de verdade no Cogu Turbo!** Elas ficam guardadas na garagem, na aba nova **Caixas**. Clicou, abriu!
+- ✨ Animação nova em 3D: a caixa pula e treme cada vez mais, a tampa voa, sai uma luz e aparece o seu item.
+- 🛒 Agora dá pra comprar Caixa Rara na loja por 1.500 Cogu Coins. Nunca vem item repetido.
+
 ## v784 (2026-12-25)
 - ⚽ **Bolas no Cogu Turbo!** Categoria nova na garagem com 20 bolas: basquete, tênis, vôlei, bola 8, discoteca, lava, galáxia, olhão, bola de ouro e mais. 9 estão na loja e 10 no passe. Só você vê a bola que escolheu!
 - 🎩 8 chapéus novos na loja: gorro, marinheiro, sapinho, formatura, abacaxi, bolo, rena e foguete.
