@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v792 (2026-12-25)
+- 🎟️ **Cogu Turbo**: subiu de nível no passe? Quando você volta da partida, o prêmio aparece na tela! Dá pra equipar na hora, coletar, ou abrir se for Caixa Rara.
+
 ## v791 (2026-12-25)
 - 🎁 **Cogu Turbo**: completou uma missão? Quando você volta pro menu, o prêmio aparece na tela! Na Caixa Rara dá pra **abrir agora** ou **coletar** e guardar na garagem. No XP é só coletar.
 
