@@ -185,7 +185,10 @@ const sorteia=l=>l[Math.floor(Math.random()*l.length)];
 
 // ================= MEDIDAS (iguais às do Rocket League, 1 metro = 43,7 unidades de lá) =================
 const U=0.02288;
-const ARENA_L=5120*U, ARENA_W=4096*U, ARENA_H=2044*U;       // 117 x 94 (metade) x 47
+const ARENA_H=2044*U;                                         // 47
+let ARENA_L=5120*U, ARENA_W=4096*U, ESC=1;                    // 117 x 94 (metade) no 1x1; cresce com o tamanho dos times
+const ESC_TAM=[1,1,1.15,1.3,1.45];
+function medeArena(tam){ESC=ESC_TAM[Math.max(1,Math.min(4,tam||1))];ARENA_L=5120*U*ESC;ARENA_W=4096*U*ESC;}
 const GOAL_HW=893*U, GOAL_H=643*U, GOAL_D=880*U;            // gol 41 x 15, fundo 20
 const CANTO_R=27, RAMPA_R=5;
 const CS=1.5; // tamanho do carro
@@ -258,7 +261,8 @@ requestAnimationFrame(loop);
 function texCanvas(w,h,fn){const cv=document.createElement('canvas');cv.width=w;cv.height=h;fn(cv.getContext('2d'),w,h);return new THREE.CanvasTexture(cv);}
 const texCampos={};
 function texCampo(){
-  const k=branco?'b':'c';if(texCampos[k])return texCampos[k];
+  const k=(branco?'b':'c')+ESC;if(texCampos[k])return texCampos[k];
+  for(const v in texCampos){texCampos[v].dispose();delete texCampos[v];} // guarda só a do campo atual
   const t=texCanvas(2560,2048,(g,w,h)=>{
     const ex=w/(ARENA_L*2),ez=h/(ARENA_W*2);
     g.fillStyle=branco?'#eef1f6':'#2c8a3c';g.fillRect(0,0,w,h);
@@ -304,6 +308,13 @@ const texVidro=texCanvas(256,222,(g,w,h)=>{
   function hx(cx,cy){const R=w/3,H=h/2;g.beginPath();[[R,0],[R/2,H],[-R/2,H],[-R,0],[-R/2,-H],[R/2,-H],[R,0]].forEach(p=>g.lineTo(cx+p[0],cy+p[1]));g.stroke();}
   hx(w/4,h/2);hx(w*3/4,0);hx(w*3/4,h);
 });
+const texTeto=texCanvas(512,512,(g,w,h)=>{ // vigas de ferro e refletores
+  g.fillStyle='#18213f';g.fillRect(0,0,w,h);g.fillStyle='#1d2849';for(let i=0;i<8;i++)if(i%2)g.fillRect(i*w/8,0,w/8,h);
+  g.strokeStyle='#33426e';g.lineWidth=5;for(let i=0;i<4;i++){const a=i*w/4;g.beginPath();g.moveTo(a,0);g.lineTo(a+w/8,h/8);g.lineTo(a+w/4,0);g.moveTo(0,a);g.lineTo(w/8,a+h/8);g.lineTo(0,a+h/4);g.stroke();}
+  g.fillStyle='#46578c';g.fillRect(0,0,w,14);g.fillRect(0,0,14,h);g.fillStyle='#2b3860';g.fillRect(0,h/8,w,8);g.fillRect(w/8,0,8,h);
+  [[.42,.42],[.72,.42],[.42,.72],[.72,.72]].forEach(p=>{const x=p[0]*w,y=p[1]*h,r=g.createRadialGradient(x,y,4,x,y,52);r.addColorStop(0,'rgba(255,250,220,.8)');r.addColorStop(1,'rgba(255,250,220,0)');g.fillStyle=r;g.fillRect(x-52,y-52,104,104);g.fillStyle='#fffbe6';g.fillRect(x-22,y-9,44,18);});
+});
+texTeto.wrapS=texTeto.wrapT=THREE.RepeatWrapping;texTeto.anisotropy=4;
 const texRede=texCanvas(64,64,(g,w,h)=>{g.strokeStyle='#fff';g.lineWidth=5;g.strokeRect(0,0,w,h);});
 const texLed=texCanvas(2048,64,(g,w,h)=>{
   g.fillStyle='#070b1c';g.fillRect(0,0,w,h);g.font='900 42px Arial';g.textBaseline='middle';g.textAlign='center';
@@ -354,7 +365,7 @@ function criaGol(lado){
   [-1,1].forEach(s=>caixa(E,GOAL_H+E,E,x,(GOAL_H+E)/2,s*(GOAL_HW+E/2),neon));caixa(E,E,GOAL_HW*2,x,GOAL_H+E/2,0,neon);
   const piso=new THREE.Mesh(new THREE.PlaneGeometry(GOAL_D,GOAL_HW*2),new THREE.MeshStandardMaterial({color:new THREE.Color(cor).multiplyScalar(branco?0.9:0.55),roughness:0.9}));
   piso.rotation.x=-Math.PI/2;piso.position.set(x+lado*GOAL_D/2,0,0);piso.receiveShadow=true;G.add(piso);
-  const rede=(l,a)=>{const t=texRede.clone();t.needsUpdate=true;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(Math.round(l/1.4),Math.round(a/1.4));
+  const rede=(l,a)=>{const t=texRede.clone();t.needsUpdate=true;redes.push(t);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(Math.round(l/1.4),Math.round(a/1.4));
     const m=new THREE.Mesh(new THREE.PlaneGeometry(l,a),new THREE.MeshBasicMaterial({map:t,color:branco?0x8d99b3:new THREE.Color(cor).lerp(new THREE.Color(0xffffff),0.55),transparent:true,opacity:0.55,side:THREE.DoubleSide,depthWrite:false}));G.add(m);return m;};
   const f=rede(GOAL_HW*2,GOAL_H);f.rotation.y=Math.PI/2;f.position.set(x+lado*GOAL_D,GOAL_H/2,0);
   [-1,1].forEach(s=>rede(GOAL_D,GOAL_H).position.set(x+lado*GOAL_D/2,GOAL_H/2,s*GOAL_HW));
@@ -365,9 +376,10 @@ function criaGol(lado){
   const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(RAMPA_R,0);for(let i=1;i<=8;i++){const a=i/8*Math.PI/2;sh.lineTo(RAMPA_R-Math.sin(a)*RAMPA_R,RAMPA_R-Math.cos(a)*RAMPA_R);}
   [-1,1].forEach(s=>{const m=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshStandardMaterial({color:branco?0xdfe4ee:0x1c2744,side:THREE.DoubleSide}));m.scale.x=-lado;m.position.set(x,0,s*(GOAL_HW+0.01));G.add(m);});
 }
-let arenaTema=null;
+let arenaTema=null;const redes=[];
 function criaArena(){
-  if(arenaTema===branco)return;arenaTema=branco;
+  const chave=branco+'|'+ESC;if(arenaTema===chave)return;arenaTema=chave;
+  redes.splice(0).forEach(t=>t.dispose());
   arenaGrupo.traverse(o=>{if(o.geometry)o.geometry.dispose();});
   while(arenaGrupo.children.length)arenaGrupo.remove(arenaGrupo.children[0]);
   const pts=contorno(),add=(g,m)=>{const o=new THREE.Mesh(g,m);arenaGrupo.add(o);return o;},K=1.75,P=a=>a.map(p=>[p[0]*K,p[1]*K]),DS=THREE.DoubleSide;
@@ -380,7 +392,7 @@ function criaArena(){
     const gg=gc.clone(),u2=gg.attributes.uv;for(let i=0;i<pp.count;i++)u2.setXY(i,pp.getX(i)/7,pp.getY(i)/7);
     const gr=add(gg,new THREE.MeshBasicMaterial({map:texGrama,transparent:true,opacity:0.22,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));gr.rotation.x=-Math.PI/2;
   }
-  const fora=add(new THREE.PlaneGeometry(700,640),new THREE.MeshStandardMaterial({color:branco?0xe3e8f1:0x0b1020,roughness:1}));fora.rotation.x=-Math.PI/2;fora.position.y=-0.4;
+  const fora=add(new THREE.PlaneGeometry(700*ESC,640*ESC),new THREE.MeshStandardMaterial({color:branco?0xe3e8f1:0x0b1020,roughness:1}));fora.rotation.x=-Math.PI/2;fora.position.y=-0.4;
   const rampa=[];for(let i=0;i<=10;i++){const a=i/10*Math.PI/2;rampa.push([-RAMPA_R+Math.sin(a)*RAMPA_R,RAMPA_R-Math.cos(a)*RAMPA_R+0.01]);}
   add(varre(pts,rampa,8,8,{pulaGol:true,mistura:branco?0xdde3ee:0x101830,quanto:0.62}),new THREE.MeshStandardMaterial({vertexColors:true,roughness:0.6,metalness:0.1,side:DS})).receiveShadow=true;
   const neonM=new THREE.MeshBasicMaterial({vertexColors:true,side:DS}),opNeon=branco?{mistura:0xa9b4c8,quanto:0.9}:{};
@@ -401,6 +413,12 @@ function criaArena(){
   add(varre(pts,Q([[24,15.2],[44,32]]),18,9.3),torcM);
   add(varre(pts,Q([[44,32],[46,44],[24,47],[24,45.6],[46,42.5]]),8,8),concM);
   add(varre(pts,Q([[23.9,45.5],[23.9,47.1]]),8,8,opNeon),neonM);
+  // teto de vidro em cima do campo (curvado nos cantos) e, lá no alto, o teto fechado do estádio
+  const curva=[];for(let i=0;i<=8;i++){const a=i/8*Math.PI/2;curva.push([-RAMPA_R+Math.cos(a)*RAMPA_R,ARENA_H-RAMPA_R+Math.sin(a)*RAMPA_R]);}
+  const gCurva=varre(pts,curva,9,7.8,op2);add(gCurva,vidroM);add(gCurva,hexM);
+  const tampa=(fora,y,m,rep)=>{const f=new THREE.Shape();pts.forEach((p,i)=>{const x=p.x+p.nx*fora,z=p.z+p.nz*fora;i?f.lineTo(x,z):f.moveTo(x,z);});const g=new THREE.ShapeGeometry(f),q=g.attributes.position,u=g.attributes.uv;for(let i=0;i<q.count;i++)u.setXY(i,q.getX(i)/rep[0]+(rep[2]||0),q.getY(i)/rep[1]+(rep[2]||0));const o=add(g,m);o.rotation.x=Math.PI/2;o.position.y=y;return o;};
+  tampa(-RAMPA_R,ARENA_H,new THREE.MeshBasicMaterial({map:texVidro,color:branco?0x8d99b3:0x9fc4ff,transparent:true,opacity:0.3,side:DS,depthWrite:false}),[9,7.8]);
+  tampa(51,82.3,new THREE.MeshBasicMaterial({map:texTeto,color:branco?0xffffff:0xb4bfe0,side:DS}),[72,72,0.5]);
   const lampM=new THREE.MeshBasicMaterial({color:0xfffbe0}),lampG=new THREE.BoxGeometry(9,1.8,1.8);
   for(let i=-3;i<=3;i++)[-1,1].forEach(s=>{
     add(lampG,lampM).position.set(i*27,78.4,s*(ARENA_W+53));
@@ -442,7 +460,7 @@ function construirPads(){
   const baseG=new THREE.CylinderGeometry(3.2,3.7,0.25,28),peqG=new THREE.CylinderGeometry(1.1,1.4,0.16,18),orbeG=new THREE.SphereGeometry(1.5,20,14),brG=new THREE.CylinderGeometry(2.4,2.7,0.16,28),brP=new THREE.CylinderGeometry(0.75,0.95,0.12,18);
   const c1=branco?0xffffff:0xffcc33,c2=branco?0x9aa6bd:0xffa000,ouro=new THREE.MeshStandardMaterial({color:c1,emissive:c2,emissiveIntensity:branco?0.25:0.8}),orbeM=new THREE.MeshBasicMaterial({color:branco?0xb8c2d6:0xffc230,transparent:true,opacity:0.85});
   const placaM=new THREE.MeshStandardMaterial({color:branco?0xc3cad8:0x3a4157,roughness:0.5,metalness:0.4});
-  PADS.forEach(cfg=>{
+  PADS.map(p=>({x:p.x*ESC,z:p.z*ESC,grande:p.grande})).forEach(cfg=>{
     const G=cfg.grande,base=new THREE.Mesh(G?baseG:peqG,placaM);base.position.set(cfg.x,0.06,cfg.z);base.receiveShadow=true;arenaGrupo.add(base);
     const m=new THREE.Mesh(G?brG:brP,ouro);if(G){const o=new THREE.Mesh(orbeG,orbeM);o.position.y=3;m.add(o);}
     m.position.set(cfg.x,G?0.24:0.18,cfg.z);arenaGrupo.add(m);pads.push({x:cfg.x,z:cfg.z,grande:G,m,ativo:true,t:0});
@@ -679,7 +697,7 @@ const SAIDA=[[2560,2048],[2560,-2048],[3840,256],[3840,-256],[4608,0]];
 function resetPosicoes(){
   resetBola();
   [0,1].forEach(t=>carros.filter(c=>c.time===t).forEach((c,i,l)=>{
-    const s=t?1:-1,p=SAIDA[l.length===1?4:i%5];c.x=s*p[0]*U;c.z=s*p[1]*U;c.y=REST;c.vx=c.vy=c.vz=0;
+    const s=t?1:-1,p=SAIDA[l.length===1?4:i%5];c.x=s*p[0]*U*ESC;c.z=s*p[1]*U*ESC;c.y=REST;c.vx=c.vy=c.vz=0;
     c.quat.setFromAxisAngle(new V3(0,1,0),Math.atan2(c.x,c.z));c.vq.copy(c.quat);c.noChao=true;c.pulos=0;c.flip=null;c.capotado=false;c.desvira=null;c.boost=33;c.boostAtivo=false;c.tx=c.x;c.ty=c.y;c.tz=c.z;c.tq.copy(c.quat);c.ia.re=0;c.ia.preso=0;c.ia.flip=-1;
   }));
   pads.forEach(p=>{p.ativo=true;p.m.visible=true;});camInstant=true;
@@ -992,7 +1010,7 @@ function toast(t){$('toast').textContent=t;$('toast').style.display='block';clea
 function atualizaHud(){
   const p=partida;$('pA').textContent=p.placar[0];$('pB').textContent=p.placar[1];
   $('hTempo').textContent=p.treino?fmtTempo(Math.floor(p.tempoTreino)):p.modo2==='prorrogacao'?'+0:00':fmtTempo(p.tempoRestante);
-  $('hFase').textContent=p.modo2==='prorrogacao'?'⏱️ Morte súbita: próximo gol vence!':p.treino?'Treino livre · '+fmtTempo(Math.floor(p.tempoTreino)):p.rankeada?'🏆 Ranqueada':'';
+  $('hFase').textContent=p.modo2==='prorrogacao'?'⏱️ Morte súbita: próximo gol vence!':p.treino?'Treino livre':p.rankeada?'🏆 Ranqueada':'';
   if(jogador){$('hBoost').style.setProperty('--b',(jogador.boost*3.6)+'deg');$('hBoostN').textContent=p.treino?'∞':Math.round(jogador.boost);$('hVel').innerHTML=Math.round(Math.hypot(jogador.vx,jogador.vy,jogador.vz)*3.6)+'<small> km/h</small>';}
 }
 
@@ -1034,9 +1052,9 @@ const euMesmo=()=>({id:meuId,nome:meuNome,eq:save.eq});
 let nBot=0;
 function novoBot(time){const eq={};CATS.forEach(c=>eq[c[0]]=sorteia(ITENS[c[0]]).id);return{id:'bot'+(++nBot)+Math.random().toString(36).slice(2,5),nome:sorteia(['Bip','Turbina','Parafuso','Faísca','Zé Roda','Pneuzin','Motorino','Nitro','Rebimboca','Fumaça'])+' 🤖',time,bot:true,eq};}
 function escala(jog,tam,bots){const l=jog.map(j=>Object.assign({},j));if(bots)[0,1].forEach(t=>{while(l.filter(j=>j.time===t).length<tam)l.push(novoBot(t));});return l;}
-function aplicaTema(b){branco=b;document.body.classList.toggle('branco',b);criaArena();}
+function aplicaTema(b,tam){branco=b;medeArena(tam);document.body.classList.toggle('branco',b);criaArena();}
 function iniciaPartida(o){
-  audio();tiraVitrine();aplicaTema(false);document.body.classList.toggle('treino',!!o.treino);
+  audio();tiraVitrine();aplicaTema(false,Math.max(...[0,1].map(t=>o.escala.filter(j=>j.time===t).length)));document.body.classList.toggle('treino',!!o.treino);
   Object.assign(partida,{placar:[0,0],tempoRestante:DURACAO,tempoTreino:0,modo2:'normal',treino:!!o.treino,rankeada:!!o.rankeada,dif:o.dif===undefined?1:o.dif,golT:0,meusGols:0,opts:o,temHumanos:o.escala.filter(j=>!j.bot).length>1&&new Set(o.escala.filter(j=>!j.bot).map(j=>j.time)).size>1});
   remoto=!!o.remoto;limpaCarros();
   o.escala.forEach(j=>carros.push(novoCarro({time:j.time?1:0,id:j.id,nome:String(j.nome||'Piloto'),eq:j.eq,jog:j.id===meuId,bot:!!j.bot,remoto:j.id!==meuId&&(remoto||!j.bot)})));

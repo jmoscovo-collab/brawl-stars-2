@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v776 (2026-12-25)
+- 🏟️ **Cogu Turbo**: o estádio ganhou **teto**, com vidro em cima do campo e vigas e refletores lá no alto.
+- 📏 O campo cresce com o tamanho dos times: 2x2 é maior que o 1x1, 3x3 maior ainda, e o 4x4 é o gigante.
+- 🎯 O treino livre não tem mais cronômetro.
+
 ## v775 (2026-12-25)
 - 🚀 **Cogu Turbo**: o boost ficou bem mais rápido e com barulho de foguete.
 - ⚽ Empurrar a bola andando não faz mais ela subir. Só pancada forte levanta.
