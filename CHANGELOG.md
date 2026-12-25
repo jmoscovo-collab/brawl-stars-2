@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v772 (2026-12-25)
+- 🎯 **Cogu Turbo**: o treino livre agora é colorido, sem placar, e tem teclas pra treinar: **1** bola na frente, **2** bola em cima do carro, **3** receber um passe, **4** bola pro alto e **5** defender um chute no gol! Dá pra clicar nos botões da tela também.
+
 ## v771 (2026-12-25)
 - 📸 **Cogu Turbo**: na garagem, na loja, no passe e no grupo, os emojis viraram **fotos de verdade** dos carros, rodas, boosts e explosões de gol!
 

@@ -26,6 +26,12 @@ button{font-family:inherit;color:#fff;cursor:pointer}
 #pB{background:linear-gradient(180deg,#ff8b3d,#d9560f)}
 #hTempo{width:118px;font-size:27px;background:#0b1024;font-variant-numeric:tabular-nums}
 .branco #placar{border-color:#fff}
+.treino #placar{display:none!important}
+#treinoBar{display:none;left:14px;top:50%;transform:translateY(-50%);flex-direction:column;gap:7px;pointer-events:auto}
+.jogando.treino #treinoBar{display:flex}
+#treinoBar button{display:flex;align-items:center;gap:9px;padding:7px 12px 7px 7px;border-radius:10px;border:2px solid rgba(255,255,255,.25);background:rgba(11,16,36,.78);color:#fff;font-weight:800;font-size:14px;cursor:pointer}
+#treinoBar button:hover{border-color:#fff}#treinoBar b{display:inline-block;width:26px;height:26px;line-height:26px;border-radius:6px;background:#ff8a1f;text-align:center}
+@media(max-height:430px),(max-width:700px){#treinoBar{gap:4px}#treinoBar button{font-size:11px;padding:4px 8px 4px 4px}#treinoBar b{width:20px;height:20px;line-height:20px}}
 .branco #pA,.branco #pB{display:none!important}
 .branco #hTempo{width:150px;background:#fff;color:#334}
 #hFase{top:76px;left:50%;transform:translateX(-50%);font-size:14px;white-space:nowrap}
@@ -116,6 +122,7 @@ input.cod{width:170px;padding:11px;font-size:22px;font-weight:900;text-align:cen
 </head>
 <body>
 <canvas id="c"></canvas>
+<div id="treinoBar" class="hud"><button data-t="1"><b>1</b>Bola na frente</button><button data-t="2"><b>2</b>Bola em cima</button><button data-t="3"><b>3</b>Receber passe</button><button data-t="4"><b>4</b>Bola pro alto</button><button data-t="5"><b>5</b>Defender chute</button></div>
 <div id="placar" class="hud"><div id="pA">0</div><div id="hTempo">5:00</div><div id="pB">0</div></div>
 <div id="hFase" class="hud"></div>
 <div id="hGol" class="hud"></div>
@@ -185,7 +192,7 @@ const PULO=9.6, PULO2=7.6, FLIP=8.5, FLIP_T=0.62;
 const TEAM_COR=[0x2f8dff,0xff7420];
 const DURACAO=300;
 const DIFS=[{nome:'🙂 Fácil',vel:0.62,boost:0.25,flip:0.0,erro:5},{nome:'😐 Médio',vel:0.85,boost:0.6,flip:0.35,erro:2.4},{nome:'😤 Difícil',vel:1,boost:1,flip:0.8,erro:0.8}];
-let branco=false; // treino livre: tudo branco
+let branco=false; // estádio todo branco (o treino usava; guardado pra quem sabe voltar)
 const corTime=t=>branco?0xffffff:TEAM_COR[t];
 const PADS=[];
 (function(){
@@ -929,6 +936,7 @@ addEventListener('keydown',e=>{
   audio();if(e.target&&e.target.tagName==='INPUT')return;
   const k=nomeTecla(e);
   if(esperando){e.preventDefault();if(k!=='escape'){teclas[esperando]=k;gravaJ('tb_teclas',teclas);}esperando=null;telaOpcoes();return;}
+  if(/^[1-5]$/.test(k)&&partida.treino&&estado==='jogando'&&Object.values(teclas).indexOf(k)<0){if(!e.repeat)treinoBola(+k);return;}
   const jogando=estado==='jogando'||estado==='contagem';
   if(jogando&&(Object.values(teclas).indexOf(k)>=0||k.indexOf('arrow')===0||k==='enter'))e.preventDefault();
   if(e.repeat)return;tec[k]=true;
@@ -955,11 +963,38 @@ function toast(t){$('toast').textContent=t;$('toast').style.display='block';clea
 function atualizaHud(){
   const p=partida;$('pA').textContent=p.placar[0];$('pB').textContent=p.placar[1];
   $('hTempo').textContent=p.treino?fmtTempo(Math.floor(p.tempoTreino)):p.modo2==='prorrogacao'?'+0:00':fmtTempo(p.tempoRestante);
-  $('hFase').textContent=p.modo2==='prorrogacao'?'⏱️ Morte súbita: próximo gol vence!':p.treino?'Treino livre':p.rankeada?'🏆 Ranqueada':'';
+  $('hFase').textContent=p.modo2==='prorrogacao'?'⏱️ Morte súbita: próximo gol vence!':p.treino?'Treino livre · '+fmtTempo(Math.floor(p.tempoTreino)):p.rankeada?'🏆 Ranqueada':'';
   if(jogador){$('hBoost').style.setProperty('--b',(jogador.boost*3.6)+'deg');$('hBoostN').textContent=p.treino?'∞':Math.round(jogador.boost);$('hVel').innerHTML=Math.round(Math.hypot(jogador.vx,jogador.vy,jogador.vz)*3.6)+'<small> km/h</small>';}
 }
 
 // ================= PARTIDA =================
+// ---- treino livre: teclas 1 a 5 ----
+const bolaCabe=(x,z)=>Math.abs(x)<ARENA_L-BALL_R-1&&superficie(x,BALL_R+0.05,z,BALL_R*0.45).d>=BALL_R-0.02;
+function pertoDoCarro(dist,abre){ // ponto livre no chão, o mais na frente do carro que der
+  const c=jogador;vetores(c.quat);let a=Math.atan2(_f.z,_f.x);if(Math.hypot(_f.x,_f.z)<0.2)a=Math.atan2(-c.z,-c.x);a+=(Math.random()-0.5)*2*(abre||0);
+  for(let i=0;i<24;i++){const b=a+(i%2?1:-1)*Math.ceil(i/2)*Math.PI/12,x=c.x+Math.cos(b)*dist,z=c.z+Math.sin(b)*dist;if(bolaCabe(x,z))return[x,z];}
+  return[Math.sign(c.x)*(ARENA_L-BALL_R-10),0]; // dentro do gol
+}
+function treinoBola(n){
+  if(!partida.treino||estado!=='jogando'||!jogador)return;
+  const c=jogador;partida.golT=0;partida.defesa=false;$('hGol').textContent='';bola.m.visible=bola.alvo.visible=true;resetBola();
+  if(n===1){[bola.x,bola.z]=pertoDoCarro(EXT.z+BALL_R+4);avisa('⚽ Bola na sua frente',1);}
+  else if(n===2){
+    if(c.capotado||c.y>REST+0.5||!c.noChao){vetores(c.quat);const g=Math.atan2(-_f.x,-_f.z);c.y=REST;c.vy=0;c.quat.setFromAxisAngle(new V3(0,1,0),g);c.noChao=true;c.capotado=false;c.flip=c.desvira=null;c.pulos=0;const l=ARENA_W-RAMPA_R-4;c.z=Math.max(-l,Math.min(l,c.z));}
+    Object.assign(bola,{x:c.x,z:c.z,y:c.y+EXT.y+BALL_R+0.1,vx:c.vx,vz:c.vz});avisa('🤹 Bola em cima do carro',1);
+  }else if(n===3){
+    const[x,z]=pertoDoCarro(42,0.9),T=1.7,at=0.31,ax=c.x+c.vx*T*0.8-x,az=c.z+c.vz*T*0.8-z,k=at/(1-Math.exp(-at*T));
+    Object.assign(bola,{x,z,vx:ax*k,vz:az*k});avisa('🎯 Lá vem o passe!',1.2);
+  }else if(n===4){[bola.x,bola.z]=pertoDoCarro(EXT.z+BALL_R+3);bola.vy=31;avisa('🚀 Bola pro alto!',1.2);}
+  else if(n===5){
+    const L=c.time?1:-1,T=2.6,rola=Math.random()<0.5; // o carro vai pra frente do próprio gol e o chute vem do meio
+    c.x=L*(ARENA_L-3);c.z=0;c.y=REST;c.vx=c.vy=c.vz=0;c.noChao=true;c.pulos=0;c.flip=c.desvira=null;c.capotado=false;c.quat.setFromAxisAngle(new V3(0,1,0),L*Math.PI/2);c.vq.copy(c.quat);camInstant=true;
+    const x=L*(ARENA_L-66),z=(Math.random()-0.5)*60,tx=L*(ARENA_L+BALL_R),tz=(Math.random()-0.5)*22,ty=BALL_R+0.5+Math.random()*4.5,at=rola?0.31:0.03,ar=at/(1-Math.exp(-at*T)); // metade rasteiro, metade pelo alto
+    Object.assign(bola,{x,z,vx:(tx-x)*ar,vz:(tz-z)*ar,vy:rola?0:(ty-BALL_R)/T-GRAV*T/2*1.02});partida.defesa=true;avisa('🧤 Defenda!',1.4);
+  }
+  bip(500+n*60,0.1,'triangle',0.09);
+}
+$('treinoBar').querySelectorAll('button').forEach(b=>b.onclick=()=>{b.blur();treinoBola(+b.dataset.t);});
 let remoto=false; // true = outro computador é o dono da bola e do placar
 const partida={placar:[0,0],tempoRestante:DURACAO,treino:false,rankeada:false,modo2:'normal',dif:1,golT:0,meusGols:0,opts:null,contagem:0};
 const TELAS=['menu','telaJogar','telaItens','telaPasse','telaFila','sala','opcoes','fim','modal'];
@@ -972,7 +1007,7 @@ function novoBot(time){const eq={};CATS.forEach(c=>eq[c[0]]=sorteia(ITENS[c[0]])
 function escala(jog,tam,bots){const l=jog.map(j=>Object.assign({},j));if(bots)[0,1].forEach(t=>{while(l.filter(j=>j.time===t).length<tam)l.push(novoBot(t));});return l;}
 function aplicaTema(b){branco=b;document.body.classList.toggle('branco',b);criaArena();}
 function iniciaPartida(o){
-  audio();tiraVitrine();aplicaTema(!!o.treino);
+  audio();tiraVitrine();aplicaTema(false);document.body.classList.toggle('treino',!!o.treino);
   Object.assign(partida,{placar:[0,0],tempoRestante:DURACAO,tempoTreino:0,modo2:'normal',treino:!!o.treino,rankeada:!!o.rankeada,dif:o.dif===undefined?1:o.dif,golT:0,meusGols:0,opts:o,temHumanos:o.escala.filter(j=>!j.bot).length>1&&new Set(o.escala.filter(j=>!j.bot).map(j=>j.time)).size>1});
   remoto=!!o.remoto;limpaCarros();
   o.escala.forEach(j=>carros.push(novoCarro({time:j.time?1:0,id:j.id,nome:String(j.nome||'Piloto'),eq:j.eq,jog:j.id===meuId,bot:!!j.bot,remoto:j.id!==meuId&&(remoto||!j.bot)})));
@@ -986,7 +1021,7 @@ function festaGol(time,quem){
   const c=carros.find(k=>k.id===quem&&k.time===time),x=bola.x,y=bola.y,z=bola.z;
   partida.golT=partida.treino?1.6:3;bola.m.visible=bola.alvo.visible=false;
   if(c&&c.jog)partida.meusGols++;
-  $('hGol').innerHTML=partida.treino?'GOOOL!':'GOOOL!<small>'+(c?esc(c.nome)+' marcou':time?'Time laranja':'Time azul')+'</small>';
+  $('hGol').innerHTML=partida.treino?(partida.defesa?'ENTROU!<small>Aperte 5 pra tentar de novo</small>':'GOOOL!'):'GOOOL!<small>'+(c?esc(c.nome)+' marcou':time?'Time laranja':'Time azul')+'</small>';
   explode(c?c.eq.gol:'boom',x,Math.max(3,y),z,time,1);
   bip(660,0.2,'square',0.1);setTimeout(()=>bip(880,0.35,'square',0.09),150);
   carros.forEach(k=>{if(k.remoto)return;const dx=k.x-x,dz=k.z-z,d=Math.hypot(dx,dz)||1;if(d>32)return;const f=26*(1-d/32);k.vx+=dx/d*f;k.vz+=dz/d*f;k.vy+=f*0.5+3;k.noChao=false;k.pulos=1;k.y+=0.3;});
@@ -1273,7 +1308,7 @@ function telaMenu(){
   mostraVitrine(save.eq,false);telaGrupo();abre('menu');
 }
 let jModo='casual',jTam=1,jDif=1;
-const MODOS=[['casual','🎮','Casual','Online, sem valer pontos'],['rank','🏆','Ranqueada','Online, valendo pontos'],['bots','🤖','Contra bots','Escolha a dificuldade'],['priv','🔒','Privada','Sala com código'],['treino','⚪','Treino livre','Só você e a bola']];
+const MODOS=[['casual','🎮','Casual','Online, sem valer pontos'],['rank','🏆','Ranqueada','Online, valendo pontos'],['bots','🤖','Contra bots','Escolha a dificuldade'],['priv','🔒','Privada','Sala com código'],['treino','🎯','Treino livre','Só você e a bola']];
 function telaJogar(){
   const comTam=jModo!=='treino'&&jModo!=='priv';
   $('cxJogar').innerHTML='<div class="linha" style="justify-content:space-between"><h1>JOGAR</h1><button class="op" id="bVJ">⬅ Voltar</button></div><div class="modos">'+MODOS.map(m=>'<button class="modo'+(m[0]===jModo?' sel':'')+'" data-m="'+m[0]+'"><i>'+m[1]+'</i>'+m[2]+'<small>'+m[3]+'</small></button>').join('')+'</div>'+
@@ -1384,7 +1419,7 @@ function passo(dt){
   }
   if(estado==='jogando'){
     if(jogador&&jogador.capotado&&avisoT<=0.1)avisa('🙃 Capotou! Vire ou pule pra desvirar',0.3);
-    if(partida.treino){partida.tempoTreino+=dt;if(jogador)jogador.boost=100;}
+    if(partida.treino){partida.tempoTreino+=dt;if(partida.defesa&&partida.golT<=0&&bola.ultimo===meuId){partida.defesa=false;avisa('🧤 DEFENDEU!',1.6);}if(jogador)jogador.boost=100;}
     const I=entrada(),n=Math.max(1,Math.ceil(dt/0.0115)),h=dt/n;
     for(let k=0;k<n&&estado==='jogando';k++){
       carros.forEach(c=>{if(c.remoto)passoRemoto(c,h);else if(c.jog)fisicaCarro(c,h,I);else moveBot(c,h);});
