@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v810 (2026-12-25)
+- 📱 **Cogu Sumô no iPhone**: achado o erro que deixava a tela toda bege: o jogo nem começava! Agora abre, e o iPhone ganhou um visual próprio, com janelas escuras, botões sempre à vista e controles em que dá pra escorregar o dedo.
+- 🥋 **Cogu Sumô**: tela inicial mais limpa. A **Loja** foi pra dentro do Vestiário, e **Online** e **2 jogadores** foram pra dentro do LUTAR.
+- 🏅 **Cogu Sumô**: os adversários do competitivo agora têm apelidos.
+- 📊 **Cogu Sumô**: "Recordes" agora se chama **Classificações**.
+
 ## v809 (2026-12-25)
 - 📱 **Cogu Sumô: conserto de verdade no iPhone**: achado o motivo real da janela bege tomando a tela toda (um jeito de centralizar que iPhone mais antigo não entende) e trocado por um jeito que funciona em qualquer iPhone. Reforçado também o bloqueio do zoom de 2 dedos.
 - 🔓 **Tirado de novo o limite de contas por aparelho.**
