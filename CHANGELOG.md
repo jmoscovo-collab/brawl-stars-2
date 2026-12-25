@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v771 (2026-12-25)
+- 📸 **Cogu Turbo**: na garagem, na loja, no passe e no grupo, os emojis viraram **fotos de verdade** dos carros, rodas, boosts e explosões de gol!
+
 ## v770 (2026-12-25)
 - 🧹 A versão v721 saiu da lista de atualizações (o Davi pediu). Só ficou escondida, não foi apagada.
 
