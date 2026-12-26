@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v841 (2026-12-25)
+- 🎢 **Parque da Capivara (em teste):** agora dá pra ter até 8 montanhas-russas, cada uma da cor que você quiser! Você assiste do chão com as capivaras e, se contratar o 👮 monitor, pode ir junto no carrinho.
+- 📊 **Cogu Sumô:** agora são 1.000 rivais do jogo competindo na classificação!
+
 ## v840 (2026-12-25)
 - 📊 **Cogu Sumô:** a classificação ganhou 24 rivais do jogo, que vão evoluindo todo dia. E se você estiver fora do top 10, agora aparece a sua posição!
 
