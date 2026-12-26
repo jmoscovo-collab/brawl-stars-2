@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0,user-scalable=no,viewport-fit=cover">
 <title>🍄 Cogu Sumô</title>
-<meta name="description" content="Cogu Sumô: empurre o adversário pra fora do ringue! Luta de sumô em 2D com cogumelos e bichinhos, torneio, 2 jogadores no mesmo teclado e online. Jogo grátis do Cogumelo Games.">
+<meta name="description" content="Cogu Sumô: empurre o adversário pra fora do ringue! Luta de sumô em 2D com cogumelos e bichinhos, torneio, competitivo e online. Jogo grátis do Cogumelo Games.">
 <link rel="canonical" href="https://cogumelogames.com.br/sumo/">
 <link rel="icon" href="/icons/icon-192.png">
 <script src="/letra.js"></script>
@@ -117,6 +117,7 @@ html:not(.ip) #cx>.lin{position:-webkit-sticky;position:sticky;bottom:-12px;back
 @media(max-height:560px){.ip #cx{width:80%;max-width:620px;max-height:90%}.ip #cx>.corpo{padding:9px 14px 8px}.ip #cx>.lin{padding:7px 12px 9px}}
 @media(max-height:560px){#menu .jogar{grid-column:1/-1}#menu button:not(.jogar){font-size:13px;padding:10px 8px;white-space:nowrap}}
 @media(max-width:560px) and (min-height:561px){#menu .jogar{grid-column:1/-1;text-align:center;font-size:24px;padding:13px}}
+.roda{width:54px;height:54px;margin:12px auto;border-radius:50%;border:7px solid rgba(150,80,106,.3);border-top-color:#ff3d3d;animation:roda .9s linear infinite}@keyframes roda{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -320,7 +321,7 @@ function rivalSaiu(){
   const r=L&&L.rank?aplicaRank(true,5):null;sairNet();voltaLobby();if(r)janPontos(r,'🚪 O outro saiu: você venceu!');else aviso('🚪 O outro jogador saiu da luta.');}
 function recebe(m){
   if(net.rival&&m.id!==net.rival){if(net.host&&m.t==='oi')net.c.envia({t:'cheio',para:m.id});return;}
-  if(m.t==='cheio'){if(m.para===meuId&&!net.on){sairNet();janOnline('Essa sala já está cheia!');}return;}
+  if(m.t==='cheio'){if(m.para===meuId&&!net.on){const r=net.rank;sairNet();procura(r);}return;}
   if(m.t==='aqui'){if(!net.host&&!net.on)net.c.envia({t:'oi',j:eu()});return;}
   if(net.host&&m.t==='oi'&&!net.on){net.rival=m.id;net.rj=limpaJ(m.j);net.visto=Date.now();comecaOn();return;}
   if(!net.host&&m.t==='vai'&&m.para===meuId){net.rival=m.id;net.rj=limpaJ(m.j);net.visto=Date.now();comecaOn(m.melhor===3?3:2);return;}
@@ -346,15 +347,15 @@ function aplica(m){
   if(Array.isArray(m.e))m.e.slice(0,12).forEach(e=>{if(Array.isArray(e))L.ev.push([String(e[0]),num(e[1],-2000,2000),num(e[2],-2000,2000),num(e[3],0,1)]);});
 }
 function procura(rank){ // luta com qualquer um: quem tiver o menor número cria a sala
-  sairNet();const ini=Date.now(),meuR=rk(save.pts);let feito=false;
+  sairNet();const vez=net.vez=(net.vez||0)+1,ini=Date.now(),meuR=rk(save.pts);let feito=false;
   net.fila=canal(rank?'sumo-filarank2':'sumo-fila',m=>{
     if(feito||(rank&&!(Math.abs(m.r-meuR)<=1)))return; // competitivo: no máximo 1 rank de diferença
     if(m.t==='par'&&m.para===meuId&&/^[A-Z0-9]{4}$/.test(m.sala)){feito=true;abreSala(m.sala,false,true,rank);return;}
     if(m.t==='fila'&&meuId<m.id&&net.fila.ws&&net.fila.ws.readyState===1){feito=true;const s=codigo(),f=net.fila;f.envia({t:'par',para:m.id,sala:s,r:meuR});net.fila=null;setTimeout(()=>f.fecha(),400);abreSala(s,true,true,rank);}
   },()=>net.fila&&net.fila.envia({t:'fila',r:meuR}));
-  const tick=setInterval(()=>{if(!net.fila&&!net.c||net.on){clearInterval(tick);return;}const s=Math.floor((Date.now()-ini)/1000);if($('esp'))$('esp').textContent=s+'s';if(net.fila)net.fila.envia({t:'fila',r:meuR});
+  const tick=setInterval(()=>{if(vez!==net.vez||!net.fila&&!net.c||net.on){clearInterval(tick);return;}const s=Math.floor((Date.now()-ini)/1000);if($('esp'))$('esp').textContent=s+'s';if(net.fila)net.fila.envia({t:'fila',r:meuR});
     if(s>=(rank?20:8)){clearInterval(tick);sairNet();fechaJan();if(rank)lutaRank();else lutaBot(forca());}},1000);
-  janela('<h1>'+(rank?'🏅':'🌍')+' Procurando...</h1><p>Procurando alguém pra lutar: <b id="esp">0s</b></p>'+(rank?'<p>Buscando alguém do seu rank, ou 1 rank acima ou abaixo!</p>':'<p>Se ninguém aparecer, você luta com um robô!</p>'),[...(rank?[]:[['🤝 Com um amigo','a',()=>{sairNet();janOnline();}]]),['Cancelar','c',()=>{sairNet();fechaJan();}]]);
+  janela('<h1>'+(rank?'🏅':'🌍')+' Procurando...</h1><div class="roda"></div><p>Procurando alguém pra lutar: <b id="esp">0s</b></p>'+(rank?'<p>Buscando alguém do seu rank, ou 1 rank acima ou abaixo!</p>':'<p>Se ninguém aparecer, você luta com um robô!</p>'),[['Cancelar','c',()=>{sairNet();fechaJan();}]]);
 }
 
 // ================= DESENHO DO LUTADOR =================

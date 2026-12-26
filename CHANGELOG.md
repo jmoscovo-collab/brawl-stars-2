@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v830 (2026-12-25)
+- 🥋 **Cogu Sumô**: clicou em LUTAR, aparece só a tela de carregamento, com uma rodinha girando. As salas com código e o "jogar com amigo" saíram.
+- 🔧 **Sumô e Smash**: cancelar e clicar em LUTAR de novo rapidinho não atrapalha mais a busca.
+
 ## v829 (2026-12-25)
 - 🚀 **LANÇAMENTO: COGU SMASH!** 💥 O jogo novo de luta já está na página inicial. Jogue o outro pra fora da ilha: quanto maior a %, mais longe voa! Tem 12 lutadores, 3 arenas, torneio, competitivo e online.
 - 🔧 **Cogu Sumô**: quem jogou na versão de 1 vida volta certinho pra partida de 2.
