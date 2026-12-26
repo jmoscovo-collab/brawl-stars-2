@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v840 (2026-12-25)
+- 📊 **Cogu Sumô:** a classificação ganhou 24 rivais do jogo, que vão evoluindo todo dia. E se você estiver fora do top 10, agora aparece a sua posição!
+
 ## v839 (2026-12-25)
 - 🏅 **Cogu Smash:** saiu o símbolo de infinito do lado dos 4.500 pontos do Super Cogu na lista de ranks.
 
