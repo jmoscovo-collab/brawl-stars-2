@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v845 (2026-12-26)
+- 🥋 **Cogu Sumô:** o título "COGU SUMÔ" agora estica pra ocupar a largura inteira em cima do botão LUTAR, com COGU sempre em cima de SUMÔ.
+
 ## v844 (2026-12-26)
 - 🥋 **Cogu Sumô:** o título "COGU SUMÔ" ficou bem maior e colado em cima do botão LUTAR, em vez de pequeno no cantinho.
 
