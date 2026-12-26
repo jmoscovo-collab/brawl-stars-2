@@ -28,6 +28,7 @@
     cogumelo: ['ceu', 'cesta', ['cogu', 'coguDourado', 'estrela']], luta: ['arena', 'capivara', ['luva', 'explosao', 'estrela']],
     parkour2d: ['ceu', 'cogu', ['tijolo', 'quadriculada', 'moeda']], pescaria: ['mar', 'peixe:#ffa82a', ['vara', 'peixe:#4ac0ff', 'coroa']],
     sumo: ['arena', 'sumo', ['trofeu', 'cogu', 'estrela']], bingo: ['palco', 'bingo', ['bolinha:#e8322a', 'bolinha:#2a7de8', 'estrela']],
+    smash: ['ceu', 'smash', ['explosao', 'capivara', 'estrela']],
     caindo: ['ceu', 'capivaraPara', ['nuvem', 'moeda', 'passaro']], caboguerra: ['grama', 'corda', ['capivara', 'cogu', 'estrela']],
     salsicha: ['grama', 'salsichao', ['salsicha', 'osso', 'coracao']], meteoros: ['espaco', 'meteoro', ['planeta', 'explosao', 'estrela']],
     capivara2: ['noite', 'capivara', ['sombra', 'cogu', 'estrela']], 'capivara-pet': ['grama', 'capivara', ['coracao', 'melancia', 'patinho']],
@@ -122,6 +123,14 @@
       }
       g.save(); g.translate(0, 11); g.scale(.27, .27); g.lineWidth *= 2.4; DES.cogu(g); g.restore();
       brilho(g, -34, -46, 5);
+    },
+    smash: function (g) { // cogumelo dando um soco em cima da ilha voadora
+      g.beginPath(); g.moveTo(-60, 34); g.quadraticCurveTo(-40, 62, 0, 72); g.quadraticCurveTo(40, 62, 60, 34); g.closePath(); pinta(g, '#9a6238');
+      re(g, -64, 26, 128, 14, '#5ac84a', 7);
+      g.save(); g.translate(-10, -10); g.rotate(.1); g.scale(.88, .88); el(g, -16, 42, 13, 7, '#2a2432'); el(g, 14, 42, 13, 7, '#2a2432'); DES.cogu(g);
+      li(g, -18, 2, -5, 7); li(g, 18, 2, 5, 7); g.restore();
+      re(g, 14, 2, 30, 13, '#f6ead0', 6); ci(g, 51, 7, 16, '#fff'); el(g, 44, -4, 7, 5, '#fff', -.4);
+      li(g, 70, -14, 80, -22); li(g, 74, 6, 86, 6); li(g, 70, 24, 80, 32);
     },
     sumo: function (g) { // lutador de sumô
       el(g, -23, 46, 15, 7, '#ffd0a0'); el(g, 23, 46, 15, 7, '#ffd0a0');

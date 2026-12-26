@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v829 (2026-12-25)
+- 🚀 **LANÇAMENTO: COGU SMASH!** 💥 O jogo novo de luta já está na página inicial. Jogue o outro pra fora da ilha: quanto maior a %, mais longe voa! Tem 12 lutadores, 3 arenas, torneio, competitivo e online.
+- 🔧 **Cogu Sumô**: quem jogou na versão de 1 vida volta certinho pra partida de 2.
+
 ## v828 (2026-12-25)
 - 🥋 **Cogu Sumô**: volta a partida de antes! É melhor de 3 rodadas de novo (quem fizer 2 primeiro ganha, se empatar 1x1 decide na 3ª), em vez de 1 vida só.
 
