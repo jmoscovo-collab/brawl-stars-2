@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v838 (2026-12-25)
+- 🏅 **Cogu Sumô:** saiu o símbolo de infinito do lado dos 4.500 pontos do Super Cogu na lista de ranks.
+
 ## v837 (2026-12-25)
 - 🎢 **Jogo novo em teste: Parque da Capivara!** Compre 24 brinquedos animados, monte sua montanha-russa peça por peça e ande nela acertando as estrelas. Por enquanto só pelo link: https://cogumelogames.com.br/parque/
 
