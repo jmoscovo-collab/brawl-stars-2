@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v837 (2026-12-25)
+- 🎢 **Jogo novo em teste: Parque da Capivara!** Compre 24 brinquedos animados, monte sua montanha-russa peça por peça e ande nela acertando as estrelas. Por enquanto só pelo link: https://cogumelogames.com.br/parque/
+
 ## v836 (2026-12-25)
 - ⚡ **Cogu Foguete: modo SUPER RÁPIDO!** Quando a barra ⚡ enche, o foguete brilha, atravessa os obstáculos sem quebrar e ainda ganha moedas: POW!
 - 🌈 Passar num aro colorido ou fazer uma separação perfeita liga o Super Rápido por 3 segundos.
