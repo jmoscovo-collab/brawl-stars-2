@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v846 (2026-12-26)
+- 🎢 **Parque da Capivara:** a capa na home ganhou um desenho de verdade (a capivara no parquinho) em vez do emoji, e o botão ENTRAR ficou retinho que nem os outros jogos.
+
 ## v845 (2026-12-26)
 - 🥋 **Cogu Sumô:** o título "COGU SUMÔ" agora estica pra ocupar a largura inteira em cima do botão LUTAR, com COGU sempre em cima de SUMÔ.
 
