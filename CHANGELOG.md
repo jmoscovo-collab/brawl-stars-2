@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v843 (2026-12-26)
+- 🎢 **Parque da Capivara** é lançado na home! Já tinha sido testado só pelo link, agora tem card pra todo mundo jogar.
+
 ## v842 (2026-12-25)
 - 🛡️ **Cogu Sumô:** ranks protegidos! Chegou no Ouro, no Sônico ou no Super Cogu, não desce mais dele.
 
