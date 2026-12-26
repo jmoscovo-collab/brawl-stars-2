@@ -191,12 +191,14 @@ const proxRk=p=>{const i=rk(p),d=sub(p);return d&&d<3?[corte(i,d+1),RK[i][0]+' '
 // quanto mais alto o rank, menos ganha e mais perde: dá pra subir pra sempre, mas é difícil
 const GANHA=[1.3,1.15,1.05,1,.97,.94,.9,.86,.82],PERDE=[.3,.6,.85,1.1,1.3,1.5,1.7,1.85,2]; // rank mais alto: ganha menos e perde mais
 const valePts=(g1,des,r)=>g1?Math.max(1,Math.round((10+des*.6)*GANHA[r])):-Math.round((20-des*.5)*PERDE[r]);
+// ranks protegidos: chegou no Ouro, no Sônico ou no Super Cogu, não desce mais dele
+const PROT=[3,6,8],piso=p=>PROT.reduce((a,i)=>p>=RK[i][1]?RK[i][1]:a,0);
 const notaDe=d=>d>=17?'S':d>=13?'A':d>=9?'B':d>=5?'C':'D';
 function desempenho(i){return Math.round(lim(L.des[i]/Math.max(1,L.placar[0]+L.placar[1]),0,20));}
 function aplicaRank(g1,des){ // só conta uma vez por luta
-  if(!L||!L.rank||L.pago)return null;L.pago=true;const a=save.pts,r=rk(a),d=valePts(g1,des,r);const f0=rk(save.pmax);save.pts=Math.max(0,a+d);save.pmax=Math.max(save.pmax,save.pts);const f1=rk(save.pmax);if(f1>f0)save.cor=CORES[f1]; // faixa nova já vai na cintura
+  if(!L||!L.rank||L.pago)return null;L.pago=true;const a=save.pts,r=rk(a),d=valePts(g1,des,r);const f0=rk(save.pmax);save.pts=Math.max(piso(a),a+d);save.pmax=Math.max(save.pmax,save.pts);const f1=rk(save.pmax);if(f1>f0)save.cor=CORES[f1]; // faixa nova já vai na cintura
   save[g1?'cv':'cd']++;salva();mandaRec();
-  return{faixa:f1>f0?f1:0,antes:a,d:save.pts-a,des,r,novo:rk(save.pts)};
+  return{prot:piso(a)>0&&a+d<piso(a),faixa:f1>f0?f1:0,antes:a,d:save.pts-a,des,r,novo:rk(save.pts)};
 }
 save.pmax=Math.max(save.pmax,save.pts);{const i=CORES.indexOf(save.cor);if(i<0||!temFaixa(i))save.cor=CORES[rk(save.pmax)];}
 const eu=()=>({pts:save.pts,id:meuId,nome:meuNome(),lut:livre(lut(save.lut))?save.lut:'verm',cor:save.cor});
@@ -611,11 +613,11 @@ function emblema(i,tam,num){
 function barraRank(){const p=save.pts,i=rk(p);if(i>=RK.length-1)return'<div class="prog"><i style="width:100%"></i></div><p><b>🍄 Você é SUPER COGU, o último rank!</b><br>Os pontos continuam até o infinito ♾️</p>';const a=sub(p)?corte(i,sub(p)):0,[b,nb]=proxRk(p);return'<div class="prog"><i style="width:'+Math.round((p-a)/(b-a)*100)+'%"></i></div><p>Faltam <b>'+mil(b-p)+' pontos</b> pra <b>'+nb+'</b></p>';}
 function poeEmb(p,t,cl,n){const c=emblema(rk(p),t,n||sub(p));c.style.cssText='width:'+t+'px;height:'+t+'px';if(cl)c.className=cl;$('emb').appendChild(c);}
 function janComp(){
-  const i=rk(save.pts),b=H<=560;janela('<h1>🏅 Competitivo</h1><div id="emb"></div><p style="font-size:22px"><b>'+nomeRk(save.pts)+' · '+mil(save.pts)+' pontos</b></p>'+barraRank()+'<div class="rks"></div><p style="font-size:13px;margin-top:8px">No seu rank: ganhou <b style="color:var(--bom)">+'+valePts(true,0,i)+' a +'+valePts(true,20,i)+'</b> · perdeu <b style="color:var(--rui)">'+valePts(false,20,i)+' a '+valePts(false,0,i)+'</b>. Lutar bem ajuda!<br>Quanto mais alto o rank, <b>menos ganha e mais perde</b>.<br>✅ '+save.cv+' vitórias · ❌ '+save.cd+' derrotas</p>',[['⚔️ LUTAR!','v',()=>procura(true)],['Voltar','c',fechaJan]]);if(!b)poeEmb(save.pts,130,'',3);
+  const i=rk(save.pts),b=H<=560;janela('<h1>🏅 Competitivo</h1><div id="emb"></div><p style="font-size:22px"><b>'+nomeRk(save.pts)+' · '+mil(save.pts)+' pontos</b></p>'+barraRank()+'<div class="rks"></div><p style="font-size:13px;margin-top:8px">No seu rank: ganhou <b style="color:var(--bom)">+'+valePts(true,0,i)+' a +'+valePts(true,20,i)+'</b> · perdeu <b style="color:var(--rui)">'+valePts(false,20,i)+' a '+valePts(false,0,i)+'</b>. Lutar bem ajuda!<br>Quanto mais alto o rank, <b>menos ganha e mais perde</b>.<br>🛡️ Chegou no <b>Ouro</b>, <b>Sônico</b> ou <b>Super Cogu</b>? Não desce mais dele!<br>✅ '+save.cv+' vitórias · ❌ '+save.cd+' derrotas</p>',[['⚔️ LUTAR!','v',()=>procura(true)],['Voltar','c',fechaJan]]);if(!b)poeEmb(save.pts,130,'',3);
   RK.slice(1).forEach((r,k)=>{const d=document.createElement('div');d.className=(save.pts>=r[1]?'ja':'')+(k+1===i?' eu':'');d.appendChild(emblema(k+1,58,3));d.appendChild(document.createTextNode(r[0]));const m=document.createElement('small');m.textContent=mil(r[1]);d.appendChild(m);$('cx').querySelector('.rks').appendChild(d);});
 }
 function janPontos(r,tit,pl,gm){
-  const p1=r.antes+r.d,sobe=grau(p1)>grau(r.antes),desce=grau(p1)<grau(r.antes),b=H<=560;janela('<h1></h1>'+(pl?'<p style="font-size:22px;font-weight:900">'+pl+'</p>':'')+'<div id="emb"></div>'+(sobe?'<p class="sobe" style="font-size:22px"><b>🎉 SUBIU PRA '+nomeRk(p1).toUpperCase()+'!</b></p>':desce?'<p><b>⬇️ Desceu pra '+nomeRk(p1)+'</b></p>':'')+(r.faixa?'<p class="sobe" style="font-size:18px"><b>🥋 Faixa nova: '+FAIXAS[r.faixa][0].toUpperCase()+'!</b></p>':'')+'<p class="delta" style="color:'+(r.d>=0?'var(--bom)':'var(--rui)')+'">'+(r.d>=0?'+':'')+r.d+' pontos</p><p>Seu desempenho: <b>nota '+notaDe(r.des)+'</b> · Total: <b>🏅 '+mil(save.pts)+'</b>'+(gm?' · <b>🪙 +'+gm+'</b>':'')+'</p>'+barraRank(),
+  const p1=r.antes+r.d,sobe=grau(p1)>grau(r.antes),desce=grau(p1)<grau(r.antes),b=H<=560;janela('<h1></h1>'+(pl?'<p style="font-size:22px;font-weight:900">'+pl+'</p>':'')+'<div id="emb"></div>'+(sobe?'<p class="sobe" style="font-size:22px"><b>🎉 SUBIU PRA '+nomeRk(p1).toUpperCase()+'!</b></p>':desce?'<p><b>⬇️ Desceu pra '+nomeRk(p1)+'</b></p>':'')+(r.faixa?'<p class="sobe" style="font-size:18px"><b>🥋 Faixa nova: '+FAIXAS[r.faixa][0].toUpperCase()+'!</b></p>':'')+'<p class="delta" style="color:'+(r.d>=0?'var(--bom)':'var(--rui)')+'">'+(r.d>=0?'+':'')+r.d+' pontos</p>'+(r.prot?'<p><b>🛡️ Rank protegido: você não desce do '+RK[rk(p1)][0]+'!</b></p>':'')+'<p>Seu desempenho: <b>nota '+notaDe(r.des)+'</b> · Total: <b>🏅 '+mil(save.pts)+'</b>'+(gm?' · <b>🪙 +'+gm+'</b>':'')+'</p>'+barraRank(),
     [['⚔️ Próxima luta','v',()=>{sairNet();voltaLobby();procura(true);}],['🏠 Lobby','c',()=>{sairNet();voltaLobby();}]]);$('cx').querySelector('h1').textContent=tit;poeEmb(p1,b?70:130,sobe?'sobe':'');if(sobe)SOM.vence();cartao();
 }
 // ---- recordes do mundo: só entra quem tem conta no site (usa o nome da conta) ----
@@ -652,7 +654,7 @@ function rivais(agora){
     let a=(i+1)*2654435761>>>0;const al=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};
     const tal=al(),dia=1.5+al()*al()*11,entra=Math.floor(al()*70),acorda=8+Math.floor(al()*6);let pts=0,pmax=0,v=0,seq=0,rec=0,n=0;
     for(let h=entra;h<horas;h++){const hb=(h+9)%24;if(hb<acorda||hb>21)continue;const ch=dia/(22-acorda);let k=Math.floor(ch)+(al()<ch%1?1:0);
-      while(k-->0){n++;const r=rk(pts),chance=Math.min(.74,.42+tal*.22+Math.min(.1,n/2500)),g=al()<chance;pts=Math.max(0,pts+valePts(g,Math.floor(al()*(g?18:14)),r));pmax=Math.max(pmax,pts);if(g){v++;seq++;rec=Math.max(rec,seq);}else seq=0;}}
+      while(k-->0){n++;const r=rk(pts),chance=Math.min(.74,.42+tal*.22+Math.min(.1,n/2500)),g=al()<chance;pts=Math.max(piso(pts),pts+valePts(g,Math.floor(al()*(g?18:14)),r));pmax=Math.max(pmax,pts);if(g){v++;seq++;rec=Math.max(rec,seq);}else seq=0;}}
     return{nome,sumo_vitorias:v,sumo_seguidas:rec,sumo_pontos:pmax};});rivC={h:horas,l};return l;
 }
 function comRivais(top,jogo){const t=top.map(x=>({nome:String(x.nome||'?'),pontos:Math.max(0,Math.floor(Number(x.pontos)||0))})),tem=new Set(t.map(x=>x.nome.toLowerCase()));tem.add(conta().toLowerCase());

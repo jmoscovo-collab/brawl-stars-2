@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v842 (2026-12-25)
+- 🛡️ **Cogu Sumô:** ranks protegidos! Chegou no Ouro, no Sônico ou no Super Cogu, não desce mais dele.
+
 ## v841 (2026-12-25)
 - 🎢 **Parque da Capivara (em teste):** agora dá pra ter até 8 montanhas-russas, cada uma da cor que você quiser! Você assiste do chão com as capivaras e, se contratar o 👮 monitor, pode ir junto no carrinho.
 - 📊 **Cogu Sumô:** agora são 1.000 rivais do jogo competindo na classificação!
