@@ -28,7 +28,7 @@
     cogumelo: ['ceu', 'cesta', ['cogu', 'coguDourado', 'estrela']], luta: ['arena', 'capivara', ['luva', 'explosao', 'estrela']],
     parkour2d: ['ceu', 'cogu', ['tijolo', 'quadriculada', 'moeda']], pescaria: ['mar', 'peixe:#ffa82a', ['vara', 'peixe:#4ac0ff', 'coroa']],
     sumo: ['arena', 'sumo', ['trofeu', 'cogu', 'estrela']], bingo: ['palco', 'bingo', ['bolinha:#e8322a', 'bolinha:#2a7de8', 'estrela']],
-    smash: ['ceu', 'smash', ['explosao', 'capivara', 'estrela']],
+    smash: ['ceu', 'smash', ['explosao', 'capivara', 'estrela']], foguete: ['espaco', 'coguFoguete', ['planeta', 'estrela', 'moeda']],
     caindo: ['ceu', 'capivaraPara', ['nuvem', 'moeda', 'passaro']], caboguerra: ['grama', 'corda', ['capivara', 'cogu', 'estrela']],
     salsicha: ['grama', 'salsichao', ['salsicha', 'osso', 'coracao']], meteoros: ['espaco', 'meteoro', ['planeta', 'explosao', 'estrela']],
     capivara2: ['noite', 'capivara', ['sombra', 'cogu', 'estrela']], 'capivara-pet': ['grama', 'capivara', ['coracao', 'melancia', 'patinho']],
@@ -123,6 +123,17 @@
       }
       g.save(); g.translate(0, 11); g.scale(.27, .27); g.lineWidth *= 2.4; DES.cogu(g); g.restore();
       brilho(g, -34, -46, 5);
+    },
+    coguFoguete: function (g) { // foguete com o cogumelo na janelinha
+      g.save(); g.rotate(.3); g.translate(0, -6);
+      po(g, [-15, 46, 15, 46, 9, 62, 14, 66, 0, 90, -14, 66, -9, 62], '#ff8a1f'); g.save(); g.lineWidth *= .5; po(g, [-7, 48, 7, 48, 0, 72], '#ffe45c'); g.restore();
+      po(g, [-24, 10, -46, 46, -24, 38], '#ffb03a'); po(g, [24, 10, 46, 46, 24, 38], '#ffb03a');
+      re(g, -17, 38, 34, 12, '#59628f', 4);
+      g.beginPath(); g.moveTo(-25, 40); g.lineTo(-25, -22); g.quadraticCurveTo(-22, -58, 0, -72); g.quadraticCurveTo(22, -58, 25, -22); g.lineTo(25, 40); g.closePath(); pinta(g, '#f2f4ff');
+      g.beginPath(); g.moveTo(-20, -42); g.quadraticCurveTo(-12, -64, 0, -72); g.quadraticCurveTo(12, -64, 20, -42); g.closePath(); pinta(g, '#e8322a');
+      re(g, -25, 20, 50, 11, '#2a7de0', 2); ci(g, 0, -10, 20, '#bfe8ff');
+      g.save(); g.translate(0, -8); g.scale(.32, .32); g.lineWidth *= 2; DES.cogu(g); g.restore();
+      g.restore();
     },
     smash: function (g) { // cogumelo dando um soco em cima da ilha voadora
       g.beginPath(); g.moveTo(-60, 34); g.quadraticCurveTo(-40, 62, 0, 72); g.quadraticCurveTo(40, 62, 60, 34); g.closePath(); pinta(g, '#9a6238');

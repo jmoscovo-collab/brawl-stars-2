@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v832 (2026-12-25)
+- 🚀 **JOGO NOVO: COGU FOGUETE!** Monte o seu foguete com tanques, motores, asas, foguetinhos e separadores, lance e veja até que planeta ele chega. Desvie dos perigos, pegue moedas e compre peças melhores. São 10 lugares pra descobrir, das Nuvens até o Buraco Negro!
+- 📊 Tem classificação de quem foi mais longe.
+
 ## v831 (2026-12-25)
 - 🏅 **Cogu Sumô e Cogu Smash**: do rank Sônico pra cima agora ganha bem mais pontos por vitória (Super Cogu: de +3 a +7 virou +8 a +18).
 - ♾️ **Pontos infinitos**: o último rank é o Super Cogu (4.500), mas os pontos continuam subindo pra sempre.
