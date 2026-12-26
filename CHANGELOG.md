@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v834 (2026-12-25)
+- 🔩 **Cogu Foguete com mais de 100 peças!** Agora são 25 tanques, 25 motores, 26 peças de lado (asas e foguetes) e 26 extras (bicos, escudos e ímãs). Tem Tanque Morango, Motor Unicórnio, Foguetes Zebra, Bico Tubarão e muito mais.
+- 😀 16 pilotos novos: agora são 24!
+- 💪 A loja mostra a força, o gás e o peso, e as peças ficam da mais barata pra mais cara.
+
 ## v833 (2026-12-25)
 - 🚀 **Cogu Foguete GIGANTE!** 10 melhorias com níveis (motor, tanque, corações, moedas, ímã, sorte...), 34 missões com prêmio e 8 pilotos, como a Capivara, o Panda e o ET.
 - 🌌 5 lugares novos depois do Buraco Negro: Nebulosa Colorida, Planeta de Doce, Planeta Capivara, Planeta Cogumelo e o Fim do Universo!
