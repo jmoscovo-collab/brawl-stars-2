@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v835 (2026-12-25)
+- 🌌 **Cogu Foguete: depois do Fim do Universo tem o MULTIVERSO!**
+- ♾️ **E depois vêm os Anos-Luz, que nunca acabam:** Anos-Luz 2, 3, 4, 5... Cada nível tem uma cor e um prêmio, e a distância aparece em anos-luz.
+- 🎯 3 missões novas pra quem chegar lá.
+
 ## v834 (2026-12-25)
 - 🔩 **Cogu Foguete com mais de 100 peças!** Agora são 25 tanques, 25 motores, 26 peças de lado (asas e foguetes) e 26 extras (bicos, escudos e ímãs). Tem Tanque Morango, Motor Unicórnio, Foguetes Zebra, Bico Tubarão e muito mais.
 - 😀 16 pilotos novos: agora são 24!
