@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v839 (2026-12-25)
+- 🏅 **Cogu Smash:** saiu o símbolo de infinito do lado dos 4.500 pontos do Super Cogu na lista de ranks.
+
 ## v838 (2026-12-25)
 - 🏅 **Cogu Sumô:** saiu o símbolo de infinito do lado dos 4.500 pontos do Super Cogu na lista de ranks.
 
