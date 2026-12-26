@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v844 (2026-12-26)
+- 🥋 **Cogu Sumô:** o título "COGU SUMÔ" ficou bem maior e colado em cima do botão LUTAR, em vez de pequeno no cantinho.
+
 ## v843 (2026-12-26)
 - 🎢 **Parque da Capivara** é lançado na home! Já tinha sido testado só pelo link, agora tem card pra todo mundo jogar.
 
