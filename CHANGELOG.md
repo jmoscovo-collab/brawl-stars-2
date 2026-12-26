@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v833 (2026-12-25)
+- 🚀 **Cogu Foguete GIGANTE!** 10 melhorias com níveis (motor, tanque, corações, moedas, ímã, sorte...), 34 missões com prêmio e 8 pilotos, como a Capivara, o Panda e o ET.
+- 🌌 5 lugares novos depois do Buraco Negro: Nebulosa Colorida, Planeta de Doce, Planeta Capivara, Planeta Cogumelo e o Fim do Universo!
+- 🎁 No voo agora aparecem baús, bolhas de proteção e estrelas de moeda em dobro.
+- 🔩 4 peças novas (Tanque Estrela, Motor Arco-Íris, Asas de Anjo e Foguetes Cometa) e uma base ainda maior.
+
 ## v832 (2026-12-25)
 - 🚀 **JOGO NOVO: COGU FOGUETE!** Monte o seu foguete com tanques, motores, asas, foguetinhos e separadores, lance e veja até que planeta ele chega. Desvie dos perigos, pegue moedas e compre peças melhores. São 10 lugares pra descobrir, das Nuvens até o Buraco Negro!
 - 📊 Tem classificação de quem foi mais longe.
