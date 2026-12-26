@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v836 (2026-12-25)
+- ⚡ **Cogu Foguete: modo SUPER RÁPIDO!** Quando a barra ⚡ enche, o foguete brilha, atravessa os obstáculos sem quebrar e ainda ganha moedas: POW!
+- 🌈 Passar num aro colorido ou fazer uma separação perfeita liga o Super Rápido por 3 segundos.
+
 ## v835 (2026-12-25)
 - 🌌 **Cogu Foguete: depois do Fim do Universo tem o MULTIVERSO!**
 - ♾️ **E depois vêm os Anos-Luz, que nunca acabam:** Anos-Luz 2, 3, 4, 5... Cada nível tem uma cor e um prêmio, e a distância aparece em anos-luz.
