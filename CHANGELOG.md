@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v831 (2026-12-25)
+- 🏅 **Cogu Sumô e Cogu Smash**: do rank Sônico pra cima agora ganha bem mais pontos por vitória (Super Cogu: de +3 a +7 virou +8 a +18).
+- ♾️ **Pontos infinitos**: o último rank é o Super Cogu (4.500), mas os pontos continuam subindo pra sempre.
+
 ## v830 (2026-12-25)
 - 🥋 **Cogu Sumô**: clicou em LUTAR, aparece só a tela de carregamento, com uma rodinha girando. As salas com código e o "jogar com amigo" saíram.
 - 🔧 **Sumô e Smash**: cancelar e clicar em LUTAR de novo rapidinho não atrapalha mais a busca.
