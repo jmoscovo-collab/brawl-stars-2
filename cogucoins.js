@@ -697,3 +697,8 @@
     if (completou) avisa();
   }, 5000);
 })();
+
+/* === 📊 conta as jogadas de cada jogo (jogadas.js) === */
+(function () {
+  try { var s = document.createElement('script'); s.src = '/jogadas.js?v=1'; s.async = true; document.head.appendChild(s); } catch (e) {}
+})();

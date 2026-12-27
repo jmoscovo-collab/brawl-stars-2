@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v847 (2026-12-27)
+- 📊 **Página de visitas:** clique no número de visitas lá embaixo na home pra ver o gráfico por dia!
+- 🎮 **Jogos mais jogados:** a contagem já está pronta no site e liga sozinha quando o papai ativar no servidor. Conta só o jogo, nada sobre a pessoa.
+
 ## v846 (2026-12-26)
 - 🎢 **Parque da Capivara:** a capa na home ganhou um desenho de verdade (a capivara no parquinho) em vez do emoji, e o botão ENTRAR ficou retinho que nem os outros jogos.
 
