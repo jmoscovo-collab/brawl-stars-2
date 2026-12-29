@@ -393,6 +393,22 @@
       l2.appendChild(bo); l2.appendChild(bp); l2.appendChild(el('span', 'font-size:12px', 'nível:')); l2.appendChild(nv); cx.appendChild(l2);
     }
 
+    // vídeos/anúncios do site + atalho do jogo novo
+    cx.appendChild(secao('🎬 Vídeos e jogo novo'));
+    var tv = el('video', 'display:none;width:100%;max-height:52vh;background:#000;border-radius:10px;margin-bottom:6px'); tv.controls = true; tv.playsInline = true; tv.preload = 'none';
+    var gv = el('div', 'display:flex;flex-wrap:wrap;gap:4px');
+    [['site2', '🎰 Anúncio 2'], ['site1', '🍄 Anúncio 1'], ['sumo', '🥋 Cogu Sumô']].forEach(function (v) {
+      ['', '-tiktok'].forEach(function (t) {
+        var b = el('button', BT + (t ? ';background:#fe2c55;color:#fff' : ''), v[1] + (t ? ' 📱' : ' 🖥️'));
+        b.onclick = function () { tv.style.display = 'block'; tv.src = '/videos/' + v[0] + t + '.mp4'; var p = tv.play(); if (p && p.catch) p.catch(function () {}); };
+        gv.appendChild(b);
+      });
+    });
+    [['🎬 Página dos vídeos', '/videos/'], ['⚔️ Abrir o Cogu Horda', '/horda/']].forEach(function (v) {
+      var b = el('button', BT + ';background:#2ecc71', v[0]); b.onclick = function () { location.href = v[1]; }; gv.appendChild(b);
+    });
+    cx.appendChild(tv); cx.appendChild(gv);
+
     cx.appendChild(secao('🌍 Dar prêmio em OUTRO jogo'));
     cx.appendChild(el('div', 'font-size:12px;opacity:.75;margin-bottom:6px', 'Escolhe um jogo da lista — eu abro ele escondidinho aqui atrás e você mexe nele sem sair da tela.'));
     var linhaJ = el('div', 'display:flex;flex-wrap:wrap;gap:6px;align-items:center');

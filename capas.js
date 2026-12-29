@@ -63,7 +63,7 @@
     tombo: ['ceu', 'cogu', ['quadriculada', 'coroa', 'estrela']], xadrez: ['palco', 'cogu', ['coroa', 'quadriculada', 'trofeu']],
     voador: ['ceu', 'coguVoador', ['nuvem', 'moeda', 'estrela']],
     turbobol: ['arena', 'carro:#2fa0ff', ['bolaFutebol', 'carro:#ff7a2f', 'gol']],
-    parque: ['grama', 'capivara', ['castelo', 'balao', 'estrela']]
+    parque: ['grama', 'capivara', ['castelo', 'balao', 'estrela']], horda: ['roxo', 'coguForte', ['espada', 'explosao', 'morcego']],
   };
   var CEN = { // [céu em cima, céu embaixo, chão, enfeite]
     ceu: ['#3aa0ff', '#bfe6ff', '#4cc44c', 'nuvens'], noite: ['#0b0420', '#3a1a5a', '#1e1530', 'lua'],

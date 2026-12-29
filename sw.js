@@ -10,6 +10,7 @@ self.addEventListener('activate', e => {
 });
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || !e.request.url.startsWith(self.location.origin)) return;
+  if (/\.mp4(\?|$)/.test(e.request.url) || e.request.headers.has('range')) return;   // vídeo é grande e vem em pedaços: não guarda
   e.respondWith(
     fetch(e.request, {cache: 'no-store'}).then(r => {
       const copy = r.clone();

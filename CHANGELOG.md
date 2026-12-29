@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v860 (2026-12-29)
+- ⚔️ **Jogo novo: Cogu Horda!** Centenas de monstros vêm pra cima e seu herói ataca sozinho. Desvie, pegue cristais, escolha poderes, crie SUPER poderes e vença o Dragão Sombrio! 6 heróis, 4 fases, 4 chefões, melhorias, missões e recordes do mundo.
+- 🎬 **Página de vídeos:** os anúncios do Cogumelo Games e do Cogu Sumô, na tela normal e na do TikTok.
+- 🛠️ **Painel ADM:** agora tem os vídeos e o Cogu Horda.
+
 ## v859 (2026-12-29)
 - 😮‍💨 **Energia no Cogu Sumô:** quem zerar a energia fica 3 segundos sem recarregar, sem atacar e sem escudo. A barra pisca em vermelho e o lutador fica suando!
 
