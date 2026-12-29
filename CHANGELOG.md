@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v853 (2026-12-29)
+- 🏅 **Cogu Sumô competitivo:** agora toda vitória dá mais pontos, em todos os ranks!
+- 📱 **No celular:** o nome do jogo não aparece mais no lobby, então sobra mais espaço.
+
 ## v852 (2026-12-29)
 - 📅 **Agenda de torneios no Cogu Sumô:** cada horário tem torneios de alguns ranks. Você entra nos do seu rank ou de 1 rank de diferença. Se não tiver, é só esperar o próximo!
 - 🏠 **Espere onde quiser:** depois de se inscrever, dá pra ficar no lobby e até lutar. Quando o torneio começa, o jogo te chama.
