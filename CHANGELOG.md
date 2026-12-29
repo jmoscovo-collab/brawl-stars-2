@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v856 (2026-12-29)
+- 🥋 **Lobby do Cogu Sumô:** o boneco fica bem no meio do espaço livre, sem a cabeça atrás do cartão, em qualquer tela.
+
 ## v855 (2026-12-29)
 - ⛶ **Cogu Sumô:** o botão de tela cheia ficou sem o quadradinho amarelo no meio.
 
