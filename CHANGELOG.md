@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v851 (2026-12-29)
+- ⏰ **Torneio do Cogu Sumô:** o horário do próximo torneio e quanto falta aparecem em cima do botão TORNEIO, e cada torneio mostra a hora em cima.
+
 ## v850 (2026-12-29)
 - 🏆 **Torneio novo no Cogu Sumô:** começa um a cada 5 minutos, com 16 lutadores: oitavas, quartas, semifinal e final! Outras pessoas podem entrar no mesmo torneio, e o jogo completa as vagas que faltarem.
 - 🎁 **Skins de campeão:** cada rank tem a sua, e só ganha quem for campeão. São 5 novas: Capi Real, Onça de Fogo, Dragão Esmeralda, Gato Cósmico e Cogu Supremo. As skins do torneio antigo saíram de todo mundo e agora são prêmio.
