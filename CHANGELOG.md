@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v855 (2026-12-29)
+- ⛶ **Cogu Sumô:** o botão de tela cheia ficou sem o quadradinho amarelo no meio.
+
 ## v854 (2026-12-29)
 - 🌐 **Cogu Sumô online mais liso:** seu boneco responde na hora, sem pulinhos, mesmo quando a internet perde mensagens.
 - ⚠️ **Internet ruim:** um sinal de atenção pisca do lado de quem está com a conexão ruim.
