@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v861 (2026-12-29)
+- 📼 **Painel ADM:** agora dá pra salvar um vídeo do aparelho e ele aparece na página de vídeos (guardado só nesse aparelho).
+
 ## v860 (2026-12-29)
 - ⚔️ **Jogo novo: Cogu Horda!** Centenas de monstros vêm pra cima e seu herói ataca sozinho. Desvie, pegue cristais, escolha poderes, crie SUPER poderes e vença o Dragão Sombrio! 6 heróis, 4 fases, 4 chefões, melhorias, missões e recordes do mundo.
 - 🎬 **Página de vídeos:** os anúncios do Cogumelo Games e do Cogu Sumô, na tela normal e na do TikTok.

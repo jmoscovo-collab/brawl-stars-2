@@ -23,6 +23,16 @@
     try { var l = JSON.parse(localStorage.getItem(LOG_CHAVE) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; }
   }
   function escapa(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  // ---- IndexedDB com os vídeos que o Davi salvou neste aparelho (também usado em /videos/) ----
+  function cgVidDB(cb) {
+    try {
+      var r = indexedDB.open('cg_videos_db', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('v', { keyPath: 'id', autoIncrement: true }); };
+      r.onsuccess = function () { cb(r.result); };
+      r.onerror = function () { cb(null); };
+    } catch (e) { cb(null); }
+  }
   function formataData(t) {
     var d = new Date(t);
     function p2(n) { return (n < 10 ? '0' : '') + n; }
@@ -408,6 +418,55 @@
       var b = el('button', BT + ';background:#2ecc71', v[0]); b.onclick = function () { location.href = v[1]; }; gv.appendChild(b);
     });
     cx.appendChild(tv); cx.appendChild(gv);
+
+    // 📼 salvar um vídeo seu (gravação do aparelho) pra ele aparecer na página de vídeos — guardado neste aparelho, no IndexedDB
+    cx.appendChild(secao('📼 Salvar um vídeo seu na galeria'));
+    cx.appendChild(el('div', 'font-size:12px;opacity:.75;margin-bottom:6px', 'Escolhe um vídeo do seu aparelho e ele aparece na página de vídeos (só neste aparelho).'));
+    var linhaV = el('div', 'display:flex;flex-wrap:wrap;gap:6px;align-items:center');
+    var fi = el('input', ''); fi.type = 'file'; fi.accept = 'video/*';
+    var ti = el('input', IN + ';width:170px'); ti.type = 'text'; ti.placeholder = 'Nome do vídeo'; ti.maxLength = 40;
+    var bsv = el('button', BT + ';background:#7dff6a', '💾 SALVAR NA GALERIA');
+    linhaV.appendChild(fi); linhaV.appendChild(ti); linhaV.appendChild(bsv);
+    cx.appendChild(linhaV);
+    var msgV = el('div', 'font-size:12px;margin-top:4px');
+    cx.appendChild(msgV);
+    var boxMeusV = el('div', 'margin-top:6px');
+    cx.appendChild(boxMeusV);
+    function listaMeusVideos() {
+      boxMeusV.innerHTML = '';
+      cgVidDB(function (db) {
+        if (!db) return;
+        var req = db.transaction('v', 'readonly').objectStore('v').getAll();
+        req.onsuccess = function () {
+          var lista = req.result || [];
+          if (!lista.length) { boxMeusV.appendChild(el('div', 'font-size:12px;opacity:.7', 'Nenhum vídeo seu salvo ainda.')); return; }
+          lista.slice().reverse().forEach(function (v) {
+            var li = el('div', 'display:flex;align-items:center;gap:6px;margin:3px 0;font-size:12px');
+            li.appendChild(el('span', 'flex:1;overflow:hidden;text-overflow:ellipsis', '📼 ' + escapa(v.titulo)));
+            var br = el('button', BT + ';background:#ff6b6b;padding:4px 8px', '🗑️');
+            br.onclick = function () {
+              cgVidDB(function (db2) { if (!db2) return; db2.transaction('v', 'readwrite').objectStore('v').delete(v.id); setTimeout(listaMeusVideos, 150); });
+            };
+            li.appendChild(br); boxMeusV.appendChild(li);
+          });
+        };
+      });
+    }
+    bsv.onclick = function () {
+      var f = fi.files[0];
+      if (!f) { msgV.textContent = '😕 Escolhe um vídeo primeiro!'; return; }
+      if (f.size > 80 * 1024 * 1024) { msgV.textContent = '😕 Vídeo grande demais (máx 80MB).'; return; }
+      var nome = (ti.value || 'Meu vídeo').trim().slice(0, 40);
+      msgV.textContent = '⏳ Salvando...';
+      cgVidDB(function (db) {
+        if (!db) { msgV.textContent = '😕 Não consegui salvar nesse aparelho.'; return; }
+        var tx = db.transaction('v', 'readwrite');
+        tx.objectStore('v').add({ titulo: nome, blob: f, criado: Date.now() });
+        tx.oncomplete = function () { msgV.textContent = '✅ Salvo! Abre a página de vídeos pra ver.'; fi.value = ''; ti.value = ''; listaMeusVideos(); };
+        tx.onerror = function () { msgV.textContent = '😕 Deu erro ao salvar.'; };
+      });
+    };
+    listaMeusVideos();
 
     cx.appendChild(secao('🌍 Dar prêmio em OUTRO jogo'));
     cx.appendChild(el('div', 'font-size:12px;opacity:.75;margin-bottom:6px', 'Escolhe um jogo da lista — eu abro ele escondidinho aqui atrás e você mexe nele sem sair da tela.'));
