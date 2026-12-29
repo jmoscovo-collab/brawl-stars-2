@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v863 (2026-12-29)
+- 🎰 **Anúncio novo: Roleta dos Jogos!** Uma roleta gira, cai num jogo, mostra tudo sobre ele e no final aparece "jogue grátis em cogumelogames.com.br". Página em `/anuncio-roleta/`.
+
 ## v862 (2026-12-29)
 - 🛠️ **Painel ADM:** tirados os botões de Anúncio 1/2 e Cogu Sumô, ficou só o atalho pra página de vídeos. E salvar vídeo na galeria não pede mais nome.
 - 🎬 **Página de vídeos:** no lugar de "Ver os jogos", agora tem botão pra baixar o vídeo.
