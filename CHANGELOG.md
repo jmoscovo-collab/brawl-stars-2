@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v852 (2026-12-29)
+- 📅 **Agenda de torneios no Cogu Sumô:** cada horário tem torneios de alguns ranks. Você entra nos do seu rank ou de 1 rank de diferença. Se não tiver, é só esperar o próximo!
+- 🏠 **Espere onde quiser:** depois de se inscrever, dá pra ficar no lobby e até lutar. Quando o torneio começa, o jogo te chama.
+- 📋 **Chaveamento:** veja a chave inteira, das oitavas até o campeão, mesmo depois de perder.
+- 👑 **Coroa nova:** ficou muito mais bonita, e só aparece no vestiário de quem está no top 3.
+
 ## v851 (2026-12-29)
 - ⏰ **Torneio do Cogu Sumô:** o horário do próximo torneio e quanto falta aparecem em cima do botão TORNEIO, e cada torneio mostra a hora em cima.
 
