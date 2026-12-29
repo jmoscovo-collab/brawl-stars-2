@@ -34,6 +34,7 @@ button{font-family:inherit;cursor:pointer;border:0;color:#fff;font-weight:900}
 #cartao h3{font-size:19px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:5px}
 #cartao p{font-size:14px;line-height:1.65;color:#ffe9c9;display:flex;justify-content:space-between;gap:16px}
 #cartao p b{color:#ffd23a}
+.redondo:disabled{opacity:.4;cursor:default}
 .redondo{position:fixed;z-index:9;width:42px;height:42px;border-radius:12px;background:rgba(60,14,28,.75);font-size:18px;border:2px solid rgba(255,255,255,.4)}
 #cg-cogucoins{display:none!important}/* o saldo aparece no cartão e na loja */
 .saldo{display:flex;gap:9px;justify-content:center;flex-wrap:wrap;margin-top:8px}.saldo b{background:#4a1420;color:#ffd23a;border-radius:20px;padding:6px 14px;font-size:15px}
@@ -120,6 +121,23 @@ html:not(.ip) #cx>.lin{position:-webkit-sticky;position:sticky;bottom:-12px;back
 @media(max-height:560px){#menu .jogar{grid-column:1/-1}#menu button:not(.jogar){font-size:13px;padding:10px 8px;white-space:nowrap}}
 @media(max-width:560px) and (min-height:561px){#menu .jogar{grid-column:1/-1;text-align:center;font-size:24px;padding:13px}}
 .roda{width:54px;height:54px;margin:12px auto;border-radius:50%;border:7px solid rgba(150,80,106,.3);border-top-color:#ff3d3d;animation:roda .9s linear infinite}@keyframes roda{to{transform:rotate(360deg)}}
+/* ===== lobby do celular = lobby do computador: botões um em cima do outro na esquerda, cartão em cima na direita ===== */
+.ip #lobby #menu button{border-left-width:7px;border-radius:6px 18px 18px 6px;text-align:left}
+@media(max-width:560px) and (min-height:561px){
+#lobby #topo{left:12px;right:auto;width:54vw;max-width:290px;bottom:max(16px,4vh);gap:10px}
+#lobby #menu{grid-template-columns:1fr;gap:7px}
+#lobby #menu button,#lobby #menu button:not(.jogar){text-align:left;font-size:clamp(12px,3.7vw,17px);padding:clamp(9px,1.6vh,14px) 10px;border-left-width:6px;white-space:nowrap}
+#lobby #menu .jogar{text-align:left;font-size:clamp(19px,6vw,26px);padding:clamp(10px,1.8vh,16px) 10px}
+#lobby #cartao{left:auto;right:12px;top:12px}
+#lobby #cartao p:nth-of-type(2),#lobby #cartao p:nth-of-type(3){display:flex}
+#lobby #cartao{width:auto;max-width:none}#lobby #cartao p,#lobby #cartao .rk{font-size:11px;white-space:nowrap}#lobby #cartao .rk canvas{width:22px;height:22px}}
+@media(max-height:560px){
+#lobby #topo{top:8px;bottom:10px;left:16px;width:min(250px,40vw);gap:6px;justify-content:flex-end}
+html:not(.ip) #lobby #topo{left:calc(16px + env(safe-area-inset-left))}
+#lobby #logo{font-size:min(38px,5.6vw);flex:none;gap:7px}
+#lobby #menu{flex:0 1 330px;min-height:0;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:5px}
+#lobby #menu button,#lobby #menu button:not(.jogar){text-align:left;font-size:clamp(11px,3.7vh,15px);padding:0 12px;min-height:0;border-left-width:6px;white-space:nowrap}
+#lobby #menu .jogar{text-align:left;font-size:clamp(15px,5vh,20px)}}
 </style>
 </head>
 <body>
@@ -353,14 +371,14 @@ function aplica(m){
   if(Array.isArray(m.e))m.e.slice(0,12).forEach(e=>{if(Array.isArray(e))L.ev.push([String(e[0]),num(e[1],-2000,2000),num(e[2],-2000,2000),num(e[3],0,1)]);});
 }
 function procura(rank){ // luta com qualquer um: quem tiver o menor número cria a sala
-  sairNet();const vez=net.vez=(net.vez||0)+1,ini=Date.now(),meuR=rk(save.pts);let feito=false;
+  sairNet();const vez=net.vez=(net.vez||0)+1,ini=Date.now(),meuR=rk(save.pts),limite=rank?10+Math.floor(Math.random()*11):8;let feito=false; // competitivo: espera de 10 a 20 s, sorteado
   net.fila=canal(rank?'sumo-filarank2':'sumo-fila',m=>{
     if(feito||(rank&&!(Math.abs(m.r-meuR)<=1)))return; // competitivo: no máximo 1 rank de diferença
     if(m.t==='par'&&m.para===meuId&&/^[A-Z0-9]{4}$/.test(m.sala)){feito=true;abreSala(m.sala,false,true,rank);return;}
     if(m.t==='fila'&&meuId<m.id&&net.fila.ws&&net.fila.ws.readyState===1){feito=true;const s=codigo(),f=net.fila;f.envia({t:'par',para:m.id,sala:s,r:meuR});net.fila=null;setTimeout(()=>f.fecha(),400);abreSala(s,true,true,rank);}
   },()=>net.fila&&net.fila.envia({t:'fila',r:meuR}));
   const tick=setInterval(()=>{if(vez!==net.vez||!net.fila&&!net.c||net.on){clearInterval(tick);return;}const s=Math.floor((Date.now()-ini)/1000);if($('esp'))$('esp').textContent=s+'s';if(net.fila)net.fila.envia({t:'fila',r:meuR});
-    if(s>=(rank?20:8)){clearInterval(tick);sairNet();fechaJan();if(rank)lutaRank();else lutaBot(forca());}},1000);
+    if(s>=limite){clearInterval(tick);sairNet();fechaJan();if(rank)lutaRank();else lutaBot(forca());}},1000);
   janela('<h1>'+(rank?'🏅':'🌍')+' Procurando...</h1><div class="roda"></div><p>Procurando alguém pra lutar: <b id="esp">0s</b></p>'+(rank?'<p>Buscando alguém do seu rank, ou 1 rank acima ou abaixo!</p>':'<p>Se ninguém aparecer, você luta com um robô!</p>'),[['Cancelar','c',()=>{sairNet();fechaJan();}]]);
 }
 
@@ -499,10 +517,10 @@ function desenha(t,dt){
   const naLuta=!!L;g.setTransform(DPR,0,0,DPR,0,0);
   let z,cx,ch;
   if(naLuta){const a=L.p[0],b=L.p[1],alvoX=lim((a.x+b.x)/2*.55,-170,170),larg=Math.max(W<H?640:760,Math.abs(a.x-b.x)+(W<H?270:430));z=Math.min(W/larg,H/560);ch=H*(W<H?.56:TOUCH?.66:.71);const v=1-Math.exp(-5*dt);cam.x+=(alvoX-cam.x)*v;cam.z+=(z-cam.z)*v;}
-  else{const baixo=H<=560,pe=W<=560&&H>560;z=pe?W/620:Math.min(W/980,H/(baixo?470:640));ch=pe?H*.52:H*.77;cam.x=0;cam.z=z;}
+  else{const baixo=H<=560,pe=W<=560&&H>560;z=pe?W/620:Math.min(W/980,H/(baixo?470:640));ch=H*.77;cam.x=0;cam.z=z;}
   z=cam.z;cx=cam.x;fundo(t,cx,z,ch);
   tremor*=Math.exp(-7*dt);const tx=(Math.random()-.5)*tremor,ty=(Math.random()-.5)*tremor;
-  const desvio=naLuta?0:W<=560&&H>560?W*.24:W*.13;
+  const desvio=naLuta?0:W<=560&&H>560?W*.27:H<=560?W*.17:W*.13;
   g.save();g.translate(W/2+tx+desvio,ch+ty);g.scale(z,z);g.translate(-cx,0);dohyo(t);
   const ls=naLuta?L.p:[lobbyL];if(!naLuta){lobbyL.an+=dt;lobbyL.j=eu();lobbyL.sq*=Math.exp(-6*dt);const c=lobbyL.an%7;lobbyL.festa=c>5.6;if(!lobbyL.festa&&lobbyL.era)lobbyL.sq=.3;lobbyL.era=lobbyL.festa;}
   ls.forEach(l=>{if(l.y>ALT_AGUA-5&&l.pt)return;const e=(naLuta?1:1.75)*(l.tam||1);if(l.y<=2){g.fillStyle='rgba(60,20,20,.3)';g.beginPath();g.ellipse(l.x,6,44*e*(1+l.y/900),8*e,0,0,7);g.fill();}});
@@ -537,7 +555,7 @@ function pegaNovo(){save=leSave();if(estado==='lobby')cartao();}
 addEventListener('storage',e=>{if(e.key==='sumo_save'||e.key===null)pegaNovo();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pegaNovo();});
 function voltaLobby(){estado='lobby';L=null;part=[];textos=[];fechaJan();$('lobby').classList.remove('off');$('hud').classList.add('off');$('dedos').classList.add('off');$('btPausa').classList.add('off');posBotoes();cartao();}
-function posBotoes(){const l=estado==='lobby';['btSom','btTela','btPausa'].forEach(i=>{const b=$(i);if(!b)return;const s=b.style;/* no iPhone o botão de tela cheia não existe */if(l){s.top='auto';s.bottom=W<=560&&H>560?'auto':'16px';if(W<=560&&H>560)s.top='16px';}else{s.bottom='auto';s.top=H<=560?'76px':'104px';}});}
+function posBotoes(){const l=estado==='lobby';['btSom','btTela','btPausa'].forEach(i=>{const b=$(i);if(!b)return;const s=b.style;/* no iPhone e no jogo instalado o de tela cheia aparece apagado */if(l){s.top='auto';s.bottom='16px';}else{s.bottom='auto';s.top=H<=560?'76px':'104px';}});}
 function entraLuta(){estado='luta';pausa=false;teclas={};dedo=vazio();BOT.forEach(([i])=>$(i).classList.remove('on'));cam.x=0;ultHud='';$('lobby').classList.add('off');$('hud').classList.remove('off');$('btPausa').classList.remove('off');$('dedos').classList.toggle('off',!TOUCH);posBotoes();
   [0,1].forEach(i=>{const n=$('b'+i).querySelector('.n');n.textContent=L.p[i].j.nome+(L.modo==='online'&&L.meu===i?' (você)':'');if(L.rank){const c=emblema(rk(L.p[i].j.pts||0),26,sub(L.p[i].j.pts||0));c.style.cssText='width:26px;height:26px;vertical-align:middle;margin-right:5px';n.prepend(c);}});tambor(.5);}
 const forca=()=>lim(.2+save.seq*.08,0,1); // robô do LUTAR: fica mais forte a cada vitória seguida
@@ -720,8 +738,8 @@ function acabou(){
     const c=miniatura(novo?novo.id:L.p[L.venc].j.lut,novo?save.cor:L.p[L.venc].j.cor,100);c.style.cssText='width:110px;height:110px';$('foto').appendChild(c);},1300);
 }
 function telaPausa(){
-  if(estado!=='luta'||!$('jan').classList.contains('off')||L.fase==='fim')return;const on=L.modo==='online';pausa=!on;
-  janela('<h1>'+(on?'☰ Menu':'⏸️ Pausa')+'</h1>'+(on?'<p>A luta online não para!</p>':'')+(L.rank?'<p style="color:var(--rui)"><b>🏅 Se sair do competitivo agora, você perde pontos!</b></p>':''),[['▶ Voltar à luta','v',fechaJan],['🚪 Sair da luta','c',()=>{const r=L&&L.fase!=='fim'?aplicaRank(false,0):null;sairNet();voltaLobby();if(r)aviso('🏅 Você saiu da luta: '+r.d+' pontos');}]]);
+  if(estado!=='luta'||!$('jan').classList.contains('off')||L.fase==='fim')return;const on=L.modo==='online'||L.rank;pausa=!on; // só para de verdade fora do online e do competitivo
+  janela('<h1>'+(on?'☰ Menu':'⏸️ Pausa')+'</h1>'+(on?'<p>⚠️ <b>A luta continua! Ela não para.</b></p>':'')+(L.rank?'<p style="color:var(--rui)"><b>🏅 Se sair do competitivo agora, você perde pontos!</b></p>':''),[['▶ Voltar à luta','v',fechaJan],['🚪 Sair da luta','c',()=>{const r=L&&L.fase!=='fim'?aplicaRank(false,0):null;sairNet();voltaLobby();if(r)aviso('🏅 Você saiu da luta: '+r.d+' pontos');}]]);
 }
 // ================= HUD =================
 let ultHud='',ultMsg='';
@@ -776,7 +794,7 @@ function jogo(dt){ // anda a luta em passos fixos
   if(net.on&&net.host){net.tE+=dt;if(net.tE>.05){net.tE=0;net.c.envia(empacota());}}
 }
 // aba escondida no online: continua andando, pra não travar a luta do amigo
-let tEsc=performance.now();setInterval(()=>{const n=performance.now(),d=Math.min(1.2,(n-tEsc)/1000);tEsc=n;if(document.hidden&&net.on&&L)for(let k=d;k>0;k-=.05)jogo(Math.min(k,.05));},50);
+let tEsc=performance.now();setInterval(()=>{const n=performance.now(),d=Math.min(1.2,(n-tEsc)/1000);tEsc=n;if(document.hidden&&L&&(net.on||L.rank))for(let k=d;k>0;k-=.05)jogo(Math.min(k,.05));},50);
 function quadro(t){requestAnimationFrame(quadro);t/=1000;const dt=Math.min(.1,Math.max(0,t-ant));ant=t;if(!W)return;jogo(dt);desenha(t,dt);if(L)hud();}
 function fitLogo(){ // estica COGU e SUMÔ pra ocuparem a largura toda do menu (cada linha igual largura do botão LUTAR)
   const ls=[...document.querySelectorAll('#logo .lg')];
@@ -798,8 +816,11 @@ addEventListener('pagehide',()=>{if(L&&L.rank&&L.fase!=='fim')aplicaRank(false,0
 const clica=(i,f)=>$(i).onclick=()=>{audio();f();};
 clica('mJ',()=>procura()/* antes: janJogar, com as escolhas */);clica('mT',janTorneio);clica('mO',()=>janOnline());clica('m2',()=>TOUCH?aviso('⌨️ 2 jogadores precisa de teclado. No celular, use o ONLINE!'):jan2());clica('mV',janVest);clica('mL',janLoja);clica('mR',janRec);clica('mK',janComp);clica('mC',janComo);clica('mS',()=>{location.href='/';});clica('btPausa',telaPausa);
 clica('btSom',()=>{save.mudo=!save.mudo;salva();$('btSom').textContent=save.mudo?'🔇':'🔊';});$('btSom').textContent=save.mudo?'🔇':'🔊';
-const EL=document.documentElement,entraT=EL.requestFullscreen||EL.webkitRequestFullscreen;if(!entraT)$('btTela').remove();else clica('btTela',()=>{try{const r=document.fullscreenElement||document.webkitFullscreenElement?(document.exitFullscreen||document.webkitExitFullscreen).call(document):entraT.call(EL);if(r&&r.catch)r.catch(()=>{});}catch(e){}});
+const EL=document.documentElement,entraT=EL.requestFullscreen||EL.webkitRequestFullscreen;const instalado=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches;
+if(!entraT||instalado){$('btTela').disabled=true;$('btTela').title=instalado?'O jogo instalado já abre em tela cheia':'Este aparelho não deixa usar tela cheia';}else clica('btTela',()=>{try{const r=document.fullscreenElement||document.webkitFullscreenElement?(document.exitFullscreen||document.webkitExitFullscreen).call(document):entraT.call(EL);if(r&&r.catch)r.catch(()=>{});}catch(e){}});
 criaTorcida();tamanho();voltaLobby();requestAnimationFrame(quadro);resgata();
+// presente do dono do site: Campeão 1 na conta dele, uma vez só
+if(conta().toLowerCase()==='davi0'&&!save.p3k){save.p3k=1;if(save.pts<3000){save.pts=3000;save.pmax=Math.max(save.pmax,3000);save.cor=CORES[rk(save.pmax)];}salva();cartao();mandaRec();}
 /*TESTE*/
 })();
 </script>

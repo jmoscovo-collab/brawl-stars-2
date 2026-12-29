@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v848 (2026-12-29)
+- 📱 **Cogu Sumô no celular:** o lobby agora é igual ao do computador, com os botões um em cima do outro na esquerda e o seu cartão em cima na direita!
+- ⏱️ **Cogu Sumô competitivo:** a procura por jogador agora dura de 10 a 20 segundos, cada vez um tempo diferente.
+- ⏸️ **Cogu Sumô:** no competitivo e contra outra pessoa, a luta não para mais quando você abre o menu. Só para nas lutas normais contra robô.
+- ⛶ **Tela cheia:** o botão agora aparece em qualquer aparelho. Quando não dá pra usar, ou o site está instalado, ele fica apagado.
+
 ## v847 (2026-12-27)
 - 📊 **Página de visitas:** clique no número de visitas lá embaixo na home pra ver o gráfico por dia!
 - 🎮 **Jogos mais jogados:** a contagem já está pronta no site e liga sozinha quando o papai ativar no servidor. Conta só o jogo, nada sobre a pessoa.
