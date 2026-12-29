@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v857 (2026-12-29)
+- 🎬 **Abertura das lutas no Cogu Sumô:** 3 segundos de animação com os dois lutadores, nomes, ranks e um VS gigante batendo no meio!
+
 ## v856 (2026-12-29)
 - 🥋 **Lobby do Cogu Sumô:** o boneco fica bem no meio do espaço livre, sem a cabeça atrás do cartão, em qualquer tela.
 
