@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v849 (2026-12-29)
+- 👑 **Coroas no Cogu Sumô:** quem está no top 3 de qualquer classificação pode usar uma coroa! O 1º lugar usa ouro, prata e bronze, o 2º usa prata e bronze, e o 3º usa bronze. É só escolher no vestiário.
+
 ## v848 (2026-12-29)
 - 📱 **Cogu Sumô no celular:** o lobby agora é igual ao do computador, com os botões um em cima do outro na esquerda e o seu cartão em cima na direita!
 - ⏱️ **Cogu Sumô competitivo:** a procura por jogador agora dura de 10 a 20 segundos, cada vez um tempo diferente.

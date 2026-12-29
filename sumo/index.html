@@ -194,7 +194,7 @@ const FAIXAS=[['Branca','#f4f4f4'],['Amarela','#ffd62e'],['Laranja','#ff8a1f'],[
 const temFaixa=i=>rk(save.pmax)>=i,corDe=c=>{if(c!==CORES[8])return c;const d=g.createLinearGradient(-38,0,38,0);['#ff3a4a','#ff9a1f','#ffe14a','#3fd67f','#3fb4ff','#b04aff'].forEach((q,k)=>d.addColorStop(k/5,q));return d;};
 const RIVAIS=[['capi',.08,1],['gato',.22,.95],['sapo',.36,1],['panda',.48,1.12],['robo',.6,1.1],['onca',.72,1.05],['drag',.85,1.12],['ouro',1,1.2]];
 // lê o save do aparelho (também quando outra aba ou a conta grava um mais novo)
-function leSave(){const save=leJ('sumo_save',{lut:'verm',cor:'#f4f4f4',v:0,lutas:0,seq:0,rec:0,torneio:0,mudo:false,melhor:2,moe:0,tem:[],pts:0,pmax:0,cv:0,cd:0});['pts','pmax','cv','cd'].forEach(k=>save[k]=Math.max(0,Math.floor(Number(save[k])||0)));if(!Array.isArray(save.tem))save.tem=[];save.moe=Math.max(0,Math.floor(Number(save.moe)||0));save.melhor=2;return save;}
+function leSave(){const save=leJ('sumo_save',{lut:'verm',cor:'#f4f4f4',v:0,lutas:0,seq:0,rec:0,torneio:0,mudo:false,melhor:2,moe:0,tem:[],pts:0,pmax:0,cv:0,cd:0,coroa:0,tp:0});save.coroa=lim(Math.floor(Number(save.coroa)||0),0,3);save.tp=lim(Math.floor(Number(save.tp)||0),0,3);['pts','pmax','cv','cd'].forEach(k=>save[k]=Math.max(0,Math.floor(Number(save[k])||0)));if(!Array.isArray(save.tem))save.tem=[];save.moe=Math.max(0,Math.floor(Number(save.moe)||0));save.melhor=2;return save;}
 let save=leSave();
 const salva=()=>{try{localStorage.setItem('sumo_save',JSON.stringify(save));}catch(e){}};
 const livre=l=>l.m?save.tem.indexOf(l.id)>=0:save.torneio>=l.t;
@@ -223,8 +223,11 @@ function aplicaRank(g1,des){ // só conta uma vez por luta
   return{prot:piso(a)>0&&a+d<piso(a),faixa:f1>f0?f1:0,antes:a,d:save.pts-a,des,r,novo:rk(save.pts)};
 }
 save.pmax=Math.max(save.pmax,save.pts);{const i=CORES.indexOf(save.cor);if(i<0||!temFaixa(i))save.cor=CORES[rk(save.pmax)];}
-const eu=()=>({pts:save.pts,id:meuId,nome:meuNome(),lut:livre(lut(save.lut))?save.lut:'verm',cor:save.cor});
-const limpaJ=j=>({pts:Math.floor(lim(Number(j&&j.pts)||0,0,1e12)),id:String(j&&j.id||'').slice(0,20),nome:Array.from(String(j&&j.nome||'Cogu')).slice(0,16).join(''),lut:lut(j&&j.lut).id,cor:CORES.indexOf(j&&j.cor)>=0?j.cor:CORES[0]});
+// coroas: 1 = ouro, 2 = prata, 3 = bronze. save.tp = melhor lugar nas classificações agora (0 = fora do top 3)
+const COROAS=[null,['Coroa de Ouro','#fff6a0','#ffc21f'],['Coroa de Prata','#ffffff','#aebccb'],['Coroa de Bronze','#ffd0a0','#c0702e']];
+const temCoroa=c=>save.tp>0&&c>=save.tp,coroaUso=()=>save.coroa>0&&save.tp>0?Math.max(save.coroa,save.tp):0; // caiu de lugar: usa a melhor que ainda pode
+const eu=()=>({cr:coroaUso(),pts:save.pts,id:meuId,nome:meuNome(),lut:livre(lut(save.lut))?save.lut:'verm',cor:save.cor});
+const limpaJ=j=>({cr:lim(Math.floor(Number(j&&j.cr)||0),0,3),pts:Math.floor(lim(Number(j&&j.pts)||0,0,1e12)),id:String(j&&j.id||'').slice(0,20),nome:Array.from(String(j&&j.nome||'Cogu')).slice(0,16).join(''),lut:lut(j&&j.lut).id,cor:CORES.indexOf(j&&j.cor)>=0?j.cor:CORES[0]});
 
 // ================= SOM =================
 let ac=null;function audio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();}catch(e){}}
@@ -411,8 +414,16 @@ function pinta(l,x,y,esc,t){
   forma(()=>{g.moveTo(3,-32);g.lineTo(23,-32);g.lineTo(20,-6);g.lineTo(6,-6);g.closePath();},corDe(l.j.cor),3);
   if(k!=='robo'){g.beginPath();g.arc(15,-42,2.5,0,7);g.fillStyle=TINTA;g.fill();}
   // cabeça
-  g.save();g.translate(7,-88+(l.def?5:0));cabeca(k,D.c,pele,barr,D.x,l.an);rosto(l,k,t);enfeite(D.x,l);g.restore();
+  g.save();g.translate(7,-88+(l.def?5:0));cabeca(k,D.c,pele,barr,D.x,l.an);rosto(l,k,t);enfeite(D.x,l);if(l.j.cr)coroaCab(k,l.j.cr,l.an);g.restore();
   br(-9,true);g.restore();
+}
+function coroaCab(k,n,an){ // coroa de quem é top 3 na classificação
+  const C=COROAS[n],[x,y]={cogu:[0,-42],capi:[-5,-24],gato:[1,-23],onca:[1,-23],sapo:[2,-23],panda:[0,-25],robo:[1,-24],drag:[-1,-20]}[k]||[0,-26];if(!C)return;
+  g.save();g.translate(x,y);const d=g.createLinearGradient(0,-26,0,4);d.addColorStop(0,C[1]);d.addColorStop(1,C[2]);
+  forma(()=>{g.moveTo(-20,3);g.lineTo(-26,-20);g.lineTo(-12,-9);g.lineTo(0,-27);g.lineTo(12,-9);g.lineTo(26,-20);g.lineTo(20,3);g.quadraticCurveTo(0,8,-20,3);g.closePath();},d,3);
+  [[-26,-21],[0,-28],[26,-21]].forEach(q=>bola(q[0],q[1],3.2,3.2,C[1],2));[[-11,-1,'#3fb4ff'],[0,0,'#ff4a5a'],[11,-1,'#4adf7a']].forEach(q=>bola(q[0],q[1],2.6,2.6,q[2],1.5));
+  const b=an%2.6;if(b<.5){g.fillStyle='#fff';g.globalAlpha=Math.sin(b*6.28);estrela(15,-15,8);}
+  g.restore();
 }
 function enfeite(x,l){
   if(x==='ninja'){forma(()=>{g.moveTo(-26,5);g.quadraticCurveTo(0,13,27,5);g.lineTo(23,21);g.quadraticCurveTo(0,30,-22,20);g.closePath();},'#30303c',3);forma(()=>{g.moveTo(-42,-13);g.quadraticCurveTo(0,1,44,-13);g.lineTo(44,-5);g.quadraticCurveTo(0,9,-42,-5);g.closePath();},'#e8283c',3);const b=Math.sin(l.an*6)*5;forma(()=>{g.moveTo(-41,-10);g.lineTo(-66,-20+b);g.lineTo(-62,-6+b);g.closePath();},'#e8283c',3);}
@@ -448,7 +459,7 @@ function rosto(l,k,t){
   else{g.beginPath();if(l.car||l.def){g.moveTo(mx-6,my+1);g.lineTo(mx+6,my+1);}else g.arc(mx,my-2,6,.25,Math.PI-.25);g.stroke();}
   if(k==='cogu'){g.fillStyle='rgba(255,90,90,.4)';g.beginPath();g.ellipse(-10,9,4.5,3,0,0,7);g.ellipse(26,9,2.5,3,0,0,7);g.fill();}
 }
-function miniatura(id,cor,tam){const c=document.createElement('canvas');c.width=c.height=(tam||74)*2;const old=g;g=c.getContext('2d');const s=c.width/170;g.scale(s,s);const l=lutador({lut:id,cor},0);l.an=1;pinta(l,82,157,1,0);g=old;return c;}
+function miniatura(id,cor,tam,cr){const c=document.createElement('canvas');c.width=c.height=(tam||74)*2;const old=g;g=c.getContext('2d');const s=c.width/170;g.scale(s,s);const l=lutador({lut:id,cor,cr},0);l.an=1;pinta(l,82,157,1,0);g=old;return c;}
 
 // ================= CENÁRIO =================
 let torcida=null,petalas=[],part=[],textos=[],tremor=0,lento=0,cam={x:0,z:1},T0=0;
@@ -554,7 +565,7 @@ function cartao(){
 function pegaNovo(){save=leSave();if(estado==='lobby')cartao();}
 addEventListener('storage',e=>{if(e.key==='sumo_save'||e.key===null)pegaNovo();});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)pegaNovo();});
-function voltaLobby(){estado='lobby';L=null;part=[];textos=[];fechaJan();$('lobby').classList.remove('off');$('hud').classList.add('off');$('dedos').classList.add('off');$('btPausa').classList.add('off');posBotoes();cartao();}
+function voltaLobby(){estado='lobby';L=null;part=[];textos=[];fechaJan();$('lobby').classList.remove('off');$('hud').classList.add('off');$('dedos').classList.add('off');$('btPausa').classList.add('off');posBotoes();cartao();if(tTopo)verTopo();}
 function posBotoes(){const l=estado==='lobby';['btSom','btTela','btPausa'].forEach(i=>{const b=$(i);if(!b)return;const s=b.style;/* no iPhone e no jogo instalado o de tela cheia aparece apagado */if(l){s.top='auto';s.bottom='16px';}else{s.bottom='auto';s.top=H<=560?'76px':'104px';}});}
 function entraLuta(){estado='luta';pausa=false;teclas={};dedo=vazio();BOT.forEach(([i])=>$(i).classList.remove('on'));cam.x=0;ultHud='';$('lobby').classList.add('off');$('hud').classList.remove('off');$('btPausa').classList.remove('off');$('dedos').classList.toggle('off',!TOUCH);posBotoes();
   [0,1].forEach(i=>{const n=$('b'+i).querySelector('.n');n.textContent=L.p[i].j.nome+(L.modo==='online'&&L.meu===i?' (você)':'');if(L.rank){const c=emblema(rk(L.p[i].j.pts||0),26,sub(L.p[i].j.pts||0));c.style.cssText='width:26px;height:26px;vertical-align:middle;margin-right:5px';n.prepend(c);}});tambor(.5);}
@@ -681,6 +692,20 @@ function rivais(agora){
 }
 function comRivais(top,jogo){const t=top.map(x=>({nome:String(x.nome||'?'),pontos:Math.max(0,Math.floor(Number(x.pontos)||0))})),tem=new Set(t.map(x=>x.nome.toLowerCase()));tem.add(conta().toLowerCase());
   return t.concat(rivais(Date.now()).filter(r=>r[jogo]>0&&!tem.has(r.nome.toLowerCase())).map(r=>({nome:r.nome,pontos:r[jogo]}))).sort((a,b)=>b.pontos-a.pontos);}
+// em que lugar você está agora? Vale o melhor das 3 classificações
+let tTopo=0;
+function verTopo(ja){
+  const n=conta().toLowerCase();if(!n){if(save.tp){save.tp=0;salva();}return Promise.resolve();}if(!ja&&Date.now()-tTopo<6e4)return Promise.resolve();tTopo=Date.now();
+  return Promise.all(TOPS.map(([jogo])=>api({acao:'ranking_top',jogo}).then(r=>{if(!r||!Array.isArray(r.top))throw 0;return comRivais(r.top,jogo).findIndex(x=>x.nome.toLowerCase()===n);}))).then(l=>{
+    if(conta().toLowerCase()!==n)return;const m=Math.min(...l.map(i=>i<0?99:i+1)),tp=m<=3?m:0,a=save.tp;if(tp===a)return;save.tp=tp;salva();
+    if(tp&&(!a||tp<a))aviso('👑 Você é top '+tp+'! A '+COROAS[tp][0]+' está no vestiário!');else if(save.coroa&&temCoroa(save.coroa)===false)aviso('👑 Passaram você na classificação! Suba de novo pra usar a coroa.');
+    if($('crs'))poeCoroas();
+  }).catch(()=>{tTopo=0;});
+}
+function poeCoroas(){
+  const d=$('crs');d.textContent='';[0,1,2,3].forEach(c=>{const b=document.createElement('button'),ok=!c||temCoroa(c),uso=coroaUso()===c;b.dataset.c=c;b.className=(uso?'on ':'')+(ok?'':'no');b.appendChild(miniatura(eu().lut,save.cor,74,c));b.appendChild(document.createTextNode(c?(ok?'':'🔒 ')+COROAS[c][0]:'Sem coroa'));
+    b.onclick=()=>{audio();if(!ok){aviso('🔒 Fique no top '+c+' de alguma classificação pra usar!');return;}save.coroa=c;salva();lobbyL.sq=.3;bip('sine',500,900,.12,.12);poeCoroas();};d.appendChild(b);});
+}
 function janRec(){
   const n=conta();janela('<h1>📊 Classificações</h1><div class="tops">'+TOPS.map(t=>'<div class="top" id="'+t[0]+'"><h2>'+t[1]+'</h2><div class="ls"><p class="s">⏳ Carregando...</p></div></div>').join('')+'</div><p style="margin-top:10px">Você: <b>🥋 '+mil(save.v)+' vitórias</b> · <b>🔥 '+mil(save.rec)+' seguidas</b> · <b>🏅 '+mil(save.pmax)+' pontos</b></p>'+(n?'':'<p style="font-size:13px;color:var(--rui)"><b>Entre na sua conta pra aparecer na tabela!</b></p>'),(n?[]:[['👤 Entrar','v',()=>{location.href='/conta/';}]]).concat([['Voltar','c',fechaJan]]));
   mandaRec().then(()=>TOPS.forEach(([jogo])=>api({acao:'ranking_top',jogo}).then(r=>{
@@ -707,8 +732,8 @@ function veLut(l){
   const c=miniatura(l.id,save.cor,150);c.style.cssText='width:150px;height:150px';$('foto').appendChild(c);
 }
 function janVest(){
-  janela('<h1>👘 Vestiário</h1><h2>LUTADOR</h2><div class="gr"></div><h2>FAIXA</h2><p style="font-size:13px;margin-bottom:7px">Suba de rank no <b>competitivo</b> pra liberar faixas melhores!</p><div class="lin" id="cores" style="margin:0"></div>',[['Pronto!','v',()=>{fechaJan();cartao();}],['🛒 Loja','l',janLoja]]);
-  const gr=$('cx').querySelector('.gr');LUT.forEach(l=>{const b=document.createElement('button'),ok=livre(l);b.className=(save.lut===l.id?'on ':'')+(ok?'':'no');b.appendChild(miniatura(l.id,save.cor));b.appendChild(document.createTextNode((ok?'':l.m?'🛒 ':'🔒 ')+l.n));b.onclick=()=>{audio();if(!ok){if(l.m)veLut(l);else aviso(precisa(l));return;}save.lut=l.id;salva();lobbyL.sq=.3;bip('sine',500,900,.12,.12);const s=rola().scrollTop;janVest();rola().scrollTop=s;};gr.appendChild(b);});
+  janela('<h1>👘 Vestiário</h1><h2>LUTADOR</h2><div class="gr"></div><h2>COROA</h2><p style="font-size:13px;margin-bottom:7px">Fique no <b>top 3</b> de qualquer classificação: 🥇 usa as 3, 🥈 usa prata e bronze, 🥉 usa bronze!</p><div class="gr" id="crs" style="grid-template-columns:repeat(4,minmax(0,1fr))"></div><h2>FAIXA</h2><p style="font-size:13px;margin-bottom:7px">Suba de rank no <b>competitivo</b> pra liberar faixas melhores!</p><div class="lin" id="cores" style="margin:0"></div>',[['Pronto!','v',()=>{fechaJan();cartao();}],['🛒 Loja','l',janLoja]]);
+  poeCoroas();verTopo();const gr=$('cx').querySelector('.gr');LUT.forEach(l=>{const b=document.createElement('button'),ok=livre(l);b.className=(save.lut===l.id?'on ':'')+(ok?'':'no');b.appendChild(miniatura(l.id,save.cor));b.appendChild(document.createTextNode((ok?'':l.m?'🛒 ':'🔒 ')+l.n));b.onclick=()=>{audio();if(!ok){if(l.m)veLut(l);else aviso(precisa(l));return;}save.lut=l.id;salva();lobbyL.sq=.3;bip('sine',500,900,.12,.12);const s=rola().scrollTop;janVest();rola().scrollTop=s;};gr.appendChild(b);});
   FAIXAS.forEach(([n,c],k)=>{const b=document.createElement('button'),ok=temFaixa(k),f=document.createElement('i'),p=document.createElement('small');b.className='fxa'+(save.cor===c?' on':'')+(ok?'':' no');f.style.background=k===8?'linear-gradient(90deg,#ff3a4a,#ff9a1f,#ffe14a,#3fd67f,#3fb4ff,#b04aff)':c;p.textContent=ok?(save.cor===c?'✅ Usando':'✅ É sua!'):'🔒 '+RK[k][0];b.append(f,n,p);
     b.onclick=()=>{audio();if(!ok){aviso('🔒 Chegue no rank '+RK[k][0]+' ('+mil(RK[k][1])+' pontos) pra liberar!');return;}save.cor=c;salva();const s=rola().scrollTop;janVest();rola().scrollTop=s;};$('cores').appendChild(b);});
 }
@@ -818,7 +843,7 @@ clica('mJ',()=>procura()/* antes: janJogar, com as escolhas */);clica('mT',janTo
 clica('btSom',()=>{save.mudo=!save.mudo;salva();$('btSom').textContent=save.mudo?'🔇':'🔊';});$('btSom').textContent=save.mudo?'🔇':'🔊';
 const EL=document.documentElement,entraT=EL.requestFullscreen||EL.webkitRequestFullscreen;const instalado=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: minimal-ui)').matches;
 if(!entraT||instalado){$('btTela').disabled=true;$('btTela').title=instalado?'O jogo instalado já abre em tela cheia':'Este aparelho não deixa usar tela cheia';}else clica('btTela',()=>{try{const r=document.fullscreenElement||document.webkitFullscreenElement?(document.exitFullscreen||document.webkitExitFullscreen).call(document):entraT.call(EL);if(r&&r.catch)r.catch(()=>{});}catch(e){}});
-criaTorcida();tamanho();voltaLobby();requestAnimationFrame(quadro);resgata();
+criaTorcida();tamanho();voltaLobby();requestAnimationFrame(quadro);resgata().then(()=>verTopo());
 // presente do dono do site: Campeão 1 na conta dele, uma vez só
 if(conta().toLowerCase()==='davi0'&&!save.p3k){save.p3k=1;if(save.pts<3000){save.pts=3000;save.pmax=Math.max(save.pmax,3000);save.cor=CORES[rk(save.pmax)];}salva();cartao();mandaRec();}
 /*TESTE*/
