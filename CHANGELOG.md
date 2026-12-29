@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v850 (2026-12-29)
+- 🏆 **Torneio novo no Cogu Sumô:** começa um a cada 5 minutos, com 16 lutadores: oitavas, quartas, semifinal e final! Outras pessoas podem entrar no mesmo torneio, e o jogo completa as vagas que faltarem.
+- 🎁 **Skins de campeão:** cada rank tem a sua, e só ganha quem for campeão. São 5 novas: Capi Real, Onça de Fogo, Dragão Esmeralda, Gato Cósmico e Cogu Supremo. As skins do torneio antigo saíram de todo mundo e agora são prêmio.
+- 🏅 **4 ranks novos:** Lendário, Mítico, Galáctico e Cogu Supremo, cada um com faixa nova.
+- 📊 **Classificações:** a disputa ficou mais forte e a tabela se atualiza sozinha.
+
 ## v849 (2026-12-29)
 - 👑 **Coroas no Cogu Sumô:** quem está no top 3 de qualquer classificação pode usar uma coroa! O 1º lugar usa ouro, prata e bronze, o 2º usa prata e bronze, e o 3º usa bronze. É só escolher no vestiário.
 
