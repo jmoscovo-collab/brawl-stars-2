@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v854 (2026-12-29)
+- 🌐 **Cogu Sumô online mais liso:** seu boneco responde na hora, sem pulinhos, mesmo quando a internet perde mensagens.
+- ⚠️ **Internet ruim:** um sinal de atenção pisca do lado de quem está com a conexão ruim.
+- 🏆 **Torneio:** oitavas e quartas são melhor de 3. Semifinal e final são melhor de 5! E ninguém mais fica separado se alguém travar no sorteio.
+- 🎨 **Botões do celular:** desenhos novos no lugar dos emojis.
+- 🌈 **Faixa colorida:** agora é do último rank, o Cogu Supremo. A do Super Cogu ficou rosa.
+
 ## v853 (2026-12-29)
 - 🏅 **Cogu Sumô competitivo:** agora toda vitória dá mais pontos, em todos os ranks!
 - 📱 **No celular:** o nome do jogo não aparece mais no lobby, então sobra mais espaço.
