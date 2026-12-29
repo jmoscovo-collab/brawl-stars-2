@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v858 (2026-12-29)
+- 🥋 **Cogu Sumô:** depois da animação de entrada, aparecem ROUND 1, PREPARAR e LUTEM!
+
 ## v857 (2026-12-29)
 - 🎬 **Abertura das lutas no Cogu Sumô:** 3 segundos de animação com os dois lutadores, nomes, ranks e um VS gigante batendo no meio!
 
