@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v859 (2026-12-29)
+- 😮‍💨 **Energia no Cogu Sumô:** quem zerar a energia fica 3 segundos sem recarregar, sem atacar e sem escudo. A barra pisca em vermelho e o lutador fica suando!
+
 ## v858 (2026-12-29)
 - 🥋 **Cogu Sumô:** depois da animação de entrada, aparecem ROUND 1, PREPARAR e LUTEM!
 
