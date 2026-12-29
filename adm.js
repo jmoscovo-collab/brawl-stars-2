@@ -403,30 +403,21 @@
       l2.appendChild(bo); l2.appendChild(bp); l2.appendChild(el('span', 'font-size:12px', 'nível:')); l2.appendChild(nv); cx.appendChild(l2);
     }
 
-    // vídeos/anúncios do site + atalho do jogo novo
+    // atalho pra página de vídeos + jogo novo
     cx.appendChild(secao('🎬 Vídeos e jogo novo'));
-    var tv = el('video', 'display:none;width:100%;max-height:52vh;background:#000;border-radius:10px;margin-bottom:6px'); tv.controls = true; tv.playsInline = true; tv.preload = 'none';
     var gv = el('div', 'display:flex;flex-wrap:wrap;gap:4px');
-    [['site2', '🎰 Anúncio 2'], ['site1', '🍄 Anúncio 1'], ['sumo', '🥋 Cogu Sumô']].forEach(function (v) {
-      ['', '-tiktok'].forEach(function (t) {
-        var b = el('button', BT + (t ? ';background:#fe2c55;color:#fff' : ''), v[1] + (t ? ' 📱' : ' 🖥️'));
-        b.onclick = function () { tv.style.display = 'block'; tv.src = '/videos/' + v[0] + t + '.mp4'; var p = tv.play(); if (p && p.catch) p.catch(function () {}); };
-        gv.appendChild(b);
-      });
-    });
     [['🎬 Página dos vídeos', '/videos/'], ['⚔️ Abrir o Cogu Horda', '/horda/']].forEach(function (v) {
       var b = el('button', BT + ';background:#2ecc71', v[0]); b.onclick = function () { location.href = v[1]; }; gv.appendChild(b);
     });
-    cx.appendChild(tv); cx.appendChild(gv);
+    cx.appendChild(gv);
 
     // 📼 salvar um vídeo seu (gravação do aparelho) pra ele aparecer na página de vídeos — guardado neste aparelho, no IndexedDB
     cx.appendChild(secao('📼 Salvar um vídeo seu na galeria'));
     cx.appendChild(el('div', 'font-size:12px;opacity:.75;margin-bottom:6px', 'Escolhe um vídeo do seu aparelho e ele aparece na página de vídeos (só neste aparelho).'));
     var linhaV = el('div', 'display:flex;flex-wrap:wrap;gap:6px;align-items:center');
     var fi = el('input', ''); fi.type = 'file'; fi.accept = 'video/*';
-    var ti = el('input', IN + ';width:170px'); ti.type = 'text'; ti.placeholder = 'Nome do vídeo'; ti.maxLength = 40;
     var bsv = el('button', BT + ';background:#7dff6a', '💾 SALVAR NA GALERIA');
-    linhaV.appendChild(fi); linhaV.appendChild(ti); linhaV.appendChild(bsv);
+    linhaV.appendChild(fi); linhaV.appendChild(bsv);
     cx.appendChild(linhaV);
     var msgV = el('div', 'font-size:12px;margin-top:4px');
     cx.appendChild(msgV);
@@ -456,13 +447,13 @@
       var f = fi.files[0];
       if (!f) { msgV.textContent = '😕 Escolhe um vídeo primeiro!'; return; }
       if (f.size > 80 * 1024 * 1024) { msgV.textContent = '😕 Vídeo grande demais (máx 80MB).'; return; }
-      var nome = (ti.value || 'Meu vídeo').trim().slice(0, 40);
+      var nome = (f.name || 'Meu vídeo').replace(/\.[^.]+$/, '').slice(0, 40);
       msgV.textContent = '⏳ Salvando...';
       cgVidDB(function (db) {
         if (!db) { msgV.textContent = '😕 Não consegui salvar nesse aparelho.'; return; }
         var tx = db.transaction('v', 'readwrite');
         tx.objectStore('v').add({ titulo: nome, blob: f, criado: Date.now() });
-        tx.oncomplete = function () { msgV.textContent = '✅ Salvo! Abre a página de vídeos pra ver.'; fi.value = ''; ti.value = ''; listaMeusVideos(); };
+        tx.oncomplete = function () { msgV.textContent = '✅ Salvo! Abre a página de vídeos pra ver.'; fi.value = ''; listaMeusVideos(); };
         tx.onerror = function () { msgV.textContent = '😕 Deu erro ao salvar.'; };
       });
     };
