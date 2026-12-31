@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v891 (2026-12-31)
+- 🦸 **Fuga do Dino: 9 heróis novos!** Viking, Mago do Vulcão, Zumbi das Cavernas, Múmia, Astronauta, Samurai, Fantasia de T-Rex, Cogu Galáxia e Robô de Ouro.
+- 🐣 **8 filhotes novos nos ovos:** Lavinha, Coral, Fantasminha, Cactinho, Zumzum, Cristal, Noturno e o raríssimo Arco-Íris, cada um com um poder.
+
 ## v890 (2026-12-31)
 - ✈️ **Corrida no Céu muito mais fácil de controlar:** o avião vai pra onde a seta do mouse aponta e para na hora quando você solta a tecla ou o dedo.
 - 🧲 Argolas maiores, que puxam o avião um pouquinho pro meio.
