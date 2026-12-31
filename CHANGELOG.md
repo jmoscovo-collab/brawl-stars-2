@@ -1,5 +1,13 @@
 # Changelog - Cogumelo Games (site)
 
+## v881 (2026-12-31)
+- **Cozinha da Capivara** toda em 3D novo: hambúrguer que empilha de verdade na bandeja, chef capivara com patas e chapéus, 12 bichos clientes com humor (feliz → bravo) e carrinhos no drive-thru
+- 12 restaurantes com cenário próprio: praia, espaço, castelo, vulcão, fundo do mar, neon, deserto...
+- Lobby novo, fases em cartões, skins e chapéus com foto, tela "Como joga" e pausa
+- Pedido mostra ✔ no que já está certo e qual é a próxima comida; anel amarelo marca o que dá pra pegar
+- Toque (ou clique) na bancada e a capivara vai sozinha; o controle do celular não trava mais com dois dedos
+- Moedas, fases, skins, chapéus e online continuam iguais
+
 ## v880 (2026-12-31)
 - **Capivara Run 2 todo novo em 3D:** noite mágica com lua, árvores roxas, plataformas com cogumelos brilhantes e cortina de luz nas pontas do mapa
 - As sombras viraram capivaras fantasmas coloridas que soltam faíscas e imitam até a corrida
