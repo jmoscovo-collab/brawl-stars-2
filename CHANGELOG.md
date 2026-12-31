@@ -1,5 +1,13 @@
 # Changelog - Cogumelo Games (site)
 
+## v883 (2026-12-31)
+- 🏹 **Arqueiro Maluco agora é 3D!** O arqueiro virou um cogumelo com arco, e a mochila dele mostra quantas flechas faltam.
+- 🌍 Os 6 mundos foram refeitos: Fazenda, Deserto, Montanha Gelada, Praia Pirata, Floresta Assombrada e Castelo do Rei.
+- 😂 Bonecos com cara de medo, de festa e de "AAAAI!".
+- 🏠 Lobby novo com botões de Fases, Flechas e Como joga.
+- 🌬️ Biruta que mostra pra onde o vento sopra, câmera lenta no acerto, sons e botão de pausa.
+- 💾 Suas estrelas e flechas continuam guardadas.
+
 ## v882 (2026-12-31)
 - 🥚 **Ovo de Dragão agora é 3D!** Vila, casa, coliseu, ovos e todos os 685 pets foram refeitos em 3D.
 - 🐉 Cada dragão tem chifres, asas e cores do seu tipo, e cresce conforme sobe de nível.
