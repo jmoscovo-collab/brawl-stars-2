@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v896 (2026-12-31)
+- 🏄 **Fuga do Dino:** a prancha que aparece no chão agora é igual à que você está usando.
+
 ## v895 (2026-12-31)
 - 💌 **Mandar sugestão:** agora é uma caixa só. Quando lerem a sua sugestão, dá pra mandar outra.
 
