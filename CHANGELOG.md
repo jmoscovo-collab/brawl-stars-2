@@ -1,5 +1,14 @@
 # Changelog - Cogumelo Games (site)
 
+## v882 (2026-12-31)
+- 🥚 **Ovo de Dragão agora é 3D!** Vila, casa, coliseu, ovos e todos os 685 pets foram refeitos em 3D.
+- 🐉 Cada dragão tem chifres, asas e cores do seu tipo, e cresce conforme sobe de nível.
+- 🏠 Lobby novo com o seu dragão em destaque, Índice, Mochila e Como joga.
+- 🏟️ Coliseu com arquibancada cheia e golpes animados.
+- ⏸️ Botão de pausa pra continuar ou voltar pro menu.
+- 📱 Tela arrumada pra celular em pé e deitado.
+- 💾 Seus pets, ovos e moedas continuam guardados.
+
 ## v881 (2026-12-31)
 - **Cozinha da Capivara** toda em 3D novo: hambúrguer que empilha de verdade na bandeja, chef capivara com patas e chapéus, 12 bichos clientes com humor (feliz → bravo) e carrinhos no drive-thru
 - 12 restaurantes com cenário próprio: praia, espaço, castelo, vulcão, fundo do mar, neon, deserto...
