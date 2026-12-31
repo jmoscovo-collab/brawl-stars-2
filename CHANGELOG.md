@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v867 (2026-12-31)
+- 🏃 **Fuga da Prisão TODA NOVA!** Lobby 3D dentro da cela, 28 fases em 4 alas (Celas, Refeitório, Pátio à noite e Segurança máxima), guardas buldogue que perseguem de verdade, 📦 caixa pra se esconder, 🍌 banana pra guarda escorregar, câmeras, lasers e portão de saída. 3 estrelas por fase, modo Sem Fim com recordes e as 12 capivaras refeitas em 3D. Moedas, capivaras e fases antigas continuam, e a versão antiga fica em ⚙️ Mais.
+
 ## v866 (2026-12-31)
 - 🍄 **Parkour do Cogumelo TODO NOVO!** Agora é parkour 3D de verdade: lobby 3D, 20 fases em 5 mundos (Floresta, Deserto, Gelo, Espaço e Lava), pulo duplo com mortal, corrida na parede, trampolins, plataformas que mexem, caem e piscam, martelos, barras, fogo e turbo. Cada fase tem 3 estrelas e 3 cogumelos de ouro escondidos. Tem modo Sem Fim com recordes e as 14 skins viraram cogumelos inteiros em 3D. Moedas e skins antigas continuam, e a versão antiga fica em ⚙️ Mais.
 
