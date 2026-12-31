@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v865 (2026-12-31)
+- 🦖 **Fuga do Dino, 2ª reforma:** uma vida só, movimento mais suave, câmera mais longe e um movimento cancela o outro na hora. T-Rex, herói e mapas mais bonitos, animações novas de correr, pular, rolar e ir pros lados, muito mais obstáculos e **trens de dinossauro** pra correr em cima. Se o T-Rex te pega, tem cena de cinema: NHAC, GLUP e BUUURP! O espelho de cima saiu.
+- ⛶ **Botão de tela cheia e botão 🏠 de sair pro site** em todos os jogos.
+- 🏃 "Fuga da Prisão 3D" agora se chama só **Fuga da Prisão**.
+- 🏹 Arqueiro: consertado um erro que aparecia ao abrir o jogo.
+
 ## v864 (2026-12-31)
 - 🦖 **Fuga do Dino TODA NOVA!** T-Rex gigante com espelho retrovisor, ataques em que a câmera vira, dinos dormindo pra correr em cima, raptores, pterodáctilos, meteoros, 5 poderes, 8 filhotes que nascem de ovos, 14 heróis, 10 mapas, missões e recordes do mundo. Moedas, recorde e skins antigos continuam, e a versão antiga fica em ⚙️ MAIS.
 - 🙈 O cartão "Jogos da Comunidade" saiu da página inicial.
