@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v887 (2026-12-31)
+- ✈️ **Corrida no Céu refeita do zero em 3D!** 6 mapas (ilhas, cidade, deserto, gelo, vulcões e nuvens), 12 aviões em 3D, argolas que enchem o turbo, bandeiras e chegada com festa.
+- 🪂 Bateu? O cogumelo pula de paraquedas e volta na última bandeira, não no começo.
+- 🌎 Online: a corrida começa na mesma hora e no mesmo mapa pra todo mundo; faltou gente, entram bots.
+- 🛒 A loja de aviões, que não abria, agora funciona. Suas vitórias e aviões continuam guardados.
+
 ## v886 (2026-12-31)
 - 😡 **Fuga do Dino: T-Rex furioso!** Bem raro: do nada ele para, fica vermelho, a câmera passa por ele e o chão vira lava. Fuja pulando de pedra em pedra! Quem escapa ganha 150 moedas.
 - 🎨 Agora dá pra escolher o gráfico: **Realista** ou **Leve** (roda liso em PC fraco e celular). Pergunta na primeira vez e depois fica em Mais.
