@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v893 (2026-12-31)
+- 🌋 **Fuga do Dino:** modo streamer ganhou o botão 9, que chama o T-Rex vermelho na hora. Também existe um atalho de treino pra ir direto nele (essa corrida não vale recorde).
+
 ## v892 (2026-12-31)
 - 🦖 **Fuga do Dino:** o raptor verde agora tem animação de pular (encolhe as pernas e o herói levanta o braço) e de abaixar (os dois deitam e passam por baixo).
 
