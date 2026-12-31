@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v894 (2026-12-31)
+- 🏄 **Fuga do Dino: skins de prancha!** 9 novas no botão PRANCHAS: Surfe Tropical, Pizza Voadora, Tubarão, Cogumelo, Lava Quente, Cristal de Gelo, Arco-Íris, Nave Espacial e Dragão de Ouro.
+- 🌋 O T-Rex vermelho aparece o dobro de vezes.
+
 ## v893 (2026-12-31)
 - 🌋 **Fuga do Dino:** modo streamer ganhou o botão 9, que chama o T-Rex vermelho na hora. Também existe um atalho de treino pra ir direto nele (essa corrida não vale recorde).
 
