@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v895 (2026-12-31)
+- 💌 **Mandar sugestão:** agora é uma caixa só. Quando lerem a sua sugestão, dá pra mandar outra.
+
 ## v894 (2026-12-31)
 - 🏄 **Fuga do Dino: skins de prancha!** 9 novas no botão PRANCHAS: Surfe Tropical, Pizza Voadora, Tubarão, Cogumelo, Lava Quente, Cristal de Gelo, Arco-Íris, Nave Espacial e Dragão de Ouro.
 - 🌋 O T-Rex vermelho aparece o dobro de vezes.

@@ -1,5 +1,5 @@
 /* === 💌 MANDAR SUGESTÃO (home, lá embaixo) ===
-   Cada conta tem 2 espaços pra mandar sugestão. As sugestões vão pro servidor (Lambda cogumelo-contas:
+   Cada conta manda 1 sugestão por vez (quem já tinha mandado 2 continua vendo as duas). As sugestões vão pro servidor (Lambda cogumelo-contas:
    ações "sugestoes", "sugestao_enviar", "sugestao_apagar").
    Só as contas com o VERIFICADO veem o botão "📬 Sugestões recebidas", com quem mandou e o que mandou.
    Quando um verificado apaga a sugestão (já leu), o espaço de quem mandou fica livre de novo. */
@@ -8,7 +8,7 @@
   window.__cgSugestoes = true;
 
   var API = 'https://y67msybrr8.execute-api.sa-east-1.amazonaws.com';
-  var SLOTS = 2, MAX = 300;
+  var SLOTS = 1, MAX = 300;
   var ancora = document.getElementById('redes') || document.querySelector('.footer');
   if (!ancora) return;
 
@@ -67,9 +67,9 @@
       caixa.appendChild(s);
       return;
     }
-    caixa.appendChild(cria('div', 'cgs-sub', 'Tem uma ideia de jogo ou quer que mude alguma coisa? Você tem ' + SLOTS + ' espaços. Quando lerem a sua sugestão, o espaço fica livre de novo.'));
+    caixa.appendChild(cria('div', 'cgs-sub', 'Tem uma ideia de jogo ou quer que mude alguma coisa? Mande uma por vez: quando lerem a sua, dá pra mandar outra.'));
     var grade = cria('div', 'cgs-grade');
-    for (var i = 0; i < SLOTS; i++) grade.appendChild(montaSlot(i, minhas[i]));
+    for (var i = 0; i < Math.max(SLOTS, minhas.length); i++) grade.appendChild(montaSlot(i, minhas[i]));
     caixa.appendChild(grade);
     caixa.appendChild(cria('div', 'cgs-msg', msg));
     if (cert) {
@@ -81,13 +81,13 @@
   function montaSlot(i, sug) {
     var d = cria('div', 'cgs-slot' + (sug ? ' cheio' : ''));
     var rot = cria('div', 'cgs-rot');
-    rot.appendChild(cria('span', '', 'Espaço ' + (i + 1)));
+    rot.appendChild(cria('span', '', 'Sua sugestão'));
     d.appendChild(rot);
     if (sug) {
       rot.appendChild(cria('span', '', '✅ enviada ' + quando(sug.ts)));
       d.appendChild(cria('div', 'cgs-texto', sug.texto));
-      var ap = cria('button', 'cinza', '🗑️ Apagar e liberar o espaço'); ap.type = 'button';
-      ap.onclick = function () { ap.disabled = true; acao({ acao: 'sugestao_apagar', id: sug.id }, 'Sugestão apagada. Espaço livre!'); };
+      var ap = cria('button', 'cinza', '🗑️ Apagar e mandar outra'); ap.type = 'button';
+      ap.onclick = function () { ap.disabled = true; acao({ acao: 'sugestao_apagar', id: sug.id }, 'Sugestão apagada. Pode mandar outra!'); };
       d.appendChild(ap);
     } else {
       var cont = cria('span', '', '0/' + MAX); rot.appendChild(cont);
@@ -106,7 +106,7 @@
     return d;
   }
   function recebe(r) {
-    minhas = r.minhas || []; cert = !!r.cert; todas = r.todas || null; if (r.slots) SLOTS = r.slots;
+    minhas = r.minhas || []; cert = !!r.cert; todas = r.todas || null;
   }
   function acao(corpo, bom) {
     chama(corpo).then(function (r) { recebe(r); msg = bom; monta(); if (document.getElementById('cgSugPainel')) abrePainel(); })
