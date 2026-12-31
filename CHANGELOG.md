@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v871 (2026-12-31)
+- 🦖 **Fuga do Dino no celular:** um arrasto do dedo agora anda uma pista só. Dá pra ficar no meio! Pra andar mais uma, é só levantar o dedo e arrastar de novo.
+
 ## v870 (2026-12-31)
 - 🎈 **Capivara no Balão TODA REDESENHADA, sem quadradinho!** Capivaras lisinhas com olho brilhando, balão colorido que balança, pássaros batendo asa, avião, foguete, satélite, disco voador e meteoro com fogo, ilha, montanhas e céu novos. Menu, letras e botões bonitos. O progresso e o recorde continuam.
 - 🎥 Parkour do Cogumelo: o botão esquerdo do mouse também vira a tela, e o aviso no começo sumiu.
