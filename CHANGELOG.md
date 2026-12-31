@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v866 (2026-12-31)
+- 🍄 **Parkour do Cogumelo TODO NOVO!** Agora é parkour 3D de verdade: lobby 3D, 20 fases em 5 mundos (Floresta, Deserto, Gelo, Espaço e Lava), pulo duplo com mortal, corrida na parede, trampolins, plataformas que mexem, caem e piscam, martelos, barras, fogo e turbo. Cada fase tem 3 estrelas e 3 cogumelos de ouro escondidos. Tem modo Sem Fim com recordes e as 14 skins viraram cogumelos inteiros em 3D. Moedas e skins antigas continuam, e a versão antiga fica em ⚙️ Mais.
+
 ## v865 (2026-12-31)
 - 🦖 **Fuga do Dino, 2ª reforma:** uma vida só, movimento mais suave, câmera mais longe e um movimento cancela o outro na hora. T-Rex, herói e mapas mais bonitos, animações novas de correr, pular, rolar e ir pros lados, muito mais obstáculos e **trens de dinossauro** pra correr em cima. Se o T-Rex te pega, tem cena de cinema: NHAC, GLUP e BUUURP! O espelho de cima saiu.
 - ⛶ **Botão de tela cheia e botão 🏠 de sair pro site** em todos os jogos.
