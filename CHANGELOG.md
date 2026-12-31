@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v876 (2026-12-31)
+- ⚽ **Cogu Futebol agora é em 3D!** Estádio cheio com torcida que pula, rede que balança, câmera de TV e zoom no artilheiro na hora do gol.
+- 🍄🦈🐉 **Cada time é um bicho de verdade:** cogumelos, tubarões, capivaras, dragões, robôs, fantasmas, abelhas e polvos, com número nas costas.
+- 🧤 Goleiro que voa na bola, carrinho deslizando, perna que chuta e um anel azul que mostra pra quem vai o passe.
+- 🏟️ Lobby novo: troque de time nas setas e veja seu craque de perto. Copa, Online, Elenco, cartas, missões e Loja continuam iguais, com tudo o que você já ganhou.
+
 ## v875 (2026-12-31)
 - 🎬 **4 anúncios novos** na página de vídeos: Fuga do Dino, Cogu Pênaltis, Fuga da Prisão e Parkour do Cogumelo, cada um no tamanho normal e no do TikTok, com música e narração.
 - 🔙 **Saiu do jogo? Volta pro lugar dele!** Quando você sai de um jogo, a página inicial já abre em cima do cartão dele (e ele pisca).
