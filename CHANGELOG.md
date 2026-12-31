@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v897 (2026-12-31)
+- 😡 **Fuga do Dino:** se o T-Rex VERMELHO te pegar, ele te joga pra cima e pega de novo na boca, sacode com raiva, joga mais alto ainda, bate no chão, ruge e solta um arroto de fogo! 🔥
+
 ## v896 (2026-12-31)
 - 🏄 **Fuga do Dino:** a prancha que aparece no chão agora é igual à que você está usando.
 
