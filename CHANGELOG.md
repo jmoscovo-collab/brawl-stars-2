@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v885 (2026-12-31)
+- 🛹 **Fuga do Dino, prancha com animação nova:** no pulo a prancha dá uma volta inteira embaixo dos pés; pra abaixar, o herói agacha segurando a borda e solta faíscas.
+- 🛹 **Pranchas agora são compradas com moedas do jogo** (🪙 80 cada ou 5 por 350, em Poderes) e também aparecem no chão da corrida. Continua valendo no máximo 3 por corrida, e todo mundo ganha 3 de presente.
+
 ## v884 (2026-12-31)
 - 🦖 **Fuga do Dino:** todos os heróis ficaram mais magros; o T-Rex ataca bem menos (o primeiro ataque só aos 900 m, depois a cada 1.500 a 2.000 m) e dá no máximo 5 mordidas por ataque.
 - 🎬 **Vídeos:** agora todo anúncio de jogo tem "⬇ Baixar vídeo" do lado de "Jogar" (baixa o normal ou o do TikTok, o que estiver escolhido).
