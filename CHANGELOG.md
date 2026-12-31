@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v868 (2026-12-31)
+- ⚽ **Pênaltis TODO NOVO em 3D!** Lobby dentro do estádio, torcida nas cores dos times, rede que balança, goleiro que mergulha e câmera que voa com a bola. Segure pra carregar a força e solte no anel verde pro CHUTE PERFEITO. Na defesa a câmera fica atrás do gol. 8 jogadores em 3D (cogumelos e capivaras), bolas em 3D na loja, placar com bolinhas, pausa e música. Funciona com o celular em pé. Os 200 adversários, moedas, bolas, poderes, Copa, Champions e o amistoso online continuam, e a versão antiga fica em ⚙️ Mais.
+- 🐛 Amistoso online não trava mais quando o amigo chuta rápido demais.
+
 ## v867 (2026-12-31)
 - 🏃 **Fuga da Prisão TODA NOVA!** Lobby 3D dentro da cela, 28 fases em 4 alas (Celas, Refeitório, Pátio à noite e Segurança máxima), guardas buldogue que perseguem de verdade, 📦 caixa pra se esconder, 🍌 banana pra guarda escorregar, câmeras, lasers e portão de saída. 3 estrelas por fase, modo Sem Fim com recordes e as 12 capivaras refeitas em 3D. Moedas, capivaras e fases antigas continuam, e a versão antiga fica em ⚙️ Mais.
 

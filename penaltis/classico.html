@@ -1,0 +1,1535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="description" content="Pênaltis — 100 níveis contra seleções, loja de bolas e poderes! Cogumelo Games.">
+<title>⚽ Pênaltis — Cogumelo Games</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    background:#0a0a2a;
+    font-family:Arial, sans-serif;
+    display:flex; flex-direction:column; align-items:center;
+    min-height:100vh; overflow:hidden; touch-action:none;
+}
+#hud {
+    color:#fff; padding:8px; text-align:center; width:100%;
+    background:rgba(0,0,0,0.4); font-size:15px; font-weight:bold;
+    display:flex; justify-content:space-around; align-items:center; max-width:900px; gap:6px;
+}
+.placar { font-size:20px; color:#00ff88; }
+#moedasHud { color:#ffd700; }
+#btnPoder {
+    font-size:14px; font-weight:bold; padding:6px 12px; border:none; border-radius:10px;
+    background:linear-gradient(135deg,#aa00ff,#ff00aa); color:#fff; cursor:pointer; display:none;
+}
+canvas { background:#000; border-radius:10px; cursor:crosshair; max-width:100vw; max-height:calc(100vh - 60px); }
+#dispositivo { margin-bottom:14px; }
+#dispositivo button {
+    font-size:18px; font-weight:bold; padding:12px 26px; margin:0 6px; border:2px solid #444; border-radius:12px;
+    background:rgba(30,30,70,0.8); color:#fff; cursor:pointer;
+}
+#dispositivo button.sel { border-color:#00ff88; background:rgba(0,80,40,0.6); }
+#girar {
+    position:fixed; inset:0; background:#0a0a2a; z-index:60; display:none;
+    flex-direction:column; align-items:center; justify-content:center; color:#fff; text-align:center; padding:30px;
+}
+#girar .fone { font-size:80px; animation:gira 1.5s ease-in-out infinite; }
+@keyframes gira { 0%,20% { transform:rotate(0deg); } 60%,100% { transform:rotate(90deg); } }
+#girar p { font-size:22px; font-weight:bold; margin-top:20px; }
+#msg {
+    position:fixed; top:40%; left:50%; transform:translate(-50%,-50%);
+    font-size:40px; font-weight:900; color:#fff; text-shadow:0 0 20px #000;
+    pointer-events:none; opacity:0; transition:opacity .2s; text-align:center; z-index:10; width:100%;
+}
+#overlay {
+    position:fixed; inset:0; background:rgba(0,0,20,0.96); z-index:20;
+    display:flex; flex-direction:column; align-items:center; color:#fff; text-align:center; padding:16px; overflow-y:auto;
+}
+#overlay h1 { font-size:32px; margin:6px 0;
+    background:linear-gradient(to right,#00ff88,#00ccff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+#overlay .sub { color:#aaa; margin:2px 0 10px; font-size:15px; max-width:480px; }
+#saldo { font-size:22px; color:#ffd700; font-weight:bold; margin-bottom:8px; }
+.abas { display:flex; gap:10px; margin-bottom:14px; }
+.aba {
+    font-size:17px; font-weight:bold; padding:10px 24px; border:2px solid #444; border-radius:12px;
+    background:rgba(30,30,70,0.8); color:#fff; cursor:pointer;
+}
+.aba.ativa { border-color:#00ff88; background:rgba(0,80,40,0.6); }
+#niveis {
+    display:grid; grid-template-columns:repeat(auto-fill, minmax(86px,1fr));
+    gap:10px; max-width:760px; width:100%; padding-bottom:30px;
+}
+.nivel {
+    background:rgba(30,30,70,0.8); border:2px solid #444; border-radius:12px;
+    padding:8px 4px; cursor:pointer; color:#fff; transition:all .15s;
+}
+.nivel:hover { border-color:#00ff88; transform:scale(1.07); }
+.nivel .flag { font-size:28px; }
+.nivel .num { font-size:11px; color:#888; }
+.nivel .nome { font-size:11px; font-weight:bold; }
+.nivel.travado { opacity:0.35; cursor:not-allowed; filter:grayscale(1); }
+.nivel.travado:hover { border-color:#444; transform:none; }
+.nivel.vencido { border-color:#ffd700; background:rgba(60,50,0,0.8); }
+.nivel.atual { border-color:#00ff88; box-shadow:0 0 15px rgba(0,255,136,0.4); }
+#loja { display:none; max-width:760px; width:100%; padding-bottom:30px; }
+.loja-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(210px,1fr)); gap:12px; }
+.item {
+    background:rgba(30,30,70,0.8); border:2px solid #444; border-radius:14px;
+    padding:12px; color:#fff; text-align:center;
+}
+.item .icone { font-size:40px; }
+.item .inome { font-size:16px; font-weight:bold; margin:4px 0; }
+.item .idesc { font-size:12px; color:#9ad; min-height:32px; }
+.item button {
+    margin-top:8px; font-size:14px; font-weight:bold; padding:8px 18px; border:none; border-radius:10px; cursor:pointer;
+    background:linear-gradient(135deg,#ffd700,#ffaa00); color:#332200;
+}
+.item button.equipar { background:linear-gradient(135deg,#00ff88,#00ccff); color:#08281a; }
+.item button.equipado { background:#333; color:#00ff88; border:1px solid #00ff88; }
+.item button:disabled { opacity:0.4; cursor:not-allowed; }
+.item.equipadoBorda { border-color:#00ff88; box-shadow:0 0 12px rgba(0,255,136,0.3); }
+h2.secao { margin:18px 0 10px; color:#fff; }
+#fimBox {
+    position:fixed; inset:0; background:rgba(0,0,20,0.92); z-index:25; display:none;
+    flex-direction:column; align-items:center; justify-content:center; color:#fff; text-align:center; padding:20px;
+}
+#fimBox h1 { font-size:42px; margin-bottom:10px; }
+#fimBox p { font-size:20px; color:#ccc; margin:6px 0; }
+#fimBox .ganho { color:#ffd700; font-size:24px; font-weight:bold; }
+#fimBox button {
+    margin:10px 8px 0; font-size:19px; font-weight:bold; padding:12px 28px; border:none; border-radius:12px;
+    background:linear-gradient(135deg,#00ff88,#00ccff); color:#08281a; cursor:pointer;
+}
+#fimBox button.cinza { background:#445; color:#fff; }
+a.voltar { position:fixed; top:8px; left:10px; color:#888; text-decoration:none; z-index:30; font-size:14px; }
+</style>
+<script src="/cogucoins.js?v=847"></script>
+<script src="/letra.js"></script>
+</head>
+<body>
+<a class="voltar" href="/">← Cogumelo Games</a>
+<div id="hud">
+    <span id="moedasHud">🪙 0</span>
+    <span>VOCÊ <span id="placarVoce" class="placar">0</span></span>
+    <span id="nivelInfo">—</span>
+    <span id="rodada">Chute 1 de 5</span>
+    <span><span id="placarCpu" class="placar">0</span> <span id="nomeCpu">CPU</span></span>
+    <button id="btnPoder" onclick="usarPoder()">✨</button>
+</div>
+<canvas id="c" width="900" height="560"></canvas>
+<div id="msg"></div>
+
+<div id="girar">
+    <div class="fone">📱</div>
+    <p>Vira o celular de lado pra jogar! 🔄</p>
+</div>
+
+<div id="overlay">
+    <h1>⚽ Pênaltis — Copa de 100 Níveis</h1>
+    <div id="dispositivo">
+        Onde você está jogando?<br><br>
+        <button id="btnPc" onclick="escolheDisp('pc')">💻 Computador</button>
+        <button id="btnCel" onclick="escolheDisp('celular')">📱 Celular</button>
+    </div>
+    <div id="saldo">🪙 0 moedas</div>
+    <div class="abas">
+        <button class="aba ativa" id="abaNiveis" onclick="mostraAba('niveis')">🥅 Níveis</button>
+        <button class="aba" id="abaLoja" onclick="mostraAba('loja')">🛒 Loja</button>
+    </div>
+    <div class="abas">
+        <button class="aba" id="modoSelecoes" onclick="trocaModo('selecoes')">🌍 Seleções</button>
+        <button class="aba" id="modoTimes" onclick="trocaModo('times')">🛡️ Times</button>
+        <button class="aba" id="modoCopa" onclick="abreTorneio('copa')">🏆 Copa 2026</button>
+        <button class="aba" id="modoChampions" onclick="abreTorneio('champions')">⭐ Champions</button>
+        <button class="aba" id="modoAmistoso" onclick="abreAmistoso()">🌍 AMISTOSO</button>
+    </div>
+    <div class="sub" id="subTexto">Vença todos pra ganhar moedas 🪙 — compre bolas e poderes na loja!</div>
+    <div id="niveis"></div>
+    <div id="loja">
+        <h2 class="secao">⚽ Bolas (o bônus funciona sempre)</h2>
+        <div class="loja-grid" id="lojaBolas"></div>
+        <h2 class="secao">✨ Poderes (equipe 1 — usa 1 vez por partida)</h2>
+        <div class="loja-grid" id="lojaPoderes"></div>
+    </div>
+    <div id="torneioBox" style="display:none;max-width:760px;width:100%;padding-bottom:30px;"></div>
+    <div id="amistosoBox" style="display:none;max-width:760px;width:100%;padding-bottom:30px;"></div>
+</div>
+
+<div id="fimBox">
+    <h1 id="fimTitulo"></h1>
+    <p id="fimPlacar"></p>
+    <p class="ganho" id="fimMoedas"></p>
+    <div>
+        <button id="btnProximo" onclick="proximoNivel()">➡️ PRÓXIMO NÍVEL</button>
+        <button id="btnDeNovo" onclick="jogarNivel(nivelAtual)">🔄 DE NOVO</button>
+        <button class="cinza" onclick="abreMenu()">📋 MENU</button>
+    </div>
+</div>
+
+<script src="/stats.js?v=496"></script>
+<script src="/avisos.js?v=7"></script>
+<script>
+if (window.initStats) initStats('penaltis');
+
+// ============ DISPOSITIVO (pc / celular) ============
+let disp = localStorage.getItem('penaltis_disp') || (('ontouchstart' in window && innerWidth<900) ? 'celular' : 'pc');
+function escolheDisp(d){
+    disp = d; localStorage.setItem('penaltis_disp', d);
+    document.getElementById('btnPc').classList.toggle('sel', d==='pc');
+    document.getElementById('btnCel').classList.toggle('sel', d==='celular');
+    checaGiro();
+}
+function checaGiro(){
+    const retrato = innerHeight > innerWidth;
+    document.getElementById('girar').style.display = (disp==='celular' && retrato) ? 'flex' : 'none';
+}
+addEventListener('resize', checaGiro);
+addEventListener('orientationchange', ()=>setTimeout(checaGiro,300));
+
+// ============ 100 SELEÇÕES (fraca → forte) ============
+const TIMES = [
+['Chile','🇨🇱'],['Nova Zelândia','🇳🇿'],['Ilhas Faroé','🇫🇴'],['Luxemburgo','🇱🇺'],['Malta','🇲🇹'],
+['Andorra','🇦🇩'],['San Marino','🇸🇲'],['Liechtenstein','🇱🇮'],['Gibraltar','🇬🇮'],['Chipre','🇨🇾'],
+['Estônia','🇪🇪'],['Letônia','🇱🇻'],['Lituânia','🇱🇹'],['Moldávia','🇲🇩'],['Armênia','🇦🇲'],
+['Azerbaijão','🇦🇿'],['Cazaquistão','🇰🇿'],['Índia','🇮🇳'],['China','🇨🇳'],['Tailândia','🇹🇭'],
+['Vietnã','🇻🇳'],['Indonésia','🇮🇩'],['Malásia','🇲🇾'],['Singapura','🇸🇬'],['Filipinas','🇵🇭'],
+['Hong Kong','🇭🇰'],['Líbano','🇱🇧'],['Jordânia','🇯🇴'],['Kuwait','🇰🇼'],['Bahrein','🇧🇭'],
+['Omã','🇴🇲'],['Uzbequistão','🇺🇿'],['Zâmbia','🇿🇲'],['Uganda','🇺🇬'],['Quênia','🇰🇪'],
+['Tanzânia','🇹🇿'],['Angola','🇦🇴'],['Moçambique','🇲🇿'],['Benin','🇧🇯'],['Madagascar','🇲🇬'],
+['Gabão','🇬🇦'],['Cabo Verde','🇨🇻'],['Guiné','🇬🇳'],['Burkina Faso','🇧🇫'],['Mali','🇲🇱'],
+['Costa do Marfim','🇨🇮'],['Gana','🇬🇭'],['Camarões','🇨🇲'],['Argélia','🇩🇿'],['Tunísia','🇹🇳'],
+['Egito','🇪🇬'],['África do Sul','🇿🇦'],['Nigéria','🇳🇬'],['Marrocos','🇲🇦'],['Senegal','🇸🇳'],
+['Arábia Saudita','🇸🇦'],['Catar','🇶🇦'],['Emirados Árabes','🇦🇪'],['Irã','🇮🇷'],['Iraque','🇮🇶'],
+['Coreia do Sul','🇰🇷'],['Japão','🇯🇵'],['Austrália','🇦🇺'],['Canadá','🇨🇦'],['Estados Unidos','🇺🇸'],
+['Costa Rica','🇨🇷'],['Honduras','🇭🇳'],['Panamá','🇵🇦'],['Jamaica','🇯🇲'],['México','🇲🇽'],
+['Peru','🇵🇪'],['Bolívia','🇧🇴'],['Venezuela','🇻🇪'],['Paraguai','🇵🇾'],['Equador','🇪🇨'],
+['Colômbia','🇨🇴'],['Uruguai','🇺🇾'],['Escócia','🏴󠁧󠁢󠁳󠁣󠁴󠁿'],['País de Gales','🏴󠁧󠁢󠁷󠁬󠁳󠁿'],['Irlanda','🇮🇪'],
+['Noruega','🇳🇴'],['Suécia','🇸🇪'],['Dinamarca','🇩🇰'],['Áustria','🇦🇹'],['Suíça','🇨🇭'],
+['Polônia','🇵🇱'],['Rep. Tcheca','🇨🇿'],['Ucrânia','🇺🇦'],['Turquia','🇹🇷'],['Sérvia','🇷🇸'],
+['Croácia','🇭🇷'],['Bélgica','🇧🇪'],['Holanda','🇳🇱'],['Portugal','🇵🇹'],['Inglaterra','🏴󠁧󠁢󠁥󠁮󠁧󠁿'],
+['Itália','🇮🇹'],['Espanha','🇪🇸'],['Alemanha','🇩🇪'],['Argentina','🇦🇷'],['Brasil','🇧🇷']
+];
+
+// ============ BOLAS (10 skins) ============
+// precisao: 1=normal, menor=chute mais certeiro | pega: multiplica alcance do goleiro inimigo | sorte: chance do goleiro cair errado | moedas: extra por gol
+const BOLAS = [
+{id:'classica', nome:'Clássica', icone:'⚪', preco:0,   cor:'#ffffff', det:'#222222', desc:'A bola de sempre. Grátis!', precisao:1,    pega:1,    sorte:0,    moedas:0},
+{id:'dourada',  nome:'Dourada',  icone:'🟡', preco:100, cor:'#ffd700', det:'#aa7700', desc:'Chute mais certeiro!', precisao:0.6,  pega:1,    sorte:0,    moedas:0},
+{id:'fogo',     nome:'De Fogo',  icone:'🔥', preco:200, cor:'#ff5522', det:'#661100', desc:'Tão quente que o goleiro tem medo de pegar!', precisao:1,    pega:0.85, sorte:0,    moedas:0},
+{id:'gelo',     nome:'De Gelo',  icone:'❄️', preco:400, cor:'#aaeeff', det:'#3388aa', desc:'Congela o goleiro: ele adivinha menos!', precisao:0.9,  pega:0.9,  sorte:0.08, moedas:0},
+{id:'arcoiris', nome:'Arco-Íris',icone:'🌈', preco:700, cor:'#ff88ff', det:'#8844cc', desc:'+3 moedas por cada gol seu!', precisao:1,    pega:1,    sorte:0,    moedas:3},
+{id:'galaxia',  nome:'Galáxia',  icone:'🌌', preco:1200, cor:'#6633cc', det:'#221155', desc:'Certeira e difícil de pegar!', precisao:0.6,  pega:0.85, sorte:0,    moedas:0},
+{id:'trovao',   nome:'Trovão',   icone:'⚡', preco:2000, cor:'#ffee44', det:'#886600', desc:'Rápida demais: goleiro pega bem menos!', precisao:1,    pega:0.72, sorte:0,    moedas:0},
+{id:'capivara', nome:'Capivara', icone:'🦫', preco:3000, cor:'#aa7744', det:'#553311', desc:'Sorte da capivara: goleiro cai pro lado errado!', precisao:0.9,  pega:0.9,  sorte:0.18, moedas:1},
+{id:'cogumelo', nome:'Cogumelo', icone:'🍄', preco:6000, cor:'#ff4444', det:'#ffffff', desc:'Poder do Cogumelo: boa em TUDO!', precisao:0.7,  pega:0.8,  sorte:0.1,  moedas:2},
+{id:'diamante', nome:'Diamante', icone:'💎', preco:10000, cor:'#88ffff', det:'#2288aa', desc:'A LENDÁRIA. Quase impossível de defender!', precisao:0.4,  pega:0.6,  sorte:0.15, moedas:3},
+// ===== AS SUPER BOLAS (bem mais caras!) =====
+{id:'vulcao',   nome:'Vulcão',    icone:'🌋', preco:15000,  cor:'#ff3300', det:'#551100', desc:'Erupção de gols!', precisao:0.38, pega:0.58, sorte:0.15, moedas:3},
+{id:'tsunami',  nome:'Tsunami',   icone:'🌊', preco:20000,  cor:'#0088cc', det:'#003355', desc:'Uma onda que ninguém segura!', precisao:0.36, pega:0.56, sorte:0.16, moedas:3},
+{id:'furacao',  nome:'Furacão',   icone:'🌪️', preco:27000,  cor:'#99aabb', det:'#334455', desc:'Gira tanto que o goleiro fica tonto!', precisao:0.35, pega:0.54, sorte:0.17, moedas:4},
+{id:'meteoro',  nome:'Meteoro',   icone:'☄️', preco:35000,  cor:'#ff7700', det:'#442200', desc:'Caiu do espaço direto no gol!', precisao:0.33, pega:0.52, sorte:0.18, moedas:4},
+{id:'ninja',    nome:'Ninja',     icone:'🥷', preco:45000,  cor:'#333344', det:'#8899aa', desc:'Invisível até chegar na rede!', precisao:0.31, pega:0.5,  sorte:0.19, moedas:4},
+{id:'pirata',   nome:'Pirata',    icone:'🏴‍☠️', preco:60000, cor:'#222222', det:'#ffffff', desc:'Rouba o gol do goleiro! Yarr!', precisao:0.3,  pega:0.48, sorte:0.2,  moedas:5},
+{id:'robo',     nome:'Robô',      icone:'🤖', preco:75000,  cor:'#99aacc', det:'#223355', desc:'Mira calculada por computador!', precisao:0.28, pega:0.46, sorte:0.21, moedas:5},
+{id:'fantasma2',nome:'Fantasma',  icone:'👻', preco:90000,  cor:'#ddddee', det:'#8888aa', desc:'Atravessa as luvas do goleiro!', precisao:0.27, pega:0.44, sorte:0.22, moedas:5},
+{id:'plasma',   nome:'Plasma',    icone:'🔆', preco:110000, cor:'#ffee00', det:'#996600', desc:'Pura energia!', precisao:0.26, pega:0.42, sorte:0.23, moedas:6},
+{id:'lunar',    nome:'Lunar',     icone:'🌙', preco:140000, cor:'#ccccff', det:'#555588', desc:'Gravidade da lua: voa estranho!', precisao:0.25, pega:0.4,  sorte:0.24, moedas:6},
+{id:'solar',    nome:'Solar',     icone:'☀️', preco:170000, cor:'#ffcc00', det:'#aa5500', desc:'Brilha tanto que cega o goleiro!', precisao:0.24, pega:0.38, sorte:0.25, moedas:6},
+{id:'dragao',   nome:'Dragão',    icone:'🐉', preco:210000, cor:'#00aa44', det:'#003311', desc:'Cuspida de fogo de dragão!', precisao:0.22, pega:0.36, sorte:0.26, moedas:7},
+{id:'realeza',  nome:'Real',      icone:'👑', preco:260000, cor:'#ffd700', det:'#7755aa', desc:'A bola dos reis do futebol!', precisao:0.21, pega:0.34, sorte:0.27, moedas:7},
+{id:'sombria',  nome:'Sombria',   icone:'🌑', preco:320000, cor:'#221133', det:'#6644aa', desc:'O goleiro nem vê ela chegando...', precisao:0.2,  pega:0.32, sorte:0.28, moedas:8},
+{id:'angelical',nome:'Angelical', icone:'😇', preco:400000, cor:'#ffffff', det:'#ffd700', desc:'Abençoada pelos deuses do futebol!', precisao:0.18, pega:0.31, sorte:0.29, moedas:8},
+{id:'infinita', nome:'Infinita',  icone:'♾️', preco:500000, cor:'#00ffcc', det:'#004433', desc:'Precisão sem fim!', precisao:0.16, pega:0.3,  sorte:0.3,  moedas:9},
+{id:'cosmica',  nome:'Cósmica',   icone:'💫', preco:650000, cor:'#8844ff', det:'#220055', desc:'Feita de poeira de estrela!', precisao:0.14, pega:0.29, sorte:0.31, moedas:9},
+{id:'divina',   nome:'Divina',    icone:'✨', preco:800000, cor:'#ffeeaa', det:'#aa8800', desc:'Quase um milagre em forma de bola!', precisao:0.12, pega:0.28, sorte:0.33, moedas:10},
+{id:'galactica',nome:'Galáctica', icone:'🌠', preco:900000, cor:'#3355ff', det:'#001144', desc:'Veio de outra galáxia pra fazer gol!', precisao:0.11, pega:0.27, sorte:0.34, moedas:10},
+{id:'suprema',  nome:'SUPREMA',   icone:'🏆', preco:1000000,cor:'#ff00aa', det:'#ffd700', desc:'Nenhum goleiro do mundo segura!', precisao:0.1,  pega:0.25, sorte:0.35, moedas:12},
+{id:'curvamaster', nome:'CURVA MASTER', icone:'🍌', preco:2500000, cor:'#ffe700', det:'#00cc44', desc:'A MAIS CARA DO JOGO! Faz uma CURVA IMPOSSÍVEL no ar — o goleiro pula pro lado errado!', precisao:0.08, pega:0.2, sorte:0.5, moedas:15, curva:true}
+];
+
+// ============ PODERES (10 — equipa 1, usa 1x por partida) ============
+const PODERES = [
+{id:'golpequeno', nome:'Gol Pequeno', icone:'🥅', preco:100,  desc:'Na defesa: o gol encolhe e o chute inimigo pode ir PRA FORA!', quando:'defesa'},
+{id:'bolafogo',   nome:'Bola de Fogo',icone:'🔥', preco:100, desc:'Seu próximo chute é IMPOSSÍVEL de pegar (só não erre o gol!)', quando:'ataque'},
+{id:'luvas',      nome:'Luvas Magnéticas', icone:'🧲', preco:100, desc:'Na defesa: suas luvas pegam de muito mais longe!', quando:'defesa'},
+{id:'lenta',      nome:'Câmera Lenta',icone:'🐢', preco:100,  desc:'O chute inimigo vem em câmera lenta, fácil de defender!', quando:'defesa'},
+{id:'fantasma',   nome:'Goleiro Fantasma', icone:'👻', preco:100, desc:'O goleiro inimigo SOME no seu próximo chute!', quando:'ataque'},
+{id:'mira',       nome:'Mira Perfeita',icone:'🎯', preco:100,  desc:'Seu próximo chute vai EXATAMENTE onde você mirou!', quando:'ataque'},
+{id:'congelar',   nome:'Congelar',    icone:'🧊', preco:100, desc:'O goleiro inimigo fica CONGELADO no meio no seu chute!', quando:'ataque'},
+{id:'duplo',      nome:'Gol Duplo',   icone:'⭐', preco:200, desc:'Se fizer gol no próximo chute, vale 2 GOLS!', quando:'ataque'},
+{id:'escudo',     nome:'Escudo',      icone:'🛡️', preco:100, desc:'Se o inimigo fizer gol no próximo chute, NÃO CONTA!', quando:'defesa'},
+{id:'gigante',    nome:'Chute Gigante',icone:'🦶', preco:100, desc:'Bola GIGANTE no próximo chute — quase não dá pra pegar!', quando:'ataque'}
+];
+
+// ============ 100 TIMES / CLUBES (pior → melhor) ============
+const CLUBES = [
+['Íbis','🦩'],['Ypiranga-AP','🟨'],['Trem-AP','🚂'],['São Raimundo-RR','🟦'],['Rio Branco-AC','⬜'],
+['Galvez-AC','🟩'],['Fast Clube','⚡'],['Penarol-AM','🟥'],['Interporto','🟪'],['Palmas','🌴'],
+['Real Noroeste','🟧'],['Aymorés','🟫'],['Democrata','🔵'],['Tupynambás','🟡'],['Villa Nova-MG','🔴'],
+['Portuguesa Santista','⚓'],['Comercial-SP','🟢'],['Noroeste','🔶'],['Votuporanguense','🟠'],['Juventus-SP','🍷'],
+['Taubaté','🐂'],['XV de Piracicaba','🔷'],['Inter de Limeira','🦁'],['Ferroviária','🚆'],['Botafogo-SP','⚫'],
+['Oeste','🃏'],['Ituano','🐓'],['Mirassol','🦁'],['Novorizontino','🌽'],['Água Santa','💧'],
+['São Bernardo','🐺'],['Santo André','🎵'],['Portuguesa','🇵🇹'],['Guarani','🐛'],['Ponte Preta','🐒'],
+['Brusque','🟢'],['Chapecoense','💚'],['Criciúma','🐯'],['Avaí','🦈'],['Figueirense','🖤'],
+['Londrina','🐿️'],['Operário-PR','👻'],['Paraná Clube','🔵'],['Coritiba','🌲'],['Athletico-PR','🌪️'],
+['CSA','⚔️'],['CRB','🦅'],['Náutico','⛵'],['Santa Cruz','🐍'],['Sport','🦁'],
+['Sampaio Corrêa','🎯'],['Paysandu','🔵'],['Remo','🚣'],['Amazonas','🐆'],['Manaus','🐊'],
+['Vila Nova-GO','🐯'],['Goiás','🟢'],['Atlético-GO','🐉'],['Cuiabá','🐊'],['Brasiliense','🟡'],
+['Juventude','🟩'],['Caxias','🟥'],['América-MG','🐰'],['Ceará','⚫'],['Fortaleza','🦁'],
+['Bahia','🔵'],['Vitória','🦁'],['Botafogo','⭐'],['Vasco','✝️'],['Fluminense','🟩'],
+['Cruzeiro','🦊'],['Atlético-MG','🐓'],['Internacional','❤️'],['Grêmio','💙'],['Santos','🐳'],
+['São Paulo','🔴'],['Corinthians','🖤'],['Palmeiras','🐷'],['Flamengo','🔴'],['Boca Juniors','💛'],
+['River Plate','🎗️'],['Peñarol','🟡'],['Nacional-URU','🔵'],['Colo-Colo','⚪'],['Porto','🐉'],
+['Benfica','🦅'],['Ajax','⚪'],['Borussia Dortmund','🐝'],['Milan','🔴'],['Inter de Milão','🔵'],
+['Juventus','🦓'],['Atlético de Madrid','🐻'],['Chelsea','🦁'],['Arsenal','🔫'],['Barcelona','🔵'],
+['PSG','🗼'],['Bayern de Munique','🍺'],['Liverpool','🐦'],['Manchester City','☁️'],['Real Madrid','👑']
+];
+
+// modo de jogo: selecoes ou times
+let modo = localStorage.getItem('penaltis_modo')||'selecoes';
+function timesDoModo(){ return modo==='times' ? CLUBES : TIMES; }
+
+// cor do uniforme do goleiro por time/seleção
+const CORES_TIMES = {
+    'Brasil':'#ffdd00','Argentina':'#75aadb','França':'#1f3fb0','Alemanha':'#e8e8e8','Espanha':'#d43333',
+    'Itália':'#2255cc','Inglaterra':'#e8e8e8','Portugal':'#c22222','Holanda':'#ff7f00','Uruguai':'#66ccff',
+    'México':'#0a7a3c','Chile':'#d43333','Colômbia':'#ffd700','Japão':'#2244aa','Croácia':'#ff5555',
+    'Flamengo':'#e52b2b','Palmeiras':'#0d8040','Corinthians':'#e8e8e8','São Paulo':'#d43333','Santos':'#e8e8e8',
+    'Vasco':'#e8e8e8','Botafogo':'#666666','Fluminense':'#7a1f3d','Grêmio':'#3399cc','Internacional':'#d43333',
+    'Cruzeiro':'#2244aa','Atlético-MG':'#666666','Real Madrid':'#e8e8e8','Barcelona':'#a03366','PSG':'#1f3fb0',
+    'Bayern de Munique':'#d43333','Liverpool':'#c22222','Manchester City':'#7fc8e8','Boca Juniors':'#ffd700',
+    'River Plate':'#e8e8e8','Íbis':'#111111',
+    // times dos torneios
+    'Bélgica':'#d43333','Suécia':'#ffd700','Turquia':'#d43333','Estados Unidos':'#223a8f','Suíça':'#d43333',
+    'Canadá':'#d43333','Egito':'#d43333','Senegal':'#0d8040','Noruega':'#d43333','Áustria':'#d43333',
+    'Arsenal':'#d43333','Chelsea':'#2244cc','Tottenham':'#e8e8e8','Sporting':'#0d8040','Inter de Milão':'#2244aa',
+    'Newcastle':'#444444','Juventus':'#e8e8e8','Atlético de Madrid':'#d43333','Atalanta':'#2255cc',
+    'Bayer Leverkusen':'#d43333','Borussia Dortmund':'#ffd700','Galatasaray':'#ff7f00','Monaco':'#d43333',
+    'Benfica':'#d43333','Marseille':'#7fc8e8','PSV':'#d43333','Athletic Bilbao':'#d43333','Napoli':'#3399cc',
+    'Ajax':'#e8e8e8','Villarreal':'#ffd700'
+};
+function corDoTime(nome){
+    if(CORES_TIMES[nome]) return CORES_TIMES[nome];
+    let h=0; for(let i=0;i<nome.length;i++) h=(h*31+nome.charCodeAt(i))%360;
+    return `hsl(${h},72%,45%)`;
+}
+
+// dificuldade do nível n (1..100)
+function dificuldade(n){
+    const p = (n-1)/99;
+    return {
+        adivinha: 0.10 + 0.60*p,
+        pegaW: 45 + 50*p,
+        pegaH: 60 + 55*p,
+        velBola: 0.028 + 0.030*p,
+        tempoAlvo: 2200 - 1500*p,
+        chuteCanto: 0.3 + 0.65*p
+    };
+}
+
+// ============ PROGRESSO SALVO ============
+// progresso separado por modo (seleções e times)
+let progresso = {
+    selecoes: {
+        desb: parseInt(localStorage.getItem('penaltis_desbloqueado')||'1'),
+        venc: JSON.parse(localStorage.getItem('penaltis_vencidos')||'[]')
+    },
+    times: {
+        desb: parseInt(localStorage.getItem('penaltis_desbloqueado_t')||'1'),
+        venc: JSON.parse(localStorage.getItem('penaltis_vencidos_t')||'[]')
+    }
+};
+Object.defineProperty(window, 'desbloqueado', { get(){ return progresso[modo].desb; }, set(v){ progresso[modo].desb = v; } });
+Object.defineProperty(window, 'vencidos', { get(){ return progresso[modo].venc; }, set(v){ progresso[modo].venc = v; } });
+let moedas = parseInt(localStorage.getItem('penaltis_moedas')||'0');
+let bolasCompradas = JSON.parse(localStorage.getItem('penaltis_bolas')||'["classica"]');
+// quem comprou a Bola Real com Cogu Coins na /loja/ já recebe ela aqui
+try { if (window.CoguCoins && window.CoguCoins.tem('bola_real') && !bolasCompradas.includes('realeza')) {
+        bolasCompradas.push('realeza');
+        localStorage.setItem('penaltis_bolas', JSON.stringify(bolasCompradas)); } } catch(e){}
+let bolaEq = localStorage.getItem('penaltis_bolaEq')||'classica';
+let poderesComprados = JSON.parse(localStorage.getItem('penaltis_poderes')||'[]');
+let poderEq = localStorage.getItem('penaltis_poderEq')||'';
+function salva(){
+    localStorage.setItem('penaltis_desbloqueado', progresso.selecoes.desb);
+    localStorage.setItem('penaltis_vencidos', JSON.stringify(progresso.selecoes.venc));
+    localStorage.setItem('penaltis_desbloqueado_t', progresso.times.desb);
+    localStorage.setItem('penaltis_vencidos_t', JSON.stringify(progresso.times.venc));
+    localStorage.setItem('penaltis_modo', modo);
+    localStorage.setItem('penaltis_moedas', moedas);
+    localStorage.setItem('penaltis_bolas', JSON.stringify(bolasCompradas));
+    localStorage.setItem('penaltis_bolaEq', bolaEq);
+    localStorage.setItem('penaltis_poderes', JSON.stringify(poderesComprados));
+    localStorage.setItem('penaltis_poderEq', poderEq);
+}
+// modo TESTE secreto: ?testar=<id da bola> empresta a bola só nessa visita (não salva!)
+const bolaTeste = new URLSearchParams(location.search).get('testar');
+function bolaAtual(){
+    // AMISTOSO online: todo mundo joga com a bola CLÁSSICA (justo pros dois!)
+    if(typeof mp !== 'undefined' && mp && mp.ativo) return BOLAS[0];
+    if(bolaTeste){ const bt = BOLAS.find(b=>b.id===bolaTeste); if(bt) return bt; }
+    return BOLAS.find(b=>b.id===bolaEq) || BOLAS[0];
+}
+function poderAtualDef(){ return PODERES.find(p=>p.id===poderEq); }
+
+// ============ TORNEIOS: COPA 2026 🏆 & CHAMPIONS ⭐ ============
+const COPA_GRUPOS = [
+['A',[['México','🇲🇽'],['África do Sul','🇿🇦'],['Coreia do Sul','🇰🇷'],['Rep. Tcheca','🇨🇿']]],
+['B',[['Canadá','🇨🇦'],['Bósnia','🇧🇦'],['Catar','🇶🇦'],['Suíça','🇨🇭']]],
+['C',[['Brasil','🇧🇷'],['Marrocos','🇲🇦'],['Escócia','🏴󠁧󠁢󠁳󠁣󠁴󠁿'],['Haiti','🇭🇹']]],
+['D',[['Estados Unidos','🇺🇸'],['Paraguai','🇵🇾'],['Austrália','🇦🇺'],['Turquia','🇹🇷']]],
+['E',[['Alemanha','🇩🇪'],['Curaçao','🇨🇼'],['Costa do Marfim','🇨🇮'],['Equador','🇪🇨']]],
+['F',[['Holanda','🇳🇱'],['Japão','🇯🇵'],['Suécia','🇸🇪'],['Tunísia','🇹🇳']]],
+['G',[['Bélgica','🇧🇪'],['Egito','🇪🇬'],['Irã','🇮🇷'],['Nova Zelândia','🇳🇿']]],
+['H',[['Espanha','🇪🇸'],['Uruguai','🇺🇾'],['Arábia Saudita','🇸🇦'],['Cabo Verde','🇨🇻']]],
+['I',[['França','🇫🇷'],['Senegal','🇸🇳'],['Noruega','🇳🇴'],['Iraque','🇮🇶']]],
+['J',[['Argentina','🇦🇷'],['Argélia','🇩🇿'],['Áustria','🇦🇹'],['Jordânia','🇯🇴']]],
+['K',[['Portugal','🇵🇹'],['Colômbia','🇨🇴'],['Uzbequistão','🇺🇿'],['RD Congo','🇨🇩']]],
+['L',[['Inglaterra','🏴󠁧󠁢󠁥󠁮󠁧󠁿'],['Croácia','🇭🇷'],['Gana','🇬🇭'],['Panamá','🇵🇦']]]
+];
+const CHAMPIONS_TIMES = [
+['Arsenal','🔴'],['Bayern de Munique','🍺'],['Liverpool','🐦'],['Tottenham','⚪'],['Barcelona','🔵'],
+['Chelsea','🦁'],['Sporting','🟢'],['Manchester City','☁️'],['Real Madrid','👑'],['Inter de Milão','🔵'],
+['PSG','🗼'],['Newcastle','⚫'],['Juventus','🦓'],['Atlético de Madrid','🐻'],['Atalanta','🔵'],
+['Bayer Leverkusen','🔴'],['Borussia Dortmund','🐝'],['Olympiacos','🔴'],['Club Brugge','🔵'],['Galatasaray','🟠'],
+['Monaco','🔴'],['Qarabağ','⚫'],['Bodø/Glimt','🟡'],['Benfica','🦅'],['Marseille','⚪'],
+['Pafos','🔵'],['Union Saint-Gilloise','🟡'],['PSV','🔴'],['Athletic Bilbao','🔴'],['Napoli','🔵'],
+['Copenhagen','⚪'],['Ajax','⚪'],['Eintracht Frankfurt','🦅'],['Slavia Praga','🔴'],['Villarreal','🟡'],['Kairat','🟡']
+];
+function timesTorneio(tipo){ return tipo==='copa' ? COPA_GRUPOS.flatMap(g=>g[1]) : CHAMPIONS_TIMES; }
+function flagTorneio(tipo,nome){ const t=timesTorneio(tipo).find(x=>x[0]===nome); return t?t[1]:'⚽'; }
+const FASE_NOME = {grupos:'Fase de Grupos', liga:'Fase de Liga', oitavas:'Oitavas de Final', quartas:'Quartas de Final', semi:'Semifinal', final:'GRANDE FINAL'};
+const FASE_SEG = {oitavas:'quartas', quartas:'semi', semi:'final'};
+const FASE_NIVEL = {oitavas:60, quartas:70, semi:80, final:95};
+const FASE_PREMIO = {grupos:100, liga:100, oitavas:200, quartas:300, semi:500, final:2000}; // 2x!
+const TORNEIO_TITULO = {copa:'🏆 Copa 2026', champions:'⭐ Champions'};
+let torneios = {
+    copa: JSON.parse(localStorage.getItem('penaltis_copa')||'null'),
+    champions: JSON.parse(localStorage.getItem('penaltis_champions')||'null')
+};
+let partidaTorneio = null; // partida em andamento: {tipo, fase, advNome, advFlag}
+function salvaTorneio(tipo){ localStorage.setItem('penaltis_'+tipo, JSON.stringify(torneios[tipo])); }
+// adversário atual (torneio) ou time do nível (modos normais)
+function ehOperador(n){ return ['samuel9','ovo gostoso','davi0'].indexOf(String(n||'').trim().toLowerCase())>=0; }
+function advAtual(){
+    if(typeof mp!=='undefined' && mp.ativo) return [mp.opNome||'AMIGO','🤝'];
+    return partidaTorneio ? [partidaTorneio.advNome, partidaTorneio.advFlag] : timesDoModo()[nivelAtual-1];
+}
+
+function abreTorneio(tipo){
+    fechaTelaAmistoso();
+    document.getElementById('niveis').style.display='none';
+    document.getElementById('loja').style.display='none';
+    document.getElementById('abaNiveis').classList.remove('ativa');
+    document.getElementById('abaLoja').classList.remove('ativa');
+    document.getElementById('modoSelecoes').classList.remove('ativa');
+    document.getElementById('modoTimes').classList.remove('ativa');
+    document.getElementById('modoCopa').classList.toggle('ativa', tipo==='copa');
+    document.getElementById('modoChampions').classList.toggle('ativa', tipo==='champions');
+    document.getElementById('saldo').textContent = `🪙 ${moedas} moedas`;
+    document.getElementById('subTexto').textContent = tipo==='copa'
+        ? 'COPA 2026: escolha sua seleção e vá da fase de grupos até a GRANDE FINAL! 🏆'
+        : 'CHAMPIONS: escolha seu clube, vença a Fase de Liga e conquiste o caneco! ⭐';
+    document.getElementById('torneioBox').style.display='block';
+    const st = torneios[tipo];
+    if(!st || !st.time) montaEscolhaTime(tipo);
+    else montaProgressoTorneio(tipo);
+}
+function montaEscolhaTime(tipo){
+    const box = document.getElementById('torneioBox');
+    const grid = ts => `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;">`
+        + ts.map(([n,f])=>`<div class="nivel" onclick="escolheTimeTorneio('${tipo}','${n}')"><div class="flag">${f}</div><div class="nome">${n}</div></div>`).join('') + `</div>`;
+    if(tipo==='copa'){
+        box.innerHTML = `<h2 class="secao">Escolha sua seleção! 🌎</h2>`
+            + COPA_GRUPOS.map(([letra,ts])=>`<h2 class="secao" style="font-size:17px;color:#00ccff;">Grupo ${letra}</h2>${grid(ts)}`).join('');
+    } else {
+        box.innerHTML = `<h2 class="secao">Escolha seu clube! ⭐</h2>${grid(CHAMPIONS_TIMES)}`;
+    }
+}
+function escolheTimeTorneio(tipo,nome){
+    torneios[tipo] = { time:nome, fase: tipo==='copa'?'grupos':'liga', partida:0, vitorias:0, enfrentados:[], adv:null };
+    salvaTorneio(tipo); som(700,0.1);
+    montaProgressoTorneio(tipo);
+}
+function sorteiaAdv(tipo){
+    const st = torneios[tipo];
+    if(st.adv) return st.adv;
+    if(tipo==='copa' && st.fase==='grupos'){
+        const grupo = COPA_GRUPOS.find(g=>g[1].some(t=>t[0]===st.time));
+        st.adv = grupo[1].filter(t=>t[0]!==st.time)[st.partida][0];
+    } else {
+        let pool = timesTorneio(tipo).map(t=>t[0]).filter(n=>n!==st.time && !st.enfrentados.includes(n));
+        if(tipo==='copa'){
+            const grupo = COPA_GRUPOS.find(g=>g[1].some(t=>t[0]===st.time));
+            const doGrupo = grupo[1].map(t=>t[0]);
+            pool = pool.filter(n=>!doGrupo.includes(n));
+        }
+        st.adv = pool[Math.floor(Math.random()*pool.length)];
+    }
+    salvaTorneio(tipo);
+    return st.adv;
+}
+function montaProgressoTorneio(tipo){
+    const st = torneios[tipo], box = document.getElementById('torneioBox');
+    const flag = flagTorneio(tipo, st.time);
+    let meio = '';
+    if(st.fase==='campeao'){
+        meio = `<p style="font-size:26px;margin:14px 0;">👑 ${flag} ${st.time} é CAMPEÃO! Você já ganhou tudo! 🎉</p>`;
+    } else if(st.fase==='eliminado'){
+        meio = `<p style="font-size:20px;margin:14px 0;">😢 Você foi eliminado... mas dá pra tentar de novo!</p>`;
+    } else {
+        const adv = sorteiaAdv(tipo), advF = flagTorneio(tipo, adv);
+        let info = `<p style="font-size:19px;color:#00ccff;margin:8px 0;">${FASE_NOME[st.fase]}</p>`;
+        if(st.fase==='grupos'||st.fase==='liga'){
+            const total = st.fase==='grupos'?3:4, precisa = st.fase==='grupos'?2:3;
+            info += `<p style="margin:4px 0;">Partida ${st.partida+1} de ${total} — Vitórias: ${st.vitorias} (precisa de ${precisa} pra avançar!)</p>`;
+        }
+        meio = info + `<p style="font-size:20px;margin:10px 0;">Próximo adversário: ${advF} <b>${adv}</b></p>
+            <button class="aba ativa" style="font-size:20px;" onclick="jogarPartidaTorneio('${tipo}')">⚽ JOGAR PARTIDA</button>`;
+    }
+    box.innerHTML = `<h2 class="secao">${TORNEIO_TITULO[tipo]}</h2>
+        <p style="font-size:22px;margin:6px 0;">Seu time: ${flag} <b>${st.time}</b></p>
+        ${meio}
+        <p style="margin-top:18px;"><button class="aba" onclick="recomecaTorneio('${tipo}')">🗑️ Recomeçar torneio</button></p>`;
+}
+function recomecaTorneio(tipo){
+    if(!confirm('Recomeçar o torneio do zero?')) return;
+    torneios[tipo]=null; localStorage.removeItem('penaltis_'+tipo);
+    abreTorneio(tipo);
+}
+function nivelDaPartida(st){
+    if(st.fase==='grupos') return 30 + st.partida*10;      // 30, 40, 50
+    if(st.fase==='liga') return 30 + Math.round(st.partida*20/3); // 30, 37, 43, 50
+    return FASE_NIVEL[st.fase];
+}
+function jogarPartidaTorneio(tipo){
+    const st = torneios[tipo];
+    const adv = sorteiaAdv(tipo);
+    const nv = nivelDaPartida(st);
+    partidaTorneio = { tipo, fase: st.fase, advNome: adv, advFlag: flagTorneio(tipo, adv) };
+    nivelAtual = nv; dif = dificuldade(nv);
+    placarVoce=0; placarCpu=0; chute=1; minhaVez=true; morteSubita=false; jogando=true;
+    poderUsado=false; poderAtivo=''; poderChute=''; poderDefesa=''; moedasPartida=0;
+    resetaBola(); atualizaHud();
+    document.getElementById('overlay').style.display='none';
+    document.getElementById('fimBox').style.display='none';
+    mostraMsg(`${TORNEIO_TITULO[tipo]} — ${FASE_NOME[st.fase]}: VOCÊ × ${adv} ${partidaTorneio.advFlag}`,'#fff',1800);
+}
+function fimTorneio(venceu){
+    const pt = partidaTorneio, tipo = pt.tipo, st = torneios[tipo];
+    jogando = false;
+    st.enfrentados.push(st.adv); st.adv = null;
+    let ganho = moedasPartida, campeao=false, elim=false, temProxima=false, titulo='';
+    if(st.fase==='grupos' || st.fase==='liga'){
+        const total = st.fase==='grupos'?3:4, precisa = st.fase==='grupos'?2:3;
+        if(venceu){ st.vitorias++; ganho += FASE_PREMIO[st.fase]; }
+        st.partida++;
+        if(st.partida>=total){
+            if(st.vitorias>=precisa){
+                st.fase='oitavas'; temProxima=true;
+                titulo = venceu ? '🎉 CLASSIFICADO pras Oitavas de Final!' : '😅 Perdeu essa, mas se CLASSIFICOU pras Oitavas!';
+            } else { st.fase='eliminado'; elim=true; titulo='😢 Eliminado na '+(tipo==='copa'?'Fase de Grupos':'Fase de Liga')+'...'; }
+        } else {
+            temProxima=true;
+            titulo = venceu ? `🏆 VITÓRIA contra ${pt.advNome}! ${pt.advFlag}` : '😢 Perdeu essa... mas o torneio continua!';
+        }
+    } else {
+        if(venceu){
+            ganho += FASE_PREMIO[st.fase];
+            if(st.fase==='final'){ st.fase='campeao'; campeao=true; }
+            else { titulo = `🎉 VITÓRIA! Avançou pra ${FASE_NOME[FASE_SEG[st.fase]]}!`; st.fase=FASE_SEG[st.fase]; temProxima=true; }
+        } else { elim=true; titulo=`😢 Eliminado na ${FASE_NOME[st.fase]}...`; st.fase='eliminado'; }
+    }
+    if(!venceu) ganho += 2; // consolação
+    moedas += ganho; moedasPartida=0; salvaTorneio(tipo); salva();
+    const tFlag = flagTorneio(tipo, st.time);
+    if(campeao){
+        document.getElementById('fimTitulo').textContent = tipo==='copa'
+            ? `🏆👑 ${tFlag} ${st.time} CAMPEÃO DA COPA 2026!!!`
+            : `⭐🏆 ${tFlag} ${st.time} CAMPEÃO DA CHAMPIONS!!!`;
+        for(let i=0;i<8;i++) setTimeout(soltaConfete, i*350);
+        som(500,0.15); setTimeout(()=>som(700,0.15),150); setTimeout(()=>som(900,0.5),300); setTimeout(()=>som(1200,0.6),500);
+    } else {
+        document.getElementById('fimTitulo').textContent = titulo;
+        if(venceu){ soltaConfete(); soltaConfete(); som(500,0.15); setTimeout(()=>som(700,0.15),150); setTimeout(()=>som(900,0.4),300); }
+        else som(140,0.5,'sawtooth');
+    }
+    document.getElementById('fimPlacar').textContent = `VOCÊ ${placarVoce} × ${placarCpu} ${pt.advNome.toUpperCase()} ${pt.advFlag}`;
+    document.getElementById('fimMoedas').textContent = `+🪙 ${ganho} moedas!`;
+    const bp = document.getElementById('btnProximo');
+    bp.style.display = temProxima ? 'inline-block' : 'none';
+    bp.textContent = '➡️ PRÓXIMA PARTIDA';
+    bp.onclick = ()=>jogarPartidaTorneio(tipo);
+    const bd = document.getElementById('btnDeNovo');
+    bd.style.display = elim ? 'inline-block' : 'none';
+    bd.textContent = '🗑️ RECOMEÇAR TORNEIO';
+    bd.onclick = ()=>{
+        torneios[tipo]=null; localStorage.removeItem('penaltis_'+tipo);
+        document.getElementById('fimBox').style.display='none';
+        montaMenu(); document.getElementById('overlay').style.display='flex';
+        abreTorneio(tipo);
+    };
+    document.getElementById('fimBox').style.display='flex';
+    atualizaHud();
+}
+
+// ============ MENU / LOJA ============
+function mostraAba(qual){
+    fechaTelaAmistoso();
+    document.getElementById('torneioBox').style.display='none';
+    document.getElementById('modoCopa').classList.remove('ativa');
+    document.getElementById('modoChampions').classList.remove('ativa');
+    document.getElementById('niveis').style.display = qual==='niveis'?'grid':'none';
+    document.getElementById('loja').style.display = qual==='loja'?'block':'none';
+    document.getElementById('abaNiveis').classList.toggle('ativa', qual==='niveis');
+    document.getElementById('abaLoja').classList.toggle('ativa', qual==='loja');
+    if(qual==='loja') montaLoja();
+    if(qual==='niveis') montaMenu();
+}
+function trocaModo(m){
+    modo = m; salva(); montaMenu(); mostraAba('niveis');
+}
+function montaMenu(){
+    document.getElementById('saldo').textContent = `🪙 ${moedas} moedas`;
+    document.getElementById('modoSelecoes').classList.toggle('ativa', modo==='selecoes');
+    document.getElementById('modoTimes').classList.toggle('ativa', modo==='times');
+    document.getElementById('subTexto').textContent = modo==='times'
+        ? 'Modo TIMES: do Íbis 🦩 até o Real Madrid 👑 — 100 clubes te esperando!'
+        : 'Modo SELEÇÕES: do Chile 🇨🇱 até o Brasil 🇧🇷 — vença o mundo!';
+    const box = document.getElementById('niveis');
+    box.innerHTML='';
+    timesDoModo().forEach(([nome,flag],i)=>{
+        const n = i+1;
+        const d = document.createElement('div');
+        d.className = 'nivel' + (n>desbloqueado?' travado':'') + (vencidos.includes(n)?' vencido':'') + (n===desbloqueado?' atual':'');
+        d.innerHTML = `<div class="flag">${n>desbloqueado?'🔒':flag}</div><div class="num">Nível ${n}</div><div class="nome">${nome}</div>`;
+        if(n<=desbloqueado) d.onclick = ()=>jogarNivel(n);
+        box.appendChild(d);
+    });
+}
+function montaLoja(){
+    document.getElementById('saldo').textContent = `🪙 ${moedas} moedas`;
+    const bb = document.getElementById('lojaBolas'); bb.innerHTML='';
+    BOLAS.forEach(b=>{
+        const tem = bolasCompradas.includes(b.id);
+        const eq = bolaEq===b.id;
+        const d = document.createElement('div');
+        d.className = 'item' + (eq?' equipadoBorda':'');
+        let btn;
+        if(eq) btn = `<button class="equipado" disabled>✅ EQUIPADA</button>`;
+        else if(tem) btn = `<button class="equipar" onclick="equipaBola('${b.id}')">EQUIPAR</button>`;
+        else btn = `<button onclick="compraBola('${b.id}')" ${moedas<b.preco?'disabled':''}>🪙 ${b.preco}</button>`;
+        d.innerHTML = `<div class="icone">${b.icone}</div><div class="inome">${b.nome}</div><div class="idesc">${b.desc}</div>${btn}`;
+        bb.appendChild(d);
+    });
+    const pp = document.getElementById('lojaPoderes'); pp.innerHTML='';
+    PODERES.forEach(p=>{
+        const tem = poderesComprados.includes(p.id);
+        const eq = poderEq===p.id;
+        const d = document.createElement('div');
+        d.className = 'item' + (eq?' equipadoBorda':'');
+        let btn;
+        if(eq) btn = `<button class="equipar" onclick="equipaPoder('')">❌ DESEQUIPAR</button>`;
+        else if(tem) btn = `<button class="equipar" onclick="equipaPoder('${p.id}')">EQUIPAR</button>`;
+        else btn = `<button onclick="compraPoder('${p.id}')" ${moedas<p.preco?'disabled':''}>🪙 ${p.preco}</button>`;
+        d.innerHTML = `<div class="icone">${p.icone}</div><div class="inome">${p.nome}</div><div class="idesc">${p.desc}</div>${btn}`;
+        pp.appendChild(d);
+    });
+}
+function compraBola(id){
+    const b = BOLAS.find(x=>x.id===id);
+    if(moedas<b.preco) return;
+    moedas-=b.preco; bolasCompradas.push(id); bolaEq=id; salva(); montaLoja();
+    som(600,0.1); setTimeout(()=>som(900,0.2),100);
+}
+function equipaBola(id){ bolaEq=id; salva(); montaLoja(); som(700,0.1); }
+function compraPoder(id){
+    const p = PODERES.find(x=>x.id===id);
+    if(moedas<p.preco) return;
+    moedas-=p.preco; poderesComprados.push(id); poderEq=id; salva(); montaLoja();
+    som(600,0.1); setTimeout(()=>som(900,0.2),100);
+}
+function equipaPoder(id){ poderEq=id; salva(); montaLoja(); som(700,0.1); }
+function abreMenu(){
+    if(typeof mp!=='undefined' && (mp.ativo || mp.ws)) mpDesliga();
+    document.getElementById('fimBox').style.display='none';
+    const t = partidaTorneio ? partidaTorneio.tipo : null;
+    partidaTorneio = null;
+    montaMenu(); mostraAba('niveis');
+    document.getElementById('overlay').style.display='flex';
+    if(t) abreTorneio(t); // volta pra tela do torneio de onde veio
+}
+
+// ============ 🌍 AMISTOSO MULTIJOGADOR (1x1 com amigo de verdade!) ============
+const MP_API = 'https://y67msybrr8.execute-api.sa-east-1.amazonaws.com';
+const MP_WS  = 'wss://zxbmtlkq6b.execute-api.sa-east-1.amazonaws.com/prod?jogo=penaltis';
+let mp = { ativo:false, comecou:false, ws:null, sala:'', souHost:false, meuNome:'', opNome:'', opBolaDef:null,
+    vezDeChutar:false, chutesEu:0, chutesEle:0, resultadoPendente:null, aguardandoResultado:false,
+    lastMsg:0, pollConvites:null, ping:null, vigia:null };
+
+function mpLogado(){ return !!localStorage.getItem('cg_usuario'); }
+
+/* ===== cgOn: status ONLINE/OFFLINE dos amigos (bolinha + convite offline) ===== */
+var cgOnStatus = {}, cgOnTimer = null, cgOnCtx = null;
+function cgOnPara(){ if(cgOnTimer){ clearInterval(cgOnTimer); cgOnTimer = null; } cgOnCtx = null; }
+function cgOnPonto(n){
+    var s = cgOnStatus[n];
+    var cor = s === true ? '#00e05a' : (s === false ? '#ff3344' : '#777');
+    var brilho = s === true ? 'box-shadow:0 0 7px #00e05a;' : '';
+    return '<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:' + cor + ';' + brilho + 'vertical-align:middle;margin-right:5px;"></span>';
+}
+function cgOnTag(n){
+    var s = cgOnStatus[n];
+    if(s === undefined) return '';
+    return '<span style="font-size:12px;color:' + (s ? '#00e05a' : '#ff3344') + ';margin-left:5px;">' + (s ? 'online' : 'offline') + '</span>';
+}
+function cgOnOrdena(lista){
+    return lista.slice().sort(function(a,b){ return (cgOnStatus[b] === true ? 1 : 0) - (cgOnStatus[a] === true ? 1 : 0); });
+}
+function cgOnPinta(){
+    if(!cgOnCtx) return;
+    var el = document.getElementById(cgOnCtx.id); if(!el){ cgOnPara(); return; }
+    var alvo = el.querySelector('.cgOnLista'); if(!alvo){ cgOnPara(); return; }
+    alvo.innerHTML = cgOnOrdena(cgOnCtx.amigos).map(cgOnCtx.linha).join('');
+}
+async function cgOnBusca(){
+    if(!cgOnCtx) return;
+    try{
+        var d = await mpApi({acao:'online', nomes: cgOnCtx.amigos});
+        if(d && d.online){
+            for(var k in d.online) cgOnStatus[k] = !!d.online[k];
+            cgOnPinta();
+        }
+    }catch(e){}
+}
+// liga o polling de 20s; para sozinho quando o container sai da tela (não vaza timer)
+function cgOnLiga(id, amigos, linha){
+    cgOnPara();
+    if(!mpLogado() || !amigos || !amigos.length) return;
+    cgOnCtx = { id: id, amigos: amigos, linha: linha };
+    cgOnBusca();
+    cgOnTimer = setInterval(function(){
+        if(!cgOnCtx || !document.getElementById(cgOnCtx.id)){ cgOnPara(); return; }
+        cgOnBusca();
+    }, 20000);
+}
+function cgOnAvisoOffline(d){
+    if(!d || !d.offline) return false;
+    var nome = d.alvo || 'seu amigo';
+    cgOnStatus[nome] = false; cgOnPinta();
+    var html = '<div class="cg-tit">📨 Convite guardado</div>' +
+        '<div style="font-size:14px;margin:6px 0;">O(a) <b>' + nome + '</b> está offline agora 😴 — ele(a) vai ver o convite quando entrar no site!</div>' +
+        '<button class="no">OK</button>';
+    if(window.cgNotifCard){
+        var c = window.cgNotifCard(html);
+        var b = (c && c.querySelector) ? c.querySelector('.no') : null;
+        if(b) b.onclick = function(){ c.remove(); };
+        setTimeout(function(){ if(c && c.parentNode) c.remove(); }, 9000);
+    } else if(typeof mostraMsg === 'function'){
+        mostraMsg('📨 Convite enviado! Mas ' + nome + ' está offline 😴 — vai ver quando entrar no site.', '#ffd34d', 4000);
+    }
+    return true;
+}
+
+async function mpApi(payload){
+    const r = await fetch(MP_API, { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(Object.assign({
+            nome: localStorage.getItem('cg_usuario'),
+            senhaHash: localStorage.getItem('cg_senhaHash')
+        }, payload)) });
+    return r.json();
+}
+function fechaTelaAmistoso(){
+    const box = document.getElementById('amistosoBox');
+    if(box) box.style.display='none';
+    document.getElementById('modoAmistoso').classList.remove('ativa');
+    if(mp.pollConvites){ clearInterval(mp.pollConvites); mp.pollConvites=null; }
+    cgOnPara();
+    if(!mp.ativo && !mp.comecou) mpFechaWs(); // sala aberta que ninguém entrou: fecha
+}
+function abreAmistoso(){
+    document.getElementById('niveis').style.display='none';
+    document.getElementById('loja').style.display='none';
+    document.getElementById('torneioBox').style.display='none';
+    ['abaNiveis','abaLoja','modoSelecoes','modoTimes','modoCopa','modoChampions'].forEach(id=>document.getElementById(id).classList.remove('ativa'));
+    document.getElementById('modoAmistoso').classList.add('ativa');
+    document.getElementById('saldo').textContent = `🪙 ${moedas} moedas`;
+    document.getElementById('subTexto').textContent = 'AMISTOSO: pênaltis 1x1 contra um amigo de verdade — pela honra! 🤝 (sem moedas, sem poderes)';
+    const box = document.getElementById('amistosoBox');
+    box.style.display='block';
+    if(!mpLogado()){
+        box.innerHTML = `<p style="font-size:20px;margin:24px 0;">🔒 Faça login na sua conta pra jogar com amigos!</p>`;
+        return;
+    }
+    box.innerHTML = `<div class="abas" style="justify-content:center;">
+            <button class="aba" onclick="mpCriarSala()">➕ CRIAR SALA</button>
+            <button class="aba" onclick="mpVerConvites()">📬 MEUS CONVITES</button>
+        </div>
+        <div id="mpArea"></div>`;
+}
+function mpCodigoSala(){
+    const L='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s='';
+    for(let i=0;i<6;i++) s+=L[Math.floor(Math.random()*L.length)];
+    return s;
+}
+async function mpCriarSala(){
+    if(mp.pollConvites){ clearInterval(mp.pollConvites); mp.pollConvites=null; }
+    const sala = mpCodigoSala();
+    mpConecta(sala, true);
+    const area = document.getElementById('mpArea');
+    area.innerHTML = `<h2 class="secao">Sala <span style="color:#00ff88">${sala}</span></h2>
+        <p style="color:#00ccff;font-size:18px;">⏳ esperando amigo entrar...</p>
+        <div id="mpAmigos"><p>carregando seus amigos...</p></div>`;
+    try{
+        const d = await mpApi({acao:'entrar'});
+        const amigos = d.amigos || [];
+        const el = document.getElementById('mpAmigos'); if(!el) return;
+        const cgOnLinha = a =>
+            `<p style="margin:6px 0;font-size:17px;">${cgOnPonto(a)}⚽ <b>${a}</b>${cgOnTag(a)}
+                 <button class="aba" style="font-size:14px;padding:6px 14px;" onclick="mpConvidar('${a}','${sala}',this)">📨 Convidar</button></p>`;
+        el.innerHTML = amigos.length
+            ? `<h2 class="secao" style="font-size:17px;">Convide um amigo:</h2><div class="cgOnLista">` + amigos.map(cgOnLinha).join('') + `</div>`
+            : `<p>Você ainda não tem amigos adicionados 😅</p>`;
+        cgOnLiga('mpAmigos', amigos, cgOnLinha);
+    }catch(e){
+        const el = document.getElementById('mpAmigos');
+        if(el) el.innerHTML = '<p>Não deu pra carregar os amigos 😢</p>';
+    }
+}
+async function mpConvidar(alvo, sala, btn){
+    btn.disabled = true; btn.textContent = '...';
+    try{
+        const d = await mpApi({acao:'convidar', alvo, sala, jogo:'penaltis'});
+        if(d.ok){
+            if(d.offline){ btn.textContent = '📨 Convite guardado'; cgOnAvisoOffline(Object.assign({alvo}, d)); }
+            else btn.textContent = '✅ Convidado!';
+        }
+        else {
+            btn.textContent = '😢 não deu';
+            mostraMsg(d.erro || d.message || 'Não deu pra convidar 😢', '#ffaa00', 2500);
+        }
+    }catch(e){ btn.textContent = '😢 erro'; btn.disabled = false; }
+}
+function mpVerConvites(){
+    mpFechaWs(); // se tinha sala criada, fecha
+    cgOnPara();
+    const area = document.getElementById('mpArea');
+    area.innerHTML = `<h2 class="secao">📬 Meus convites</h2><div id="mpConvites"><p>procurando convites...</p></div>`;
+    const busca = async ()=>{
+        try{
+            const d = await mpApi({acao:'convites'});
+            const el = document.getElementById('mpConvites'); if(!el) return;
+            // convite vale 30 segundos aqui na lista!
+            const agora = Date.now();
+            const cs = (d.convites || []).filter(c => agora - (c.ts||0) < 30000);
+            el.innerHTML = cs.length ? cs.map(c=>{
+                const resta = Math.max(0, Math.ceil((30000 - (agora - (c.ts||0)))/1000));
+                return `<p style="margin:8px 0;font-size:18px;">⚽ <b>${c.de}</b> te convidou!
+                 <button class="aba ativa" style="font-size:15px;padding:6px 16px;" onclick="mpEntrarSala('${c.sala}')">ENTRAR</button>
+                 <span style="color:#ffaa00;font-size:14px;">⏱️ ${resta}s</span></p>`;
+            }).join('')
+                : '<p>Nenhum convite ainda... peça pro seu amigo criar uma sala! 😄</p>';
+        }catch(e){}
+    };
+    busca();
+    if(mp.pollConvites) clearInterval(mp.pollConvites);
+    mp.pollConvites = setInterval(busca, 1000);
+}
+function mpEntrarSala(sala){
+    if(mp.pollConvites){ clearInterval(mp.pollConvites); mp.pollConvites=null; }
+    const area = document.getElementById('mpArea');
+    if(area) area.innerHTML = `<p style="font-size:18px;color:#00ccff;">⏳ Entrando na sala ${sala}...</p>`;
+    mpConecta(sala, false);
+}
+function mpConecta(sala, souHost){
+    mpFechaWs();
+    mp.sala = sala; mp.souHost = souHost;
+    mp.meuNome = localStorage.getItem('cg_usuario') || 'VOCÊ';
+    mp.opNome = ''; mp.opBolaDef = null; mp.comecou = false; mp.ativo = false;
+    mp.ws = new WebSocket(MP_WS);
+    mp.ws.onopen = ()=>{
+        mp.lastMsg = Date.now();
+        mpEnvia({t:'oi', nome:mp.meuNome, bola:bolaEq});
+        // convidado: se ninguém responder, a sala sumiu!
+        if(!souHost){
+            if(mp.checaSala) clearTimeout(mp.checaSala);
+            mp.checaSala = setTimeout(()=>{
+                if(!mp.comecou && !mp.opNome) mpDesliga('🚪 SALA INDISPONÍVEL!');
+            }, 8000);
+        }
+        mp.ping = setInterval(()=>mpEnvia({t:'ping'}), 4000);
+        mp.vigia = setInterval(()=>{
+            if(mp.ativo && Date.now()-mp.lastMsg > 10000) mpDesliga('🚪 SALA INDISPONÍVEL! Seu amigo saiu.');
+        }, 2000);
+    };
+    mp.ws.onmessage = mpRecebe;
+    mp.ws.onclose = ()=>{
+        if(mp.checaSala){ clearTimeout(mp.checaSala); mp.checaSala=null; }
+        if(mp.ativo) mpDesliga('🚪 SALA INDISPONÍVEL!');
+    };
+}
+function mpEnvia(o){
+    if(mp.ws && mp.ws.readyState===1)
+        mp.ws.send(JSON.stringify(Object.assign({acao:'mp', sala:mp.sala}, o)));
+}
+function mpRecebe(ev){
+    let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+    if(!m || m.sala !== mp.sala) return; // sala diferente: ignora TUDO
+    mp.lastMsg = Date.now();
+    if(m.t==='ping') return;
+    if(m.t==='oi'){
+        if(mp.checaSala){ clearTimeout(mp.checaSala); mp.checaSala=null; }
+        if(mp.comecou) return;
+        mp.opNome = m.nome || 'AMIGO';
+        mp.opBolaDef = BOLAS.find(b=>b.id===m.bola) || BOLAS[0];
+        if(mp.souHost){
+            mpEnvia({t:'oi', nome:mp.meuNome, bola:bolaEq});
+            const chuteiro = Math.random()<0.5 ? mp.meuNome : mp.opNome;
+            mpEnvia({t:'comeca', chuteiro});
+            mpComeca(chuteiro);
+        }
+        return;
+    }
+    if(m.t==='comeca'){ if(!mp.comecou && !mp.souHost) mpComeca(m.chuteiro); return; }
+    if(!mp.ativo) return;
+    if(m.t==='chute'){ mpRecebeChute(m); return; }
+    if(m.t==='defesa'){
+        // sou o chutador: o goleiro do amigo pula pro lugar que ele escolheu
+        goleiro.destX = m.x; goleiro.ladoY = m.ladoY; goleiro.pulando = true; goleiro.t = 0;
+        return;
+    }
+    if(m.t==='resultado'){
+        if(mp.aguardandoResultado) mpAplicaResultado(m);
+        else mp.resultadoPendente = m;
+        return;
+    }
+}
+function mpComeca(chuteiro){
+    mp.comecou = true; mp.ativo = true;
+    if(mp.pollConvites){ clearInterval(mp.pollConvites); mp.pollConvites=null; }
+    partidaTorneio = null;
+    mp.vezDeChutar = (chuteiro === mp.meuNome);
+    mp.chutesEu = 0; mp.chutesEle = 0; mp.resultadoPendente = null; mp.aguardandoResultado = false;
+    dif = dificuldade(50); // só pra velocidade da bola (igual pros dois)
+    placarVoce=0; placarCpu=0; chute=1; minhaVez=mp.vezDeChutar; morteSubita=false; jogando=true;
+    poderUsado=true; poderAtivo=''; poderChute=''; poderDefesa=''; moedasPartida=0; golEncolhido=false;
+    defendendo=false; defesaPulo=null; alvoRobo=null;
+    resetaBola();
+    document.getElementById('placarVoce').parentNode.firstChild.textContent = mp.meuNome.toUpperCase()+' ';
+    document.getElementById('placarVoce').parentNode.style.color = ehOperador(mp.meuNome)?'#ff2222':'';
+    fechaTelaAmistoso();
+    atualizaHud();
+    document.getElementById('overlay').style.display='none';
+    document.getElementById('fimBox').style.display='none';
+    mostraMsg(`🤝 AMISTOSO: ${mp.meuNome} × ${mp.opNome}!`,'#fff',1800);
+    setTimeout(mpProximoTurno, 1900);
+}
+function mpProximoTurno(){
+    if(!mp.ativo) return;
+    resetaBola();
+    minhaVez = mp.vezDeChutar; defendendo=false; defesaPulo=null; alvoRobo=null;
+    chute = Math.min(mp.chutesEu, mp.chutesEle) + 1;
+    atualizaHud();
+}
+function mpRecebeChute(m){
+    minhaVez = false; resetaBola();
+    bola.destX = m.destX; bola.destY = m.destY;
+    defendendo = true; defesaPulo = null; alvoRobo = null; // NADA de alvo vermelho: defesa às cegas!
+    atualizaHud();
+    setTimeout(()=>{ if(mp.ativo && defendendo){ bola.voando=true; bola.t=0; som(200,0.15); } }, 1100);
+}
+// defensor: a bola chegou — EU resolvo o lance (tenho chute + defesa) e aviso o amigo
+function mpChegouChuteDele(){
+    if(defesaPulo){ goleiro.destX = defesaPulo.x; } else { goleiro.destX = goleiro.x; }
+    defendendo = false; defesaPulo = null;
+    const dX = bola.destX, dY = bola.destY;
+    const dentro = dX>GOL.x+10 && dX<GOL.x+GOL.w-10 && dY>GOL.y+5 && dY<GOL.y+GOL.h-5;
+    const pegou = dentro && Math.abs(dX-goleiro.x)<80 && Math.abs(dY-(goleiro.y+goleiro.ladoY))<100;
+    mpEnvia({t:'resultado', gol: dentro && !pegou, fora: !dentro});
+    if(!dentro){ som(600,0.2); }
+    else if(pegou){ bola.segura=true; som(600,0.2); soltaConfete(); }
+    else { placarCpu++; som(140,0.4,'sawtooth'); }
+    mp.chutesEle++;
+    atualizaHud();
+    setTimeout(mpFimDaVez, 1500);
+}
+// chutador: minha bola chegou — espero (ou aplico) o resultado que o defensor calculou
+function mpChegouMeuChute(){
+    if(mp.resultadoPendente){ const r = mp.resultadoPendente; mp.resultadoPendente = null; mpAplicaResultado(r); }
+    else mp.aguardandoResultado = true;
+}
+function mpAplicaResultado(r){
+    mp.aguardandoResultado = false;
+    if(r.fora){ som(150,0.4,'sawtooth'); }
+    else if(!r.gol){ bola.segura=true; som(120,0.4,'sawtooth'); }
+    else {
+        placarVoce++;
+        som(500,0.1); setTimeout(()=>som(700,0.15),100); setTimeout(()=>som(900,0.25),220);
+        soltaConfete();
+    }
+    mp.chutesEu++;
+    atualizaHud();
+    setTimeout(mpFimDaVez, 1500);
+}
+function mpFimDaVez(){
+    if(!mp.ativo) return;
+    mp.vezDeChutar = !mp.vezDeChutar;
+    if(mp.chutesEu === mp.chutesEle){ // rodada completa: os dois já chutaram
+        const c = mp.chutesEu;
+        if(!morteSubita){
+            const restam = 5 - c;
+            if(placarVoce > placarCpu + restam) return mpFim(true);
+            if(placarCpu > placarVoce + restam) return mpFim(false);
+            if(c >= 5){
+                if(placarVoce !== placarCpu) return mpFim(placarVoce > placarCpu);
+                morteSubita = true; mostraMsg('💀 MORTE SÚBITA!','#ffaa00'); atualizaHud();
+            }
+        } else if(placarVoce !== placarCpu) return mpFim(placarVoce > placarCpu);
+    }
+    setTimeout(mpProximoTurno, 400);
+}
+function mpFim(venceu){
+    jogando = false; mp.ativo = false;
+    document.getElementById('fimTitulo').textContent = venceu
+        ? `🏆 Você venceu o amistoso contra ${mp.opNome}!` : `😢 ${mp.opNome} venceu o amistoso...`;
+    document.getElementById('fimPlacar').textContent = `${mp.meuNome.toUpperCase()} ${placarVoce} × ${placarCpu} ${mp.opNome.toUpperCase()}`;
+    document.getElementById('fimMoedas').textContent = 'Amistoso é pela honra! 🤝 (sem moedas)';
+    if(venceu){ soltaConfete(); soltaConfete(); som(500,0.15); setTimeout(()=>som(700,0.15),150); setTimeout(()=>som(900,0.4),300); }
+    else som(140,0.5,'sawtooth');
+    document.getElementById('btnProximo').style.display='none';
+    document.getElementById('btnDeNovo').style.display='none';
+    document.getElementById('fimBox').style.display='flex';
+    mpFechaWs();
+    document.getElementById('placarVoce').parentNode.firstChild.textContent = 'VOCÊ ';
+}
+function mpFechaWs(){
+    if(mp.ping){ clearInterval(mp.ping); mp.ping=null; }
+    if(mp.vigia){ clearInterval(mp.vigia); mp.vigia=null; }
+    if(mp.ws){ try{ mp.ws.onclose=null; mp.ws.close(); }catch(e){} mp.ws=null; }
+}
+function mpDesliga(aviso){
+    const estavaJogando = mp.ativo;
+    mp.ativo = false; mp.comecou = false;
+    if(mp.pollConvites){ clearInterval(mp.pollConvites); mp.pollConvites=null; }
+    mpFechaWs();
+    document.getElementById('placarVoce').parentNode.firstChild.textContent = 'VOCÊ ';
+    if(estavaJogando){
+        jogando = false;
+        if(aviso) mostraMsg(aviso, '#ffaa00', 2500);
+        document.getElementById('fimBox').style.display='none';
+        montaMenu(); mostraAba('niveis');
+        document.getElementById('overlay').style.display='flex';
+    }
+}
+
+// ============ JOGO ============
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+const GOL = { x: W/2-260, y: 90, w: 520, h: 190 };
+let mira = { x: W/2, y: GOL.y+GOL.h/2 };
+let bola = { x: W/2, y: H-70, r: 16, voando:false, t:0, destX:0, destY:0, escala:1 };
+let goleiro = { x: W/2, y: GOL.y+GOL.h-40, destX: W/2, pulando:false, ladoY:0, t:0, visivel:true, congelado:false };
+let placarVoce=0, placarCpu=0, chute=1, minhaVez=true, jogando=false, morteSubita=false;
+let nivelAtual=1, dif=dificuldade(1);
+let confetes=[];
+let defendendo=false, alvoRobo=null, defesaPulo=null;
+let poderUsado=false, poderAtivo='';   // poder ativado esperando o momento certo
+let golEncolhido=false;
+let moedasPartida=0;
+let audio;
+
+function som(freq, dur, tipo='square', vol=0.15){
+    try{
+        audio = audio || new (window.AudioContext||window.webkitAudioContext)();
+        const o=audio.createOscillator(), g=audio.createGain();
+        o.type=tipo; o.frequency.value=freq; g.gain.value=vol;
+        g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime+dur);
+        o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime+dur);
+    }catch(e){}
+}
+function mostraMsg(txt, cor='#fff', tempo=1300){
+    const m=document.getElementById('msg');
+    m.textContent=txt; m.style.color=cor; m.style.opacity=1;
+    setTimeout(()=>m.style.opacity=0, tempo);
+}
+function atualizaHud(){
+    document.getElementById('placarVoce').textContent=placarVoce;
+    document.getElementById('placarCpu').textContent=placarCpu;
+    document.getElementById('rodada').textContent = morteSubita ? '💀 MORTE SÚBITA' : `Chute ${Math.min(chute,5)} de 5`;
+    document.getElementById('moedasHud').textContent = `🪙 ${moedas+moedasPartida}`;
+    const [nome,flag]=advAtual();
+    document.getElementById('nivelInfo').textContent = partidaTorneio
+        ? `${TORNEIO_TITULO[partidaTorneio.tipo]} — ${FASE_NOME[partidaTorneio.fase]}`
+        : `Nível ${nivelAtual} ${flag}`;
+    document.getElementById('nomeCpu').textContent = nome.toUpperCase();
+    document.getElementById('nomeCpu').style.color = ehOperador(nome)?'#ff2222':'';
+    // botão do poder (no amistoso não tem poder — justo!)
+    const btn = document.getElementById('btnPoder');
+    const pd = poderAtualDef();
+    if(mp.ativo){ btn.style.display='none'; }
+    else if(jogando && pd && !poderUsado){
+        btn.style.display='inline-block';
+        btn.textContent = `${pd.icone} ${pd.nome}`;
+    } else if(jogando && pd && poderAtivo){
+        btn.style.display='inline-block';
+        btn.textContent = `${pd.icone} PRONTO!`;
+    } else btn.style.display='none';
+}
+
+// ============ PODER ============
+function usarPoder(){
+    const pd = poderAtualDef();
+    if(!pd || poderUsado || poderAtivo || !jogando) return;
+    poderAtivo = pd.id; poderUsado = true;
+    mostraMsg(`${pd.icone} ${pd.nome} ATIVADO!`,'#dd88ff',1400);
+    som(400,0.1); setTimeout(()=>som(800,0.2),120);
+    atualizaHud();
+}
+function consomePoder(quando){
+    // retorna o id se o poder ativo é para este momento (ataque/defesa) e o consome
+    const pd = PODERES.find(p=>p.id===poderAtivo);
+    if(pd && pd.quando===quando){ const id=poderAtivo; poderAtivo=''; atualizaHud(); return id; }
+    return '';
+}
+
+cv.addEventListener('mousemove', e=>{
+    const r=cv.getBoundingClientRect();
+    mira.x=(e.clientX-r.left)*(W/r.width);
+    mira.y=(e.clientY-r.top)*(H/r.height);
+});
+cv.addEventListener('touchmove', e=>{
+    e.preventDefault();
+    const r=cv.getBoundingClientRect(), t=e.touches[0];
+    mira.x=(t.clientX-r.left)*(W/r.width);
+    mira.y=(t.clientY-r.top)*(H/r.height);
+},{passive:false});
+cv.addEventListener('mousedown', chutar);
+// celular: TOCAR já mira e chuta (não precisa arrastar)
+function miraDoToque(t){
+    const r=cv.getBoundingClientRect();
+    mira.x=(t.clientX-r.left)*(W/r.width);
+    mira.y=(t.clientY-r.top)*(H/r.height);
+}
+cv.addEventListener('touchstart', e=>{ e.preventDefault(); miraDoToque(e.touches[0]); }, {passive:false});
+cv.addEventListener('touchend', e=>{ e.preventDefault(); if(e.changedTouches[0]) miraDoToque(e.changedTouches[0]); chutar(); });
+
+let poderChute=''; // poder consumido neste chute
+function chutar(){
+    // na defesa: clique = goleiro PULA pro lugar clicado (não precisa arrastar!)
+    if(jogando && defendendo && !defesaPulo){
+        defesaPulo = {
+            x: Math.max(GOL.x+30, Math.min(GOL.x+GOL.w-30, mira.x)),
+            ladoY: mira.y < GOL.y+GOL.h/2 ? -50 : 0
+        };
+        som(300,0.1);
+        if(mp.ativo) mpEnvia({t:'defesa', x:defesaPulo.x, ladoY:defesaPulo.ladoY});
+        return;
+    }
+    if(!jogando || bola.voando || !minhaVez || defendendo) return;
+    if(mp.ativo){ // amistoso: chute justo, sem poder e sem bônus de bola
+        const mx = Math.max(GOL.x-40, Math.min(GOL.x+GOL.w+40, mira.x));
+        const my = Math.max(GOL.y-30, Math.min(GOL.y+GOL.h+40, mira.y));
+        bola.destX = mx + (Math.random()-0.5)*50;
+        bola.destY = my + (Math.random()-0.5)*40;
+        bola.voando=true; bola.t=0; bola.escala=1;
+        goleiro.visivel=true; goleiro.congelado=false;
+        som(200,0.15);
+        mpEnvia({t:'chute', destX:bola.destX, destY:bola.destY});
+        return;
+    }
+    const b = bolaAtual();
+    poderChute = consomePoder('ataque');
+    const mx = Math.max(GOL.x-40, Math.min(GOL.x+GOL.w+40, mira.x));
+    const my = Math.max(GOL.y-30, Math.min(GOL.y+GOL.h+40, mira.y));
+    let erro = 1;
+    if(poderChute==='mira') erro = 0;
+    bola.destX = mx + (Math.random()-0.5)*50*b.precisao*erro;
+    bola.destY = my + (Math.random()-0.5)*40*b.precisao*erro;
+    bola.voando=true; bola.t=0;
+    bola.escala = poderChute==='gigante' ? 2 : 1;
+    som(200,0.15);
+    goleiro.visivel = poderChute!=='fantasma';
+    goleiro.congelado = poderChute==='congelar';
+    if(goleiro.congelado){ goleiro.destX = W/2; goleiro.pulando=true; goleiro.t=0; goleiro.ladoY=0; return; }
+    // sorte da bola: goleiro cai pro lado errado
+    const cantos=[GOL.x+80, W/2, GOL.x+GOL.w-80];
+    if(Math.random()<b.sorte){
+        goleiro.destX = bola.destX < W/2 ? GOL.x+GOL.w-80 : GOL.x+80;
+    } else {
+        const adivinha = Math.random()<dif.adivinha;
+        goleiro.destX = adivinha ? bola.destX : cantos[Math.floor(Math.random()*3)];
+    }
+    goleiro.ladoY = bola.destY < GOL.y+GOL.h/2 ? -50 : 0;
+    goleiro.pulando=true; goleiro.t=0;
+}
+
+function resolveChuteVoce(){
+    const b = bolaAtual();
+    const dentro = bola.destX>GOL.x+10 && bola.destX<GOL.x+GOL.w-10 && bola.destY>GOL.y+5 && bola.destY<GOL.y+GOL.h-5;
+    let pegou = dentro && Math.abs(bola.destX-goleiro.destX)<dif.pegaW*b.pega && Math.abs(bola.destY-(goleiro.y+goleiro.ladoY))<dif.pegaH*b.pega;
+    if(poderChute==='bolafogo' || poderChute==='fantasma') pegou = false;
+    if(poderChute==='gigante' && Math.random()<0.75) pegou = false;
+    const duplo = poderChute==='duplo';
+    goleiro.visivel = true; goleiro.congelado = false;
+    if(!dentro){ som(150,0.4,'sawtooth'); }
+    else if(pegou){ bola.segura=true; som(120,0.4,'sawtooth'); }
+    else {
+        placarVoce += duplo?2:1;
+        moedasPartida += b.moedas;
+        som(500,0.1); setTimeout(()=>som(700,0.15),100); setTimeout(()=>som(900,0.25),220);
+        soltaConfete();
+    }
+    poderChute='';
+    atualizaHud();
+    setTimeout(vezDoRobo, 1500);
+}
+
+let poderDefesa='';
+function vezDoRobo(){
+    minhaVez=false; resetaBola();
+    poderDefesa = consomePoder('defesa');
+    golEncolhido = poderDefesa==='golpequeno';
+    const cantos=[GOL.x+80, W/2, GOL.x+GOL.w-80];
+    if(Math.random()<dif.chuteCanto){
+        bola.destX = Math.random()<0.5 ? GOL.x+45 : GOL.x+GOL.w-45;
+        bola.destY = Math.random()<0.5 ? GOL.y+35 : GOL.y+GOL.h-35;
+    } else {
+        bola.destX = cantos[Math.floor(Math.random()*3)] + (Math.random()-0.5)*40;
+        bola.destY = GOL.y+30+Math.random()*(GOL.h-60);
+    }
+    // gol pequeno: 45% de chance do chute ir pra fora!
+    if(golEncolhido && Math.random()<0.45){
+        bola.destX = Math.random()<0.5 ? GOL.x-60 : GOL.x+GOL.w+60;
+        bola.foraDoGol = true;
+    } else bola.foraDoGol = false;
+    // MORTE SÚBITA = defesa às cegas (sem marcação vermelha)! Fora dela, mostra o alvo.
+    alvoRobo = morteSubita ? null : { x: bola.destX, y: bola.destY };
+    defendendo=true; defesaPulo=null;
+    // sem delay: o chute sai na hora (só o tempinho da mensagem)
+    setTimeout(()=>{
+        bola.voando=true; bola.t=0; som(200,0.15);
+    }, 450 + (poderDefesa==='lenta'?500:0));
+}
+
+function resolveChuteRobo(){
+    defendendo=false; alvoRobo=null; defesaPulo=null;
+    const alcance = poderDefesa==='luvas' ? 2.2 : 1;
+    let pegou = Math.abs(bola.destX-goleiro.x)<80*alcance && Math.abs(bola.destY-(goleiro.y+goleiro.ladoY))<100*alcance;
+    if(bola.foraDoGol){ som(600,0.2); }
+    else if(pegou){ bola.segura=true; som(600,0.2); soltaConfete(); }
+    else if(poderDefesa==='escudo'){ som(500,0.2); }
+    else { placarCpu++; som(140,0.4,'sawtooth'); }
+    poderDefesa=''; golEncolhido=false;
+    atualizaHud();
+    setTimeout(proximaRodada, 1500);
+}
+
+function proximaRodada(){
+    chute++; minhaVez=true; resetaBola(); atualizaHud();
+    const restam = 6-chute;
+    if(!morteSubita){
+        if(placarVoce > placarCpu + restam) return fim(true);
+        if(placarCpu > placarVoce + restam) return fim(false);
+        if(chute>5){
+            if(placarVoce!==placarCpu) return fim(placarVoce>placarCpu);
+            morteSubita=true; mostraMsg('💀 MORTE SÚBITA!','#ffaa00'); atualizaHud();
+        }
+    } else if(placarVoce!==placarCpu) return fim(placarVoce>placarCpu);
+}
+
+function fim(venceu){
+    if(partidaTorneio) return fimTorneio(venceu);
+    jogando=false;
+    const [nome,flag]=timesDoModo()[nivelAtual-1];
+    let ganho = moedasPartida;
+    if(venceu){
+        const premio = (5 + Math.round((nivelAtual-1)*235/99)) * 2; // 2x! nível 1 = 10 ... nível 100 = 480
+        ganho += premio;
+        if(!vencidos.includes(nivelAtual)){ ganho += premio; vencidos.push(nivelAtual); } // primeira vez = dobro
+        if(nivelAtual===desbloqueado && desbloqueado<100) desbloqueado++;
+        soltaConfete(); soltaConfete();
+        som(500,0.15); setTimeout(()=>som(700,0.15),150); setTimeout(()=>som(900,0.4),300);
+    } else {
+        ganho += 2; // consolação
+    }
+    moedas += ganho; moedasPartida=0; salva();
+    document.getElementById('fimTitulo').textContent =
+        venceu ? (nivelAtual===100 ? '🏆👑 CAMPEÃO MUNDIAL!!!' : `🏆 Venceu ${nome}! ${flag}`) : `😢 ${nome} venceu... ${flag}`;
+    document.getElementById('fimPlacar').textContent = `VOCÊ ${placarVoce} × ${placarCpu} ${nome.toUpperCase()}`;
+    document.getElementById('fimMoedas').textContent = `+🪙 ${ganho} moedas!`;
+    const bpN = document.getElementById('btnProximo');
+    bpN.style.display = (venceu && nivelAtual<100) ? 'inline-block' : 'none';
+    bpN.textContent = '➡️ PRÓXIMO NÍVEL'; bpN.onclick = proximoNivel;
+    const bdN = document.getElementById('btnDeNovo');
+    bdN.style.display = 'inline-block'; bdN.textContent = '🔄 DE NOVO'; bdN.onclick = ()=>jogarNivel(nivelAtual);
+    document.getElementById('fimBox').style.display='flex';
+    atualizaHud();
+}
+
+function proximoNivel(){ jogarNivel(Math.min(nivelAtual+1, 100)); }
+
+function jogarNivel(n){
+    partidaTorneio=null;
+    nivelAtual=n; dif=dificuldade(n);
+    placarVoce=0; placarCpu=0; chute=1; minhaVez=true; morteSubita=false; jogando=true;
+    poderUsado=false; poderAtivo=''; poderChute=''; poderDefesa=''; moedasPartida=0;
+    resetaBola(); atualizaHud();
+    document.getElementById('overlay').style.display='none';
+    document.getElementById('fimBox').style.display='none';
+    const [nome,flag]=timesDoModo()[n-1];
+    mostraMsg(`Nível ${n}: VOCÊ × ${nome} ${flag}`,'#fff',1600);
+}
+
+function resetaBola(){ bola.x=W/2; bola.y=H-70; bola.voando=false; bola.escala=1; bola.foraDoGol=false; bola.segura=false; goleiro.pulando=false; goleiro.x=W/2; goleiro.destX=W/2; goleiro.ladoY=0; goleiro.visivel=true; goleiro.congelado=false; }
+
+function soltaConfete(){
+    for(let i=0;i<60;i++) confetes.push({
+        x:Math.random()*W, y:-10-Math.random()*100,
+        vy:2+Math.random()*3, vx:(Math.random()-0.5)*2,
+        cor:`hsl(${Math.random()*360},90%,60%)`, tam:4+Math.random()*6
+    });
+}
+
+function desenha(){
+    const g=ctx.createLinearGradient(0,0,0,H);
+    g.addColorStop(0,'#0b2a5e'); g.addColorStop(0.5,'#1a4a8a'); g.addColorStop(0.5,'#1e7a2e'); g.addColorStop(1,'#145a1e');
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='rgba(255,255,255,0.05)';
+    for(let i=0;i<6;i++) ctx.fillRect(0, H/2+i*50, W, 25);
+    for(let i=0;i<80;i++){
+        ctx.fillStyle=`hsl(${(i*47)%360},60%,${45+(i%3)*10}%)`;
+        ctx.beginPath(); ctx.arc(20+(i%40)*22.5, 25+Math.floor(i/40)*28, 8, 0, 7); ctx.fill();
+    }
+    // placar estilo TV no canto superior esquerdo
+    if(jogando || placarVoce+placarCpu>0){
+        const [nomeT,flagT]=advAtual();
+        const sigla = nomeT.slice(0,3).toUpperCase();
+        ctx.save();
+        ctx.fillStyle='rgba(0,0,0,0.75)';
+        ctx.beginPath(); ctx.roundRect(10,10,215,38,8); ctx.fill();
+        ctx.fillStyle='#00ff88'; ctx.fillRect(10,10,5,38);
+        ctx.font='bold 18px Arial'; ctx.textBaseline='middle';
+        const meuOp = (typeof mp!=='undefined' && mp.ativo && ehOperador(mp.meuNome));
+        if(meuOp){ ctx.fillStyle='#ff2222'; ctx.shadowColor='#ff2222'; ctx.shadowBlur=8; } else { ctx.fillStyle='#fff'; ctx.shadowBlur=0; }
+        ctx.fillText('VOCÊ', 26, 30);
+        ctx.shadowBlur=0;
+        ctx.fillStyle='#ffd700'; ctx.fillText(`${placarVoce} - ${placarCpu}`, 90, 30);
+        if(ehOperador(nomeT)){ ctx.fillStyle='#ff2222'; ctx.shadowColor='#ff2222'; ctx.shadowBlur=8; } else { ctx.fillStyle='#fff'; ctx.shadowBlur=0; }
+        ctx.fillText(`${sigla} ${flagT}`, 150, 30);
+        ctx.restore();
+    }
+
+    // gol (encolhe com o poder Gol Pequeno)
+    const gx = golEncolhido ? GOL.x+90 : GOL.x, gw = golEncolhido ? GOL.w-180 : GOL.w;
+    const gy2 = golEncolhido ? GOL.y+50 : GOL.y, gh = golEncolhido ? GOL.h-50 : GOL.h;
+    ctx.strokeStyle = golEncolhido ? '#00ffcc' : '#fff'; ctx.lineWidth=8;
+    ctx.beginPath();
+    ctx.moveTo(gx, gy2+gh); ctx.lineTo(gx, gy2);
+    ctx.lineTo(gx+gw, gy2);
+    ctx.lineTo(gx+gw, gy2+gh);
+    ctx.stroke();
+    ctx.strokeStyle='rgba(255,255,255,0.25)'; ctx.lineWidth=1;
+    for(let i=1;i<14;i++){ ctx.beginPath(); ctx.moveTo(gx+i*gw/14, gy2); ctx.lineTo(gx+i*gw/14, gy2+gh); ctx.stroke(); }
+    for(let i=1;i<6;i++){ ctx.beginPath(); ctx.moveTo(gx, gy2+i*gh/6); ctx.lineTo(gx+gw, gy2+i*gh/6); ctx.stroke(); }
+    ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(W/2, H-52, 5, 0, 7); ctx.fill();
+
+    if(alvoRobo){
+        const pisca = 0.5+0.5*Math.sin(Date.now()/120);
+        ctx.strokeStyle=`rgba(255,50,50,${pisca})`; ctx.lineWidth=5;
+        ctx.beginPath(); ctx.arc(alvoRobo.x, alvoRobo.y, 30, 0, 7); ctx.stroke();
+        ctx.beginPath(); ctx.arc(alvoRobo.x, alvoRobo.y, 12, 0, 7); ctx.stroke();
+    }
+
+    if(defendendo){
+        if(defesaPulo){
+            // PULOU! Voa rápido pro lugar clicado
+            goleiro.x += (defesaPulo.x - goleiro.x)*0.45;
+            goleiro.ladoY = defesaPulo.ladoY;
+            goleiro.pulando=true; goleiro.t=1;
+        } else {
+            // esperando o clique: fica no meio, quicando pronto pra pular
+            goleiro.x += (W/2 - goleiro.x)*0.15;
+            goleiro.ladoY = 0;
+            goleiro.pulando=false;
+        }
+    } else if(goleiro.pulando && !goleiro.congelado){
+        goleiro.t+=0.08;
+        goleiro.x += (goleiro.destX-goleiro.x)*0.18;
+    } else if(!goleiro.congelado) goleiro.x += (W/2-goleiro.x)*0.1;
+
+    if(goleiro.visivel){
+        const gyG = goleiro.y + (goleiro.pulando?goleiro.ladoY*Math.min(goleiro.t,1):0);
+        // goleiro do adversário = cor do uniforme do time; o SEU goleiro (defesa) = verde Cogumelo
+        const corCamisa = goleiro.congelado ? '#88ddff' : (minhaVez ? corDoTime(advAtual()[0]) : '#00cc66');
+        const corPele = goleiro.congelado ? '#aaeeff' : '#ffcc99';
+        ctx.save(); ctx.translate(goleiro.x, gyG);
+        // PULO DE LADO: o corpo inteiro tomba na direção do mergulho (girando nos pés)
+        let alvoPulo = null;
+        if(defendendo && defesaPulo) alvoPulo = defesaPulo.x;
+        else if(goleiro.pulando && !goleiro.congelado && minhaVez) alvoPulo = goleiro.destX;
+        if(alvoPulo!==null){
+            const dirX = Math.max(-1, Math.min(1, (alvoPulo - goleiro.x < -2 ? -1 : alvoPulo - goleiro.x > 2 ? 1 : (alvoPulo - W/2)/(GOL.w/2))));
+            const k = goleiro.pulando?Math.min(goleiro.t,1):1;
+            ctx.translate(0,48); ctx.rotate(dirX * 0.55 * k); ctx.translate(0,-48);
+        }
+        if(goleiro.congelado) ctx.globalAlpha=0.7;
+        // sombra no chão
+        ctx.fillStyle='rgba(0,0,0,0.25)';
+        ctx.beginPath(); ctx.ellipse(0, 52, 26, 6, 0, 0, 7); ctx.fill();
+        // pernas com meião
+        ctx.fillStyle='#111'; ctx.fillRect(-17,22,13,18); ctx.fillRect(4,22,13,18);   // calção
+        ctx.fillStyle = corCamisa; ctx.fillRect(-16,38,11,10); ctx.fillRect(5,38,11,10); // meiões
+        ctx.fillStyle='#222'; ctx.fillRect(-18,47,15,6); ctx.fillRect(3,47,15,6);      // chuteiras
+        // camisa com degradê e número
+        const grad = ctx.createLinearGradient(0,-30,0,25);
+        grad.addColorStop(0, corCamisa); grad.addColorStop(1, corCamisa);
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.roundRect(-22,-30,44,55,8); ctx.fill();
+        ctx.fillStyle='rgba(0,0,0,0.55)'; ctx.font='bold 20px Arial'; ctx.textAlign='center'; ctx.textBaseline='middle';
+        ctx.fillText('1', 0, -3); ctx.textAlign='start'; ctx.textBaseline='alphabetic';
+        // cabeça com rosto
+        ctx.beginPath(); ctx.arc(0,-45,16,0,7); ctx.fillStyle = corPele; ctx.fill();
+        ctx.fillStyle='#5a3a1a'; ctx.beginPath(); ctx.arc(0,-52,16,Math.PI,0); ctx.fill(); // cabelo
+        ctx.fillStyle='#222';
+        ctx.beginPath(); ctx.arc(-6,-46,2.2,0,7); ctx.fill(); ctx.beginPath(); ctx.arc(6,-46,2.2,0,7); ctx.fill(); // olhos
+        ctx.strokeStyle='#222'; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.arc(0,-40,5,0.2,Math.PI-0.2); ctx.stroke(); // boca
+        // braços
+        ctx.strokeStyle = corCamisa; ctx.lineWidth=10; ctx.lineCap='round';
+        if(bola.segura){
+            // AGARROU! Braços esticados PRA FRENTE segurando a bola com as duas mãos
+            ctx.beginPath(); ctx.moveTo(-18,-18); ctx.lineTo(-13,4); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(18,-18); ctx.lineTo(13,4); ctx.stroke();
+        } else {
+            const abre = goleiro.pulando?Math.min(goleiro.t,1):0.3;
+            ctx.beginPath(); ctx.moveTo(-20,-20); ctx.lineTo(-20-35*abre,-40*abre-10); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(20,-20); ctx.lineTo(20+35*abre,-40*abre-10); ctx.stroke();
+            // luvas brancas nas pontas
+            ctx.fillStyle='#f5f5f5';
+            ctx.beginPath(); ctx.arc(-20-35*abre,-40*abre-10,7,0,7); ctx.fill();
+            ctx.beginPath(); ctx.arc(20+35*abre,-40*abre-10,7,0,7); ctx.fill();
+        }
+        ctx.restore();
+    }
+
+    if(bola.voando){
+        bola.t += minhaVez ? dif.velBola : dif.velBola*(poderDefesa==='lenta'?0.45:1);
+        const t=Math.min(bola.t,1);
+        bola.x = W/2 + (bola.destX-W/2)*t;
+        // CURVA MASTER: a bola faz uma banana no ar antes de chegar! 🍌
+        if(minhaVez && bolaAtual().curva){
+            const ladoCurva = bola.destX < W/2 ? 1 : -1;
+            bola.x += Math.sin(t*Math.PI) * 130 * ladoCurva;
+        }
+        bola.y = (H-70) + (bola.destY-(H-70))*t - Math.sin(t*Math.PI)*40;
+        const base = (poderChute==='gigante' && minhaVez) ? 1.8 : 1;
+        bola.escala = base*(1-0.55*t);
+        if(t>=1){
+            bola.voando=false;
+            if(mp.ativo){ if(minhaVez) mpChegouMeuChute(); else mpChegouChuteDele(); }
+            else if(minhaVez) resolveChuteVoce(); else resolveChuteRobo();
+        }
+    }
+    // goleiro segurando a bola depois da defesa — na frente do corpo, na altura das mãos
+    if(bola.segura){
+        const gySeg = goleiro.y + (goleiro.pulando?goleiro.ladoY*Math.min(goleiro.t,1):0);
+        bola.x = goleiro.x; bola.y = gySeg + 8; bola.escala = 0.65;
+    }
+    // desenha a bola com a skin equipada (no amistoso, chute do amigo usa a skin DELE)
+    const sk = bolaAtual();  // amistoso = bola clássica pros dois
+    ctx.save(); ctx.translate(bola.x,bola.y); ctx.scale(bola.escala,bola.escala);
+    if(sk.id!=='classica'){
+        ctx.shadowColor = sk.cor; ctx.shadowBlur = 20;
+    }
+    if(sk.id==='fogo' && bola.voando){
+        // rastro de fogo
+        for(let i=1;i<=3;i++){
+            ctx.fillStyle=`rgba(255,${100+i*40},0,${0.3/i})`;
+            ctx.beginPath(); ctx.arc(0, i*12, bola.r+i*3, 0, 7); ctx.fill();
+        }
+    }
+    if(sk.id==='arcoiris'){
+        const grad = ctx.createLinearGradient(-16,-16,16,16);
+        grad.addColorStop(0,'#ff4444'); grad.addColorStop(0.3,'#ffdd00'); grad.addColorStop(0.6,'#44ff44'); grad.addColorStop(1,'#4488ff');
+        ctx.fillStyle=grad;
+    } else ctx.fillStyle=sk.cor;
+    ctx.beginPath(); ctx.arc(0,0,bola.r,0,7); ctx.fill();
+    ctx.fillStyle=sk.det;
+    for(let a=0;a<5;a++){ ctx.beginPath(); ctx.arc(Math.cos(a*1.257)*9, Math.sin(a*1.257)*9, 4,0,7); ctx.fill(); }
+    ctx.restore();
+    // as duas mãos com luva agarrando a bola por cima (só quando segurou)
+    if(bola.segura){
+        const rB = bola.r*bola.escala;
+        ctx.fillStyle='#f5f5f5'; ctx.strokeStyle='#999'; ctx.lineWidth=1.5;
+        ctx.beginPath(); ctx.arc(bola.x-rB+2, bola.y, 6.5, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(bola.x+rB-2, bola.y, 6.5, 0, 7); ctx.fill(); ctx.stroke();
+    }
+
+    if(jogando && minhaVez && !bola.voando && !defendendo){
+        ctx.strokeStyle='#00ff88'; ctx.lineWidth=3;
+        ctx.beginPath(); ctx.arc(mira.x,mira.y,18,0,7); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(mira.x-26,mira.y); ctx.lineTo(mira.x+26,mira.y);
+        ctx.moveTo(mira.x,mira.y-26); ctx.lineTo(mira.x,mira.y+26); ctx.stroke();
+    }
+
+    confetes.forEach(c=>{ c.y+=c.vy; c.x+=c.vx; ctx.fillStyle=c.cor; ctx.fillRect(c.x,c.y,c.tam,c.tam); });
+    confetes = confetes.filter(c=>c.y<H+20);
+
+    requestAnimationFrame(desenha);
+}
+// 🎁 PROMOÇÃO: as 3 PRÓXIMAS pessoas ganham a bola CURVA MASTER! (contador global)
+if(!localStorage.getItem('penaltis_promocurva')){
+    fetch('https://api.counterapi.dev/v1/cogumelogames-br/promocurva/up')
+        .then(r=>r.json())
+        .then(d=>{
+            localStorage.setItem('penaltis_promocurva','tentou');
+            if(d.count && d.count <= 3){
+                if(!bolasCompradas.includes('curvamaster')) bolasCompradas.push('curvamaster');
+                bolaEq='curvamaster';
+                salva(); atualizaHud(); montaMenu();
+                setTimeout(()=>{
+                    mostraMsg(`🎁 Você foi a ${d.count}ª pessoa e ganhou a 🍌 CURVA MASTER!!!`,'#ffe700',5000);
+                    soltaConfete(200);
+                }, 1200);
+            }
+        }).catch(()=>{});
+}
+// veio de um convite aceito? entra DIRETO no amistoso
+(function(){
+    const q = new URLSearchParams(location.search);
+    const salaConvite = q.get('sala');
+    if(salaConvite && localStorage.getItem('cg_usuario')){
+        setTimeout(()=>{
+            try {
+                abreAmistoso();
+                mpEntrarSala(salaConvite.replace(/[^A-Za-z0-9]/g,'').slice(0,10));
+                const de = q.get('de');
+                if(de) mostraMsg(`⚽ Entrando na sala de ${de}!`, '#00ff88', 2000);
+            } catch(e){}
+        }, 300);
+    }
+})();
+montaMenu();
+escolheDisp(disp);
+desenha();
+</script>
+<script src="/mascote.js"></script>
+<script>
+// 🎮 Modo PS5: já escolhe sozinho (botões de tela) e pula a pergunta
+try {
+    if (localStorage.getItem('cg_ps5') === '1') {
+        setTimeout(function(){ try { escolheDisp('pc'); } catch(e){} }, 80);
+    }
+} catch(e) {}
+</script>
+<script src="/idiomas.js"></script>
+<script src="/telacheia.js"></script>
+<script src="/coguloja.js"></script>
+<script>
+// trocar Cogu Coins pela moeda desse jogo
+window.cgCoguLoja({ chave:'penaltis_moedas', campo:null, nome:'moedas', emoji:'🪙', taxa:400 });
+</script>
+</body>
+</html>
