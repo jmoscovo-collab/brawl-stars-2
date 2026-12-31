@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v877 (2026-12-31)
+- 🍄 **Lobby novo no Cogu Atravessa:** o seu cogumelo aparece grandão pulando no meio da tela, com braços, pés e carinha, e a rua fica passando atrás.
+- 🎨 Botões, janelas de cogumelos, top do mundo e fim de jogo refeitos, no PC e no celular. Recordes, moedas e cogumelos continuam os mesmos.
+
 ## v876 (2026-12-31)
 - ⚽ **Cogu Futebol agora é em 3D!** Estádio cheio com torcida que pula, rede que balança, câmera de TV e zoom no artilheiro na hora do gol.
 - 🍄🦈🐉 **Cada time é um bicho de verdade:** cogumelos, tubarões, capivaras, dragões, robôs, fantasmas, abelhas e polvos, com número nas costas.
