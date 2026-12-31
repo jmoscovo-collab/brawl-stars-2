@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v886 (2026-12-31)
+- 😡 **Fuga do Dino: T-Rex furioso!** Bem raro: do nada ele para, fica vermelho, a câmera passa por ele e o chão vira lava. Fuja pulando de pedra em pedra! Quem escapa ganha 150 moedas.
+- 🎨 Agora dá pra escolher o gráfico: **Realista** ou **Leve** (roda liso em PC fraco e celular). Pergunta na primeira vez e depois fica em Mais.
+- 🐣 Animação do ovo abrindo: ele cai no ninho, racha quando você toca, e o filhote pula pra fora.
+- 🍄 Trocar Cogu Coins por moedas no Fuga do Dino ficou mais caro.
+
 ## v885 (2026-12-31)
 - 🛹 **Fuga do Dino, prancha com animação nova:** no pulo a prancha dá uma volta inteira embaixo dos pés; pra abaixar, o herói agacha segurando a borda e solta faíscas.
 - 🛹 **Pranchas agora são compradas com moedas do jogo** (🪙 80 cada ou 5 por 350, em Poderes) e também aparecem no chão da corrida. Continua valendo no máximo 3 por corrida, e todo mundo ganha 3 de presente.
