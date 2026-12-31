@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v888 (2026-12-31)
+- 🎥 **Fuga do Dino: modo streamer** em contas escolhidas: botões e teclas de 1 a 8 mudam os metros na hora. Corrida com modo streamer não vale recorde.
+- 🪙 Pular por cima da moeda não pega mais: agora só pega quem encosta nela.
+- 🎨 A escolha do gráfico (Realista ou Leve) fica só em Mais, sem perguntar antes de correr.
+
 ## v887 (2026-12-31)
 - ✈️ **Corrida no Céu refeita do zero em 3D!** 6 mapas (ilhas, cidade, deserto, gelo, vulcões e nuvens), 12 aviões em 3D, argolas que enchem o turbo, bandeiras e chegada com festa.
 - 🪂 Bateu? O cogumelo pula de paraquedas e volta na última bandeira, não no começo.
