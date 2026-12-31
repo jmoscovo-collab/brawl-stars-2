@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v898 (2026-12-31)
+- 👆 **Fuga do Dino:** segure o contador de metros, o de moedas ou os botões do modo streamer e arraste pra deixar onde você quiser. O jogo para enquanto você arrasta e o lugar fica guardado.
+- 🔎 Os metros e as moedas ficaram bem maiores.
+
 ## v897 (2026-12-31)
 - 😡 **Fuga do Dino:** se o T-Rex VERMELHO te pegar, ele te joga pra cima e pega de novo na boca, sacode com raiva, joga mais alto ainda, bate no chão, ruge e solta um arroto de fogo! 🔥
 
