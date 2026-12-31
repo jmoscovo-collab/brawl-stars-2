@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v884 (2026-12-31)
+- 🦖 **Fuga do Dino:** todos os heróis ficaram mais magros; o T-Rex ataca bem menos (o primeiro ataque só aos 900 m, depois a cada 1.500 a 2.000 m) e dá no máximo 5 mordidas por ataque.
+- 🎬 **Vídeos:** agora todo anúncio de jogo tem "⬇ Baixar vídeo" do lado de "Jogar" (baixa o normal ou o do TikTok, o que estiver escolhido).
+
 ## v883 (2026-12-31)
 - 🏹 **Arqueiro Maluco agora é 3D!** O arqueiro virou um cogumelo com arco, e a mochila dele mostra quantas flechas faltam.
 - 🌍 Os 6 mundos foram refeitos: Fazenda, Deserto, Montanha Gelada, Praia Pirata, Floresta Assombrada e Castelo do Rei.
