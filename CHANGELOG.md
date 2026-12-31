@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v892 (2026-12-31)
+- 🦖 **Fuga do Dino:** o raptor verde agora tem animação de pular (encolhe as pernas e o herói levanta o braço) e de abaixar (os dois deitam e passam por baixo).
+
 ## v891 (2026-12-31)
 - 🦸 **Fuga do Dino: 9 heróis novos!** Viking, Mago do Vulcão, Zumbi das Cavernas, Múmia, Astronauta, Samurai, Fantasia de T-Rex, Cogu Galáxia e Robô de Ouro.
 - 🐣 **8 filhotes novos nos ovos:** Lavinha, Coral, Fantasminha, Cactinho, Zumzum, Cristal, Noturno e o raríssimo Arco-Íris, cada um com um poder.
