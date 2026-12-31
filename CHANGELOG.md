@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v864 (2026-12-31)
+- 🦖 **Fuga do Dino TODA NOVA!** T-Rex gigante com espelho retrovisor, ataques em que a câmera vira, dinos dormindo pra correr em cima, raptores, pterodáctilos, meteoros, 5 poderes, 8 filhotes que nascem de ovos, 14 heróis, 10 mapas, missões e recordes do mundo. Moedas, recorde e skins antigos continuam, e a versão antiga fica em ⚙️ MAIS.
+- 🙈 O cartão "Jogos da Comunidade" saiu da página inicial.
+
 ## v863 (2026-12-29)
 - 🎰 **Anúncio novo: Roleta dos Jogos!** Uma roleta gira, cai num jogo, mostra tudo sobre ele e no final aparece "jogue grátis em cogumelogames.com.br". Página em `/anuncio-roleta/`.
 

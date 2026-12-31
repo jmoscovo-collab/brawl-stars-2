@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Fuga do Dino 🦖 - Cogumelo Games</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html,body { width:100%; height:100%; overflow:hidden; background:#1a2a1a; font-family:'Comic Sans MS','Chalkboard SE',cursive,sans-serif; }
+  #game-canvas { display:block; width:100%; height:100%; }
+  .overlay {
+    position:fixed; inset:0; display:flex; flex-direction:column;
+    align-items:center; justify-content:center; z-index:10;
+    background:linear-gradient(180deg, rgba(20,40,15,.92), rgba(40,25,10,.95));
+    color:#fff; text-align:center; padding:20px;
+  }
+  .hidden { display:none !important; }
+  h1.titulo {
+    font-size:clamp(38px, 9vw, 76px); color:#ffd54a;
+    text-shadow: 4px 4px 0 #7a3b00, -2px -2px 0 #2e7d32;
+    animation: balanca 2s ease-in-out infinite; margin-bottom:6px;
+  }
+  @keyframes balanca { 0%,100%{transform:rotate(-2deg) scale(1);} 50%{transform:rotate(2deg) scale(1.04);} }
+  .subtitulo { font-size:clamp(15px,3.5vw,22px); color:#aef29b; margin-bottom:24px; text-shadow:2px 2px 0 #000; }
+  .btn {
+    font-family:inherit; font-size:clamp(18px,4.5vw,28px); font-weight:bold;
+    padding:14px 42px; margin:8px; border:none; border-radius:50px; cursor:pointer;
+    color:#fff; background:linear-gradient(180deg,#5ec24a,#2e7d32);
+    box-shadow:0 6px 0 #1b4d1e, 0 10px 16px rgba(0,0,0,.4);
+    transition:transform .08s;
+  }
+  .btn:active { transform:translateY(4px); box-shadow:0 2px 0 #1b4d1e; }
+  .btn.loja { background:linear-gradient(180deg,#ffb84a,#e07b00); box-shadow:0 6px 0 #8a4b00,0 10px 16px rgba(0,0,0,.4); }
+  .btn.pequeno { font-size:clamp(14px,3vw,18px); padding:8px 22px; }
+  .recorde-menu { font-size:clamp(16px,4vw,24px); color:#ffd54a; margin-top:18px; text-shadow:2px 2px 0 #000; }
+  .moedas-menu { font-size:clamp(15px,3.5vw,20px); color:#ffe9a8; margin-top:6px; }
+  .modo-box { margin-top:22px; font-size:15px; color:#cde8c0; }
+  .modo-btn {
+    font-family:inherit; font-size:22px; padding:8px 18px; margin:4px; border-radius:16px;
+    border:3px solid #555; background:#243b1e; color:#fff; cursor:pointer;
+  }
+  .modo-btn.ativo { border-color:#ffd54a; background:#3d5c2e; box-shadow:0 0 12px #ffd54a88; }
+  /* HUD */
+  #hud { position:fixed; top:0; left:0; right:0; z-index:5; padding:10px 14px; display:none; pointer-events:none; }
+  .hud-linha { display:flex; justify-content:space-between; align-items:flex-start; }
+  .hud-item {
+    background:rgba(0,0,0,.45); border-radius:14px; padding:6px 14px;
+    color:#fff; font-size:clamp(15px,3.8vw,22px); font-weight:bold; text-shadow:2px 2px 0 #000;
+  }
+  #barra-perigo-wrap { margin:10px auto 0; width:min(340px,72vw); }
+  #barra-label { text-align:center; font-size:13px; color:#fff; text-shadow:1px 1px 0 #000; margin-bottom:3px; }
+  #barra-fundo { height:18px; background:rgba(0,0,0,.5); border-radius:10px; border:2px solid #fff5; overflow:hidden; }
+  #barra-fill { height:100%; width:50%; border-radius:8px; background:linear-gradient(90deg,#4caf50,#ffd54a,#ff5722,#b71c1c); transition:width .15s; }
+  /* controles mobile */
+  #controles-mobile { position:fixed; bottom:0; left:0; right:0; z-index:6; display:none; justify-content:space-between; padding:12px; pointer-events:none; }
+  .ctl-grupo { display:flex; gap:12px; pointer-events:auto; }
+  .ctl-btn {
+    width:70px; height:70px; border-radius:50%; border:3px solid #fff8;
+    background:rgba(0,0,0,.4); color:#fff; font-size:30px; touch-action:manipulation; user-select:none;
+  }
+  .ctl-btn:active { background:rgba(255,213,74,.55); }
+  /* loja */
+  #tela-loja { overflow-y:auto; justify-content:flex-start; padding-top:30px; }
+  .skins-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:14px; width:min(680px,94vw); margin:18px 0; }
+  .skin-card {
+    background:rgba(255,255,255,.08); border:3px solid #555; border-radius:16px;
+    padding:12px 8px; cursor:pointer; transition:transform .1s;
+  }
+  .skin-card:hover { transform:scale(1.04); }
+  .skin-card.equipada { border-color:#ffd54a; box-shadow:0 0 14px #ffd54a88; }
+  .skin-emoji { font-size:44px; }
+  .skin-nome { font-size:15px; color:#fff; margin:6px 0 2px; font-weight:bold; }
+  .skin-preco { font-size:14px; color:#ffe9a8; }
+  .skin-status { font-size:13px; color:#8bd77a; }
+  /* game over */
+  #boca-dino {
+    position:fixed; inset:0; z-index:9; pointer-events:none; display:none;
+  }
+  .mandibula { position:absolute; left:0; right:0; height:52%; background:#5a8f3c; transition:transform .8s cubic-bezier(.6,0,.9,1); }
+  .mandibula.cima { top:-55%; border-bottom:14px solid #3e6b28; }
+  .mandibula.baixo { bottom:-55%; border-top:14px solid #3e6b28; }
+  .dentes { position:absolute; left:0; right:0; display:flex; justify-content:space-around; }
+  .mandibula.cima .dentes { bottom:-34px; }
+  .mandibula.baixo .dentes { top:-34px; }
+  .dente { width:0; height:0; border-left:22px solid transparent; border-right:22px solid transparent; }
+  .mandibula.cima .dente { border-top:38px solid #fffbe6; }
+  .mandibula.baixo .dente { border-bottom:38px solid #fffbe6; }
+  #boca-dino.fechando .mandibula.cima { transform:translateY(105%); }
+  #boca-dino.fechando .mandibula.baixo { transform:translateY(-105%); }
+  .go-stats { font-size:clamp(17px,4.2vw,26px); margin:6px 0; text-shadow:2px 2px 0 #000; }
+  .novo-recorde { color:#ffd54a; font-size:clamp(20px,5vw,32px); animation:balanca 1s infinite; }
+  #aviso { position:fixed; top:16%; left:50%; transform:translateX(-50%); z-index:7; color:#ff8a65;
+    font-size:clamp(18px,5vw,30px); font-weight:bold; text-shadow:2px 2px 0 #000; display:none; pointer-events:none; }
+</style>
+<script src="/cogucoins.js?v=847"></script>
+<script src="/letra.js"></script>
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+
+<div id="hud">
+  <div class="hud-linha">
+    <div class="hud-item">🏃 <span id="hud-dist">0</span> m</div>
+    <div class="hud-item">🪙 <span id="hud-moedas">0</span></div>
+  </div>
+  <div id="barra-perigo-wrap">
+    <div id="barra-label">🦖 PERIGO DO DINO!</div>
+    <div id="barra-fundo"><div id="barra-fill"></div></div>
+  </div>
+</div>
+
+<div id="aviso"></div>
+
+<div id="controles-mobile">
+  <div class="ctl-grupo">
+    <button class="ctl-btn" id="btn-esq">◀</button>
+    <button class="ctl-btn" id="btn-dir">▶</button>
+  </div>
+  <div class="ctl-grupo">
+    <button class="ctl-btn" id="btn-slide">▼</button>
+    <button class="ctl-btn" id="btn-pulo">⤒</button>
+  </div>
+</div>
+
+<div id="boca-dino">
+  <div class="mandibula cima"><div class="dentes"></div></div>
+  <div class="mandibula baixo"><div class="dentes"></div></div>
+</div>
+
+<div id="tela-menu" class="overlay">
+  <h1 class="titulo">🦖 FUGA DO DINO</h1>
+  <div class="subtitulo">Corre, corre! Tem um T-Rex GIGANTE atrás de você!!</div>
+  <button class="btn" id="btn-jogar">▶ JOGAR</button>
+  <button class="btn loja" id="btn-loja">🛒 LOJA</button>
+  <div class="recorde-menu">🏆 Recorde: <span id="menu-recorde">0</span> m</div>
+  <div class="moedas-menu">🪙 Suas moedas: <span id="menu-moedas">0</span></div>
+  <div class="modo-box">
+    Como você está jogando?<br>
+    <button class="modo-btn" id="modo-pc">💻</button>
+    <button class="modo-btn" id="modo-cel">📱</button>
+  </div>
+</div>
+
+<div id="tela-loja" class="overlay hidden">
+  <h1 class="titulo" style="font-size:clamp(28px,7vw,52px)">🛒 LOJINHA</h1>
+  <div class="moedas-menu" style="font-size:22px">🪙 <span id="loja-moedas">0</span> moedas</div>
+  <div class="skins-grid" id="skins-grid"></div>
+  <button class="btn pequeno" id="btn-voltar-loja">◀ VOLTAR</button>
+</div>
+
+<div id="tela-gameover" class="overlay hidden">
+  <h1 class="titulo" style="font-size:clamp(30px,8vw,60px)">😱 NHAC!</h1>
+  <div class="subtitulo">O Dino te alcançou!</div>
+  <div class="go-stats">🏃 Distância: <span id="go-dist">0</span> m</div>
+  <div class="go-stats">🪙 Moedas: <span id="go-moedas">0</span></div>
+  <div class="go-stats">🏆 Recorde: <span id="go-recorde">0</span> m</div>
+  <div class="novo-recorde hidden" id="go-novo">🎉 NOVO RECORDE! 🎉</div>
+  <button class="btn" id="btn-denovo">🔁 DE NOVO!</button>
+  <button class="btn pequeno" id="btn-menu-go">🏠 MENU</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="/stats.js?v=496"></script>
+<script src="/avisos.js?v=7"></script>
+<script>
+if (window.initStats) initStats('dino');
+
+// ============ SAVE (localStorage prefixo dino_) ============
+function lsGet(k, def) {
+  try { var v = localStorage.getItem('dino_' + k); return v === null ? def : JSON.parse(v); }
+  catch (e) { return def; }
+}
+function lsSet(k, v) { try { localStorage.setItem('dino_' + k, JSON.stringify(v)); } catch (e) {} }
+
+var save = {
+  moedas: lsGet('moedas', 0),
+  recorde: lsGet('recorde', 0),
+  skins: lsGet('skins', ['capi']),
+  equipada: lsGet('equipada', 'capi'),
+  modo: lsGet('modo', null)
+};
+
+// ============ SKINS ============
+// corpo = cor da manta (pele de animal na cintura); pele = cor do torso; cabelo = cor do cabelo/barba
+var SKINS = [
+  { id:'capi',    nome:'Homem das Cavernas', emoji:'🗿', preco:0,   corpo:0x7a4a24, pele:0xd9a066, cabelo:0x3a2414, chapeu:null },
+  { id:'verde',   nome:'Caçador Selva',      emoji:'🌿', preco:30,  corpo:0x4d6b2f, pele:0xd9a066, cabelo:0x2e1c0e, chapeu:null },
+  { id:'azul',    nome:'Homem do Gelo',      emoji:'❄️', preco:30,  corpo:0x6a8fb0, pele:0xc98e5a, cabelo:0x20303a, chapeu:null },
+  { id:'rosa',    nome:'Caverna Rosa',       emoji:'🍬', preco:50,  corpo:0xc85f8a, pele:0xe0b184, cabelo:0x4a2436, chapeu:null },
+  { id:'expl',    nome:'Explorador',         emoji:'🧭', preco:80,  corpo:0x8d6e4a, pele:0xd9a066, cabelo:0x2a1a0e, chapeu:0xd2a24c },
+  { id:'chef',    nome:'Cozinheiro',         emoji:'🍖', preco:100, corpo:0xcccccc, pele:0xe6b98a, cabelo:0x201410, chapeu:0xffffff },
+  { id:'pirata',  nome:'Caverna Pirata',     emoji:'🏴‍☠️', preco:150, corpo:0x3a2a20, pele:0xc98e5a, cabelo:0x120a06, chapeu:0x222222 },
+  { id:'ouro',    nome:'Chefe de OURO',      emoji:'👑', preco:250, corpo:0xffd54a, pele:0xe0b184, cabelo:0x5a3a10, chapeu:0xffab00 }
+];
+function skinAtual() {
+  for (var i = 0; i < SKINS.length; i++) if (SKINS[i].id === save.equipada) return SKINS[i];
+  return SKINS[0];
+}
+
+// ============ AUDIO (WebAudio) ============
+var actx = null;
+function audio() {
+  if (!actx) { try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  if (actx && actx.state === 'suspended') actx.resume();
+  return actx;
+}
+function beep(freq, dur, tipo, vol, slideTo) {
+  var c = audio(); if (!c) return;
+  var o = c.createOscillator(), g = c.createGain();
+  o.type = tipo || 'square';
+  o.frequency.setValueAtTime(freq, c.currentTime);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, c.currentTime + dur);
+  g.gain.setValueAtTime(vol || 0.12, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+  o.connect(g); g.connect(c.destination);
+  o.start(); o.stop(c.currentTime + dur);
+}
+function somMoeda() { beep(900, 0.1, 'square', 0.08, 1400); }
+function somPulo() { beep(300, 0.15, 'square', 0.08, 600); }
+function somTropeco() { beep(200, 0.3, 'sawtooth', 0.15, 80); }
+function somCompra() { beep(600, 0.1, 'square', 0.1, 900); setTimeout(function(){ beep(900, 0.15, 'square', 0.1, 1300); }, 100); }
+function somRugido() {
+  var c = audio(); if (!c) return;
+  // rugido grave com ruído
+  var dur = 0.9;
+  var o = c.createOscillator(), g = c.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(90, c.currentTime);
+  o.frequency.exponentialRampToValueAtTime(45, c.currentTime + dur);
+  g.gain.setValueAtTime(0.25, c.currentTime);
+  g.gain.exponentialRampToValueAtTime(0.001, c.currentTime + dur);
+  var lfo = c.createOscillator(), lg = c.createGain();
+  lfo.frequency.value = 22; lg.gain.value = 30;
+  lfo.connect(lg); lg.connect(o.frequency);
+  o.connect(g); g.connect(c.destination);
+  o.start(); lfo.start();
+  o.stop(c.currentTime + dur); lfo.stop(c.currentTime + dur);
+}
+
+// ============ THREE SETUP ============
+var LANES = [-2.6, 0, 2.6];
+var canvas = document.getElementById('game-canvas');
+var renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: false });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+renderer.setSize(window.innerWidth, window.innerHeight);
+
+var scene = new THREE.Scene();
+scene.background = new THREE.Color(0x2f5233);
+scene.fog = new THREE.Fog(0x2f5233, 22, 62);
+
+var camera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 200);
+
+var sol = new THREE.DirectionalLight(0xfff2cc, 1.0);
+sol.position.set(5, 12, 6);
+scene.add(sol);
+scene.add(new THREE.AmbientLight(0x99aabb, 0.7));
+
+window.addEventListener('resize', function () {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+function mat(cor) { return new THREE.MeshLambertMaterial({ color: cor }); }
+function caixa(w, h, d, cor) { return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat(cor)); }
+function cone(r, h, cor, seg) { return new THREE.Mesh(new THREE.ConeGeometry(r, h, seg || 6), mat(cor)); }
+
+// ============ CENARIO ============
+// ======= 50 MAPAS / BIOMAS =======
+function cil(rt, rb, h, cor, seg) { return new THREE.Mesh(new THREE.CylinderGeometry(rt, rb, h, seg || 8), mat(cor)); }
+function esfera(r, cor) { return new THREE.Mesh(new THREE.SphereGeometry(r, 8, 6), mat(cor)); }
+function glowBox(w, h, d, cor) { return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), new THREE.MeshBasicMaterial({ color: cor })); }
+function tintCor(hex, f) {
+  var r = Math.min(255, Math.round(((hex >> 16) & 255) * f));
+  var g = Math.min(255, Math.round(((hex >> 8) & 255) * f));
+  var b = Math.min(255, Math.round((hex & 255) * f));
+  return (r << 16) | (g << 8) | b;
+}
+function fol(esc){ return 0.8 + esc; } // helper escala
+
+// Cada bioma: bg/fog/chao/trilha + decor(g,x,z,esc,j,lado) + hazard() + ceu(cai do céu?)
+var ARQ = [
+  { nome: 'Floresta', bg: 0x2f5233, fog: 0x2f5233, near: 22, far: 62, chao: 0x3e6b30, trilha: 0x5a7d3a,
+    decor: function (g, x, z, esc, j) { var a = new THREE.Group(); var t = caixa(0.4, 1.4, 0.4, 0x6d4c2f); t.position.y = 0.7; a.add(t); var c = cone(1.1, 2.2, (j % 3 === 0) ? 0x2e7d32 : 0x43a047, 6); c.position.y = 2.4; a.add(c); var c2 = cone(0.85, 1.7, 0x388e3c, 6); c2.position.y = 3.4; a.add(c2); a.scale.setScalar(esc); a.position.set(x, 0, z); g.add(a); },
+    hazard: function () { var g = new THREE.Group(); var t = caixa(0.8, 3.2, 0.8, 0x6d4c2f); t.position.y = 1.6; g.add(t); var c = cone(1.2, 2.4, 0x2e7d32, 6); c.position.y = 3.8; g.add(c); return g; }, ceu: false },
+
+  { nome: 'Cidade', bg: 0x8fa3b5, fog: 0x9fb3c5, near: 26, far: 82, chao: 0x555a60, trilha: 0x3a3d42,
+    decor: function (g, x, z, esc, j) { var h = 4 + ((j * 7) % 9); var cores = [0x8d99a6, 0x6b7580, 0xb0a58f, 0x9aa0a6]; var b = caixa(3, h, 3, cores[j % 4]); b.position.set(x * 1.2, h / 2, z); g.add(b); var w = glowBox(3.06, h * 0.7, 3.06, 0xffe07a); w.material.transparent = true; w.material.opacity = 0.14; w.position.set(x * 1.2, h / 2, z); g.add(w); if (j % 3 === 0) { var cc = [0xd93636, 0x2f6fd9, 0xf0c040, 0x33aa55]; var car = caixa(1.4, 0.8, 2.4, cc[j % 4]); car.position.set(x > 0 ? 4.6 : -4.6, 0.4, z + 1.5); g.add(car); var teto = caixa(1.1, 0.5, 1.2, 0x22252a); teto.position.set(car.position.x, 0.95, z + 1.3); g.add(teto); } },
+    hazard: function () { var g = new THREE.Group(); var h = 4.4; var b = caixa(1.7, h, 1.7, 0x9aa0a6); b.position.y = h / 2; g.add(b); var w = glowBox(1.75, h * 0.7, 1.75, 0xffe07a); w.material.transparent = true; w.material.opacity = 0.22; w.position.y = h / 2; g.add(w); return g; }, ceu: false },
+
+  { nome: 'Vulcão', bg: 0x2a1310, fog: 0x3a1a12, near: 18, far: 52, chao: 0x2e1a14, trilha: 0x4a2318,
+    decor: function (g, x, z, esc, j) { var r = cil(0.2 + esc * 0.4, 0.5 + esc * 0.6, 1.2 + esc, 0x3a2a26, 6); r.position.set(x, 0.6, z); g.add(r); if (j % 4 === 0) { var lava = glowBox(2, 0.12, 2, 0xff5a1e); lava.position.set(x, 0.06, z); g.add(lava); } if (j % 6 === 0) { var v = cone(3, 4, 0x241512, 6); v.position.set(x * 1.6, 2, z); g.add(v); var topo = glowBox(1.3, 0.35, 1.3, 0xff7a2a); topo.position.set(x * 1.6, 4, z); g.add(topo); } },
+    hazard: function () { var g = new THREE.Group(); var p = esfera(1.1, 0xcc3a10); p.position.y = 1.1; g.add(p); var brasa = glowBox(1.0, 0.9, 1.0, 0xff7a2a); brasa.material.transparent = true; brasa.material.opacity = 0.6; brasa.position.y = 1.1; g.add(brasa); return g; }, ceu: true },
+
+  { nome: 'Neve', bg: 0xcfe3ef, fog: 0xdff0f7, near: 24, far: 72, chao: 0xeef6fb, trilha: 0xd6e6f0,
+    decor: function (g, x, z, esc, j) { var a = new THREE.Group(); var t = caixa(0.4, 1.2, 0.4, 0x6d4c2f); t.position.y = 0.6; a.add(t); var c = cone(1.1, 2.2, 0x2f6b46, 6); c.position.y = 2.2; a.add(c); var n = cone(1.18, 0.7, 0xffffff, 6); n.position.y = 3.0; a.add(n); a.scale.setScalar(esc); a.position.set(x, 0, z); g.add(a); if (j % 5 === 0) { var b1 = esfera(0.5, 0xffffff); b1.position.set(x * 0.9, 0.5, z + 2); g.add(b1); } },
+    hazard: function () { var g = new THREE.Group(); var b = esfera(1.1, 0xdff0f7); b.position.y = 1.1; g.add(b); var b2 = esfera(0.8, 0xffffff); b2.position.y = 2.4; g.add(b2); return g; }, ceu: true },
+
+  { nome: 'Deserto', bg: 0xe8c98f, fog: 0xf0d7a0, near: 26, far: 80, chao: 0xd8b877, trilha: 0xc7a866,
+    decor: function (g, x, z, esc, j) { if (j % 3 === 0) { var pir = cone(3.2, 3.6, 0xcaa96a, 4); pir.position.set(x * 1.4, 1.8, z); g.add(pir); } else { var ca = new THREE.Group(); var tr = cil(0.35, 0.4, 2.2, 0x3f7d3a, 6); tr.position.y = 1.1; ca.add(tr); var br = cil(0.22, 0.25, 1.0, 0x3f7d3a, 6); br.position.set(0.5, 1.4, 0); br.rotation.z = -1.2; ca.add(br); ca.scale.setScalar(esc); ca.position.set(x, 0, z); g.add(ca); } },
+    hazard: function () { var g = new THREE.Group(); var p = esfera(1.2, 0xb98a4a); p.position.y = 1.2; g.add(p); return g; }, ceu: false },
+
+  { nome: 'Praia', bg: 0x8fd6e8, fog: 0xa8e2f0, near: 26, far: 80, chao: 0xe6d59a, trilha: 0xd9c884,
+    decor: function (g, x, z, esc, j) { var pa = new THREE.Group(); var tr = cil(0.25, 0.35, 3.2, 0x9c7b45, 6); tr.position.y = 1.6; pa.add(tr); for (var k = 0; k < 5; k++) { var fo = cone(0.3, 1.6, 0x3fae5a, 5); fo.position.y = 3.2; fo.rotation.z = 1.2; fo.rotation.y = k * 1.25; pa.add(fo); } pa.scale.setScalar(esc); pa.position.set(x, 0, z); g.add(pa); },
+    hazard: function () { var g = new THREE.Group(); var c = esfera(0.9, 0x5a3a1e); c.position.y = 0.9; g.add(c); return g; }, ceu: true },
+
+  { nome: 'Espaço', bg: 0x05060f, fog: 0x05060f, near: 30, far: 95, chao: 0x1a1c2a, trilha: 0x2a2d40,
+    decor: function (g, x, z, esc, j) { if (j % 4 === 0) { var pl = esfera(1.4 + (j % 3), [0xff6b6b, 0x6bb2ff, 0xffd36b, 0xb06bff][j % 4]); pl.position.set(x * 1.5, 6 + (j % 4), z); g.add(pl); } else { var st = glowBox(0.3, 0.3, 0.3, 0xffffff); st.position.set(x * 1.3, 3 + (j % 6), z); g.add(st); } },
+    hazard: function () { var g = new THREE.Group(); var p = esfera(1.1, 0x7a6a5a); p.position.y = 1.1; g.add(p); return g; }, ceu: true },
+
+  { nome: 'Caverna', bg: 0x14100c, fog: 0x1a140e, near: 16, far: 48, chao: 0x2a231b, trilha: 0x3a3226,
+    decor: function (g, x, z, esc, j) { if (j % 2 === 0) { var sg = cone(0.6 * esc, 1.8 * esc, 0x574a38, 6); sg.position.set(x, 0.9 * esc, z); g.add(sg); } else { var sc = cone(0.5 * esc, 1.6 * esc, 0x4a3f30, 6); sc.rotation.z = Math.PI; sc.position.set(x, 7, z); g.add(sc); } },
+    hazard: function () { var g = new THREE.Group(); var p = esfera(1.15, 0x574a38); p.position.y = 1.15; g.add(p); return g; }, ceu: true },
+
+  { nome: 'Doce', bg: 0xffd6ec, fog: 0xffe0f0, near: 24, far: 72, chao: 0xffc2e0, trilha: 0xffaad6,
+    decor: function (g, x, z, esc, j) { var pi = new THREE.Group(); var pa = cil(0.12, 0.12, 2.4, 0xffffff, 6); pa.position.y = 1.2; pi.add(pa); var bo = esfera(0.7, [0xff5aa5, 0x6bd6ff, 0xffe45a, 0x9a6bff][j % 4]); bo.position.y = 2.6; pi.add(bo); pi.scale.setScalar(esc); pi.position.set(x, 0, z); g.add(pi); },
+    hazard: function () { var g = new THREE.Group(); var d = cil(1.0, 1.0, 0.6, 0xff5aa5, 12); d.rotation.x = Math.PI / 2; d.position.y = 1.0; g.add(d); return g; }, ceu: true },
+
+  { nome: 'Pântano', bg: 0x2b3a2a, fog: 0x33422f, near: 18, far: 52, chao: 0x2f3d2a, trilha: 0x3a4a30,
+    decor: function (g, x, z, esc, j) { var a = new THREE.Group(); var t = cil(0.25, 0.4, 3.2 * esc, 0x3a2f22, 6); t.position.y = 1.6 * esc; a.add(t); var b1 = cil(0.12, 0.15, 1.4, 0x3a2f22, 5); b1.position.set(0.5, 2.4 * esc, 0); b1.rotation.z = -1; a.add(b1); a.position.set(x, 0, z); g.add(a); if (j % 4 === 0) { var poca = glowBox(2.5, 0.05, 2.5, 0x2f5540); poca.position.set(x, 0.03, z); g.add(poca); } },
+    hazard: function () { var g = new THREE.Group(); var t = cil(0.35, 0.45, 3.0, 0x3a2f22, 6); t.position.y = 1.5; g.add(t); return g; }, ceu: false },
+
+  { nome: 'Lua', bg: 0x0a0a12, fog: 0x0a0a12, near: 30, far: 92, chao: 0x9a9aa2, trilha: 0x7a7a82,
+    decor: function (g, x, z, esc, j) { var cr = cil(1.2 * esc, 1.5 * esc, 0.4, 0x81818a, 10); cr.position.set(x, 0.2, z); g.add(cr); if (j % 7 === 0) { var terra = esfera(2.2, 0x3a7bd6); terra.position.set(x * 1.5, 9, z - 4); g.add(terra); } },
+    hazard: function () { var g = new THREE.Group(); var p = esfera(1.15, 0x81818a); p.position.y = 1.15; g.add(p); return g; }, ceu: true },
+
+  { nome: 'Selva', bg: 0x123d20, fog: 0x1a4a28, near: 20, far: 58, chao: 0x24512b, trilha: 0x2f6136,
+    decor: function (g, x, z, esc, j) { var a = new THREE.Group(); var t = cil(0.35, 0.5, 4.5 * esc, 0x5a4326, 6); t.position.y = 2.2 * esc; a.add(t); for (var k = 0; k < 4; k++) { var fo = cone(0.4, 2.2, 0x2f8a3a, 5); fo.position.y = 4.4 * esc; fo.rotation.z = 1.1; fo.rotation.y = k * 1.57; a.add(fo); } a.position.set(x, 0, z); g.add(a); },
+    hazard: function () { var g = new THREE.Group(); var t = caixa(0.5, 3.4, 0.5, 0x5a4326); t.position.y = 1.7; g.add(t); var c = cone(1.4, 2.6, 0x2f8a3a, 6); c.position.y = 4.0; g.add(c); return g; }, ceu: false },
+
+  { nome: 'Fábrica', bg: 0x3a3d45, fog: 0x44474f, near: 22, far: 66, chao: 0x4a4d55, trilha: 0x33363c,
+    decor: function (g, x, z, esc, j) { var b = caixa(3.4, 3 + (j % 4), 3.4, 0x6a6d75); b.position.set(x * 1.2, (3 + (j % 4)) / 2, z); g.add(b); var chamine = cil(0.5, 0.6, 4, 0x55585f, 8); chamine.position.set(x * 1.2 + 1, 3.5, z); g.add(chamine); if (j % 5 === 0) { var fumaca = esfera(1, 0xbbbbbb); fumaca.material.transparent = true; fumaca.material.opacity = 0.5; fumaca.position.set(x * 1.2 + 1, 6, z); g.add(fumaca); } },
+    hazard: function () { var g = new THREE.Group(); var b = caixa(1.6, 1.6, 1.6, 0x9a6d3a); b.position.y = 0.8; g.add(b); return g; }, ceu: true },
+
+  { nome: 'Gelo', bg: 0x7fc7e8, fog: 0x9fdcf5, near: 24, far: 74, chao: 0xbfe8f7, trilha: 0xa8dbef,
+    decor: function (g, x, z, esc, j) { var ic = cone(0.8 * esc, 3.5 * esc, 0xaee6ff, 5); ic.position.set(x, 1.7 * esc, z); g.add(ic); var ic2 = cone(0.5 * esc, 2 * esc, 0xd6f4ff, 5); ic2.position.set(x * 0.85, 1 * esc, z + 3); g.add(ic2); },
+    hazard: function () { var g = new THREE.Group(); var b = caixa(1.6, 1.8, 1.6, 0xaee6ff); b.material.transparent = true; b.material.opacity = 0.85; b.position.y = 0.9; g.add(b); return g; }, ceu: true },
+
+  { nome: 'Lava', bg: 0x1a0a06, fog: 0x2a0e06, near: 16, far: 46, chao: 0x3a1206, trilha: 0xff5a1e,
+    decor: function (g, x, z, esc, j) { var r = esfera(0.9 * esc, 0x2a1008); r.position.set(x, 0.6, z); g.add(r); if (j % 3 === 0) { var lava = glowBox(2.2, 0.15, 2.2, 0xff7a1e); lava.position.set(x, 0.08, z); g.add(lava); } },
+    hazard: function () { var g = new THREE.Group(); var p = esfera(1.1, 0xff5a1e); p.material.transparent = true; p.material.opacity = 0.9; p.position.y = 1.1; g.add(p); return g; }, ceu: true },
+
+  { nome: 'Noturna', bg: 0x0d1a12, fog: 0x0d1a12, near: 18, far: 50, chao: 0x16281a, trilha: 0x203524,
+    decor: function (g, x, z, esc, j) { var a = new THREE.Group(); var t = caixa(0.4, 1.6, 0.4, 0x241a12); t.position.y = 0.8; a.add(t); var c = cone(1.2, 2.4, 0x18402a, 6); c.position.y = 3.0; a.add(c); a.scale.setScalar(esc); a.position.set(x, 0, z); g.add(a); if (j % 6 === 0) { var lum = glowBox(0.3, 0.3, 0.3, 0xffe45a); lum.position.set(x * 0.8, 2 + (j % 3), z); g.add(lum); } },
+    hazard: function () { var g = new THREE.Group(); var t = caixa(0.4, 3.2, 0.4, 0x241a12); t.position.y = 1.6; g.add(t); var c = cone(1.2, 2.4, 0x18402a, 6); c.position.y = 3.8; g.add(c); return g; }, ceu: false }
+];
+
+// 50 mapas: cicla os biomas com uma variação de cor (tint) por índice
+var NUM_MAPAS = 50;
+var TEMAS = [];
+for (var _m = 0; _m < NUM_MAPAS; _m++) {
+  TEMAS.push({ arq: ARQ[_m % ARQ.length], tint: (_m === 0 ? 1 : (0.78 + ((_m * 29) % 44) / 100)) });
+}
+
+// 🎃 MAPA DE HALLOWEEN (até 02/11): começa nele e aparece bastante quando o mapa troca
+var HALLOWEEN = Date.now() < new Date(2026, 10, 3).getTime();
+function aboboraDino(r) {
+  var a = new THREE.Group();
+  var c = esfera(r, 0xe8650a); c.scale.set(1.2, 0.85, 1.2); c.position.y = r * 0.85; a.add(c);
+  var cabo = cil(r * 0.12, r * 0.16, r * 0.5, 0x3f7d2a, 5); cabo.position.y = r * 1.85; a.add(cabo);
+  var o1 = glowBox(r * 0.3, r * 0.3, 0.05, 0xffdd44); o1.position.set(-r * 0.4, r * 1.05, r * 1.18); a.add(o1);
+  var o2 = glowBox(r * 0.3, r * 0.3, 0.05, 0xffdd44); o2.position.set(r * 0.4, r * 1.05, r * 1.18); a.add(o2);
+  var bo = glowBox(r * 0.9, r * 0.18, 0.05, 0xffdd44); bo.position.set(0, r * 0.6, r * 1.18); a.add(bo);
+  return a;
+}
+var ARQ_HW = { nome: '🎃 Noite de Halloween', bg: 0x1a0a2e, fog: 0x1a0a2e, near: 18, far: 58, chao: 0x2a1a33, trilha: 0x4a2a1a,
+  decor: function (g, x, z, esc, j) {
+    if (j % 3 === 0) {                                   // abóbora com cara brilhando (olha pra trilha)
+      var ab = aboboraDino(0.5 * esc); ab.position.set(x, 0, z); ab.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; g.add(ab);
+    } else if (j % 3 === 1) {                            // árvore seca e torta
+      var a = new THREE.Group(); var t = cil(0.2, 0.35, 3.4 * esc, 0x1a0f14, 5); t.position.y = 1.7 * esc; a.add(t);
+      var b1 = cil(0.08, 0.14, 1.6, 0x1a0f14, 4); b1.position.set(0.5, 2.6 * esc, 0); b1.rotation.z = -1; a.add(b1);
+      var b2 = cil(0.08, 0.14, 1.3, 0x1a0f14, 4); b2.position.set(-0.4, 2.1 * esc, 0); b2.rotation.z = 0.9; a.add(b2);
+      a.position.set(x, 0, z); g.add(a);
+    } else {                                             // lápide
+      var l = new THREE.Group(); var p = caixa(0.9, 1.1, 0.25, 0x6b6b78); p.position.y = 0.55; l.add(p);
+      var topo = cil(0.45, 0.45, 0.25, 0x6b6b78, 10); topo.rotation.x = Math.PI / 2; topo.position.y = 1.1; l.add(topo);
+      var cr = caixa(0.1, 0.5, 0.05, 0x44444f); cr.position.set(0, 0.9, 0.14); l.add(cr);
+      var cr2 = caixa(0.32, 0.1, 0.05, 0x44444f); cr2.position.set(0, 1.0, 0.14); l.add(cr2);
+      l.scale.setScalar(esc * 0.9); l.position.set(x, 0, z); l.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2; g.add(l);
+    }
+  },
+  hazard: function () { var g = new THREE.Group(); var ab = aboboraDino(1.05); g.add(ab); return g; }, ceu: false };
+if (HALLOWEEN) TEMAS.push({ arq: ARQ_HW, tint: 1 });
+var TEMA_HW = TEMAS.length - 1;
+function temaInicial() { return HALLOWEEN ? TEMA_HW : 0; }
+function sorteiaTema() { return (HALLOWEEN && Math.random() < 0.35) ? TEMA_HW : Math.floor(Math.random() * NUM_MAPAS); }
+
+var temaAtual = 0;
+var temaArq = ARQ[0];
+
+// chão: 2 segmentos que reciclam (agora vazios; montaSeg preenche conforme o bioma)
+var chaoSegs = [];
+for (var _i = 0; _i < 2; _i++) { var _g = new THREE.Group(); _g.position.z = -_i * 100; scene.add(_g); chaoSegs.push(_g); }
+
+function montaSeg(g, a, f) {
+  while (g.children.length) g.remove(g.children[0]);
+  var chao = caixa(60, 0.5, 100, tintCor(a.chao, f)); chao.position.y = -0.25; g.add(chao);
+  var trilha = caixa(9, 0.52, 100, tintCor(a.trilha, f)); trilha.position.y = -0.24; g.add(trilha);
+  for (var j = 0; j < 48; j++) {
+    var lado = (j % 2 === 0) ? -1 : 1;
+    var dist = 5.2 + Math.abs(Math.sin(j * 3.1)) * 22;
+    var esc = 0.8 + Math.abs(Math.cos(j * 1.7)) * 1.4;
+    var x = lado * dist + Math.sin(j * 7) * 1.2;
+    var z = -50 + (j % 30) * 3.4 + Math.sin(j * 13) * 2;
+    a.decor(g, x, z, esc, j, lado);
+  }
+}
+
+function aplicaTema(idx) {
+  temaAtual = idx;
+  var e = TEMAS[idx]; var a = e.arq; var f = e.tint;
+  temaArq = a;
+  scene.background.setHex(tintCor(a.bg, f));
+  scene.fog.color.setHex(tintCor(a.fog, f));
+  scene.fog.near = a.near; scene.fog.far = a.far;
+  montaSeg(chaoSegs[0], a, f);
+  montaSeg(chaoSegs[1], a, f);
+}
+aplicaTema(temaInicial());
+
+// ============ JOGADOR (capivara/explorador low-poly) ============
+var player = new THREE.Group();
+var pCorpo, pCabeca, pChapeu, pPerna1, pPerna2, pOrelha1, pOrelha2;
+function montaPlayer() {
+  while (player.children.length) player.remove(player.children[0]);
+  player.rotation.y = Math.PI;
+  var s = skinAtual();
+  var pele = (s.pele !== undefined) ? s.pele : 0xd9a066;
+  var cabelo = (s.cabelo !== undefined) ? s.cabelo : 0x2a1a0e;
+  // TORSO à mostra (cor de pele, sem camisa)
+  pCorpo = caixa(0.85, 0.9, 0.55, pele); pCorpo.position.y = 1.15; player.add(pCorpo);
+  // manta marrom (pele de animal) na cintura
+  var manta = caixa(0.95, 0.55, 0.65, s.corpo); manta.position.y = 0.62; player.add(manta);
+  // faixa da manta cruzando o ombro
+  var faixa = caixa(0.28, 1.0, 0.15, s.corpo); faixa.position.set(-0.15, 1.15, -0.3); faixa.rotation.z = 0.35; player.add(faixa);
+  // braços cor de pele
+  var braco1 = caixa(0.22, 0.7, 0.24, pele); braco1.position.set(-0.55, 1.15, 0); player.add(braco1);
+  var braco2 = braco1.clone(); braco2.position.x = 0.55; player.add(braco2);
+  // cabeça
+  pCabeca = caixa(0.6, 0.6, 0.6, pele); pCabeca.position.set(0, 1.85, 0); player.add(pCabeca);
+  // cabelo desgrenhado (topo + tufos)
+  var topoCab = caixa(0.68, 0.35, 0.68, cabelo); topoCab.position.set(0, 2.18, 0); player.add(topoCab);
+  var tufo1 = caixa(0.18, 0.28, 0.18, cabelo); tufo1.position.set(-0.28, 2.35, 0.1); tufo1.rotation.z = 0.4; player.add(tufo1);
+  var tufo2 = caixa(0.16, 0.24, 0.16, cabelo); tufo2.position.set(0.26, 2.34, -0.12); tufo2.rotation.z = -0.5; player.add(tufo2);
+  var tufo3 = caixa(0.15, 0.22, 0.4, cabelo); tufo3.position.set(0.05, 2.28, -0.32); player.add(tufo3);
+  // ossinho no cabelo
+  var osso = caixa(0.1, 0.32, 0.1, 0xf5f0e0); osso.position.set(-0.3, 2.4, -0.05); osso.rotation.z = 0.6; player.add(osso);
+  var ossoP = caixa(0.2, 0.1, 0.1, 0xf5f0e0); ossoP.position.set(-0.36, 2.52, -0.05); player.add(ossoP);
+  // barba desgrenhada
+  var barba = caixa(0.5, 0.32, 0.2, cabelo); barba.position.set(0, 1.62, 0.28); player.add(barba);
+  // olhos
+  var olho1 = caixa(0.1, 0.12, 0.05, 0x111111); olho1.position.set(-0.16, 1.92, 0.3); player.add(olho1);
+  var olho2 = olho1.clone(); olho2.position.x = 0.16; player.add(olho2);
+  // pernas cor de pele (animadas)
+  pPerna1 = caixa(0.28, 0.65, 0.32, pele); pPerna1.position.set(-0.22, 0.32, 0); player.add(pPerna1);
+  pPerna2 = pPerna1.clone(); pPerna2.position.x = 0.22; player.add(pPerna2);
+  pOrelha1 = null; pOrelha2 = null;
+  pChapeu = null;
+  if (s.chapeu !== null) {
+    pChapeu = new THREE.Group();
+    var aba = caixa(0.8, 0.08, 0.85, s.chapeu); pChapeu.add(aba);
+    var topo = caixa(0.45, 0.3, 0.5, s.chapeu); topo.position.y = 0.18; pChapeu.add(topo);
+    pChapeu.position.set(0, 2.35, 0);
+    player.add(pChapeu);
+  }
+}
+montaPlayer();
+player.rotation.y = Math.PI; // olha pra frente (direção da corrida)
+scene.add(player);
+
+// ============ T-REX GIGANTE ============
+var dino = new THREE.Group();
+var dinoPernaE, dinoPernaD, dinoCabeca, dinoBocaBaixo;
+(function () {
+  var verde = 0x5a8f3c, escuro = 0x3e6b28;
+  var corpo = caixa(2.6, 3.2, 4.6, verde); corpo.position.y = 4.4; corpo.rotation.x = -0.15; dino.add(corpo);
+  var barriga = caixa(2.0, 2.2, 3.4, 0x9fbf6a); barriga.position.set(0, 3.9, -0.4); dino.add(barriga);
+  // cabeça GRANDE
+  dinoCabeca = new THREE.Group();
+  var cranio = caixa(2.2, 2.0, 3.0, verde); dinoCabeca.add(cranio);
+  var focinho = caixa(1.7, 1.2, 1.8, verde); focinho.position.set(0, -0.2, -2.2); dinoCabeca.add(focinho);
+  dinoBocaBaixo = caixa(1.6, 0.55, 1.9, escuro); dinoBocaBaixo.position.set(0, -1.0, -2.1); dinoCabeca.add(dinoBocaBaixo);
+  // dentes
+  for (var i = 0; i < 4; i++) {
+    var d1 = cone(0.14, 0.4, 0xfffbe6, 4);
+    d1.rotation.x = Math.PI;
+    d1.position.set(-0.6 + i * 0.4, -0.85, -2.9);
+    dinoCabeca.add(d1);
+  }
+  var olhoE = caixa(0.3, 0.3, 0.3, 0xffcc00); olhoE.position.set(-0.9, 0.5, -1.0); dinoCabeca.add(olhoE);
+  var olhoD = olhoE.clone(); olhoD.position.x = 0.9; dinoCabeca.add(olhoD);
+  var pupE = caixa(0.14, 0.14, 0.1, 0x111111); pupE.position.set(-0.9, 0.5, -1.18); dinoCabeca.add(pupE);
+  var pupD = pupE.clone(); pupD.position.x = 0.9; dinoCabeca.add(pupD);
+  dinoCabeca.position.set(0, 6.6, -3.2);
+  dino.add(dinoCabeca);
+  // pernas animadas
+  dinoPernaE = caixa(0.9, 3.0, 1.2, verde); dinoPernaE.position.set(-1.0, 1.5, 0.8); dino.add(dinoPernaE);
+  dinoPernaD = dinoPernaE.clone(); dinoPernaD.position.x = 1.0; dino.add(dinoPernaD);
+  var peE = caixa(1.0, 0.5, 1.8, escuro); peE.position.set(-1.0, 0.25, 0.4); dino.add(peE);
+  var peD = peE.clone(); peD.position.x = 1.0; dino.add(peD);
+  // bracinhos ridículos
+  var brE = caixa(0.4, 1.1, 0.4, verde); brE.position.set(-1.4, 4.6, -1.6); brE.rotation.x = 0.6; dino.add(brE);
+  var brD = brE.clone(); brD.position.x = 1.4; dino.add(brD);
+  // cauda
+  var c1 = caixa(1.6, 1.6, 2.6, verde); c1.position.set(0, 4.2, 3.4); dino.add(c1);
+  var c2 = caixa(1.0, 1.0, 2.4, verde); c2.position.set(0, 4.0, 5.6); dino.add(c2);
+  // espinhos nas costas
+  for (var k = 0; k < 4; k++) {
+    var esp = cone(0.35, 0.7, escuro, 4);
+    esp.position.set(0, 6.1 - k * 0.3, -0.8 + k * 1.5);
+    dino.add(esp);
+  }
+  dino.scale.setScalar(0.42); // do tamanho do homem das cavernas
+  scene.add(dino);
+})();
+
+// ============ POOL DE OBSTACULOS / MOEDAS ============
+var obstaculos = []; // {mesh, tipo, lane, z, ativo, largo}
+var moedas = [];     // {mesh, lane, z, ativo}
+var moedaGeo = new THREE.CylinderGeometry(0.35, 0.35, 0.12, 10);
+var moedaMat = new THREE.MeshLambertMaterial({ color: 0xffd54a, emissive: 0x8a6d00 });
+
+function criaObstaculo(tipo) {
+  var g = new THREE.Group();
+  if (tipo === 'tronco') {
+    var t = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 2.3, 8), mat(0x7a5230));
+    t.rotation.z = Math.PI / 2; t.position.y = 0.45; g.add(t);
+  } else if (tipo === 'galho') {
+    var poste1 = caixa(0.25, 2.6, 0.25, 0x6d4c2f); poste1.position.set(-1.2, 1.3, 0); g.add(poste1);
+    var poste2 = poste1.clone(); poste2.position.x = 1.2; g.add(poste2);
+    var galho = caixa(2.7, 0.35, 0.4, 0x5d4023); galho.position.y = 1.55; g.add(galho);
+    var folha = cone(0.5, 0.8, 0x43a047, 5); folha.position.set(0.8, 2.1, 0); g.add(folha);
+  } else if (tipo === 'pedra') {
+    var p = new THREE.Mesh(new THREE.DodecahedronGeometry(1.0, 0), mat(0x8d8d8d));
+    p.position.y = 0.9; p.scale.y = 1.4; g.add(p);
+  } else if (tipo === 'rio') {
+    // rio na largura toda + ponte numa lane (adicionada fora)
+    var agua = caixa(9, 0.3, 3.6, 0x2196f3); agua.position.y = -0.1; g.add(agua);
+    var espuma = caixa(9, 0.05, 0.5, 0xbbdefb); espuma.position.set(0, 0.08, -1.4); g.add(espuma);
+  }
+  scene.add(g);
+  return g;
+}
+
+var ponteMeshes = [];
+function criaPonte() {
+  var g = new THREE.Group();
+  var tab = caixa(2.3, 0.25, 4.0, 0xa9814f); tab.position.y = 0.12; g.add(tab);
+  var c1 = caixa(0.15, 0.6, 4.0, 0x6d4c2f); c1.position.set(-1.05, 0.45, 0); g.add(c1);
+  var c2 = c1.clone(); c2.position.x = 1.05; g.add(c2);
+  scene.add(g);
+  return g;
+}
+
+// ============ ARVORES CAINDO DO NADA ============
+var arvoresCaindo = [];
+var sombraGeo = new THREE.CircleGeometry(1.3, 16);
+var sombraMat = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 });
+function criaArvoreCaindo(lane, z) {
+  // o obstáculo que cai depende do bioma atual (árvore, prédio, pedra de lava, meteoro, gelo...)
+  var a = temaArq || ARQ[0];
+  var lado = Math.random() < 0.5 ? -1 : 1;
+  var g = a.hazard();
+  var doCeu = !!a.ceu;
+  if (doCeu) { g.position.set(LANES[lane], 8, z); g.rotation.z = 0.05; }
+  else { g.position.set(lado * 5.4, 0, z); }
+  scene.add(g);
+  var sombra = new THREE.Mesh(sombraGeo, sombraMat.clone());
+  sombra.rotation.x = -Math.PI / 2; sombra.position.set(LANES[lane], 0.06, z);
+  scene.add(sombra);
+  arvoresCaindo.push({ mesh: g, sombra: sombra, lane: lane, z: z, lado: lado, ceu: doCeu, estado: 'aviso', t: 0, atingiu: false, ativo: true });
+}
+function atualizaArvores(dt) {
+  var viv = [];
+  for (var i = 0; i < arvoresCaindo.length; i++) {
+    var a = arvoresCaindo[i];
+    a.t += dt;
+    if (a.estado === 'aviso') {
+      // pisca a sombra durante o aviso
+      a.sombra.material.opacity = 0.2 + Math.abs(Math.sin(a.t * 12)) * 0.3;
+      if (a.t > 0.9) { a.estado = 'caindo'; a.t = 0; }
+    } else if (a.estado === 'caindo') {
+      var k = Math.min(1, a.t / 0.5);
+      var ke = k * k * (3 - 2 * k); // suaviza
+      if (a.ceu) {
+        // cai do céu direto na lane (meteoro, pedra de lava, gelo...)
+        a.mesh.position.y = 8 * (1 - ke);
+        a.mesh.position.x = LANES[a.lane];
+        a.mesh.rotation.z = 0.05 + (Math.PI / 2) * ke * 0.2;
+      } else {
+        // TOMBA da beirada pra dentro da pista (árvore, prédio, tronco...)
+        a.mesh.rotation.z = a.lado * (Math.PI / 2) * ke;
+        a.mesh.position.x = (a.lado * 5.4) * (1 - ke) + LANES[a.lane] * ke;
+      }
+      a.sombra.material.opacity = 0.35;
+      if (k >= 1) {
+        a.estado = 'chao'; a.t = 0;
+        triggerShake(0.7); // TELA TREME quando bate
+        somTropeco();
+      }
+    } else if (a.estado === 'chao') {
+      // fica deitada como obstáculo por um tempo
+      if (a.t > 2.2) { scene.remove(a.mesh); scene.remove(a.sombra); a.ativo = false; }
+    }
+    // colisão: quando já está caindo/no chão e o player passa na mesma lane sem pular
+    if (a.ativo && a.atingiu === false && (a.estado === 'caindo' || a.estado === 'chao')) {
+      var pz = player.position.z;
+      if (Math.abs(pz - a.z) < 1.3 && G.lane === a.lane && G.y < 1.1) {
+        a.atingiu = true; tropeca(true);
+      }
+    }
+    // limpa se ficou pra trás
+    if (a.ativo && a.z > player.position.z + 25) { scene.remove(a.mesh); scene.remove(a.sombra); a.ativo = false; }
+    if (a.ativo) viv.push(a);
+  }
+  arvoresCaindo = viv;
+}
+function limpaArvores() {
+  for (var i = 0; i < arvoresCaindo.length; i++) { scene.remove(arvoresCaindo[i].mesh); scene.remove(arvoresCaindo[i].sombra); }
+  arvoresCaindo = [];
+}
+
+// ============ ESTADO DO JOGO ============
+var G = {
+  rodando: false,
+  vel: 16,
+  dist: 0,
+  moedasRun: 0,
+  lane: 1,
+  laneX: 0,
+  y: 0, vy: 0,
+  pulando: false,
+  deslizando: false, slideT: 0,
+  dinoDist: 26,        // metros atrás do jogador
+  invencivel: 0,
+  proxSpawn: -30,
+  shake: 0,
+  tempo: 0,
+  tRugido: 0,
+  tRugidoAleat: 7,   // countdown pro rugido aleatório que treme a tela
+  proxArvore: 4.5,   // countdown pro spawn de árvore caindo
+  proxTema: 1000,    // próxima troca de mapa (metros)
+  proxVel: 1000,     // próximo degrau de velocidade
+
+  fim: false
+};
+
+var hud = document.getElementById('hud');
+var hudDist = document.getElementById('hud-dist');
+var hudMoedas = document.getElementById('hud-moedas');
+var barraFill = document.getElementById('barra-fill');
+var avisoEl = document.getElementById('aviso');
+
+function mostraAviso(txt) {
+  avisoEl.textContent = txt;
+  avisoEl.style.display = 'block';
+  clearTimeout(mostraAviso._t);
+  mostraAviso._t = setTimeout(function () { avisoEl.style.display = 'none'; }, 1200);
+}
+
+function triggerShake(v) { G.shake = Math.min(1.1, Math.max(G.shake, v)); }
+
+function limpaMundo() {
+  var i;
+  for (i = 0; i < obstaculos.length; i++) scene.remove(obstaculos[i].mesh);
+  for (i = 0; i < moedas.length; i++) scene.remove(moedas[i].mesh);
+  for (i = 0; i < ponteMeshes.length; i++) scene.remove(ponteMeshes[i]);
+  obstaculos = []; moedas = []; ponteMeshes = [];
+  limpaArvores();
+}
+
+function novaPartida() {
+  limpaMundo();
+  try { if (window.CoguCoins) window.CoguCoins.novaPartida(); } catch (e) {}
+  G.rodando = true; G.fim = false;
+  G.vel = 13; G.dist = 0; G.moedasRun = 0; G.proxVel = 1000;
+  G.lane = 1; G.laneX = 0; G.y = 0; G.vy = 0;
+  G.pulando = false; G.deslizando = false; G.slideT = 0;
+  G.dinoDist = 26; G.invencivel = 0; G.shake = 0; G.tRugido = 0;
+  G.tRugidoAleat = 6 + Math.random() * 5; G.proxArvore = 4 + Math.random() * 4;
+  arvoresCaindo = [];
+  G.proxSpawn = -35;
+  G.proxTema = 1000;               // a cada 1000m troca de lugar
+  aplicaTema(temaInicial());        // ao morrer/começar volta pro primeiro mapa (no Halloween, o de Halloween)
+  player.position.set(0, 0, 0);
+  chaoSegs[0].position.z = 0; chaoSegs[1].position.z = -100;
+  document.getElementById('boca-dino').classList.remove('fechando');
+  document.getElementById('boca-dino').style.display = 'none';
+  hud.style.display = 'block';
+  atualizaControlesMobile();
+}
+
+// ============ SPAWN ============
+function spawnRodada(z) {
+  var r = Math.random();
+  if (r < 0.16) {
+    // RIO com ponte em uma lane
+    var rio = criaObstaculo('rio');
+    rio.position.set(0, 0, z);
+    var laneP = Math.floor(Math.random() * 3);
+    var ponte = criaPonte();
+    ponte.position.set(LANES[laneP], 0, z);
+    ponteMeshes.push(ponte);
+    obstaculos.push({ mesh: rio, tipo: 'rio', lane: laneP, z: z, ativo: true });
+    return;
+  }
+  // 1 a 2 obstáculos em lanes diferentes
+  var tipos = ['tronco', 'galho', 'pedra'];
+  var lanesLivres = [0, 1, 2];
+  var n = (Math.random() < 0.55 && G.dist > 150) ? 2 : 1;
+  for (var i = 0; i < n; i++) {
+    var li = lanesLivres.splice(Math.floor(Math.random() * lanesLivres.length), 1)[0];
+    var tipo = tipos[Math.floor(Math.random() * tipos.length)];
+    var m = criaObstaculo(tipo);
+    m.position.set(LANES[li], 0, z);
+    obstaculos.push({ mesh: m, tipo: tipo, lane: li, z: z, ativo: true });
+  }
+  // fileira de moedas numa lane livre
+  if (Math.random() < 0.7 && lanesLivres.length) {
+    var lm = lanesLivres[Math.floor(Math.random() * lanesLivres.length)];
+    for (var j = 0; j < 5; j++) {
+      var mo = new THREE.Mesh(moedaGeo, moedaMat);
+      mo.rotation.x = Math.PI / 2;
+      mo.position.set(LANES[lm], 1.0, z - 6 - j * 2);
+      scene.add(mo);
+      moedas.push({ mesh: mo, lane: lm, z: mo.position.z, ativo: true });
+    }
+  }
+}
+
+// ============ INPUT ============
+function irLane(dir) {
+  if (!G.rodando || G.fim) return;
+  var nova = G.lane + dir;
+  if (nova < 0 || nova > 2) return;
+  G.lane = nova;
+}
+function pular() {
+  if (!G.rodando || G.fim) return;
+  if (!G.pulando && G.y <= 0.01) {
+    G.pulando = true; G.vy = 11.5; G.deslizando = false; G.slideT = 0;
+    somPulo();
+  }
+}
+function deslizar() {
+  if (!G.rodando || G.fim) return;
+  if (G.pulando) { G.vy = -16; } // desce rápido
+  G.deslizando = true; G.slideT = 0.7;
+}
+
+document.addEventListener('keydown', function (e) {
+  var k = e.key.toLowerCase();
+  if (k === 'arrowleft' || k === 'a') irLane(-1);
+  else if (k === 'arrowright' || k === 'd') irLane(1);
+  else if (k === 'arrowup' || k === 'w' || k === ' ') { e.preventDefault(); pular(); }
+  else if (k === 'arrowdown' || k === 's') deslizar();
+});
+
+// mobile: botões + swipe
+function bindBtn(id, fn) {
+  var el = document.getElementById(id);
+  el.addEventListener('touchstart', function (e) { e.preventDefault(); fn(); }, { passive: false });
+  el.addEventListener('mousedown', function (e) { e.preventDefault(); fn(); });
+}
+bindBtn('btn-esq', function () { irLane(-1); });
+bindBtn('btn-dir', function () { irLane(1); });
+bindBtn('btn-pulo', pular);
+bindBtn('btn-slide', deslizar);
+
+var swipe = { x: 0, y: 0, t: 0 };
+canvas.addEventListener('touchstart', function (e) {
+  if (e.touches.length) { swipe.x = e.touches[0].clientX; swipe.y = e.touches[0].clientY; swipe.t = Date.now(); }
+}, { passive: true });
+canvas.addEventListener('touchend', function (e) {
+  if (!e.changedTouches.length || Date.now() - swipe.t > 600) return;
+  var dx = e.changedTouches[0].clientX - swipe.x;
+  var dy = e.changedTouches[0].clientY - swipe.y;
+  if (Math.abs(dx) < 30 && Math.abs(dy) < 30) return;
+  if (Math.abs(dx) > Math.abs(dy)) irLane(dx > 0 ? 1 : -1);
+  else if (dy < 0) pular(); else deslizar();
+}, { passive: true });
+
+// ============ COLISAO / TROPEÇO ============
+function tropeca(forte) {
+  if (G.invencivel > 0) return;
+  G.invencivel = 1.5;
+  G.dinoDist -= forte ? 12 : 9;
+  G.vel = Math.max(13, G.vel * 0.75);
+  triggerShake(0.6);
+  somTropeco();
+  somRugido();
+  mostraAviso('AIII! O Dino chegou perto! 😱');
+}
+
+function checaColisoes(dt) {
+  var pz = player.position.z;
+  var i, o;
+  for (i = 0; i < obstaculos.length; i++) {
+    o = obstaculos[i];
+    if (!o.ativo) continue;
+    if (o.tipo === 'rio') {
+      // zona do rio: 3.6 de profundidade
+      if (pz < o.z + 2.0 && pz > o.z - 2.0 && G.y < 0.4) {
+        if (G.lane !== o.lane) { o.ativo = false; tropeca(true); mostraAviso('SPLASH! 💦 Fica na ponte!'); }
+      }
+      continue;
+    }
+    if (Math.abs(pz - o.z) < 1.1 && G.lane === o.lane) {
+      var bateu = false;
+      if (o.tipo === 'tronco') bateu = G.y < 0.9;                 // pula
+      else if (o.tipo === 'galho') bateu = !G.deslizando && G.y < 1.6; // desliza
+      else if (o.tipo === 'pedra') bateu = G.y < 1.6;             // desvia (pulo alto também salva? não: pedra alta)
+      if (bateu) { o.ativo = false; tropeca(false); }
+    }
+  }
+  for (i = 0; i < moedas.length; i++) {
+    var m = moedas[i];
+    if (!m.ativo) continue;
+    if (Math.abs(pz - m.z) < 1.0 && G.lane === m.lane && G.y < 2.2) {
+      m.ativo = false; m.mesh.visible = false;
+      G.moedasRun++; somMoeda();
+    }
+  }
+}
+
+// ============ GAME OVER ============
+// 💀 morreu: oferece reviver na hora, dentro do jogo
+function gameOver() {
+  G.fim = true; G.rodando = false;
+  try { if (window.CoguCoins && window.CoguCoins.reviver(reviveAgora, fimDeVerdade, 25)) return; } catch (e) {}
+  fimDeVerdade();
+}
+
+function reviveAgora() {
+  limpaMundo();                 // tira todos os obstáculos de perto
+  G.fim = false; G.rodando = true;
+  G.invencivel = 3;             // 3s invencível pra respirar
+  G.lane = 1; G.laneX = 0; G.y = 0; G.vy = 0;
+  G.pulando = false; G.deslizando = false; G.slideT = 0;
+  G.proxSpawn = player.position.z - 60;
+  var boca = document.getElementById('boca-dino');
+  boca.classList.remove('fechando');
+  boca.style.display = 'none';
+  document.getElementById('tela-gameover').classList.add('hidden');
+  hud.style.display = '';
+}
+
+function fimDeVerdade() {
+  G.fim = true; G.rodando = false;
+  somRugido();
+  var boca = document.getElementById('boca-dino');
+  boca.style.display = 'block';
+  // força reflow pra transição pegar
+  void boca.offsetWidth;
+  boca.classList.add('fechando');
+  setTimeout(function () {
+    var distM = Math.floor(G.dist);
+    save.moedas += G.moedasRun;
+    var novoRec = distM > save.recorde;
+    if (novoRec) save.recorde = distM;
+    lsSet('moedas', save.moedas);
+    lsSet('recorde', save.recorde);
+    document.getElementById('go-dist').textContent = distM;
+    document.getElementById('go-moedas').textContent = G.moedasRun;
+    document.getElementById('go-recorde').textContent = save.recorde;
+    document.getElementById('go-novo').classList.toggle('hidden', !novoRec);
+    hud.style.display = 'none';
+    document.getElementById('controles-mobile').style.display = 'none';
+    document.getElementById('tela-gameover').classList.remove('hidden');
+  }, 1000);
+}
+
+// ============ LOOP ============
+var clock = new THREE.Clock();
+function loop() {
+  requestAnimationFrame(loop);
+  var dt = Math.min(clock.getDelta(), 0.05);
+  G.tempo += dt;
+
+  if (G.rodando && !G.fim) {
+    // velocidade cresce
+    G.vel += dt * 0.28;                 // acelera bem devagar
+    if (G.dist >= G.proxVel) { G.vel += 2.2; G.proxVel += 1000; } // degrau de velocidade a cada 1000m
+    var dz = G.vel * dt;
+    player.position.z -= dz;
+    G.dist += dz;
+
+    // a cada 2000m: sorteia um dos 50 mapas (qualquer um pode aparecer)
+    if (G.dist >= G.proxTema) {
+      aplicaTema(sorteiaTema());
+      mostraAviso('🌍 Novo lugar: ' + temaArq.nome + '!');
+      G.proxTema += 1000;
+    }
+
+    // lane suave
+    G.laneX += (LANES[G.lane] - G.laneX) * Math.min(1, dt * 12);
+    player.position.x = G.laneX;
+
+    // pulo / gravidade
+    if (G.pulando || G.y > 0) {
+      G.vy -= 32 * dt;
+      G.y += G.vy * dt;
+      if (G.y <= 0) { G.y = 0; G.vy = 0; G.pulando = false; }
+    }
+    player.position.y = G.y;
+
+    // deslize
+    if (G.deslizando) {
+      G.slideT -= dt;
+      if (G.slideT <= 0) G.deslizando = false;
+    }
+    // agachar/rolar suave (interpola em vez de snap)
+    var alvoY = G.deslizando ? 0.4 : 1;
+    var alvoRot = G.deslizando ? -1.15 : 0;
+    player.scale.y += (alvoY - player.scale.y) * Math.min(1, dt * 16);
+    player.rotation.x += (alvoRot - player.rotation.x) * Math.min(1, dt * 16);
+    // achata um pouco na horizontal quando agacha, pra parecer que se encolhe
+    var alvoZ = G.deslizando ? 1.35 : 1;
+    player.scale.z += (alvoZ - player.scale.z) * Math.min(1, dt * 16);
+
+    // corridinha (pernas do jogador balançam)
+    var b = Math.sin(G.tempo * 18);
+    if (pPerna1) { pPerna1.rotation.x = b * 0.8; pPerna2.rotation.x = -b * 0.8; }
+    if (G.invencivel > 0) {
+      G.invencivel -= dt;
+      player.visible = (Math.floor(G.tempo * 12) % 2 === 0);
+    } else player.visible = true;
+
+    // spawn
+    while (G.proxSpawn > player.position.z - 90) {
+      spawnRodada(G.proxSpawn);
+      G.proxSpawn -= 9 + Math.random() * 4;
+    }
+
+    // recicla chão
+    for (var ci = 0; ci < 2; ci++) {
+      if (chaoSegs[ci].position.z - player.position.z > 60) chaoSegs[ci].position.z -= 200;
+    }
+
+    // limpa objetos que ficaram pra trás
+    var vivos = [];
+    for (var oi = 0; oi < obstaculos.length; oi++) {
+      if (obstaculos[oi].z > player.position.z + 25) scene.remove(obstaculos[oi].mesh);
+      else vivos.push(obstaculos[oi]);
+    }
+    obstaculos = vivos;
+    var pv = [];
+    for (var pi = 0; pi < ponteMeshes.length; pi++) {
+      if (ponteMeshes[pi].position.z > player.position.z + 25) scene.remove(ponteMeshes[pi]);
+      else pv.push(ponteMeshes[pi]);
+    }
+    ponteMeshes = pv;
+    var mv = [];
+    for (var mi = 0; mi < moedas.length; mi++) {
+      if (moedas[mi].z > player.position.z + 25) scene.remove(moedas[mi].mesh);
+      else { moedas[mi].mesh.rotation.z += dt * 4; mv.push(moedas[mi]); }
+    }
+    moedas = mv;
+
+    checaColisoes(dt);
+
+    // ÁRVORES CAINDO DO NADA
+    G.proxArvore -= dt;
+    if (G.proxArvore <= 0 && G.dist > 40) {
+      criaArvoreCaindo(Math.floor(Math.random() * 3), player.position.z - (34 + Math.random() * 8));
+      G.proxArvore = 3.5 + Math.random() * 3.5; // arvores mais frequentes
+    }
+    atualizaArvores(dt);
+
+    // RUGIDO ALEATÓRIO que treme a tela (o Dino ruge de longe)
+    G.tRugidoAleat -= dt;
+    if (G.tRugidoAleat <= 0) {
+      somRugido(); triggerShake(0.4);
+      mostraAviso('🦖 GRRROAAR!');
+      G.tRugidoAleat = 7 + Math.random() * 6;
+    }
+
+    // DINO: recupera distância correndo limpo
+    G.dinoDist += dt * 0.55;
+    if (G.dinoDist > 34) G.dinoDist = 34;
+    // rugido de aviso quando muito perto
+    if (G.dinoDist < 10) {
+      G.tRugido -= dt;
+      if (G.tRugido <= 0) { somRugido(); G.tRugido = 2.5; G.shake = Math.max(G.shake, 0.3); }
+    }
+    if (G.dinoDist <= 3.5) gameOver();
+
+    // HUD
+    hudDist.textContent = Math.floor(G.dist);
+    hudMoedas.textContent = G.moedasRun;
+    var perigo = 1 - (G.dinoDist - 3.5) / (34 - 3.5);
+    barraFill.style.width = Math.max(2, Math.min(100, perigo * 100)) + '%';
+  }
+
+  // DINO segue atrás do jogador
+  dino.position.z = player.position.z + G.dinoDist;
+  dino.position.x += (G.laneX * 0.5 - dino.position.x) * Math.min(1, dt * 3);
+  var passo = Math.sin(G.tempo * 10);
+  if (dinoPernaE) {
+    dinoPernaE.rotation.x = passo * 0.5;
+    dinoPernaD.rotation.x = -passo * 0.5;
+    dino.position.y = Math.abs(Math.sin(G.tempo * 10)) * 0.35;
+    dinoCabeca.rotation.x = Math.sin(G.tempo * 5) * 0.1 - 0.1;
+    dinoBocaBaixo.position.y = -1.0 - Math.max(0, Math.sin(G.tempo * 3)) * 0.35;
+  }
+
+  // camera atrás do jogador, dino visível
+  var camY = 4.2, camZ = player.position.z + 8.5;
+  camera.position.set(G.laneX * 0.4, camY, camZ);
+  // tremor CONSTANTE (terremoto do Dino) + sustos por cima
+  var baseShake = 0.06;
+  camera.position.x += (Math.random() - 0.5) * baseShake;
+  camera.position.y += (Math.random() - 0.5) * baseShake;
+  if (G.shake > 0) {
+    G.shake -= dt;
+    camera.position.x += (Math.random() - 0.5) * G.shake * 0.8;
+    camera.position.y += (Math.random() - 0.5) * G.shake * 0.8;
+  }
+  camera.lookAt(G.laneX * 0.4, 1.5, player.position.z - 6);
+
+  renderer.render(scene, camera);
+}
+loop();
+
+// ============ TELAS / MENU ============
+var telaMenu = document.getElementById('tela-menu');
+var telaLoja = document.getElementById('tela-loja');
+var telaGO = document.getElementById('tela-gameover');
+
+function atualizaMenu() {
+  document.getElementById('menu-recorde').textContent = save.recorde;
+  document.getElementById('menu-moedas').textContent = save.moedas;
+  document.getElementById('modo-pc').classList.toggle('ativo', save.modo === 'pc');
+  document.getElementById('modo-cel').classList.toggle('ativo', save.modo === 'celular');
+}
+function atualizaControlesMobile() {
+  var mostrar = G.rodando && save.modo === 'celular';
+  document.getElementById('controles-mobile').style.display = mostrar ? 'flex' : 'none';
+}
+function setModo(m) { save.modo = m; lsSet('modo', m); atualizaMenu(); }
+document.getElementById('modo-pc').addEventListener('click', function () { setModo('pc'); });
+document.getElementById('modo-cel').addEventListener('click', function () { setModo('celular'); });
+
+// detecta modo default
+if (!save.modo) {
+  save.modo = ('ontouchstart' in window && window.innerWidth < 900) ? 'celular' : 'pc';
+  lsSet('modo', save.modo);
+}
+
+document.getElementById('btn-jogar').addEventListener('click', function () {
+  audio();
+  telaMenu.classList.add('hidden');
+  novaPartida();
+});
+document.getElementById('btn-denovo').addEventListener('click', function () {
+  telaGO.classList.add('hidden');
+  novaPartida();
+});
+document.getElementById('btn-menu-go').addEventListener('click', function () {
+  telaGO.classList.add('hidden');
+  atualizaMenu();
+  telaMenu.classList.remove('hidden');
+});
+
+// ============ LOJA ============
+function desenhaLoja() {
+  document.getElementById('loja-moedas').textContent = save.moedas;
+  var grid = document.getElementById('skins-grid');
+  grid.innerHTML = '';
+  SKINS.forEach(function (s) {
+    var tem = save.skins.indexOf(s.id) !== -1;
+    var eq = save.equipada === s.id;
+    var card = document.createElement('div');
+    card.className = 'skin-card' + (eq ? ' equipada' : '');
+    var status;
+    if (eq) status = '<div class="skin-status">✅ EQUIPADA</div>';
+    else if (tem) status = '<div class="skin-status">Toque pra equipar</div>';
+    else status = '<div class="skin-preco">🪙 ' + s.preco + '</div>';
+    card.innerHTML = '<div class="skin-emoji">' + s.emoji + '</div>' +
+      '<div class="skin-nome">' + s.nome + '</div>' + status;
+    card.addEventListener('click', function () {
+      if (tem) {
+        save.equipada = s.id; lsSet('equipada', save.equipada);
+        montaPlayer(); somCompra();
+      } else if (save.moedas >= s.preco) {
+        save.moedas -= s.preco;
+        save.skins.push(s.id);
+        save.equipada = s.id;
+        lsSet('moedas', save.moedas); lsSet('skins', save.skins); lsSet('equipada', save.equipada);
+        montaPlayer(); somCompra();
+      } else {
+        beep(150, 0.25, 'sawtooth', 0.1);
+        mostraAviso('Faltam ' + (s.preco - save.moedas) + ' moedas! 🪙');
+      }
+      desenhaLoja();
+    });
+    grid.appendChild(card);
+  });
+}
+document.getElementById('btn-loja').addEventListener('click', function () {
+  audio();
+  telaMenu.classList.add('hidden');
+  desenhaLoja();
+  telaLoja.classList.remove('hidden');
+});
+document.getElementById('btn-voltar-loja').addEventListener('click', function () {
+  telaLoja.classList.add('hidden');
+  atualizaMenu();
+  telaMenu.classList.remove('hidden');
+});
+
+atualizaMenu();
+</script>
+<script src="/mascote.js"></script>
+<script src="/gamepad.js?v=358"></script>
+<script src="/idiomas.js"></script>
+<script src="/telacheia.js"></script>
+<script src="/coguloja.js"></script>
+<script>
+// trocar Cogu Coins pela moeda desse jogo
+window.cgCoguLoja({ chave:'dino_moedas', campo:null, nome:'moedas', emoji:'🪙', taxa:40 });
+</script>
+</body>
+</html>
