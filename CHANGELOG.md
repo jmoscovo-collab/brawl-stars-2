@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v878 (2026-12-31)
+- 🤖 **Arena Cogumelo 1 toda nova em 3D:** robôs redondinhos com braços, pernas e a arma de cada ataque, água que mexe, moitas de verdade, muralha com torres, explosões e números de dano.
+- 🏟️ Lobby novo com o seu robô no palco (dá pra girar com o dedo), setas pra trocar de lutador e foto 3D de todos os lutadores.
+- 🎮 Tela inteira, botão de pausa, "De novo" no fim, e no celular um toque na bolinha vermelha já mira no robô mais perto.
+- 💾 Troféus, moedas, gemas, passe e lutadores continuam iguais. As regras dos 7 modos também.
+
 ## v877 (2026-12-31)
 - 🍄 **Lobby novo no Cogu Atravessa:** o seu cogumelo aparece grandão pulando no meio da tela, com braços, pés e carinha, e a rua fica passando atrás.
 - 🎨 Botões, janelas de cogumelos, top do mundo e fim de jogo refeitos, no PC e no celular. Recordes, moedas e cogumelos continuam os mesmos.

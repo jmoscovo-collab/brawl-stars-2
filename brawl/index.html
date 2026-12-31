@@ -7,254 +7,83 @@
     <meta name="mobile-web-app-capable" content="yes">
     <title>Arena Cogumelo 1</title>
     <style>
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { background: #0a0a1a; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; font-family: 'Arial', sans-serif; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
-        #game-container { display: none; width: 100vw; height: 100vh; position: relative; cursor: crosshair; }
-        #game-container canvas { border-radius: 0; width: 100% !important; height: 100% !important; }
-        @media (min-width: 901px) { #game-container { width: 900px; height: 600px; } #game-container canvas { border-radius: 8px; width: 900px !important; height: 600px !important; } }
-        #joystick-move { position: absolute; bottom: 30px; left: 30px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3); z-index: 15; display: none; touch-action: none; }
-        #joystick-move .stick { position: absolute; top: 50%; left: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(255,255,255,0.4); }
-        #joystick-shoot { position: absolute; bottom: 30px; right: 30px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,0,0,0.15); border: 2px solid rgba(255,80,80,0.4); z-index: 15; display: none; touch-action: none; }
-        #joystick-shoot .stick { position: absolute; top: 50%; left: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(255,80,80,0.5); }
-        @media (max-width: 900px), (pointer: coarse) { #joystick-move, #joystick-shoot { display: block; } }
-        #hud { position: absolute; top: 0; left: 0; right: 0; padding: 10px 20px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; }
-        #hud div { color: #fff; font: bold 16px monospace; text-shadow: 0 0 5px #000, 0 0 10px #000; }
-        #zone-warning { position: absolute; top: 45px; left: 0; right: 0; text-align: center; color: #ff5544; font: bold 20px monospace; text-shadow: 0 0 8px #000; z-index: 11; pointer-events: none; display: none; }
-        #hidden-tag { position: absolute; top: 75px; left: 0; right: 0; text-align: center; color: #66ff99; font: bold 15px monospace; text-shadow: 0 0 8px #000; z-index: 11; pointer-events: none; display: none; }
-        #overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: none; background: rgba(0,0,0,0.75); z-index: 20; flex-direction: column; align-items: center; justify-content: center; }
-        #overlay.show { display: flex; }
-        #overlay h1 { font-size: 48px; font-family: monospace; margin-bottom: 15px; }
-        #overlay p { color: #fff; font: 22px monospace; margin: 8px; }
-        #overlay .sub { color: #aaa; font-size: 16px; margin-top: 20px; cursor: pointer; }
-        #minimap { position: absolute; top: 10px; right: 10px; width: 120px; height: 90px; background: rgba(0,0,0,0.6); border: 1px solid #444; border-radius: 4px; z-index: 10; pointer-events: none; }
-        @media (max-width: 900px) { #minimap { width: 90px; height: 68px; top: auto; bottom: 160px; right: 10px; } }
-        #minimap canvas { width: 100%; height: 100%; }
-        .version { position: absolute; bottom: 5px; right: 10px; color: rgba(255,255,255,0.3); font: 11px monospace; pointer-events: none; z-index: 30; }
-        #menu .version { position: absolute; bottom: 65px; right: 10px; }
-        @media (max-width: 900px) { #menu { width: 100vw; height: 100vh; border-radius: 0; border: none; } .game-title { font-size: 36px !important; } #btn-play { padding: 14px 50px; font-size: 18px; } .brawler-grid { grid-template-columns: repeat(2, 1fr) !important; } .shop-grid { grid-template-columns: repeat(2, 1fr) !important; } .mode-grid { grid-template-columns: 1fr !important; } }
-
-        #menu {
-            width: 900px; height: 600px;
-            background: linear-gradient(135deg, #1a0533, #0d1b2a, #1a0533);
-            border: 3px solid #00ff88; border-radius: 12px;
-            display: flex; flex-direction: column;
-            position: relative; overflow: hidden;
-        }
-        .menu-top {
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 15px 25px; background: rgba(0,0,0,0.4);
-            border-bottom: 2px solid #222; position: relative; z-index: 1;
-        }
-        .player-info { display: flex; align-items: center; gap: 12px; }
-        .player-avatar { width: 44px; height: 44px; background: linear-gradient(135deg, #00ccff, #0066ff); border-radius: 50%; border: 2px solid #00ff88; display: flex; align-items: center; justify-content: center; font-size: 20px; }
-        .player-name { color: #fff; font-weight: bold; font-size: 16px; }
-        .player-level { color: #aaa; font-size: 12px; }
-        .trophies { display: flex; align-items: center; gap: 8px; background: rgba(255,215,0,0.1); padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,215,0,0.3); }
-        .trophy-count { color: #ffd700; font-weight: bold; font-size: 18px; }
-        .gems { display: flex; align-items: center; gap: 6px; background: rgba(0,200,255,0.1); padding: 8px 14px; border-radius: 20px; border: 1px solid rgba(0,200,255,0.3); }
-        .gem-count { color: #00ccff; font-weight: bold; font-size: 16px; }
-        .gold { display: flex; align-items: center; gap: 6px; background: rgba(255,200,0,0.1); padding: 8px 14px; border-radius: 20px; border: 1px solid rgba(255,200,0,0.3); }
-        .gold-count { color: #ffcc00; font-weight: bold; font-size: 16px; }
-        .menu-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; z-index: 1; }
-        .game-title { font-size: 52px; font-weight: 900; background: linear-gradient(to bottom, #00ff88, #00ccff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; letter-spacing: 2px; }
-        .game-subtitle { color: #888; font-size: 14px; margin-bottom: 40px; letter-spacing: 4px; }
-        #btn-play { padding: 18px 80px; font-size: 22px; font-weight: bold; background: linear-gradient(135deg, #00cc66, #00ff88); color: #000; border: none; border-radius: 50px; cursor: pointer; letter-spacing: 2px; box-shadow: 0 4px 20px rgba(0,255,136,0.4); transition: all 0.2s; }
-        #btn-play:hover { transform: scale(1.05); }
-        .menu-bottom { display: flex; border-top: 2px solid #222; background: rgba(0,0,0,0.5); position: relative; z-index: 1; }
-        .nav-btn { flex: 1; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; color: #666; font-size: 11px; font-weight: bold; transition: all 0.2s; border-right: 1px solid #222; text-transform: uppercase; }
-        .nav-btn:last-child { border-right: none; }
-        .nav-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
-        .nav-btn.active { color: #00ff88; background: rgba(0,255,136,0.08); }
-        .nav-btn .nav-icon { font-size: 24px; }
-
-        #panel-brawlers, #panel-shop, #panel-trophies, #panel-modes, #panel-pass, #panel-ranking { display: none; position: absolute; top: 70px; left: 0; right: 0; bottom: 60px; overflow-y: auto; padding: 20px; z-index: 2; background: rgba(10,10,26,0.95); }
-        .brawler-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-        .brawler-card { background: rgba(30,30,60,0.8); border-radius: 10px; padding: 12px; text-align: center; border: 2px solid #333; cursor: pointer; transition: all 0.2s; }
-        .brawler-card:hover { border-color: #00ff88; transform: translateY(-2px); }
-        .brawler-card.mitico { border-color: #ff00ff; background: rgba(80,0,80,0.3); }
-        .brawler-card.selected { border-color: #00ff88; box-shadow: 0 0 15px rgba(0,255,136,0.3); }
-        .brawler-card.locked { opacity: 0.6; filter: grayscale(0.6); }
-        .brawler-icon { font-size: 36px; margin-bottom: 6px; }
-        .brawler-name { color: #fff; font-size: 12px; font-weight: bold; }
-        .brawler-rarity { font-size: 10px; padding: 2px 8px; border-radius: 10px; margin-top: 4px; display: inline-block; }
-        .rarity-comum { background: #444; color: #ccc; }
-        .rarity-raro { background: #0055aa; color: #66bbff; }
-        .rarity-epico { background: #6600aa; color: #cc66ff; }
-        .rarity-mitico { background: #aa0066; color: #ff66cc; }
-        .rarity-lendario { background: #aa6600; color: #ffcc00; }
-        .brawler-trophies { color: #ffd700; font-size: 11px; margin-top: 4px; }
-        .brawler-atk { color: #aaa; font-size: 10px; margin-top: 2px; }
-        .brawler-stats { color: #8fc; font-size: 10px; margin-top: 3px; }
-        .brawler-price { color: #ffcc00; font-size: 11px; font-weight: bold; margin-top: 4px; }
-
-        .shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
-        .shop-item { background: linear-gradient(135deg, rgba(30,30,60,0.9), rgba(20,20,40,0.9)); border-radius: 12px; padding: 16px; text-align: center; border: 2px solid #333; cursor: pointer; transition: all 0.2s; }
-        .shop-item:hover { border-color: #ffcc00; transform: translateY(-2px); }
-        .shop-icon { font-size: 40px; margin-bottom: 8px; }
-        .shop-name { color: #fff; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
-        .shop-desc { color: #999; font-size: 11px; margin-bottom: 6px; }
-        .shop-price { color: #ffcc00; font-size: 14px; font-weight: bold; }
-
-        .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
-        .mode-card { background: linear-gradient(135deg, rgba(30,30,60,0.9), rgba(20,20,40,0.9)); border-radius: 12px; padding: 22px 16px; text-align: center; border: 2px solid #333; cursor: pointer; transition: all 0.2s; }
-        .mode-card:hover { border-color: #00ff88; transform: translateY(-2px); }
-        .mode-icon { font-size: 44px; margin-bottom: 8px; }
-        .mode-name { color: #fff; font-size: 16px; font-weight: bold; margin-bottom: 6px; }
-        .mode-desc { color: #999; font-size: 12px; line-height: 1.4; }
-
-        .trophy-road { display: flex; flex-direction: column; gap: 12px; }
-        .trophy-milestone { display: flex; align-items: center; gap: 15px; background: rgba(30,30,60,0.8); border-radius: 10px; padding: 14px; border: 2px solid #333; }
-        .trophy-milestone.unlocked { border-color: #ffd700; background: rgba(60,50,0,0.3); }
-        .milestone-count { color: #ffd700; font-weight: bold; font-size: 18px; min-width: 60px; }
-        .milestone-reward { color: #fff; font-size: 13px; }
-        .milestone-status { margin-left: auto; font-size: 20px; }
-        .btn-claim { margin-left: auto; padding: 8px 16px; background: linear-gradient(135deg, #ffd700, #ffaa00); color: #000; border: none; border-radius: 20px; font-weight: bold; font-size: 12px; cursor: pointer; }
-        .panel-title { color: #fff; font-size: 22px; font-weight: bold; margin-bottom: 16px; text-align: center; }
-        .close-panel { position: absolute; top: 10px; right: 15px; background: none; border: none; color: #fff; font-size: 28px; cursor: pointer; z-index: 10; }
-        #online-placar { position: absolute; top: 70px; left: 10px; background: rgba(0,0,0,0.55); color: #fff; font: 12px monospace; padding: 8px 12px; border-radius: 6px; z-index: 11; pointer-events: none; display: none; line-height: 1.6; }
-        #toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.9); color: #00ff88; font: bold 15px monospace; padding: 12px 24px; border-radius: 30px; border: 1px solid #00ff88; z-index: 100000; display: none; }
-
-        .shop-section-title { color: #ffcc00; font-size: 15px; font-weight: bold; margin: 6px 0 12px; text-align: center; letter-spacing: 1px; }
-        .shop-timer { color: #999; font-size: 11px; text-align: center; margin-bottom: 14px; }
-        .shop-tier-0 { border-color: #555; } .shop-tier-1 { border-color: #4488cc; } .shop-tier-2 { border-color: #aa55dd; } .shop-tier-3 { border-color: #dd8822; } .shop-tier-4 { border-color: #ff3355; }
-
-        #box-open-screen { position: fixed; inset: 0; background: rgba(5,5,20,0.97); z-index: 99998; display: none; flex-direction: column; align-items: center; justify-content: center; }
-        #box-open-screen.show { display: flex; }
-        #box-open-icon { font-size: 140px; cursor: pointer; transition: transform 0.15s; filter: drop-shadow(0 0 25px rgba(255,204,0,0.5)); }
-        #box-open-icon.shaking { animation: boxShake 0.4s infinite; }
-        #box-open-icon.exploded { animation: boxPop 0.4s ease-out forwards; }
-        @keyframes boxShake { 0%,100%{ transform: rotate(-6deg) scale(1); } 50%{ transform: rotate(6deg) scale(1.05); } }
-        @keyframes boxPop { 0%{ transform: scale(1); opacity:1; } 60%{ transform: scale(1.6); opacity:1; } 100%{ transform: scale(0.2); opacity:0; } }
-        #box-open-hint { color: #aaa; font: bold 15px monospace; margin-top: 24px; }
-        #box-open-rewards { display: none; flex-direction: column; align-items: center; gap: 10px; margin-top: 10px; }
-        #box-open-rewards.show { display: flex; }
-        .box-reward-item { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,204,0,0.4); border-radius: 12px; padding: 12px 26px; color: #fff; font: bold 18px monospace; animation: rewardPop 0.4s ease-out; }
-        @keyframes rewardPop { 0%{ transform: scale(0); opacity:0; } 70%{ transform: scale(1.15); } 100%{ transform: scale(1); opacity:1; } }
-        #box-open-close { margin-top: 26px; padding: 12px 40px; background: linear-gradient(135deg,#00cc66,#00ff88); color:#000; border:none; border-radius:30px; font-weight:bold; cursor:pointer; display:none; }
-        #box-open-close.show { display: block; }
-
-        .pass-track { display: flex; flex-direction: column; gap: 10px; }
-        .pass-row { display: flex; align-items: center; gap: 12px; background: rgba(30,30,60,0.8); border-radius: 10px; padding: 10px 14px; border: 2px solid #333; }
-        .pass-row.unlocked { border-color: #00ccff; }
-        .pass-lvl { color: #00ccff; font-weight: bold; min-width: 46px; font-size: 13px; }
-        .pass-reward { flex: 1; color: #fff; font-size: 12px; }
-        .pass-reward-plus { color: #ffcc00; }
-        .pass-plus-banner { text-align: center; background: linear-gradient(135deg, rgba(255,204,0,0.15), rgba(255,120,0,0.1)); border: 2px solid #ffcc00; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
-        .pass-plus-banner button { margin-top: 8px; padding: 10px 26px; background: linear-gradient(135deg,#ffcc00,#ff8800); border: none; border-radius: 20px; font-weight: bold; cursor: pointer; }
-
-        .ranking-list { display: flex; flex-direction: column; gap: 6px; }
-        .ranking-row { display: flex; align-items: center; gap: 12px; background: rgba(30,30,60,0.7); border-radius: 8px; padding: 8px 14px; border: 2px solid transparent; }
-        .ranking-row.me { border-color: #00ff88; background: rgba(0,255,136,0.1); }
-        .ranking-pos { color: #ffd700; font-weight: bold; min-width: 32px; }
-        .ranking-name { flex: 1; color: #fff; font-size: 13px; }
-        .ranking-trophies { color: #ffd700; font-weight: bold; font-size: 13px; }
-    </style>
-
-<style id="device-screen-style">
-#device-screen {
-  position: fixed; inset: 0; background: #000; z-index: 99999;
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  color: #fff; font-family: Arial, sans-serif; text-align: center;
-}
-#device-screen h1 { font-size: 38px; margin: 0 0 10px; color: #ff4444; text-shadow: 0 0 20px #ff4444;}
-#device-screen p { font-size: 18px; margin: 0 0 30px;}
-#device-screen .opts { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
-#device-screen .opt {
-  background: #222; border: 3px solid #555; border-radius: 16px;
-  padding: 28px 36px; cursor: pointer; min-width: 160px;
-}
-#device-screen .opt:hover, #device-screen .opt:active { background: #333; border-color: #ff4444; transform: scale(1.05); }
-#device-screen .ico { font-size: 56px; }
-#device-screen .lbl { font-size: 18px; font-weight: bold; margin-top: 8px;}
-#device-warn { color: #fa4; font-size: 14px; margin-top: 18px; min-height: 20px;}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#2f7fe0;font-family:'Arial Black',Arial,Helvetica,sans-serif;color:#fff;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+button{font-family:inherit;color:#fff;border:0;cursor:pointer}
+#tela3d{position:fixed;inset:0;width:100%!important;height:100%!important;display:block}
+#menu,#game-container{position:fixed;inset:0;z-index:2}#game-container{display:none;cursor:crosshair}
+#menu:before{content:'';position:absolute;inset:0;background:linear-gradient(90deg,#160a3aa8,#160a3a00 38%),linear-gradient(0deg,#160a3a90,#160a3a00 30%);pointer-events:none}
+.top{position:absolute;top:14px;left:14px;right:14px;display:flex;gap:8px;align-items:center;pointer-events:none}.top .pl{background:#1a1040d0;border:2px solid #ffffff30;border-radius:99px;padding:7px 15px;font-size:15px;white-space:nowrap}.top .es{flex:1}
+#logo{position:absolute;top:70px;left:34px;line-height:.92;font-size:min(54px,8.6vh);color:#ffd93a;-webkit-text-stroke:9px #2a1466;paint-order:stroke fill;letter-spacing:-1px;transform:rotate(-2deg);pointer-events:none;filter:drop-shadow(0 6px 0 #1a0a4a80)}#logo span{color:#fff;font-size:.66em;display:block}
+#men{position:absolute;left:30px;bottom:74px;width:min(330px,31vw);display:flex;flex-direction:column;gap:11px}
+.bt{border-radius:18px;padding:12px 14px;font-size:17px;background:linear-gradient(#7a6aff,#4a35d8);box-shadow:0 5px 0 #2a1a90,0 8px 16px #0006,inset 0 2px 0 #ffffff50;text-shadow:0 2px 2px #0006}.bt:active{transform:translateY(3px);box-shadow:0 2px 0 #2a1a90,inset 0 2px 0 #ffffff50}.bt small{display:block;font:bold 12px Arial;opacity:.92;margin-top:2px}
+#btn-play{font-size:31px;padding:15px;background:linear-gradient(#5ff08a,#17a84a);box-shadow:0 6px 0 #0b6a30,0 10px 20px #0006,inset 0 2px 0 #ffffff70}
+#bModo{background:linear-gradient(#ffb84a,#f07a1a);box-shadow:0 5px 0 #a04a08,0 8px 16px #0006,inset 0 2px 0 #ffffff60}
+#nav{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.nav-btn{border-radius:15px;padding:8px 2px 7px;font:bold 11px Arial;background:linear-gradient(#5b4ad0,#36259a);box-shadow:0 4px 0 #1f1366,inset 0 2px 0 #ffffff40}.nav-btn i{display:block;font-size:23px;font-style:normal;line-height:1.25}.nav-btn:active{transform:translateY(3px)}
+#cart{position:absolute;right:74px;bottom:44px;width:236px;background:#1a1040d8;border:3px solid #ffffff2a;border-radius:20px;padding:13px 15px}#cart h2{font-size:23px;line-height:1.1}#cart .atk{font:bold 13px Arial;opacity:.85;margin:4px 0 8px}
+.br{display:grid;grid-template-columns:22px 1fr;gap:6px;align-items:center;font-size:12px;margin-top:5px}.br b{height:10px;border-radius:9px;background:#0007;overflow:hidden}.br b u{display:block;height:100%;border-radius:9px}
+#sAnt,#sPro{position:absolute;top:52%;width:52px;height:60px;border-radius:16px;font-size:26px;background:#1a1040b0;border:2px solid #ffffff40}#sAnt{left:calc(50% - 235px)}#sPro{left:calc(50% + 183px)}
+.pain{display:none;position:absolute;inset:0;background:#0d062ad0;z-index:5;align-items:center;justify-content:center;padding:14px}.pain>div{background:linear-gradient(#3b2a92,#241458);border:4px solid #8a74ff;border-radius:26px;width:min(960px,100%);max-height:100%;display:flex;flex-direction:column;box-shadow:0 20px 60px #000a;overflow:hidden}.cab{display:flex;align-items:center;padding:12px 16px;font-size:23px;background:#0003;gap:10px}.cab span{flex:1}.close-panel{width:44px;height:44px;border-radius:14px;font-size:20px;background:linear-gradient(#ff7a7a,#d8303a);box-shadow:0 4px 0 #8a1420}.rol{overflow-y:auto;padding:14px 16px 20px;touch-action:pan-y;-webkit-overflow-scrolling:touch;font-family:Arial}
+.brawler-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:11px}.brawler-card{border-radius:17px;text-align:center;border:3px solid #ffffff22;cursor:pointer;overflow:hidden;background:#2a2060;position:relative;font-weight:bold;padding-bottom:8px}.brawler-card img{width:100%;height:112px;object-fit:contain;display:block;background:radial-gradient(#ffffff40,#fff0 70%)}
+.r-comum{background:linear-gradient(#7d8bb0,#3c4668)}.r-raro{background:linear-gradient(#3f9df0,#1c4c9c)}.r-epico{background:linear-gradient(#b06af5,#5a259c)}.r-mitico{background:linear-gradient(#ff5a9a,#9c1c58)}.r-lendario{background:linear-gradient(#ffc83a,#b86a10)}
+.brawler-card.selected{border-color:#6affa0;box-shadow:0 0 0 3px #6affa060}.brawler-card.selected:after{content:'✔';position:absolute;top:6px;right:8px;background:#17a84a;border-radius:50%;width:25px;height:25px;line-height:25px;font-size:14px}.brawler-card.locked img{filter:brightness(.62) saturate(.7)}
+.brawler-name{font:900 15px Arial}.brawler-atk,.brawler-stats{font-size:11.5px;opacity:.95;margin-top:2px}.brawler-price{display:inline-block;background:#0008;border-radius:99px;padding:4px 12px;margin-top:5px;font-size:13px;color:#ffe04a}.brawler-price.da{background:#17a84a;color:#fff}.brawler-trophies{font-size:12.5px;margin-top:5px;color:#ffe04a}
+.shop-section-title{font-size:17px;font-weight:900;text-align:center;margin:4px 0}.shop-timer{text-align:center;font-size:13px;opacity:.8;margin-bottom:11px}.shop-grid,.mode-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px}.shop-item,.mode-card{border-radius:18px;padding:13px 10px;text-align:center;cursor:pointer;background:linear-gradient(#6a58e0,#3c2a9c);border:3px solid #ffffff2a;font-weight:bold}.shop-item:active,.mode-card:active,.brawler-card:active{transform:scale(.97)}.shop-icon{font-size:46px;line-height:1.2}.shop-name{font-size:15px}.shop-price{display:inline-block;margin-top:7px;background:#0006;border-radius:99px;padding:5px 15px;color:#8af0ff}
+.shop-tier-1{background:linear-gradient(#3f9df0,#1c4c9c)}.shop-tier-2{background:linear-gradient(#b06af5,#5a259c)}.shop-tier-3{background:linear-gradient(#ff9a3a,#a84a10)}.shop-tier-4{background:linear-gradient(#ff5a7a,#9c1c38)}
+.mode-grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}.mode-card.sel{border-color:#6affa0}.mode-icon{font-size:42px;line-height:1.15}.mode-name{font:900 18px Arial}.mode-desc{font-size:13px;line-height:1.35;opacity:.9;margin-top:4px}
+.trophy-road,.pass-track,.ranking-list{display:flex;flex-direction:column;gap:9px;font-weight:bold}.trophy-milestone,.pass-row,.ranking-row{display:flex;align-items:center;gap:12px;background:#ffffff14;border:2px solid #ffffff1c;border-radius:15px;padding:10px 14px;font-size:14px}.trophy-milestone.unlocked,.pass-row.unlocked{border-color:#ffd84a;background:#ffd84a20}.milestone-count{color:#ffe04a;min-width:76px;font-size:17px}.milestone-status{margin-left:auto;font-size:20px}.btn-claim{margin-left:auto;padding:8px 15px;background:linear-gradient(#ffe04a,#f0981a);color:#3a1a00;border-radius:13px;font-weight:900}.pass-lvl{color:#8af0ff;min-width:44px}.pass-reward{flex:1;font-size:13px}.pass-reward-plus{color:#ffe04a}.pass-plus-banner{text-align:center;background:linear-gradient(90deg,#f0781a,#ffc83a,#f0781a);border-radius:18px;padding:13px;margin-bottom:12px}.pass-plus-banner div{color:#fff!important;font-weight:bold}.pass-plus-banner button{margin-top:8px;padding:10px 24px;background:#2a1466;border-radius:14px;font-weight:900}.ranking-row.me{border-color:#6affa0;background:#6affa028}.ranking-pos{color:#ffe04a;min-width:38px;font-size:16px}.ranking-name{flex:1}.ranking-trophies{color:#ffe04a}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:10}#hud>div{position:absolute;background:#1a1040c0;border:2px solid #ffffff2c;border-radius:16px;font-size:15px;padding:7px 14px;white-space:nowrap}#hvida{top:12px;left:12px;width:250px;padding:8px 12px 10px!important}#hud-brawler{font-size:15px;margin-bottom:5px}#hpB{height:17px;background:#000a;border-radius:9px;overflow:hidden;border:2px solid #0008}#hpF{height:100%;width:100%;border-radius:7px}
+#hud-alive{top:12px;left:50%;transform:translateX(-50%)}#hud-score{top:88px;left:12px;font-size:14px!important;color:#ffe04a}
+#bPausa{position:absolute;top:12px;right:164px;width:46px;height:46px;border-radius:14px;z-index:12;font-size:19px;background:#1a1040c0;border:2px solid #ffffff40}
+#minimap{position:absolute;top:12px;right:12px;width:142px;height:142px;border-radius:16px;overflow:hidden;border:3px solid #ffffff50;z-index:10;pointer-events:none;background:#2f7a3a}#minimap canvas{width:100%;height:100%;display:block}
+#mortes{position:absolute;top:164px;right:12px;z-index:10;pointer-events:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font:bold 13px Arial}#mortes div{background:#1a1040b0;border-radius:9px;padding:4px 9px}#mortes .eu{background:#17a84ad0}
+#zone-warning,#hidden-tag{position:absolute;left:50%;transform:translateX(-50%);z-index:11;pointer-events:none;display:none;border-radius:99px;padding:8px 20px;font-size:17px;white-space:nowrap}#zone-warning{top:62px;background:#e0303ae0}#hidden-tag{top:108px;background:#17803ad8;font-size:14px}
+#online-placar{position:absolute;top:128px;left:12px;background:#1a1040b0;font:bold 13px Arial;line-height:1.5;padding:9px 13px;border-radius:14px;z-index:11;pointer-events:none;display:none}
+#vermelho{position:absolute;inset:0;box-shadow:inset 0 0 130px #ff1a2a;opacity:0;pointer-events:none;z-index:9}.dn{position:absolute;left:0;top:0;font-size:21px;opacity:0;pointer-events:none;-webkit-text-stroke:5px #1a0a3a;paint-order:stroke fill;z-index:8}
+.joy{display:none;position:absolute;bottom:34px;width:128px;height:128px;border-radius:50%;background:#ffffff26;border:3px solid #ffffff66;z-index:15;touch-action:none}.joy .stick{position:absolute;top:50%;left:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(#fff,#b8c8ff);box-shadow:0 4px 10px #0007;display:flex;align-items:center;justify-content:center;font-size:25px}#joystick-move{left:34px}#joystick-shoot{right:34px;background:#ff3a4a40;border-color:#ff8a94}#joystick-shoot .stick{background:radial-gradient(#ff9aa4,#e8303f)}
+#overlay{position:absolute;inset:0;display:none;background:#0d062ab8;z-index:20;align-items:center;justify-content:center;cursor:default;padding:12px}#overlay.show{display:flex}.res{background:linear-gradient(#3b2a92,#241458);border:4px solid #8a74ff;border-radius:28px;padding:22px 30px;text-align:center;width:min(470px,100%);animation:pula .35s}@keyframes pula{0%{transform:scale(.6);opacity:0}70%{transform:scale(1.05)}}#overlay h1{font-size:min(46px,11vw);line-height:1.1;-webkit-text-stroke:8px #1a0a4a;paint-order:stroke fill}#overlay p{font:bold 17px Arial;margin:9px 0}#overlay-text2{color:#ffe04a}#overlay-sub{display:none}.lin{display:flex;gap:11px;margin-top:16px}.lin .bt{flex:1}.vd{background:linear-gradient(#5ff08a,#17a84a)!important;box-shadow:0 5px 0 #0b6a30,inset 0 2px 0 #ffffff60!important}
+#pausaT{position:absolute;inset:0;display:none;background:#0d062ab8;z-index:21;align-items:center;justify-content:center;cursor:default;padding:12px}#pausaT .res{display:flex;flex-direction:column;gap:12px;width:min(340px,100%)}#pausaT h1{font-size:34px}
+#toast{position:fixed;top:112px;left:50%;transform:translateX(-50%);background:#1a1040ee;border:3px solid #ffd84a;font-size:15px;padding:11px 22px;border-radius:99px;z-index:99999;display:none;text-align:center;max-width:92vw;pointer-events:none}
+#box-open-screen{position:fixed;inset:0;background:radial-gradient(#5a3ad8,#140a38);z-index:99998;display:none;flex-direction:column;align-items:center;justify-content:center}#box-open-screen.show{display:flex}#box-open-icon{font-size:150px;cursor:pointer;filter:drop-shadow(0 0 30px #ffd84a)}#box-open-icon.shaking{animation:bs .4s infinite}#box-open-icon.exploded{animation:bp .4s forwards}@keyframes bs{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.06)}}@keyframes bp{60%{transform:scale(1.6)}100%{transform:scale(.2);opacity:0}}#box-open-hint{font-size:18px;margin-top:20px}#box-open-rewards{display:none;flex-direction:column;align-items:center;gap:10px}#box-open-rewards.show{display:flex}.box-reward-item{background:linear-gradient(#ffc83a,#f0881a);border-radius:16px;padding:13px 28px;font-size:20px;animation:pula .35s}#box-open-close{display:none;margin-top:24px;padding:13px 34px;font-size:17px;border-radius:16px}#box-open-close.show{display:block}
+body.jog #cg-coguloja-btn,body.pan #cg-coguloja-btn,body.pan #cg-sair-btn,body.pan #cg-telacheia-btn{display:none!important}
+@media(pointer:coarse){.joy{display:block}#cg-sair-btn,#cg-telacheia-btn{bottom:auto!important;transform:scale(.86)}body.jog #cg-sair-btn,body.jog #cg-telacheia-btn{display:none!important}#cg-coguloja-btn{bottom:auto!important;top:158px!important;transform:scale(.86)}#cg-sair-btn{top:62px!important}#cg-telacheia-btn{top:110px!important}#minimap{width:104px;height:104px}#bPausa{right:126px}#mortes{top:124px;font-size:11px}}
+@media(max-height:520px){.top{top:8px}.top .pl{font-size:13px;padding:5px 12px}#logo{top:46px;left:22px;font-size:35px;-webkit-text-stroke-width:7px}#men{left:18px;bottom:50px;width:300px;gap:8px}#btn-play{font-size:23px;padding:9px}.bt{padding:7px;font-size:15px}.nav-btn{padding:4px 1px;font-size:9.5px}.nav-btn i{font-size:18px}#cart{right:66px;bottom:16px;width:186px;padding:8px 12px}#cart h2{font-size:17px}#cart .atk{font-size:11px;margin:2px 0 3px}.br{margin-top:3px}#sAnt{left:calc(50% - 88px)}#sPro{left:calc(50% + 72px)}#sAnt,#sPro{width:40px;height:46px;top:62%}.cab{padding:7px 14px;font-size:18px}#hvida{width:190px}#hud>div{font-size:12px}#hud-brawler{font-size:12px}#hpB{height:14px}#hud-score{top:72px}#zone-warning{top:50px;font-size:13px;padding:6px 14px}#hidden-tag{top:84px}.joy{bottom:22px;width:118px;height:118px}#online-placar{top:104px;font-size:11px}.res{padding:12px 22px}#overlay h1{font-size:32px}#overlay p{font-size:14px;margin:5px}}
+@media(orientation:portrait){.top{flex-wrap:wrap;gap:6px;left:10px;right:10px}.top .pl{font-size:13px;padding:6px 11px}#menu:before{background:linear-gradient(0deg,#160a3ad8,#160a3a00 46%)}#logo{top:56px;left:0;right:0;text-align:center;font-size:44px}#men{left:14px;right:14px;width:auto;bottom:66px}#cart{left:14px;right:14px;width:auto;bottom:292px;display:grid;grid-template-columns:1fr 1fr;column-gap:14px;padding:9px 14px}#cart h2{font-size:18px}#cart .atk{margin:2px 0}#cart .bs{grid-row:1/3;grid-column:2}#sAnt{left:10px;top:36%}#sPro{left:auto;right:10px;top:36%}.brawler-grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}.brawler-card img{height:92px}.brawler-atk{display:none}.mode-grid{grid-template-columns:1fr 1fr}.mode-desc{font-size:12px}.pass-row{flex-wrap:wrap}#hvida{width:176px}#hud>div{font-size:13px}#hud-brawler{font-size:12.5px}#hud-alive{top:auto;bottom:182px}#hud-score{top:84px}#zone-warning{top:172px;font-size:13px;padding:7px 14px}#hidden-tag{top:210px}.joy{bottom:48px;width:118px;height:118px}#joystick-move{left:22px}#joystick-shoot{right:22px}#online-placar{top:120px;font-size:11px}}
 </style>
 <script src="/cogucoins.js?v=847"></script>
 <script src="/rank.js?v=2"></script>
 <script src="/letra.js"></script>
 </head>
 <body>
-
-<div id="device-screen">
-  <h1>🍄 ARENA COGUMELO 1</h1>
-  <p>Como você está jogando?</p>
-  <div class="opts">
-    <div class="opt" id="ds-pc"><div class="ico">🖥️</div><div class="lbl">COMPUTADOR</div></div>
-    <div class="opt" id="ds-mobile"><div class="ico">📱</div><div class="lbl">CELULAR</div></div>
-  </div>
-  <div id="device-warn"></div>
+<div id="menu">
+  <div class="top"><div class="pl">🍄 <span id="mNome">Lutador</span></div><div class="es"></div><div class="pl">🏆 <span id="total-trophies">0</span></div><div class="pl">🪙 <span id="gold-count">0</span></div><div class="pl">💎 <span id="gem-count">0</span></div></div>
+  <div id="logo"><span>ARENA</span>COGUMELO 1</div>
+  <button id="sAnt" aria-label="Lutador anterior">◀</button><button id="sPro" aria-label="Próximo lutador">▶</button>
+  <div id="cart"></div>
+  <div id="men"><button class="bt" id="btn-play">▶ JOGAR</button><button class="bt" id="bModo"></button>
+    <div id="nav"><button class="nav-btn" data-p="brawlers"><i>🤖</i>LUTADORES</button><button class="nav-btn" data-p="shop"><i>🛒</i>LOJA</button><button class="nav-btn" data-p="pass"><i>🎫</i>PASSE</button><button class="nav-btn" data-p="trophies"><i>🏆</i>TROFÉUS</button><button class="nav-btn" data-p="ranking"><i>🌍</i>TOP</button></div></div>
+  <div class="pain" id="panel-brawlers"><div><div class="cab"><span>🤖 LUTADORES</span><button class="close-panel" onclick="closePanel()">✕</button></div><div class="rol"><div class="brawler-grid" id="brawler-grid"></div></div></div></div>
+  <div class="pain" id="panel-shop"><div><div class="cab"><span>🛒 LOJA</span><button class="close-panel" onclick="closePanel()">✕</button></div><div class="rol"><div class="" id="shop-content"></div></div></div></div>
+  <div class="pain" id="panel-trophies"><div><div class="cab"><span>🏆 TRILHA DE TROFÉUS</span><button class="close-panel" onclick="closePanel()">✕</button></div><div class="rol"><div class="trophy-road" id="trophy-road"></div></div></div></div>
+  <div class="pain" id="panel-modes"><div><div class="cab"><span>⚔️ ESCOLHA O MODO</span><button class="close-panel" onclick="closePanel()">✕</button></div><div class="rol"><div class="mode-grid" id="mode-grid"></div></div></div></div>
+  <div class="pain" id="panel-pass"><div><div class="cab"><span>🎫 PASSE DE TEMPORADA</span><button class="close-panel" onclick="closePanel()">✕</button></div><div class="rol"><div class="" id="pass-content"></div></div></div></div>
+  <div class="pain" id="panel-ranking"><div><div class="cab"><span>🌍 TOP GLOBAL</span><button class="close-panel" onclick="closePanel()">✕</button></div><div class="rol"><div class="ranking-list" id="ranking-list"></div></div></div></div>
 </div>
-<script>
-(function(){
-  var s = document.getElementById('device-screen');
-  var warn = document.getElementById('device-warn');
-  var isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
-  document.getElementById('ds-pc').onclick = function(){
-    if (isTouch) { warn.textContent = '⚠️ Seu aparelho parece ser celular. Mesmo assim, jogar no PC.'; setTimeout(function(){ s.remove(); }, 600); return; }
-    s.remove();
-  };
-  document.getElementById('ds-mobile').onclick = function(){
-    document.body.classList.add('mobile-mode');
-    if (!isTouch) { warn.textContent = '⚠️ Modo celular ativado (alguns controles podem não ter touch).'; }
-    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){});
-    setTimeout(function(){ s.remove(); }, 400);
-  };
-})();
-</script>
-
-    <div id="menu">
-        <div class="menu-top">
-            <div class="player-info"><div class="player-avatar">🍄</div><div><div class="player-name">Lutador</div><div class="player-level">Nivel 1</div></div></div>
-            <div class="trophies"><span>🏆</span><span class="trophy-count" id="total-trophies">0</span></div>
-            <div class="gems"><span>💎</span><span class="gem-count" id="gem-count">120</span></div>
-            <div class="gold"><span>🪙</span><span class="gold-count" id="gold-count">2450</span></div>
-        </div>
-        <div class="menu-center">
-            <div class="game-title">ARENA COGUMELO 1</div>
-            <div class="game-subtitle">BATALHA DE ROBÔS</div>
-            <button id="btn-play">JOGAR</button>
-        </div>
-        <div id="panel-brawlers"><button class="close-panel" onclick="closePanel()">✕</button><div class="panel-title">LUTADORES</div><div class="brawler-grid" id="brawler-grid"></div></div>
-        <div id="panel-shop"><button class="close-panel" onclick="closePanel()">✕</button><div class="panel-title">LOJA</div><div id="shop-content"></div></div>
-        <div id="panel-trophies"><button class="close-panel" onclick="closePanel()">✕</button><div class="panel-title">TRILHA DE TROFÉUS</div><div class="trophy-road" id="trophy-road"></div></div>
-        <div id="panel-modes"><button class="close-panel" onclick="closePanel()">✕</button><div class="panel-title">ESCOLHA O MODO</div><div class="mode-grid" id="mode-grid"></div></div>
-        <div id="panel-pass"><button class="close-panel" onclick="closePanel()">✕</button><div class="panel-title">PASSE DE TEMPORADA</div><div id="pass-content"></div></div>
-        <div id="panel-ranking"><button class="close-panel" onclick="closePanel()">✕</button><div class="panel-title">TOP GLOBAL 🌍</div><div class="ranking-list" id="ranking-list"></div></div>
-        <div class="version">v2.1.0</div>
-        <div class="menu-bottom">
-            <button class="nav-btn" onclick="openPanel('shop')"><span class="nav-icon">🛒</span>LOJA</button>
-            <button class="nav-btn" onclick="openPanel('brawlers')"><span class="nav-icon">🤖</span>LUTADORES</button>
-            <button class="nav-btn" onclick="openPanel('pass')"><span class="nav-icon">🎫</span>PASSE</button>
-            <button class="nav-btn active" onclick="closePanel()"><span class="nav-icon">⚔️</span>BATALHA</button>
-            <button class="nav-btn" onclick="openPanel('trophies')"><span class="nav-icon">🏆</span>TROFÉUS</button>
-            <button class="nav-btn" onclick="openPanel('ranking')"><span class="nav-icon">🌍</span>RANKING</button>
-        </div>
-    </div>
-
-    <div id="box-open-screen">
-        <div id="box-open-icon">📦</div>
-        <div id="box-open-hint">Clique na caixa pra abrir!</div>
-        <div id="box-open-rewards"></div>
-        <button id="box-open-close">VOLTAR PRA LOJA</button>
-    </div>
-
-    <div id="game-container">
-        <div id="hud">
-            <div id="hud-brawler"></div>
-            <div id="hud-alive"></div>
-            <div id="hud-score"></div>
-        </div>
-        <div id="zone-warning"></div>
-        <div id="online-placar"></div>
-        <div id="hidden-tag">🌿 ESCONDIDO! Ninguém te vê</div>
-        <div id="overlay"><h1 id="overlay-title"></h1><p id="overlay-text1"></p><p id="overlay-text2"></p><p class="sub" id="overlay-sub"></p></div>
-        <div id="minimap"><canvas id="minimap-canvas" width="140" height="105"></canvas></div>
-        <div id="joystick-move"><div class="stick" id="stick-move"></div></div>
-        <div id="joystick-shoot"><div class="stick" id="stick-shoot"></div></div>
-        <div class="version">v2.0.0</div>
-    </div>
-    <div id="toast"></div>
-
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<div id="box-open-screen"><div id="box-open-icon">📦</div><div id="box-open-hint">Clique na caixa pra abrir!</div><div id="box-open-rewards"></div><button id="box-open-close" class="bt vd">VOLTAR PRA LOJA</button></div>
+<div id="game-container">
+  <div id="vermelho"></div>
+  <div id="hud"><div id="hvida"><div id="hud-brawler"></div><div id="hpB"><div id="hpF"></div></div></div><div id="hud-alive"></div><div id="hud-score"></div></div>
+  <button id="bPausa" aria-label="Pausa">❚❚</button>
+  <div id="zone-warning"></div><div id="online-placar"></div><div id="mortes"></div>
+  <div id="hidden-tag">🌿 ESCONDIDO! Ninguém te vê</div>
+  <div id="minimap"><canvas id="minimap-canvas" width="240" height="240"></canvas></div>
+  <div id="joystick-move" class="joy"><div class="stick" id="stick-move"></div></div>
+  <div id="joystick-shoot" class="joy"><div class="stick" id="stick-shoot">🎯</div></div>
+  <div id="overlay"><div class="res"><h1 id="overlay-title"></h1><p id="overlay-text1"></p><p id="overlay-text2"></p><p id="overlay-sub"></p><div class="lin"><button class="bt" id="oMenu">🏠 Menu</button><button class="bt vd" id="oDeNovo">↻ De novo</button></div></div></div>
+  <div id="pausaT"><div class="res"><h1 id="pTit">PAUSA</h1><button class="bt vd" id="pCont">▶ Continuar</button><button class="bt" id="pSair">🏠 Sair da batalha</button></div></div>
+</div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
     <script>
 // === AUDIO ===
 const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
@@ -388,9 +217,10 @@ function renderBrawlers(){
     const grid=document.getElementById('brawler-grid'); grid.innerHTML='';
     brawlers.forEach((b,i)=>{
         const c=document.createElement('div');
-        c.className=`brawler-card ${b.mitico?'mitico':''} ${i===selectedBrawler?'selected':''} ${b.unlocked?'':'locked'}`;
-        const priceHtml = b.unlocked ? '' : `<div class="brawler-price">🔒 ${b.price} 🪙</div>`;
-        c.innerHTML=`<div class="brawler-icon">${b.icon}</div><div class="brawler-name">${b.name}</div><span class="brawler-rarity rarity-${b.rarity}">${b.rarity.toUpperCase()}</span><div class="brawler-atk">${b.atkDesc}</div><div class="brawler-stats">❤️${b.hp} ⚔️${b.dmg} 👟${b.speed}</div><div class="brawler-trophies">🏆 ${b.trophies}</div>${priceHtml}`;
+        c.className=`brawler-card r-${b.rarity} ${i===selectedBrawler?'selected':''} ${b.unlocked?'':'locked'}`;
+        const priceHtml = b.unlocked ? '' : `<div class="brawler-price ${gold>=b.price?'da':''}">🔒 ${b.price} 🪙</div>`;
+        c.innerHTML=`<img alt="" src="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=="><div class="brawler-name">${b.icon} ${b.name}</div><div class="brawler-atk">${b.atkDesc}</div><div class="brawler-stats">❤️${b.hp} ⚔️${b.dmg} 👟${b.speed}</div>${b.unlocked?`<div class="brawler-trophies">🏆 ${b.trophies}</div>`:priceHtml}`;
+        fotoRobo(i,c.querySelector('img'));
         c.onclick=()=>{
             if (!b.unlocked) {
                 if (gold >= b.price) {
@@ -403,7 +233,7 @@ function renderBrawlers(){
             } else {
                 selectedBrawler = i; saveGame();
             }
-            renderBrawlers();
+            const r=grid.parentNode, y=r.scrollTop; renderBrawlers(); r.scrollTop=y; cartao();
         };
         grid.appendChild(c);
     });
@@ -719,17 +549,16 @@ const gameModes = [
     { id:'online',         icon:'🌍', name:'ONLINE',          desc:'Jogue contra pessoas DE VERDADE pela internet! Arena contínua com respawn.' },
 ];
 let gameMode = 'royale';
+try{ const m=localStorage.getItem('arenaCogumeloModo'); if(gameModes.some(x=>x.id===m)) gameMode=m; }catch(e){}
 function renderModes(){
     const grid=document.getElementById('mode-grid'); grid.innerHTML='';
     gameModes.forEach(m=>{
-        const el=document.createElement('div');el.className='mode-card';
+        const el=document.createElement('div');el.className='mode-card'+(m.id===gameMode?' sel':'');
         el.innerHTML=`<div class="mode-icon">${m.icon}</div><div class="mode-name">${m.name}</div><div class="mode-desc">${m.desc}</div>`;
         el.onclick=()=>{
             gameMode=m.id;
-            closePanel();
-            document.getElementById('menu').style.display='none';
-            document.getElementById('game-container').style.display='block';
-            startGame();
+            try{ localStorage.setItem('arenaCogumeloModo',m.id); }catch(e){}
+            closePanel(); cartao();
         };
         grid.appendChild(el);
     });
@@ -737,263 +566,235 @@ function renderModes(){
 
 const ALL_PANELS = ['brawlers','shop','trophies','modes','pass','ranking'];
 function openPanel(p){
-    ALL_PANELS.forEach(x=>document.getElementById('panel-'+x).style.display='none');
-    document.getElementById('panel-'+p).style.display='block';
-    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-    if(p==='brawlers')renderBrawlers();if(p==='shop')renderShop();if(p==='trophies')renderTrophies();if(p==='modes')renderModes();if(p==='pass')renderPass();if(p==='ranking')renderRanking();
+    closePanel(); document.body.classList.add('pan'); document.getElementById('panel-'+p).style.display='flex';
+    ({brawlers:renderBrawlers,shop:renderShop,trophies:renderTrophies,modes:renderModes,pass:renderPass,ranking:renderRanking})[p]();
 }
-function closePanel(){
-    ALL_PANELS.forEach(x=>document.getElementById('panel-'+x).style.display='none');
-    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
-    document.querySelectorAll('.nav-btn')[3].classList.add('active');
-}
+function closePanel(){ document.body.classList.remove('pan'); ALL_PANELS.forEach(x=>document.getElementById('panel-'+x).style.display='none'); }
+function cartao(){ const b=brawlers[selectedBrawler], m=gameModes.find(x=>x.id===gameMode), q=(i,v,c)=>`<div class="br">${i}<b><u style="width:${Math.min(100,v*100)}%;background:${c}"></u></b></div>`, R={comum:'Comum',raro:'Raro',epico:'Épico',mitico:'Mítico',lendario:'Lendário'};
+    document.getElementById('cart').innerHTML=`<h2>${b.icon} ${b.name}</h2><div class="atk">${R[b.rarity]} · 🏆 ${b.trophies}<br>${b.atkDesc}</div><div class="bs">${q('❤️',b.hp/330,'#5fe07a')}${q('⚔️',b.dmg/44,'#ff7a5a')}${q('👟',b.speed/6.6,'#5ac8ff')}</div>`;
+    document.getElementById('bModo').innerHTML=`${m.icon} ${m.name}<small>toque pra trocar o modo</small>`;
+    let n='Lutador'; try{ n=localStorage.getItem('cg_usuario')||n; }catch(e){} document.getElementById('mNome').textContent=n; }
+function trocaLut(d){ const n=brawlers.length; let i=selectedBrawler; do i=(i+d+n)%n; while(!brawlers[i].unlocked); if(i===selectedBrawler){ showToast('🤖 Desbloqueie mais lutadores!'); return; } selectedBrawler=i; saveGame(); cartao(); }
+function vaiJogar(){ closePanel(); document.getElementById('menu').style.display='none'; document.getElementById('game-container').style.display='block'; startGame(); }
+document.querySelectorAll('.nav-btn').forEach(b=>b.onclick=()=>openPanel(b.dataset.p));
+document.querySelectorAll('.pain').forEach(p=>p.onclick=e=>{ if(e.target===p) closePanel(); });
+document.getElementById('sAnt').onclick=()=>trocaLut(-1); document.getElementById('sPro').onclick=()=>trocaLut(1); document.getElementById('bModo').onclick=()=>openPanel('modes'); cartao();
 updateCurrencyDisplay();
-document.getElementById('btn-play').onclick=()=>{ openPanel('modes'); };
+document.getElementById('btn-play').onclick=vaiJogar;
 
 // === THREE.JS SETUP ===
 const container = document.getElementById('game-container');
+const TOQ = matchMedia('(pointer:coarse)').matches || ('ontouchstart' in window), TAU = Math.PI*2, Rn = Math.random, lim = (v,a,b)=>v<a?a:v>b?b:v;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x87ceeb);
-scene.fog = new THREE.Fog(0x87ceeb, 100, 220);
-
-const cam = new THREE.PerspectiveCamera(50, 900/600, 0.1, 500);
-cam.position.set(0, 45, 30);
-cam.lookAt(0, 0, 5);
-
+scene.background = new THREE.Color(0x2f7a3a);
+const cam = new THREE.PerspectiveCamera(46, 1.6, 1, 260);
+cam.position.set(0, 38, 26);
 let renderer;
-try {
-  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false });
-} catch(e) { renderer = null; }
+try { renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch(e) { renderer = null; }
 if (!renderer || !renderer.getContext()) {
-  container.innerHTML = '<div style="color:#fff;font-family:Arial;text-align:center;padding:60px 20px;font-size:20px;line-height:1.7">'+
-    '😢 Seu navegador não conseguiu abrir o 3D.<br><br>'+
-    '<b>Tente isto:</b><br>'+
-    '1) Feche as outras abas de jogos<br>'+
-    '2) Atualize a página (F5)<br>'+
-    '3) Ligue a "Aceleração de hardware" nas configurações do navegador<br><br>'+
-    '<a href="/" style="color:#00ff88;font-size:22px">← Voltar pros jogos</a></div>';
+  document.getElementById('menu').innerHTML = '<div style="position:absolute;inset:0;background:#1a0d38;color:#fff;text-align:center;padding:60px 20px;font-size:20px;line-height:1.7">😢 Seu navegador não conseguiu abrir o 3D.<br><br>1) Feche as outras abas de jogos<br>2) Atualize a página (F5)<br>3) Ligue a "Aceleração de hardware" nas configurações do navegador</div>';
   throw new Error('WebGL indisponível');
 }
-renderer.setSize(900, 600);
-renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.1;
-container.insertBefore(renderer.domElement, container.firstChild);
+renderer.domElement.id = 'tela3d';
+document.body.insertBefore(renderer.domElement, document.body.firstChild);
+let auto = 0;
 
-// Lights — sol realista (1 directional com sombra + ambiente, leve pro FPS)
-const ambLight = new THREE.AmbientLight(0x6688aa, 0.35);
-scene.add(ambLight);
-const dirLight = new THREE.DirectionalLight(0xfff4e0, 1.3);
-dirLight.position.set(40, 60, 30);
-dirLight.castShadow = true;
-dirLight.shadow.mapSize.set(1024, 1024);
-dirLight.shadow.camera.left = -80; dirLight.shadow.camera.right = 80;
-dirLight.shadow.camera.top = 80; dirLight.shadow.camera.bottom = -80;
-dirLight.shadow.bias = -0.001;
-scene.add(dirLight);
-const hemiLight = new THREE.HemisphereLight(0x99ccff, 0x445522, 0.55);
-scene.add(hemiLight);
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0x8fae78, 0.74); scene.add(hemiLight);
+const dirLight = new THREE.DirectionalLight(0xfff0d0, 0.62), alvoL = new THREE.Object3D();
+dirLight.castShadow = true; dirLight.shadow.mapSize.set(1536, 1536);
+{ const c = dirLight.shadow.camera; c.left = -38; c.right = 38; c.top = 32; c.bottom = -32; c.near = 5; c.far = 110; }
+dirLight.shadow.bias = -0.0012; dirLight.shadow.normalBias = 0.03; dirLight.target = alvoL; scene.add(dirLight, alvoL);
 
-// Map
-const MAP_SIZE = 120;
-const floorGeo = new THREE.PlaneGeometry(MAP_SIZE, MAP_SIZE, 40, 40);
-const floorMat = new THREE.MeshStandardMaterial({ color: 0x3d8c40, roughness: 0.95 });
-const floor = new THREE.Mesh(floorGeo, floorMat);
-floor.rotation.x = -Math.PI / 2;
-floor.receiveShadow = true;
-scene.add(floor);
+// ===== KIT DE PEÇAS: formas arredondadas coladas numa peça só (leve pro celular) =====
+const _gc = {}, _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _p = new THREE.Vector3(), _s = new THREE.Vector3(), _c = new THREE.Color(), _o = new THREE.Object3D();
+function rb(w,h,d,r) { r = Math.min(r, w/2, h/2, d/2); const g = new THREE.BoxGeometry(2,2,2,4,4,4), P = g.attributes.position, N = g.attributes.normal, H = [w/2,h/2,d/2];
+  for (let i=0;i<P.count;i++) { const v=[P.getX(i),P.getY(i),P.getZ(i)], o=[], q=[]; let l=0; v.forEach((t,k)=>{ const a=Math.abs(t), s=Math.sign(t), x=a>.75?s*H[k]:a>.25?s*(H[k]-r):0, n=lim(x,-(H[k]-r),H[k]-r); q[k]=n; o[k]=x-n; l+=o[k]*o[k]; }); l=Math.sqrt(l)||1; P.setXYZ(i,q[0]+o[0]/l*r,q[1]+o[1]/l*r,q[2]+o[2]/l*r); N.setXYZ(i,o[0]/l,o[1]/l,o[2]/l); }
+  return g; }
+const FO = { b:(w,h,d,r)=>rb(w,h,d,r===undefined?.12:r), o:(n,m)=>new THREE.SphereGeometry(1,n||14,m||10), i:(r,n)=>new THREE.IcosahedronGeometry(r,n||0), c:(a,b,h,n)=>new THREE.CylinderGeometry(a,b,h,n||12), k:(r,h,n)=>new THREE.ConeGeometry(r,h,n||10), t:(r,g,a)=>new THREE.TorusGeometry(r,g,8,22,a||TAU), m:(r,a)=>new THREE.SphereGeometry(r,18,9,0,TAU,0,a||Math.PI/2) };
+// L = [forma, [medidas], cor, [x,y,z], [rx,ry,rz], [escala]]
+function jun(L) { const P=[], N=[], C=[];
+  for (const [f,a,cor,p,r,s] of L) { const k=f+a.join(); let g=_gc[k]; if(!g){ g=FO[f](...a); g=g.index?g.toNonIndexed():g; _gc[k]=g; }
+    g=g.clone(); _e.set(...(r||[0,0,0])); _q.setFromEuler(_e); _p.set(...(p||[0,0,0])); _s.set(...(s||[1,1,1])); g.applyMatrix4(_m4.compose(_p,_q,_s)); _c.set(cor);
+    const x=g.attributes.position.array, n=g.attributes.normal.array; for(let i=0;i<x.length;i+=3){ P.push(x[i],x[i+1],x[i+2]); N.push(n[i],n[i+1],n[i+2]); C.push(_c.r,_c.g,_c.b); } g.dispose(); }
+  const g=new THREE.BufferGeometry(); g.setAttribute('position',new THREE.Float32BufferAttribute(P,3)); g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3)); g.setAttribute('color',new THREE.Float32BufferAttribute(C,3)); return g; }
+const MV = new THREE.MeshPhongMaterial({ vertexColors:true, shininess:16, specular:0x222222 }), ML = new THREE.MeshLambertMaterial({ vertexColors:true });
+const pc = (L,m)=>{ const q=new THREE.Mesh(jun(L),m||MV); q.castShadow=q.receiveShadow=true; return q; };
+const hexs = n=>'#'+(n>>>0).toString(16).padStart(6,'0'), mix = (a,b,t)=>'#'+new THREE.Color(a).lerp(new THREE.Color(b),t).getHexString();
+const tex = (w,h,f)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; f(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.anisotropy=8; return t; };
 
-// Subtle grass variation with a darker grid pattern
-const gridGeo = new THREE.PlaneGeometry(MAP_SIZE, MAP_SIZE);
-const gridMat = new THREE.MeshBasicMaterial({ color: 0x2d6e30, transparent: true, opacity: 0.15 });
-const gridMesh = new THREE.Mesh(gridGeo, gridMat);
-gridMesh.rotation.x = -Math.PI / 2;
-gridMesh.position.y = 0.01;
-scene.add(gridMesh);
+// ===== CHÃO, MURALHA E FLORESTA EM VOLTA =====
+const MAP_SIZE = 120, halfMap = MAP_SIZE/2;
+const grama = tex(512,512,(x,w,h)=>{ for(let i=0;i<4;i++)for(let j=0;j<4;j++){ x.fillStyle=(i+j)&1?'#6db54d':'#64ab46'; x.fillRect(i*128,j*128,128,128); }
+  for(let i=0;i<1500;i++){ const a=Rn()*w,b=Rn()*h; x.fillStyle=Rn()<.5?'#4f983870':'#86c96070'; x.beginPath(); x.moveTo(a,b); x.lineTo(a+3,b-9-Rn()*5); x.lineTo(a+6,b); x.fill(); } });
+grama.wrapS=grama.wrapT=THREE.RepeatWrapping; grama.repeat.set(10,10);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(MAP_SIZE,MAP_SIZE).rotateX(-Math.PI/2), new THREE.MeshLambertMaterial({ map:grama })); floor.receiveShadow = true; scene.add(floor);
+{ const f2 = new THREE.Mesh(new THREE.PlaneGeometry(320,320).rotateX(-Math.PI/2), new THREE.MeshLambertMaterial({ color:0x3f8f42 })); f2.position.y=-.12; scene.add(f2);
+  const L=[]; for(let i=0;i<4;i++){ const n=30, dx=[0,1,0,-1][i], dz=[-1,0,1,0][i]; for(let j=0;j<=n;j++){ const t=(j/n-.5)*MAP_SIZE, x=dx?dx*(halfMap+.35):t, z=dz?dz*(halfMap+.35):t, k=(j*7+i*3)%5;
+      L.push(['b',dx?[1.7,3.1,3.92,.3]:[3.92,3.1,1.7,.3],['#a9b4cc','#98a4c0','#b6c0d6','#a0abc8','#8f9bb8'][k],[x,1.5,z]]); if(j%2===0)L.push(['b',dx?[1.9,.9,1.9,.25]:[1.9,.9,1.9,.25],'#c4cde0',[x,3.4,z]]); } }
+  for(const a of[-1,1])for(const b of[-1,1])L.push(['c',[2.3,2.7,6,12],'#8f9bb8',[a*halfMap,3,b*halfMap]],['c',[2.7,2.5,1,12],'#c4cde0',[a*halfMap,6.3,b*halfMap]],['k',[2.8,3.6,12],'#e8455a',[a*halfMap,8.5,b*halfMap]],['o',[8,6],'#ffd84a',[a*halfMap,10.4,b*halfMap],0,[.35,.35,.35]]);
+  for(let i=0;i<150;i++){ const l=i%4, t=(Rn()-.5)*165, d=halfMap+4+Rn()*20, x=l<2?t:(l===2?d:-d), z=l<2?(l?d:-d):t; L.push(...arvore(x,z,1.1+Rn()*.9,i)); }
+  const m=pc(L,ML); m.castShadow=false; scene.add(m); }
+function arvore(x,z,e,i) { const V=['#2f9a45','#3fae4f','#58c05a','#2a8a50','#7fcf5a'][i%5], W=mix(V,'#d8ff90',.32);
+  return i%3===0 ? [['c',[.16*e,.26*e,1.3*e,7],'#7a4f2c',[x,.6*e,z]],['k',[1.25*e,1.7*e,8],V,[x,1.9*e,z]],['k',[1*e,1.5*e,8],mix(V,W,.5),[x,2.8*e,z]],['k',[.68*e,1.2*e,8],W,[x,3.6*e,z]]]
+    : [['c',[.17*e,.28*e,1.5*e,7],'#8a5a34',[x,.7*e,z]],['i',[1.15*e,1],V,[x,2.2*e,z]],['i',[.8*e,1],W,[x+.55*e,2.75*e,z+.3*e]],['i',[.72*e,1],mix(V,W,.5),[x-.6*e,2.65*e,z-.15*e]]]; }
 
-// Walls (border) — stone look
-const wallMat = new THREE.MeshStandardMaterial({ color: 0x665555, roughness: 0.8, metalness: 0.1 });
-function addWall(x, z, w, d) {
-    const geo = new THREE.BoxGeometry(w, 4, d);
-    const mesh = new THREE.Mesh(geo, wallMat);
-    mesh.position.set(x, 2, z);
-    mesh.castShadow = true; mesh.receiveShadow = true;
-    scene.add(mesh);
-    return { x: x-w/2, z: z-d/2, w, d, mesh };
-}
-const halfMap = MAP_SIZE/2;
-const walls = [
-    addWall(0, -halfMap, MAP_SIZE, 1.5),
-    addWall(0, halfMap, MAP_SIZE, 1.5),
-    addWall(-halfMap, 0, 1.5, MAP_SIZE),
-    addWall(halfMap, 0, 1.5, MAP_SIZE),
-];
-
-// === MAP ELEMENTS ===
-let obstacleMeshes = [];
-let obstacleData = [];
-let waterMeshes = [];
-let waterData = [];
-let bushMeshes = [];
-let bushData = [];
-let medkits = [];
-let crystals = [];
-
-let decoMeshes = [];
+// ===== MAPA DA PARTIDA (mesmas regras: parede bloqueia, água bloqueia, moita esconde) =====
+let obstacleData = [], waterData = [], bushData = [], medkits = [], crystals = [], mapaG = [];
+const agT = tex(256,256,(x,w,h)=>{ x.fillStyle='#38a8ea'; x.fillRect(0,0,w,h); x.lineWidth=5; for(let k=0;k<26;k++){ const a=Rn()*w,b=Rn()*h,r=12+Rn()*22; x.strokeStyle=k%2?'#7ad2ff90':'#a8e6ff80'; for(const p of[-w,0,w])for(const q of[-h,0,h]){ x.beginPath(); x.ellipse(a+p,b+q,r,r*.6,0,0,TAU); x.stroke(); } } });
+agT.wrapS=agT.wrapT=THREE.RepeatWrapping;
+const matAg = new THREE.MeshPhongMaterial({ map:agT, shininess:90, specular:0x88bbdd }), matMo = new THREE.MeshLambertMaterial({ transparent:true, vertexColors:false });
+const moitaG = new THREE.IcosahedronGeometry(1,1);
+function blocos(o,L) { const nx=Math.max(1,Math.round(o.w/1.5)), nz=Math.max(1,Math.round(o.d/1.5)), a=o.w/nx, b=o.d/nz, tip=Rn()<.4;
+  for(let i=0;i<nx;i++)for(let j=0;j<nz;j++){ const x=o.x+(i+.5)*a, z=o.z+(j+.5)*b, h=2.1+Rn()*.5, r=Rn();
+    if(tip){ L.push(['b',[a*.99,h,b*.99,.14],r<.5?'#d9964e':'#c98440',[x,h/2,z]],['b',[a*.72,.16,b*.72,.05],'#f0b870',[x,h+.02,z]]); }
+    else { L.push(['b',[a*.99,h,b*.99,.22],r<.33?'#c9a57c':r<.66?'#b8926a':'#d4b48c',[x,h/2,z]]); if(r>.55)L.push(['b',[a*.9,.3,b*.9,.14],'#6cc04a',[x,h,z]]); } } }
 function generateMapElements() {
-    obstacleMeshes.forEach(m => scene.remove(m));
-    waterMeshes.forEach(m => scene.remove(m));
-    bushMeshes.forEach(m => scene.remove(m));
-    medkits.forEach(k => scene.remove(k.mesh));
-    crystals.forEach(c => scene.remove(c.mesh));
-    decoMeshes.forEach(m => scene.remove(m));
-    obstacleMeshes = []; obstacleData = [];
-    waterMeshes = []; waterData = [];
-    bushMeshes = []; bushData = [];
-    medkits = [];
-    crystals = [];
-    decoMeshes = [];
-
-    // PAREDES internas (pedra/concreto realista)
-    const wallColor = new THREE.MeshStandardMaterial({ color: 0x8b7355, roughness: 0.85, metalness: 0.05 });
-    for (let i = 0; i < 20; i++) {
-        const w = 2 + Math.random() * 5;
-        const d = 2 + Math.random() * 5;
-        const h = 3;
-        const x = (Math.random() - 0.5) * (MAP_SIZE - 15);
-        const z = (Math.random() - 0.5) * (MAP_SIZE - 15);
-        const geo = new THREE.BoxGeometry(w, h, d);
-        const mesh = new THREE.Mesh(geo, wallColor);
-        mesh.position.set(x, h/2, z);
-        mesh.castShadow = true; mesh.receiveShadow = true;
-        scene.add(mesh);
-        obstacleMeshes.push(mesh);
-        obstacleData.push({ x: x-w/2, z: z-d/2, w, d, h, type: 'wall' });
-    }
-
-    // AGUA (BLOQUEIA — ninguem pode andar)
-    const waterMat = new THREE.MeshStandardMaterial({ color: 0x1a6baa, roughness: 0.1, metalness: 0.3, transparent: true, opacity: 0.75 });
-    for (let i = 0; i < 8; i++) {
-        const w = 6 + Math.random() * 8;
-        const d = 6 + Math.random() * 8;
-        const x = (Math.random() - 0.5) * (MAP_SIZE - 20);
-        const z = (Math.random() - 0.5) * (MAP_SIZE - 20);
-        const geo = new THREE.BoxGeometry(w, 0.4, d);
-        const mesh = new THREE.Mesh(geo, waterMat);
-        mesh.position.set(x, -0.1, z);
-        mesh.receiveShadow = true;
-        scene.add(mesh);
-        const edgeGeo = new THREE.BoxGeometry(w + 0.5, 0.3, d + 0.5);
-        const edgeMat = new THREE.MeshStandardMaterial({ color: 0x5a4a3a, roughness: 0.9 });
-        const edge = new THREE.Mesh(edgeGeo, edgeMat);
-        edge.position.set(x, 0.05, z);
-        scene.add(edge);
-        waterMeshes.push(mesh);
-        waterMeshes.push(edge);
-        waterData.push({ x: x-w/2, z: z-d/2, w, d });
-    }
-
-    // MOITAS (quem entra fica invisível!)
-    const bushMat = new THREE.MeshStandardMaterial({ color: 0x2d8c2d, roughness: 0.95, transparent: true, opacity: 0.9 });
-    for (let i = 0; i < 12; i++) {
-        const w = 4 + Math.random() * 5;
-        const d = 4 + Math.random() * 5;
-        const x = (Math.random() - 0.5) * (MAP_SIZE - 15);
-        const z = (Math.random() - 0.5) * (MAP_SIZE - 15);
-        const geo = new THREE.BoxGeometry(w, 2, d);
-        const mesh = new THREE.Mesh(geo, bushMat);
-        mesh.position.set(x, 1, z);
-        mesh.castShadow = true;
-        scene.add(mesh);
-        bushMeshes.push(mesh);
-        bushData.push({ x: x-w/2, z: z-d/2, w, d });
-    }
-
-    // KIT MÉDICOS (caixa branca com cruz vermelha — cura ao pegar!)
-    for (let i = 0; i < 12; i++) {
-        spawnMedkit();
-    }
-
-    // DECORAÇÃO (só visual, não bloqueia ninguém — deixa o mapa mais bonito!)
-    for (let i = 0; i < 22; i++) {
-        const x = (Math.random() - 0.5) * (MAP_SIZE - 6);
-        const z = (Math.random() - 0.5) * (MAP_SIZE - 6);
-        if (isInWater(x, z) || collideObstacles(x, z, 1.5)) continue;
-        const tree = new THREE.Group();
-        const trunkH = 1.6 + Math.random();
-        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, trunkH, 6), new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.9 }));
-        trunk.position.y = trunkH/2;
-        trunk.castShadow = true;
-        tree.add(trunk);
-        const leafHue = [0x2e8b2e, 0x3aa53a, 0x267326, 0x4caf50][i % 4];
-        const leaf = new THREE.Mesh(new THREE.ConeGeometry(1.1 + Math.random()*0.5, 2.2, 8), new THREE.MeshStandardMaterial({ color: leafHue, roughness: 0.85 }));
-        leaf.position.y = trunkH + 1.1;
-        leaf.castShadow = true;
-        tree.add(leaf);
-        tree.position.set(x, 0, z);
-        scene.add(tree);
-        decoMeshes.push(tree);
-    }
-    for (let i = 0; i < 16; i++) {
-        const x = (Math.random() - 0.5) * (MAP_SIZE - 6);
-        const z = (Math.random() - 0.5) * (MAP_SIZE - 6);
-        if (isInWater(x, z) || collideObstacles(x, z, 1)) continue;
-        const rockHue = [0x8a8a8a, 0x9a9a9a, 0x7a7a72, 0x8f8f7f][i % 4];
-        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3 + Math.random()*0.5), new THREE.MeshStandardMaterial({ color: rockHue, roughness: 0.95 }));
-        rock.position.set(x, 0.3, z);
-        rock.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, Math.random()*Math.PI);
-        rock.castShadow = true;
-        scene.add(rock);
-        decoMeshes.push(rock);
-    }
-    for (let i = 0; i < 30; i++) {
-        const x = (Math.random() - 0.5) * (MAP_SIZE - 4);
-        const z = (Math.random() - 0.5) * (MAP_SIZE - 4);
-        if (isInWater(x, z) || collideObstacles(x, z, 0.5)) continue;
-        const flowerHue = [0xffcc00, 0xff5599, 0xffffff, 0xff8800, 0xcc66ff][i % 5];
-        const flower = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), new THREE.MeshBasicMaterial({ color: flowerHue }));
-        flower.position.set(x, 0.16, z);
-        scene.add(flower);
-        decoMeshes.push(flower);
-    }
+  mapaG.forEach(m=>{ scene.remove(m); if(m.geometry!==moitaG) m.geometry.dispose(); }); mapaG=[];
+  medkits.forEach(k=>scene.remove(k.mesh)); crystals.forEach(c=>scene.remove(c.mesh));
+  obstacleData=[]; waterData=[]; bushData=[]; medkits=[]; crystals=[];
+  const L=[], D=[];
+  for (let i=0;i<20;i++) { const w=2+Rn()*5, d=2+Rn()*5, x=(Rn()-.5)*(MAP_SIZE-15), z=(Rn()-.5)*(MAP_SIZE-15), o={ x:x-w/2, z:z-d/2, w, d, h:3, type:'wall' }; obstacleData.push(o); blocos(o,L); }
+  const AP=[], AU=[], AN=[];
+  for (let i=0;i<8;i++) { const w=6+Rn()*8, d=6+Rn()*8, x=(Rn()-.5)*(MAP_SIZE-20), z=(Rn()-.5)*(MAP_SIZE-20); waterData.push({ x:x-w/2, z:z-d/2, w, d });
+    D.push(['b',[w+1.1,.24,d+1.1,.12],'#f0dca0',[x,.01+i*.004,z]]); const y=.15+i*.006, a=x-w/2, b=z-d/2;
+    for(const[u,v]of[[0,0],[0,1],[1,0],[1,0],[0,1],[1,1]]){ AP.push(a+u*w,y,b+v*d); AN.push(0,1,0); AU.push((a+u*w)/7,(b+v*d)/7); }
+    for(let k=0;k<4;k++){ const lx=x+(Rn()-.5)*(w-2), lz=z+(Rn()-.5)*(d-2); D.push(['c',[.55,.55,.06,10],'#4fb84a',[lx,y+.05,lz]]); if(k===0)D.push(['o',[7,5],'#ff9ad0',[lx,y+.2,lz],0,[.2,.17,.2]]); }
+    for(let k=0;k<7;k++){ const s=Rn()<.5; D.push(['i',[.28+Rn()*.3,0],['#a8b0c0','#bcc4d2','#949cb0'][k%3],[s?x+(Rn()<.5?-1:1)*(w/2+.35):x+(Rn()-.5)*w,.16,s?z+(Rn()-.5)*d:z+(Rn()<.5?-1:1)*(d/2+.35)],[Rn()*3,Rn()*3,0]]); } }
+  const ag=new THREE.BufferGeometry(); ag.setAttribute('position',new THREE.Float32BufferAttribute(AP,3)); ag.setAttribute('normal',new THREE.Float32BufferAttribute(AN,3)); ag.setAttribute('uv',new THREE.Float32BufferAttribute(AU,2)); const am=new THREE.Mesh(ag,matAg); am.receiveShadow=true; scene.add(am); mapaG.push(am);
+  const F=[];
+  for (let i=0;i<12;i++) { const w=4+Rn()*5, d=4+Rn()*5, x=(Rn()-.5)*(MAP_SIZE-15), z=(Rn()-.5)*(MAP_SIZE-15); bushData.push({ x:x-w/2, z:z-d/2, w, d });
+    const nx=Math.round(w/1.15), nz=Math.round(d/1.15); for(let a=0;a<nx;a++)for(let b=0;b<nz;b++)F.push([x-w/2+(a+.5)*w/nx+(Rn()-.5)*.35,.62+Rn()*.3,z-d/2+(b+.5)*d/nz+(Rn()-.5)*.35,.74+Rn()*.22]); }
+  const im=new THREE.InstancedMesh(moitaG,matMo,F.length); F.forEach((p,i)=>{ _o.position.set(p[0],p[1],p[2]); _o.rotation.set(Rn()*3,Rn()*3,Rn()*3); _o.scale.set(p[3],p[3]*1.15,p[3]); _o.updateMatrix(); im.setMatrixAt(i,_o.matrix); im.setColorAt(i,_c.set(['#2f9e3c','#3aae44','#27903a','#4dbb48'][i%4])); }); im.castShadow=true; im.frustumCulled=false; scene.add(im); mapaG.push(im);
+  for (let i=0;i<12;i++) spawnMedkit();
+  for (let i=0;i<22;i++) { const x=(Rn()-.5)*(MAP_SIZE-6), z=(Rn()-.5)*(MAP_SIZE-6); if(isInWater(x,z)||collideObstacles(x,z,1.5)||isInBush(x,z))continue; D.push(...arvore(x,z,.95+Rn()*.4,i)); }
+  for (let i=0;i<190;i++) { const x=(Rn()-.5)*(MAP_SIZE-4), z=(Rn()-.5)*(MAP_SIZE-4); if(isInWater(x,z)||collideObstacles(x,z,.6))continue;
+    if(i%8===0) D.push(['i',[.3+Rn()*.4,0],['#a8b0c0','#bcc4d2','#949cb0'][i%3],[x,.18,z],[Rn()*3,Rn()*3,0]]);
+    else if(i%8===1) D.push(['c',[.1,.14,.4,7],'#fff2dc',[x,.2,z]],['m',[.32],['#ff4a55','#ffb02a','#b06aff'][i%3],[x,.36,z]]);
+    else if(i%8<5) D.push(['k',[.03,.34,4],'#3f9a3a',[x,.17,z]],['o',[6,4],['#ffd84a','#ff7ab8','#ffffff','#ff9a3a','#b88aff'][i%5],[x,.38,z],0,[.2,.13,.2]],['o',[5,4],'#ffb01a',[x,.48,z],0,[.08,.06,.08]]);
+    else for(const q of[-.16,0,.16]) D.push(['k',[.07,.55,4],q?'#5cab3c':'#a6e070',[x+q,.25,z],[0,0,-q*2.4]]); }
+  for(const l of[L,D]){ const m=pc(l,l===L?MV:ML); if(l===D)m.castShadow=!TOQ; scene.add(m); mapaG.push(m); }
 }
+const kitG = jun([['b',[1.5,1,1.2,.22],'#ffffff',[0,.6,0]],['b',[1.54,.2,1.24,.08],'#dfe6f4',[0,.62,0]],['b',[.86,.12,.28,.05],'#ff3a4a',[0,1.12,0]],['b',[.28,.12,.86,.05],'#ff3a4a',[0,1.12,0]],['t',[.26,.07,Math.PI],'#8a94ac',[0,1.05,-.4],[-.3,0,0]]]),
+  criG = jun([['i',[.62,0],'#5af0ff',[0,0,0],[0,0,0],[.8,1.5,.8]],['i',[.4,0],'#2ac8f0',[.5,-.3,.1],[0,0,-.5],[.7,1.3,.7]],['i',[.36,0],'#a8fbff',[-.48,-.35,.1],[0,0,.5],[.7,1.2,.7]]]),
+  banG = jun([['c',[.09,.09,3.4,8],'#ffffff',[0,.7,0]],['o',[8,6],'#ffd84a',[0,2.45,0],0,[.2,.2,.2]],['b',[1.5,.95,.09,.04],'#ff3a4a',[.8,1.85,0]],['m',[.32],'#fff2dc',[.8,1.8,.02],[Math.PI/2,0,0],[1,.2,1]]]);
+const aneG = new THREE.RingGeometry(.95,1.15,28).rotateX(-Math.PI/2);
+const comAnel = (m,c,y)=>{ const g=new THREE.Group(); m.castShadow=true; g.add(m); const a=new THREE.Mesh(aneG,new THREE.MeshBasicMaterial({ color:c, transparent:true, opacity:.75, depthWrite:false })); a.position.y=y; g.add(a); return g; };
+const matKit = MV.clone(), matCri = MV.clone(); matCri.emissive.set('#0a6a90'); matCri.shininess=80;
+function makeMedkitMesh() { return comAnel(new THREE.Mesh(kitG,matKit),0x7dffa8,.12); }
+function spawnMedkit() { const s=findSafeSpawn(), mesh=makeMedkitMesh(); mesh.position.set(s.x,0,s.z); scene.add(mesh); medkits.push({ mesh, x:s.x, z:s.z, alive:true }); }
+function makeCrystalMesh() { return gameMode==='bandeira' ? comAnel(new THREE.Mesh(banG,matKit),0xffe14a,-.86) : comAnel(new THREE.Mesh(criG,matCri),0x5af0ff,-.86); }
 
-function makeMedkitMesh() {
-    const group = new THREE.Group();
-    const boxGeo = new THREE.BoxGeometry(1.3, 0.9, 1.3);
-    const boxMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
-    const box = new THREE.Mesh(boxGeo, boxMat);
-    box.position.y = 0.45;
-    box.castShadow = true;
-    group.add(box);
-    const crossMat = new THREE.MeshBasicMaterial({ color: 0xdd2222 });
-    const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.1, 0.28), crossMat);
-    c1.position.y = 0.96;
-    group.add(c1);
-    const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.1, 0.8), crossMat);
-    c2.position.y = 0.96;
-    group.add(c2);
-    return group;
-}
+// ===== ROBÔS =====
+const RG = {}, BD = {}, hsh = s=>{ let h=7; for(const c of s)h=(h*31+c.charCodeAt(0))>>>0; return h; };
+const planoU = new THREE.PlaneGeometry(1,1), planoE = planoU.clone().translate(.5,0,0);
+function pecas(b) { if(RG[b.name]) return RG[b.name];
+  const h=hsh(b.name), c=hexs(b.color), a=hexs(b.accent||0x888888), cl=mix(c,'#ffffff',.5), es='#252c42', me='#aab4cc', tq=b.attack==='cannon'||b.speed<2.6, fi=b.speed>=5.5, w=tq?1.22:fi?.84:1, at=b.attack, R={ w, tq };
+  // pernas (ou esteira de tanque)
+  if(tq) R.perna=jun([-1,1].flatMap(s=>[['b',[.42,.6,1.5,.26],es,[s*.46,.32,0]],...[-.45,0,.45].map(z=>['c',[.2,.2,.46,10],me,[s*.46,.3,z],[0,0,1.57]])]).concat([['b',[.8,.3,.9,.1],a,[0,.5,0]]]));
+  else R.perna=jun([['c',[.13,.12,.42,9],es,[0,-.18,0]],['o',[8,6],me,[0,0,0],0,[.16,.16,.16]],['b',[.36,.27,.56,.12],a,[0,-.44,.07]],['b',[.38,.09,.58,.04],es,[0,-.55,.07]]]);
+  R.corpo=jun([['b',[1.02*w,.9,.82*w,.32],c,[0,.45,0]],['b',[1.06*w,.2,.86*w,.1],a,[0,.14,0]],['b',[.26,.17,.06,.04],'#ffd84a',[0,.14,.43*w]],['b',[.66*w,.46,.1,.1],cl,[0,.52,.39*w]],['b',[.62,.56,.3,.12],es,[0,.52,-.48*w]],...[-1,1].flatMap(s=>[['c',[.09,.09,.6,8],a,[s*.16,.56,-.66*w]],['o',[8,6],'#ffb03a',[s*.16,.9,-.66*w],0,[.1,.08,.1]],['o',[12,9],a,[s*.56*w,.7,0],0,tq?[.32,.3,.34]:[.23,.23,.25]]])]);
+  // cabeça
+  const H=[['c',[.2,.24,.2,10],es,[0,.02,0]],['b',[1.16,.86,.96,.36],c,[0,.5,0]],['b',[.92,.54,.14,.16],'#121830',[0,.48,.43]],['b',[1.2,.13,.7,.06],a,[0,.86,-.02]]], ol=b.mitico?'#ff5a6a':b.rarity==='lendario'?'#ffe04a':b.rarity==='epico'?'#d89aff':'#6affe0';
+  if(at==='laser'||at==='sniper') H.push(['b',[.7,.15,.08,.06],ol,[0,.52,.49]],['b',[.16,.05,.09,.02],'#ffffff',[-.2,.56,.5]]);
+  else for(const s of[-1,1]) H.push(['o',[10,8],ol,[s*.2,.52,.49],0,[.115,.155,.05]],['o',[6,5],'#ffffff',[s*.2+.035,.58,.535],0,[.035,.045,.02]]);
+  if(at!=='sniper') H.push(['b',[.2,.05,.06,.02],ol,[0,.31,.49]]);
+  for(const s of[-1,1]) H.push(['c',[.17,.17,.14,12],a,[s*.61,.48,0],[0,0,1.57]],['c',[.09,.09,.18,10],me,[s*.62,.48,0],[0,0,1.57]]);
+  if(at==='spore'){ H.push(['m',[.98],c,[0,.8,0],0,[1,.85,1]],['c',[.96,.7,.14,18],'#fff2dc',[0,.77,0]]); for(const[t,y,r]of[[0,.32,.17],[1.3,.36,.14],[2.5,.3,.18],[3.7,.36,.15],[5,.3,.17]])H.push(['o',[9,7],'#ffffff',[Math.sin(t)*.72,.8+y*1.35,Math.cos(t)*.72],[Math.cos(t)*.9,0,-Math.sin(t)*.9],[r,.07,r]]); H.push(['o',[9,7],'#ffffff',[0,1.62,0],0,[.22,.06,.22]]); }
+  else if(b.rarity==='lendario') { H.push(['c',[.5,.44,.24,14],'#ffc82a',[0,1.02,0]]); for(let i=0;i<6;i++){ const t=i/6*TAU; H.push(['k',[.12,.34,5],'#ffd84a',[Math.sin(t)*.42,1.25,Math.cos(t)*.42]],['o',[6,5],i%2?'#ff4a6a':'#4ad0ff',[Math.sin(t)*.42,1.44,Math.cos(t)*.42],0,[.06,.06,.06]]); } }
+  else [()=>H.push(['c',[.035,.035,.5,6],me,[0,1.12,0]],['o',[9,7],cl,[0,1.4,0],0,[.13,.13,.13]]),
+    ()=>[-1,1].forEach(s=>H.push(['k',[.24,.5,4],c,[s*.36,1.06,0],[0,.78,-s*.25],[1,1,.7]],['k',[.13,.3,4],cl,[s*.36,1.05,.09],[0,.78,-s*.25],[1,1,.5]])),
+    ()=>[-1,1].forEach(s=>H.push(['k',[.15,.55,9],'#fff2d8',[s*.42,1.1,0],[0,0,-s*.5]])),
+    ()=>H.push(['c',[.05,.05,.24,6],me,[0,1.02,0]],['b',[1.3,.05,.17,.02],cl,[0,1.16,0]],['b',[.17,.05,1.3,.02],cl,[0,1.16,0]],['o',[8,6],a,[0,1.2,0],0,[.1,.08,.1]]),
+    ()=>[0,1,2,3].forEach(i=>H.push(['k',[.17-.02*i,.46-.05*i,5],i%2?cl:a,[0,1.06-i*.03,.28-i*.22],[-.35,0,0],[.5,1,1]])),
+    ()=>[-1,1].forEach(s=>H.push(['c',[.03,.03,.42,6],me,[s*.3,1.08,0],[0,0,-s*.4]],['o',[8,6],'#ffd84a',[s*.39,1.32,0],0,[.1,.1,.1]]))][h%6]();
+  R.cabeca=jun(H);
+  // braços: esquerdo com punho, direito com a arma do ataque
+  R.bracoE=jun([['c',[.1,.1,.4,8],es,[0,-.16,.08],[-.5,0,0]],['b',[.27,.27,.4,.12],a,[0,-.36,.28]],['o',[10,8],cl,[0,-.36,.53],0,[.16,.16,.16]]]);
+  const W=[['c',[.1,.1,.4,8],es,[0,-.14,.08],[-.5,0,0]]], cano=(x,y,l,r,q)=>W.push(['c',[r,r,l,10],q||me,[x,y,.3+l/2],[1.57,0,0]],['c',[r*1.3,r*1.3,.1,10],a,[x,y,.3+l],[1.57,0,0]]), Y=-.28;
+  W.push(['b',at==='cannon'||at==='bomb'?[.5,.5,.62,.16]:[.32,.36,.56,.12],a,[0,Y,.24]]);
+  ({ normal(){ cano(0,Y,.6,.12); }, shotgun(){ cano(-.1,Y,.62,.1); cano(.1,Y,.62,.1); W.push(['b',[.3,.12,.26,.05],'#8a5a34',[0,Y-.16,.6]]); }, zap(){ cano(0,Y,.5,.05); for(let i=0;i<3;i++)W.push(['t',[.19-i*.035,.035],'#ffe04a',[0,Y,.5+i*.15]]); W.push(['o',[9,7],'#fff6a0',[0,Y,.95],0,[.14,.14,.14]]); }, cannon(){ cano(0,Y,.7,.27,es); W.push(['c',[.2,.2,.04,12],'#ff8a2a',[0,Y,1.05],[1.57,0,0]]); },
+    laser(){ cano(0,Y,.85,.07); W.push(['i',[.17,0],'#ff4a5a',[0,Y,1.24],[0,0,0],[.8,.8,1.6]],['b',[.12,.12,.5,.05],'#ff8a94',[0,Y+.2,.4]]); }, triple(){ cano(-.17,Y,.5,.08); cano(0,Y+.07,.62,.08); cano(.17,Y,.5,.08); }, spore(){ cano(0,Y,.36,.13,'#6cc04a'); W.push(['m',[.3],'#ff5ae0',[0,Y,.62],[1.57,0,0]],['o',[7,5],'#ffffff',[.1,Y+.12,.85],0,[.07,.07,.07]]); }, bomb(){ cano(0,Y,.42,.22,es); W.push(['o',[12,9],'#2a2f44',[0,Y,.92],0,[.27,.27,.27]],['o',[7,5],'#ffb03a',[0,Y+.27,.98],0,[.08,.1,.08]]); }, sniper(){ cano(0,Y,1.25,.065); W.push(['c',[.08,.08,.4,8],es,[0,Y+.24,.4],[1.57,0,0]],['c',[.09,.09,.04,8],'#6ae0ff',[0,Y+.24,.61],[1.57,0,0]]); } }[at]||(()=>cano(0,Y,.6,.12)))();
+  R.bracoD=jun(W); return RG[b.name]=R; }
+function distintivo(ic) { if(BD[ic]) return BD[ic]; return BD[ic]=new THREE.MeshBasicMaterial({ transparent:true, depthWrite:false, map:tex(96,96,x=>{ x.font='70px "Apple Color Emoji","Segoe UI Emoji",Arial'; x.textAlign='center'; x.textBaseline='middle'; x.fillText(ic,48,52); }) }); }
+const fundoB = new THREE.MeshBasicMaterial({ color:0x14182a, transparent:true, opacity:.85 });
+function createRobot(b, size) { const g=new THREE.Group(), i=new THREE.Group(), R=pecas(b), mat=MV.clone(), M=(k,p)=>{ const q=new THREE.Mesh(R[k],mat); q.castShadow=true; p.add(q); return q; }, G=(p,x,y,z)=>{ const q=new THREE.Group(); q.position.set(x,y,z); p.add(q); return q; };
+  g.add(i); i.scale.setScalar(size*.92); const co=G(i,0,.58,0), ca=G(co,0,.94,0), be=G(co,-.6*R.w,.72,0), bd=G(co,.6*R.w,.72,0); M('corpo',co); M('cabeca',ca); M('bracoE',be); M('bracoD',bd);
+  let pe=null; if(R.tq) M('perna',i); else pe=[-1,1].map(s=>{ const q=G(i,s*.26*R.w,.6,0); M('perna',q); return q; });
+  const di=new THREE.Mesh(planoU,distintivo(b.icon)); di.position.set(0,.52,.39*R.w+.056); di.scale.set(.4,.4,1); co.add(di);
+  const ba=new THREE.Group(); ba.position.y=2.55*size+.45; const f=new THREE.Mesh(planoU,fundoB); f.scale.set(2.32,.44,1); const hp=new THREE.Mesh(planoE,new THREE.MeshBasicMaterial({ color:0x4aff6a })); hp.position.set(0,0,.02); const px=new THREE.Group(); px.position.x=-1.08; px.scale.set(2.16,.28,1); px.add(hp); ba.add(f,px); g.add(ba); f.renderOrder=3; hp.renderOrder=4;
+  g.userData={ hpBar:hp, barra:ba, mat, di, an:{ i, co, ca, be, bd, pe, f:Rn()*6, k:0, x:null, z:0, rec:0, fl:0, hp:1, w:R.w } }; return g; }
+function makeGhostable() {}
+function setGhostOpacity(g, o) { const m=g.userData.mat; if(m){ m.transparent=o<1; m.opacity=o<1?.55:1; g.userData.di.visible=o>=1; } }
+function animaRobo(g, dt, mx) { const u=g.userData, A=u.an; if(!A) return; let v=0; if(A.x!==null&&dt>0){ v=Math.hypot(g.position.x-A.x,g.position.z-A.z)/dt; if(v>40)v=0; } A.x=g.position.x; A.z=g.position.z;
+  A.k+=(lim(v/7,0,1)-A.k)*Math.min(1,dt*12); A.f+=dt*(5+v*1.15)*(A.k>.05?1:.4); const s=Math.sin(A.f), k=A.k;
+  if(A.pe) A.pe.forEach((p,i)=>{ p.rotation.x=s*(i?1:-1)*.85*k; p.position.y=.6+Math.max(0,(i?s:-s))*.1*k; });
+  A.co.position.y=.58+Math.abs(Math.cos(A.f))*.09*k+Math.sin(A.f*.6)*.025*(1-k); A.co.rotation.x=.14*k; A.co.rotation.z=s*.05*k; A.ca.rotation.x=-.1*k+Math.sin(A.f*.5)*.03; A.ca.rotation.y=Math.sin(A.f*.23)*.12*(1-k);
+  A.rec=Math.max(0,A.rec-dt*6); A.be.rotation.x=-s*.6*k-.1; A.bd.rotation.x=-A.rec*.5; A.bd.position.z=-A.rec*.22; A.i.position.z=-A.rec*.08;
+  const h=u.hpBar.scale.x; if(h<A.hp-.004){ A.fl=1; if(mx&&g.visible) dano(g.position.x,2.4*A.i.scale.x+1,g.position.z,Math.round((A.hp-h)*mx),g===playerObj); } A.hp=h; if(A.fl>0){ A.fl=Math.max(0,A.fl-dt*7); u.mat.emissive.setRGB(A.fl*.8,A.fl*.55,A.fl*.55); const q=1+A.fl*.07; A.co.scale.set(q,2-q,q); }
+  g.updateMatrixWorld(); u.barra.quaternion.copy(g.quaternion).invert().multiply(cam.quaternion); }
+// número do dano pulando
+const DN=[]; for(let i=0;i<18;i++){ const d=document.createElement('b'); d.className='dn'; container.appendChild(d); DN.push({ d, t:0 }); } let dni=0;
+function dano(x,y,z,n,eu) { if(n<1) return; const q=DN[dni=(dni+1)%DN.length]; q.x=x+(Rn()-.5); q.y=y; q.z=z; q.t=.75; q.d.textContent='-'+n; q.d.style.color=eu?'#ff6a6a':'#ffe95a'; }
+// faíscas, ondas e brilhos
+const NPX=260, PX=Array.from({ length:NPX },()=>({ t:0 })), pxM=new THREE.InstancedMesh(new THREE.OctahedronGeometry(.2,0),new THREE.MeshBasicMaterial(),NPX); pxM.frustumCulled=false; let pxi=0; for(let i=0;i<NPX;i++){ pxM.setColorAt(i,_c.set('#fff')); pxM.setMatrixAt(i,_m4.makeScale(0,0,0)); } scene.add(pxM);
+function spawnParticle3D(x, z, color, f, y) { f=f||1; const i=pxi=(pxi+1)%NPX, p=PX[i], a=Rn()*TAU, v=(2+Rn()*5)*f; p.x=x; p.y=y||1+Rn(); p.z=z; p.vx=Math.cos(a)*v; p.vz=Math.sin(a)*v; p.vy=(3+Rn()*6)*f; p.t=p.d=.4+Rn()*.35; p.s=.7+Rn()*.9; pxM.setColorAt(i,_c.set(color).lerp(new THREE.Color(0xffffff),Rn()*.35)); pxM.instanceColor.needsUpdate=true; }
+const ON=Array.from({ length:12 },()=>{ const m=new THREE.Mesh(new THREE.RingGeometry(.72,1,32).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({ transparent:true, depthWrite:false, side:THREE.DoubleSide })); m.visible=false; scene.add(m); return { m, t:0 }; }); let oni=0, trem=0;
+function onda(x,z,c,r) { const o=ON[oni=(oni+1)%ON.length]; o.m.position.set(x,.3,z); o.m.material.color.set(c); o.t=.45; o.r=r||4; o.m.visible=true; }
+function explode(x,z,c) { for(let k=0;k<12;k++) spawnParticle3D(x,z,k%3?c:0xffc84a,1.5); onda(x,z,'#ffffff',4.5); const d=Math.hypot(x-player.x,z-player.z); if(d<22) trem=Math.max(trem,.5*(1-d/22)); }
+const brT = tex(64,64,(x)=>{ const g=x.createRadialGradient(32,32,2,32,32,32); g.addColorStop(0,'#fff'); g.addColorStop(.35,'#ffffff90'); g.addColorStop(1,'#ffffff00'); x.fillStyle=g; x.fillRect(0,0,64,64); });
+const balaG = new THREE.SphereGeometry(1,10,8), BM = {}, corBala = c=>BM[c]||(BM[c]={ m:new THREE.MeshBasicMaterial({ color:new THREE.Color(c).lerp(new THREE.Color(0xffffff),.72) }), s:new THREE.SpriteMaterial({ map:brT, color:c, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending }) });
+function malhaBala(sz, color, a, esp) { const K=corBala(color), m=new THREE.Mesh(balaG,K.m), r=sz*1.35+.06; m.scale.set(r*(esp||2.2),r,r); m.rotation.y=-a; const s=new THREE.Sprite(K.s); s.scale.set(5.5/(esp||2.2),5.5,1); m.add(s); return m; }
+const cla=Array.from({ length:8 },()=>{ const s=new THREE.Sprite(new THREE.SpriteMaterial({ map:brT, transparent:true, depthWrite:false, blending:THREE.AdditiveBlending })); s.visible=false; scene.add(s); return { s, t:0 }; }); let cli=0;
+function tiroVis(owner,x,z,a,c) { const g=owner==='player'?playerObj:owner.startsWith('enemy_')?(enemies[+owner.slice(6)]||{}).mesh:(peers[owner.slice(5)]||{}).mesh; if(g&&g.userData.an) g.userData.an.rec=1; const q=cla[cli=(cli+1)%8]; q.s.position.set(x+Math.cos(a)*1.4,1.35,z+Math.sin(a)*1.4); q.s.material.color.set(c); q.t=.09; q.s.visible=true; }
+// marca do jogador e mira
+const marca=new THREE.Mesh(new THREE.RingGeometry(1.15,1.4,36).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({ color:0xffe95a, transparent:true, opacity:.9, depthWrite:false })), miraM=new THREE.Mesh(new THREE.PlaneGeometry(9,.55).rotateX(-Math.PI/2).translate(6,0,0),new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:.2, depthWrite:false })); marca.position.y=.17; miraM.position.y=.18; scene.add(marca,miraM);
 
-function spawnMedkit() {
-    const s = findSafeSpawn();
-    const mesh = makeMedkitMesh();
-    mesh.position.set(s.x, 0, s.z);
-    scene.add(mesh);
-    medkits.push({ mesh, x: s.x, z: s.z, alive: true });
-}
+// ===== LOBBY =====
+const lob=new THREE.Scene(), camL=new THREE.PerspectiveCamera(34,1.6,.1,120), lobR=new THREE.Group();
+{ lob.background=tex(16,256,(x,w,h)=>{ const g=x.createLinearGradient(0,0,0,h); g.addColorStop(0,'#2f7fe0'); g.addColorStop(.62,'#8fd6ff'); g.addColorStop(1,'#e2f8ff'); x.fillStyle=g; x.fillRect(0,0,w,h); });
+  lob.add(new THREE.HemisphereLight(0xffffff,0x9ab890,.78)); const l=new THREE.DirectionalLight(0xfff0d0,.62); l.position.set(-6,12,9); l.castShadow=!TOQ; l.shadow.mapSize.set(1024,1024); { const c=l.shadow.camera; c.left=-9; c.right=9; c.top=9; c.bottom=-6; c.far=40; } l.shadow.bias=-.001; l.shadow.normalBias=.03; lob.add(l);
+  const gr=grama.clone(); gr.needsUpdate=true; gr.repeat.set(9,9); const ch=new THREE.Mesh(new THREE.PlaneGeometry(110,110).rotateX(-Math.PI/2),new THREE.MeshLambertMaterial({ map:gr })); ch.receiveShadow=true; lob.add(ch); lob.fog=new THREE.Fog(0xbfe8ff,34,75);
+  const L=[['c',[2.3,2.6,.34,40],'#5a4ab0',[0,.17,0]],['c',[2.05,2.2,.2,40],'#8a76ec',[0,.42,0]],['c',[1.75,1.75,.06,40],'#a895ff',[0,.54,0]],['t',[2.12,.07],'#ffd84a',[0,.5,0],[1.57,0,0]]]; for(let i=0;i<10;i++){ const t=i/10*TAU; L.push(['o',[8,6],i%2?'#ff5a7a':'#5affd8',[Math.sin(t)*2.42,.3,Math.cos(t)*2.42],0,[.11,.11,.11]]); }
+  blocos({ x:-11.5,z:-8,w:4.6,d:3 },L); blocos({ x:6.6,z:-9,w:6,d:3 },L); blocos({ x:9.4,z:-4.4,w:3,d:3 },L); blocos({ x:-13.6,z:-3.4,w:3,d:1.6 },L);
+  for(let i=0;i<46;i++){ const s=i%2?1:-1, t=Rn(); L.push(['i',[.7+Rn()*.5,1],['#2f9e3c','#3aae44','#4dbb48'][i%3],[s*(5+t*9),.5+Rn()*.3,-5.5-Rn()*2.4+(s>0?-1:0)]]); }
+  for(let i=0;i<44;i++) L.push(...arvore((i/43-.5)*70+(Rn()-.5)*2,-17-Rn()*12,1.6+Rn()*1.1,i));
+  for(let i=0;i<30;i++){ const x=(Rn()-.5)*24, z=-5+Rn()*8; if(Math.hypot(x,z)<3.4)continue; L.push(['k',[.03,.3,4],'#3f9a3a',[x,.15,z]],['o',[6,4],['#ffd84a','#ff7ab8','#ffffff'][i%3],[x,.34,z],0,[.15,.1,.15]]); }
+  L.push(['c',[.13,.16,.55,9],'#fff2dc',[-4.4,.27,-1]],['m',[.55],'#ff4a55',[-4.4,.45,-1]],['c',[.1,.12,.4,9],'#fff2dc',[4.7,.2,-.4]],['m',[.42],'#b06aff',[4.7,.32,-.4]]);
+  lob.add(pc(L)); const nu=pc([[-22,17,6],[2,20,5],[21,16,6.5],[-9,22,4],[34,21,5]].flatMap(([x,y,r])=>[[0,0,1],[1,-.15,.75],[-1,-.15,.7]].map(([a,b,k])=>['o',[12,8],'#ffffff',[x+a*r*.8,y+b*r,-52],0,[r*k*.8,r*k*.42,r*.4]])),new THREE.MeshBasicMaterial({ vertexColors:true, fog:false })); nu.castShadow=false; lob.add(nu,lobR); }
+let lbI=-1, lbG=null, lbF=[], girL=0, velG=.0, arr=null, lbP=0;
+function lobby(dt) { if(lbI!==selectedBrawler){ if(lbG) lobR.remove(lbG); lbI=selectedBrawler; lbG=createRobot(brawlers[lbI],1.35); lbG.userData.barra.visible=false; lobR.add(lbG); lbP=1; girL=0; if(!lbF.length) for(const s of[-1,1]){ const q=createRobot(brawlers[s<0?3:9],1.05); q.userData.barra.visible=false; q.position.set(s*3.7,0,-3.2); q.rotation.y=-s*.35; lob.add(q); lbF.push(q); } }
+  const W=innerWidth,H=innerHeight,rt=W<H; lbP=Math.max(0,lbP-dt*2.4); if(!arr){ velG*=Math.exp(-dt*3); girL+=velG*dt; } lbG.rotation.y=girL+Math.sin(TT*.7)*.12; lbG.position.y=.57+Math.sin(lbP*Math.PI)*.9; animaRobo(lbG,0); lbG.userData.an.f+=dt*3.4; if(TT%5<dt) lbG.userData.an.rec=1; lbG.userData.an.rec=Math.max(0,lbG.userData.an.rec-dt*3); lbF.forEach(q=>{ animaRobo(q,0); q.userData.an.f+=dt*2.6; });
+  if(rt){ camL.fov=44; camL.position.set(0,3.1,13.8); camL.lookAt(0,.95,0); } else { camL.fov=34; camL.position.set(0,2.6,10.6); camL.lookAt(0,1.75,0); } camL.aspect=W/H; camL.updateProjectionMatrix(); renderer.render(lob,camL); }
+addEventListener('pointerdown',e=>{ if(!gameRunning&&e.target.id==='menu') arr={ i:e.pointerId, x:e.clientX }; }); addEventListener('pointermove',e=>{ if(arr&&arr.i===e.pointerId){ const d=e.clientX-arr.x; arr.x=e.clientX; girL+=d*.011; velG=d*.35; } }); for(const n of['pointerup','pointercancel']) addEventListener(n,()=>arr=null);
+// fotos dos lutadores pros cartões
+const fotosR={}, filaF=[]; let sF,cF,rtF,cvF,cvP;
+function fotoRobo(i,el) { if(fotosR[i]){ el.src=fotosR[i]; return; } filaF.push([i,el]); }
+function tiraFoto() { let n=2; while(n-->0&&filaF.length){ const[i,el]=filaF.shift(), T=256; if(!el.isConnected&&!fotosR[i]) { n++; continue; } if(!fotosR[i]){ if(!sF){ rtF=new THREE.WebGLRenderTarget(T,T); cvF=document.createElement('canvas'); cvP=document.createElement('canvas'); cvF.width=cvF.height=T; cvP.width=cvP.height=128; sF=new THREE.Scene(); cF=new THREE.PerspectiveCamera(30,1,.1,30); cF.position.set(1.7,2.5,5.6); cF.lookAt(.05,1.28,0); sF.add(new THREE.HemisphereLight(0xffffff,0xb0c0e0,.85)); const l=new THREE.DirectionalLight(0xfff0d0,.65); l.position.set(-3,6,6); sF.add(l); }
+    const g=createRobot(brawlers[i],1), B=new Uint8Array(T*T*4); g.userData.barra.visible=false; sF.add(g); renderer.setRenderTarget(rtF); renderer.setClearColor(0,0); renderer.clear(); renderer.render(sF,cF); renderer.readRenderTargetPixels(rtF,0,0,T,T,B); renderer.setRenderTarget(null); sF.remove(g);
+    const x=cvF.getContext('2d'), im=x.createImageData(T,T); for(let y=0;y<T;y++) im.data.set(B.subarray((T-1-y)*T*4,(T-y)*T*4),y*T*4); x.putImageData(im,0,0); const p=cvP.getContext('2d'); p.clearRect(0,0,128,128); p.drawImage(cvF,0,0,128,128); fotosR[i]=cvP.toDataURL(); } el.src=fotosR[i]; } }
 
-function makeCrystalMesh() {
-    const geo = new THREE.OctahedronGeometry(0.6);
-    const mat = new THREE.MeshStandardMaterial({ color: 0x00eeff, roughness: 0.15, metalness: 0.4, emissive: 0x0088aa, emissiveIntensity: 0.6 });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.castShadow = true;
-    return mesh;
-}
+// ===== QUADRO: tudo que é só visual =====
+let TT=0, camX=0, camZ=0, corte=1; const _v=new THREE.Vector3();
+function visual(dt) { TT+=dt; tiraFoto(); if(!gameRunning){ lobby(dt); return; }
+  const W=innerWidth,H=innerHeight,rt=W<H, par=pausado?0:dt;
+  // câmera segue o jogador e olha um pouco pra onde mira
+  const ax=playerObj?Math.sin(playerObj.rotation.y):0, az=playerObj?Math.cos(playerObj.rotation.y):0, k=corte?1:1-Math.exp(-dt*9); camX+=(player.x+ax*1.6-camX)*k; camZ+=(player.z+az*1.2-camZ)*k; corte=0; const al=rt?37:28.5, re=rt?20:19; trem=Math.max(0,trem-dt*1.3);
+  cam.position.set(camX+(Rn()-.5)*trem*1.4,al,camZ+re+(Rn()-.5)*trem*1.4); cam.lookAt(camX,0,camZ+(rt?3:.8)); alvoL.position.set(camX,0,camZ); dirLight.position.set(camX-24,46,camZ+20);
+  const mb=brawlers[selectedBrawler]; if(playerObj){ animaRobo(playerObj,par,player.maxHp); marca.visible=miraM.visible=!player.dead; marca.position.x=miraM.position.x=player.x; marca.position.z=miraM.position.z=player.z; marca.scale.setScalar(1+Math.sin(TT*5)*.04); miraM.rotation.y=playerObj.rotation.y-Math.PI/2; miraM.material.opacity=touchShoot.active||!TOQ?.2:.07; }
+  for(const e of enemies) if(e.mesh.visible&&(e.alive)) animaRobo(e.mesh,par,e.maxHp); for(const q in peers) animaRobo(peers[q].mesh,par,(brawlers[peers[q].lutador]||mb).hp);
+  matMo.opacity=player.hidden?.5:1; agT.offset.set(TT*.03,Math.sin(TT*.5)*.04);
+  let mu=0; for(let i=0;i<NPX;i++){ const p=PX[i]; if(p.t<=0) continue; mu=1; p.t-=par; p.vy-=22*par; p.x+=p.vx*par; p.y+=p.vy*par; p.z+=p.vz*par; if(p.y<.15){ p.y=.15; p.vy*=-.4; p.vx*=.7; p.vz*=.7; } const s=p.t>0?p.s*Math.min(1,p.t/p.d*1.6):0; _o.position.set(p.x,p.y,p.z); _o.rotation.set(p.t*9,p.t*7,0); _o.scale.setScalar(s); _o.updateMatrix(); pxM.setMatrixAt(i,_o.matrix); } if(mu) pxM.instanceMatrix.needsUpdate=true;
+  for(const o of ON) if(o.t>0){ o.t-=dt; const q=1-o.t/.45; o.m.scale.setScalar(.6+o.r*(1-(1-q)*(1-q))); o.m.material.opacity=.8*(1-q); if(o.t<=0) o.m.visible=false; }
+  for(const q of cla) if(q.t>0){ q.t-=dt; q.s.scale.setScalar(2.4+q.t*14); if(q.t<=0) q.s.visible=false; }
+  for(const q of DN){ if(q.t<=0) continue; q.t-=dt; q.y+=dt*3; _v.set(q.x,q.y,q.z).project(cam); q.d.style.transform=`translate(${(_v.x+1)/2*W|0}px,${(1-_v.y)/2*H|0}px) translate(-50%,-50%) scale(${q.t>.6?1.5-(.75-q.t)*2:1})`; q.d.style.opacity=q.t>0?Math.min(1,q.t*3):0; }
+  const r=lim(player.hp/player.maxHp,0,1); hpF.style.width=r*100+'%'; hpF.style.background=r>.5?'linear-gradient(#7dff8a,#22c04a)':r>.25?'linear-gradient(#ffe95a,#f0a81a)':'linear-gradient(#ff8a7a,#e8303a)'; ver.style.opacity=r<.3&&!player.dead?.55+Math.sin(TT*8)*.3:0;
+  renderer.render(scene,cam); }
+const hpF=document.getElementById('hpF'), ver=document.getElementById('vermelho');
 
+let playerObj, pausado = false;
+let enemyObjects = [];
 function spawnCrystal(px, pz) {
     let x, z;
     if (typeof px === 'number') { x = px + (Math.random()-0.5)*3; z = pz + (Math.random()-0.5)*3; }
@@ -1043,127 +844,6 @@ function isInBush(x, z) {
     return false;
 }
 
-// === GAME ENTITIES ===
-let playerObj;
-let enemyObjects = [];
-
-// Robô com visual próprio de cada lutador (cor + detalhe + formato pelo tipo de ataque)
-function createRobot(b, size) {
-    const group = new THREE.Group();
-    const mitico = !!b.mitico;
-    const accent = b.accent || 0x888888;
-
-    // body — formato varia pelo estilo do lutador
-    let bodyW = size, bodyD = size;
-    if (b.attack === 'cannon') { bodyW = size * 1.35; bodyD = size * 1.2; }   // tanques largos
-    if (b.speed >= 5.5) { bodyW = size * 0.8; bodyD = size * 0.8; }           // velozes magrinhos
-    const bodyGeo = new THREE.BoxGeometry(bodyW, size*1.2, bodyD);
-    const bodyMat = new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.4, metalness: 0.6 });
-    const body = new THREE.Mesh(bodyGeo, bodyMat);
-    body.position.y = size * 0.7;
-    body.castShadow = true;
-    group.add(body);
-
-    // faixa no peito com a cor de detalhe
-    const beltGeo = new THREE.BoxGeometry(bodyW * 1.02, size*0.25, bodyD * 1.02);
-    const beltMat = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.3, metalness: 0.7 });
-    const belt = new THREE.Mesh(beltGeo, beltMat);
-    belt.position.y = size * 0.7;
-    group.add(belt);
-
-    // ombreiras pros pesados (shotgun/cannon)
-    if (b.attack === 'shotgun' || b.attack === 'cannon') {
-        const padGeo = new THREE.BoxGeometry(size*0.35, size*0.35, size*0.5);
-        const padMat = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.5, metalness: 0.5 });
-        const p1 = new THREE.Mesh(padGeo, padMat);
-        p1.position.set(-bodyW*0.62, size*1.15, 0);
-        group.add(p1);
-        const p2 = new THREE.Mesh(padGeo, padMat);
-        p2.position.set(bodyW*0.62, size*1.15, 0);
-        group.add(p2);
-    }
-
-    // head
-    const headGeo = new THREE.BoxGeometry(size*0.7, size*0.6, size*0.7);
-    const headMat = new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.3, metalness: 0.7 });
-    const head = new THREE.Mesh(headGeo, headMat);
-    head.position.y = size * 1.5;
-    head.castShadow = true;
-    group.add(head);
-
-    // eyes — laser/sniper têm visor único, os outros 2 olhos
-    if (b.attack === 'laser' || b.attack === 'sniper') {
-        const visorGeo = new THREE.BoxGeometry(size*0.5, size*0.12, size*0.1);
-        const visorMat = new THREE.MeshBasicMaterial({ color: mitico ? 0xff0000 : 0xff4444 });
-        const visor = new THREE.Mesh(visorGeo, visorMat);
-        visor.position.set(0, size*1.55, size*0.33);
-        group.add(visor);
-    } else {
-        const eyeGeo = new THREE.SphereGeometry(size*0.12, 8, 8);
-        const eyeMat = new THREE.MeshBasicMaterial({ color: mitico ? 0xff0000 : 0x00ff00 });
-        const eye1 = new THREE.Mesh(eyeGeo, eyeMat);
-        eye1.position.set(-size*0.15, size*1.55, size*0.3);
-        group.add(eye1);
-        const eye2 = new THREE.Mesh(eyeGeo, eyeMat);
-        eye2.position.set(size*0.15, size*1.55, size*0.3);
-        group.add(eye2);
-    }
-
-    // antenna ou chapéu de cogumelo
-    if (mitico && b.attack === 'spore') {
-        const capGeo = new THREE.SphereGeometry(size*0.6, 12, 8, 0, Math.PI*2, 0, Math.PI/2);
-        const capMat = new THREE.MeshStandardMaterial({ color: 0xff00ff, roughness: 0.3 });
-        const cap = new THREE.Mesh(capGeo, capMat);
-        cap.position.y = size * 1.9;
-        group.add(cap);
-        const dotGeo = new THREE.SphereGeometry(size*0.1, 6, 6);
-        const dotMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
-        for (let i = 0; i < 4; i++) {
-            const dot = new THREE.Mesh(dotGeo, dotMat);
-            dot.position.set(Math.cos(i*1.5)*size*0.35, size*2.0, Math.sin(i*1.5)*size*0.35);
-            group.add(dot);
-        }
-    } else {
-        const antGeo = new THREE.CylinderGeometry(0.05, 0.05, size*0.5);
-        const antMat = new THREE.MeshStandardMaterial({ color: 0x888888 });
-        const ant = new THREE.Mesh(antGeo, antMat);
-        ant.position.y = size * 1.9;
-        group.add(ant);
-        const tipGeo = new THREE.SphereGeometry(size*0.1, 6, 6);
-        const tipMat = new THREE.MeshBasicMaterial({ color: accent });
-        const tip = new THREE.Mesh(tipGeo, tipMat);
-        tip.position.y = size * 2.15;
-        group.add(tip);
-    }
-
-    // HP bar
-    const hpBg = new THREE.Mesh(new THREE.PlaneGeometry(size*1.8, 0.25), new THREE.MeshBasicMaterial({ color: 0x333333 }));
-    hpBg.position.y = size * 2.5;
-    hpBg.rotation.x = -0.3;
-    group.add(hpBg);
-    const hpBar = new THREE.Mesh(new THREE.PlaneGeometry(size*1.8, 0.2), new THREE.MeshBasicMaterial({ color: 0x00ff00 }));
-    hpBar.position.y = size * 2.5;
-    hpBar.position.z = 0.01;
-    hpBar.rotation.x = -0.3;
-    group.add(hpBar);
-    group.userData.hpBar = hpBar;
-    group.userData.hpBarWidth = size * 1.8;
-
-    return group;
-}
-
-// deixa todos os materiais do robô prontos pra ficar transparentes (modo escondido)
-function makeGhostable(group) {
-    const mats = [];
-    group.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; mats.push(o.material); } });
-    group.userData.ghostMats = mats;
-}
-function setGhostOpacity(group, opacity) {
-    if (!group.userData.ghostMats) return;
-    group.userData.ghostMats.forEach(m => { m.opacity = opacity; });
-}
-
-// === GAME STATE ===
 const player = { x:0, z:0, hp:100, maxHp:100, speed:0.2, dmg:18, attack:'normal', shootCooldown:0, hidden:false, dead:false, respawnTimer:0, kills:0, crystals:0 };
 let enemies = [];
 let gBullets = [];
@@ -1190,17 +870,25 @@ const mouseVec = new THREE.Vector2();
 document.addEventListener('keydown', e => keys[e.code] = true);
 document.addEventListener('keyup', e => keys[e.code] = false);
 container.addEventListener('mousemove', e => { const r = container.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
-container.addEventListener('mousedown', e => {
-    if (gameOver || victory) { backToMenu(); return; }
-    if (gameRunning) shootPlayer();
-});
+let segura=false;
+const naoMira = t => t.closest && t.closest('button,.res,.joy');
+container.addEventListener('mousedown', e => { if (e.button || naoMira(e.target) || gameOver || victory || pausado) return; if (gameRunning) { segura = true; shootPlayer(); } });
+addEventListener('mouseup', () => segura = false); addEventListener('blur', () => { segura = false; for (const k in keys) keys[k] = false; });
 document.addEventListener('keydown', e => {
-    if (e.code === 'Escape') backToMenu();
+    if (e.code === 'Escape' || e.code === 'KeyP') { if (!gameRunning) closePanel(); else if (gameOver || victory) backToMenu(); else pausa(!pausaAb); }
+    else if (e.code === 'Enter' && gameRunning && (gameOver || victory)) deNovo();
+    if (gameRunning && /^(Arrow|Space)/.test(e.code)) e.preventDefault();
 });
+let pausaAb = false;
+// no online a partida não para, só abre a janelinha
+function pausa(v){ pausaAb = v; pausado = v && gameMode !== 'online'; segura = false; document.getElementById('pausaT').style.display = v ? 'flex' : 'none'; document.getElementById('pTit').textContent = gameMode === 'online' ? 'SAIR?' : 'PAUSA'; }
+function deNovo(){ backToMenu(); vaiJogar(); }
+document.getElementById('bPausa').onclick = () => pausa(true); document.getElementById('pCont').onclick = () => pausa(false); document.getElementById('pSair').onclick = () => backToMenu(); document.getElementById('oMenu').onclick = () => backToMenu(); document.getElementById('oDeNovo').onclick = deNovo;
+document.addEventListener('visibilitychange', () => { if (document.hidden && gameRunning && !gameOver && !victory && gameMode !== 'online') pausa(true); });
 
 function getWorldMouse() {
-    mouseVec.x = (mouse.x / 900) * 2 - 1;
-    mouseVec.y = -(mouse.y / 600) * 2 + 1;
+    mouseVec.x = (mouse.x / innerWidth) * 2 - 1;
+    mouseVec.y = -(mouse.y / innerHeight) * 2 + 1;
     raycaster.setFromCamera(mouseVec, cam);
     const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
     const target = new THREE.Vector3();
@@ -1215,13 +903,12 @@ function fireBullets(fromX, fromZ, angle, attack, damage, owner, color) {
     }
     const spd = 0.6;
     const makeB = (a, s, sz, life, pierce, bomb) => {
-        const geo = new THREE.SphereGeometry(sz, 8, 8);
-        const mat = new THREE.MeshBasicMaterial({ color });
-        const mesh = new THREE.Mesh(geo, mat);
+        const mesh = malhaBala(sz, color, a, attack === 'cannon' || attack === 'bomb' ? 1.15 : attack === 'laser' || attack === 'sniper' ? 5 : 2.2);
         mesh.position.set(fromX, 1.2, fromZ);
         scene.add(mesh);
         gBullets.push({ mesh, vx: Math.cos(a)*s, vz: Math.sin(a)*s, damage, life, owner, pierce, bomb });
     };
+    tiroVis(owner, fromX, fromZ, angle, color);
     switch(attack) {
         case 'normal': makeB(angle, spd*1.2, 0.2, 50, false, false); sfxShoot(); break;
         case 'shotgun': for(let i=-2;i<=2;i++) makeB(angle+i*0.15, spd, 0.15, 30, false, false); sfxShotgun(); break;
@@ -1373,12 +1060,11 @@ function setupZone() {
     zoneShrinking = false;
     document.getElementById('zone-warning').style.display = 'none';
     if (!zoneActive) return;
-    const ringGeo = new THREE.RingGeometry(0.97, 1.0, 64);
-    const ringMat = new THREE.MeshBasicMaterial({ color: 0xff3333, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
-    zoneMesh = new THREE.Mesh(ringGeo, ringMat);
-    zoneMesh.rotation.x = -Math.PI / 2;
-    zoneMesh.position.y = 0.05;
-    zoneMesh.scale.set(zoneRadius, zoneRadius, 1);
+    zoneMesh = new THREE.Mesh(new THREE.RingGeometry(.985, 1.015, 96), new THREE.MeshBasicMaterial({ color:0xff5a5a, transparent:true, side:THREE.DoubleSide, depthWrite:false }));
+    zoneMesh.rotation.x = -Math.PI / 2; zoneMesh.position.y = .2; zoneMesh.scale.set(zoneRadius, zoneRadius, 1);
+    const fora = new THREE.Mesh(new THREE.RingGeometry(1, 9, 96), new THREE.MeshBasicMaterial({ color:0xd8206a, transparent:true, opacity:.34, side:THREE.DoubleSide, depthWrite:false })); fora.position.z = 3.6; fora.renderOrder = 2;
+    const luz = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 3.6, 96, 1, true).rotateX(Math.PI/2).translate(0,0,1.8), new THREE.MeshBasicMaterial({ color:0xff4a8a, transparent:true, opacity:.4, side:THREE.DoubleSide, depthWrite:false }));
+    zoneMesh.add(fora, luz);
     scene.add(zoneMesh);
 }
 
@@ -1566,7 +1252,7 @@ function updatePeers() {
         const mb = brawlers[p.lutador] || brawlers[0];
         const r = Math.max(0, Math.min(1, (p.hp || 0) / mb.hp));
         p.mesh.userData.hpBar.scale.x = r;
-        p.mesh.userData.hpBar.material.color.setHex(r > 0.5 ? 0x00ff00 : r > 0.25 ? 0xffff00 : 0xff0000);
+        p.mesh.userData.hpBar.material.color.setHex(0xb88aff);
         p.mesh.visible = (p.hp || 0) > 0;
     }
 }
@@ -1617,7 +1303,7 @@ function startGame() {
     spawnEnemies();
     setupZone();
     if (isCrystalLike()) { const n = gameMode === 'bandeira' ? 1 : 5; for (let i = 0; i < n; i++) spawnCrystal(); }
-    gameRunning = true;
+    gameRunning = true; corte = 1; document.body.classList.add('jog'); pausa(false); document.getElementById('mortes').innerHTML=''; tela();
     if (gameMode === 'online') {
         meuNome = localStorage.getItem('cg_usuario') || ('Robô' + Math.floor(100 + Math.random() * 900));
         document.getElementById('online-placar').style.display = 'block';
@@ -1628,7 +1314,6 @@ function startGame() {
     }
     document.getElementById('overlay').classList.remove('show');
     document.getElementById('hidden-tag').style.display = 'none';
-    resizeGame();
 }
 
 function trophiesEarned() {
@@ -1636,11 +1321,12 @@ function trophiesEarned() {
 }
 
 function backToMenu() {
-    gameRunning = false;
+    if (!gameRunning) return;
+    gameRunning = false; pausa(false); document.body.classList.remove('jog'); document.getElementById('toast').style.display='none';
     netDisconnect();
     document.getElementById('online-placar').style.display = 'none';
     document.getElementById('game-container').style.display = 'none';
-    document.getElementById('menu').style.display = 'flex';
+    document.getElementById('menu').style.display = 'block';
     document.getElementById('zone-warning').style.display = 'none';
     document.getElementById('hidden-tag').style.display = 'none';
     if (score > 0 || victory) {
@@ -1650,6 +1336,7 @@ function backToMenu() {
         saveGame();
         updateCurrencyDisplay();
     }
+    cartao();
 }
 
 function collideObstacles(x, z, r) {
@@ -1676,21 +1363,13 @@ function pushFromObstacles(x, z, r) {
     return { x, z };
 }
 
-function spawnParticle3D(x, z, color) {
-    const geo = new THREE.SphereGeometry(0.12, 4, 4);
-    const mat = new THREE.MeshBasicMaterial({ color });
-    const mesh = new THREE.Mesh(geo, mat);
-    mesh.position.set(x, 1 + Math.random(), z);
-    scene.add(mesh);
-    gParticles.push({ mesh, vx: (Math.random()-0.5)*0.3, vy: Math.random()*0.2, vz: (Math.random()-0.5)*0.3, life: 20 });
-}
-
 const modeHasRespawn = () => gameMode === 'matamata' || gameMode === 'cristais' || gameMode === 'online';
 
+function avisaMorte(e, k){ const c=document.getElementById('mortes'), d=document.createElement('div'); const q=k==='player'?'Você':k&&k.startsWith('enemy_')&&enemies[+k.slice(6)]?enemies[+k.slice(6)].name:k?'Jogador':'🌪️ Zona'; if(k==='player') d.className='eu'; d.textContent=q+' 💥 '+(e===player?'Você':e.name); c.prepend(d); while(c.children.length>4) c.lastChild.remove(); setTimeout(()=>d.remove(),4200); }
 function killPlayer() {
     if (player.dead) return;
     sfxDamage();
-    for(let k=0;k<10;k++) spawnParticle3D(player.x, player.z, brawlers[selectedBrawler].color);
+    explode(player.x, player.z, brawlers[selectedBrawler].color);
     if (modeHasRespawn()) {
         player.dead = true;
         player.respawnTimer = gameMode === 'online' ? 180 : 120;
@@ -1710,7 +1389,7 @@ function killEnemy(e, killerOwner) {
     if (!e.alive) return;
     e.alive = false;
     sfxKill();
-    for(let k=0;k<10;k++) spawnParticle3D(e.x, e.z, e.color);
+    explode(e.x, e.z, e.color); avisaMorte(e, killerOwner);
     if (killerOwner === 'player') {
         player.kills++;
         score += e.mitico ? 50 : 10;
@@ -1782,7 +1461,8 @@ function endMataMata() {
 }
 
 function update() {
-    if (!gameRunning || gameOver || victory) return;
+    if (!gameRunning || gameOver || victory || pausado) return;
+    if (segura) shootPlayer();
 
     respawnEntity();
 
@@ -1801,7 +1481,7 @@ function update() {
             crystalSpawnTimer = 240;
         }
         // gira os cristais
-        for (const c of crystals) { if (c.alive) { c.mesh.rotation.y += 0.04; c.mesh.position.y = 1 + Math.sin(Date.now()*0.003 + c.x)*0.2; } }
+        for (const c of crystals) { if (c.alive) { c.mesh.rotation.y += 0.03; c.mesh.position.y = 1 + Math.sin(Date.now()*0.003 + c.x)*0.2; } }
     }
 
     // Player movement — keyboard + touch
@@ -1844,14 +1524,14 @@ function update() {
     setGhostOpacity(playerObj, player.hidden ? 0.3 : 1);
     document.getElementById('hidden-tag').style.display = player.hidden ? 'block' : 'none';
 
-    // Player face mouse
-    const target = getWorldMouse();
-    if (target) playerObj.lookAt(target.x, 0, target.z);
+    // olha pra mira (mouse no PC, bolinha vermelha no celular)
+    if (TOQ) { const tx = touchShoot.active && (touchShoot.dx||touchShoot.dz) ? touchShoot.dx : touchMove.dx, tz = touchShoot.active && (touchShoot.dx||touchShoot.dz) ? touchShoot.dz : touchMove.dz; if (Math.hypot(tx,tz) > .15) playerObj.lookAt(player.x + tx*5, 0, player.z + tz*5); }
+    else { const target = getWorldMouse(); if (target) playerObj.lookAt(target.x, 0, target.z); }
 
     // HP bar
     const hpRatio = Math.max(0, player.hp / player.maxHp);
     playerObj.userData.hpBar.scale.x = hpRatio;
-    playerObj.userData.hpBar.material.color.setHex(hpRatio > 0.5 ? 0x00ff00 : hpRatio > 0.25 ? 0xffff00 : 0xff0000);
+    playerObj.userData.hpBar.material.color.setHex(hpRatio > 0.5 ? 0x4aff6a : hpRatio > 0.25 ? 0xffff00 : 0xff0000);
 
     if (player.shootCooldown > 0) player.shootCooldown--;
 
@@ -1885,12 +1565,6 @@ function update() {
             }
         }
     }
-
-    // Camera follow
-    cam.position.x = player.x;
-    cam.position.z = player.z + 30;
-    cam.position.y = 45;
-    cam.lookAt(player.x, 0, player.z + 5);
 
     // zona
     updateZone();
@@ -2000,7 +1674,7 @@ function update() {
         // HP bar
         const er = Math.max(0, e.hp / e.maxHp);
         e.mesh.userData.hpBar.scale.x = er;
-        e.mesh.userData.hpBar.material.color.setHex(er > 0.5 ? 0x00ff00 : er > 0.25 ? 0xffff00 : 0xff0000);
+        e.mesh.userData.hpBar.material.color.setHex(er > 0.5 ? 0xff5a5a : er > 0.25 ? 0xff5a5a : 0xff0000);
 
         // Shoot at closest target (não atira em kit/cristal!)
         e.shootCooldown--;
@@ -2029,7 +1703,7 @@ function update() {
 
         // Wall collision
         if (!b.pierce && collideObstacles(bx, bz, 0.2)) {
-            if (b.bomb) for(let k=0;k<8;k++) spawnParticle3D(bx, bz, 0xff6600);
+            if (b.bomb) explode(bx, bz, 0xff6600); else for(let k=0;k<2;k++) spawnParticle3D(bx, bz, 0xf0dcb0, .6);
             scene.remove(b.mesh); gBullets.splice(i,1); continue;
         }
 
@@ -2114,7 +1788,7 @@ function update() {
     // HUD
     const bSel = brawlers[selectedBrawler];
     const deadTxt = player.dead ? ' 💀 renascendo...' : '';
-    document.getElementById('hud-brawler').textContent = `${bSel.icon} ${bSel.name} | HP: ${Math.max(0,Math.round(player.hp))}${deadTxt}`;
+    document.getElementById('hud-brawler').textContent = `${bSel.icon} ${bSel.name} · ${Math.max(0,Math.round(player.hp))} ❤️${deadTxt}`;
     if (gameMode === 'matamata') {
         document.getElementById('hud-alive').textContent = `⏱ ${Math.ceil(matchTimer/60)}s | Abates: ${player.kills}`;
     } else if (gameMode === 'bandeira') {
@@ -2132,7 +1806,7 @@ function update() {
     } else {
         document.getElementById('hud-alive').textContent = `Vivos: ${aliveCount}/${totalFighters}`;
     }
-    document.getElementById('hud-score').textContent = `Pontos: ${score}`;
+    document.getElementById('hud-score').textContent = `⭐ ${score} pontos`;
 
     // Minimap
     drawMinimap();
@@ -2180,51 +1854,21 @@ function showOverlayCrystalLoss(e) {
 }
 
 function drawMinimap() {
-    const mc = document.getElementById('minimap-canvas').getContext('2d');
-    mc.fillStyle = '#1a3a1a'; mc.fillRect(0, 0, 140, 105);
-    const scale = 140 / MAP_SIZE;
-    const cx = 70, cy = 52;
-    // water (solid — blocked area)
-    mc.fillStyle = 'rgba(20,80,180,0.8)';
-    for (const w of waterData) mc.fillRect(cx + (w.x+w.w/2)*scale - w.w*scale/2, cy + (w.z+w.d/2)*scale - w.d*scale/2, w.w*scale, w.d*scale);
-    // bushes
-    mc.fillStyle = 'rgba(30,100,30,0.5)';
-    for (const b of bushData) mc.fillRect(cx + (b.x+b.w/2)*scale - b.w*scale/2, cy + (b.z+b.d/2)*scale - b.d*scale/2, b.w*scale, b.d*scale);
-    // kit médicos
-    mc.fillStyle = '#ffffff';
-    for (const k of medkits) { if(k.alive) mc.fillRect(cx + k.x*scale - 1, cy + k.z*scale - 1, 2, 2); }
-    // cristais
-    if (isCrystalLike()) {
-        mc.fillStyle = '#00eeff';
-        for (const c of crystals) { if(c.alive) mc.fillRect(cx + c.x*scale - 1.5, cy + c.z*scale - 1.5, 3, 3); }
-    }
-    // zona
-    if (zoneActive) {
-        mc.strokeStyle = 'rgba(255,60,60,0.9)';
-        mc.lineWidth = 1.5;
-        mc.beginPath();
-        mc.arc(cx, cy, zoneRadius * scale, 0, Math.PI * 2);
-        mc.stroke();
-    }
-    // jogadores online
-    if (gameMode === 'online') {
-        mc.fillStyle = '#ff44ff';
-        for (const q in peers) { const p = peers[q]; if ((p.hp||0) > 0) mc.fillRect(cx + p.x * scale - 2, cy + p.z * scale - 2, 4, 4); }
-    }
-    // player
-    mc.fillStyle = '#00ff88';
-    mc.fillRect(cx + player.x * scale - 2, cy + player.z * scale - 2, 4, 4);
-    // enemies (only if not hidden)
-    for (const e of enemies) {
-        if (!e.alive || e.hidden) continue;
-        mc.fillStyle = '#' + e.color.toString(16).padStart(6, '0');
-        mc.fillRect(cx + e.x * scale - 1.5, cy + e.z * scale - 1.5, 3, 3);
-    }
-    mc.strokeStyle = '#333'; mc.strokeRect(0, 0, 140, 105);
+    const c = document.getElementById('minimap-canvas').getContext('2d'), k = 2, X = x => 120 + x*k;
+    c.fillStyle = '#5aa844'; c.fillRect(0,0,240,240);
+    c.fillStyle = '#4ab8f0'; for (const w of waterData) c.fillRect(X(w.x), X(w.z), w.w*k, w.d*k);
+    c.fillStyle = '#2f7f34'; for (const b of bushData) c.fillRect(X(b.x), X(b.z), b.w*k, b.d*k);
+    c.fillStyle = '#d8b888'; for (const o of obstacleData) c.fillRect(X(o.x), X(o.z), o.w*k, o.d*k);
+    const P = (x,z,r,q) => { c.beginPath(); c.arc(X(x), X(z), r, 0, 7); c.fillStyle = q; c.fill(); };
+    for (const m of medkits) if (m.alive) { c.fillStyle = '#fff'; c.fillRect(X(m.x)-4, X(m.z)-4, 8, 8); c.fillStyle = '#ff3a4a'; c.fillRect(X(m.x)-1, X(m.z)-3, 2, 6); c.fillRect(X(m.x)-3, X(m.z)-1, 6, 2); }
+    if (isCrystalLike()) for (const q of crystals) if (q.alive) P(q.x, q.z, 5, gameMode === 'bandeira' ? '#ffe04a' : '#5af0ff');
+    if (zoneActive) { c.fillStyle = '#d8206a80'; c.beginPath(); c.rect(0,0,240,240); c.arc(120,120,zoneRadius*k,0,Math.PI*2,true); c.fill('evenodd'); c.strokeStyle = '#ff5a5a'; c.lineWidth = 3; c.beginPath(); c.arc(120,120,zoneRadius*k,0,7); c.stroke(); }
+    if (gameMode === 'online') for (const q in peers) { const p = peers[q]; if ((p.hp||0) > 0) P(p.x, p.z, 5, '#ff6aff'); }
+    for (const e of enemies) if (e.alive && !e.hidden) P(e.x, e.z, 4.5, '#ff4a4a');
+    P(player.x, player.z, 7, '#fff'); P(player.x, player.z, 5, '#ffe04a');
 }
 
 // === TOUCH CONTROLS ===
-const isMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 const touchMove = { active: false, dx: 0, dz: 0, id: null };
 const touchShoot = { active: false, dx: 0, dz: 0, id: null, shooting: false };
 
@@ -2314,34 +1958,28 @@ function setupTouchControls() {
     joyShoot.addEventListener('touchend', handleShootEnd);
     joyShoot.addEventListener('touchcancel', handleShootEnd);
 
-    // Tap anywhere else to go back to menu on game over
-    container.addEventListener('touchstart', (e) => {
-        if (gameOver || victory) { backToMenu(); e.preventDefault(); }
-    }, { passive: false });
+    // toque rápido na bolinha vermelha = atira no robô mais perto
+    let tT = 0; joyShoot.addEventListener('touchstart', () => tT = performance.now(), { passive: true });
+    joyShoot.addEventListener('touchend', () => { if (performance.now() - tT > 220 || player.shootCooldown > 0 || player.dead || gameOver || victory || pausado) return; let m = null, d = 26; const ve = (x, z) => { const q = Math.hypot(x-player.x, z-player.z); if (q < d) { d = q; m = Math.atan2(z-player.z, x-player.x); } }; for (const e of enemies) if (e.alive && e.mesh.visible) ve(e.x, e.z); for (const q in peers) if (peers[q].hp > 0) ve(peers[q].x, peers[q].z); if (m === null) return; const b = brawlers[selectedBrawler]; playerObj.lookAt(player.x+Math.cos(m), 0, player.z+Math.sin(m)); fireBullets(player.x, player.z, m, b.attack, b.dmg, 'player', b.color); player.shootCooldown = shootCooldownFor(b.attack); });
 }
 setupTouchControls();
 
-// Resize renderer for mobile
-function resizeGame() {
-    const w = container.clientWidth || 900;
-    const h = container.clientHeight || 600;
-    renderer.setSize(w, h);
-    cam.aspect = w / h;
-    cam.updateProjectionMatrix();
-}
-window.addEventListener('resize', resizeGame);
-
-function animate() {
+function tela() { const w = innerWidth, h = innerHeight; renderer.setPixelRatio(auto > 1 ? .75 : Math.min(auto ? 1 : TOQ ? 1.6 : 1.75, devicePixelRatio || 1)); renderer.setSize(w, h, false); cam.aspect = w/h; cam.fov = w < h ? 52 : 44; cam.updateProjectionMatrix(); dirLight.castShadow = auto < 1; corte = 1; }
+addEventListener('resize', tela); tela();
+// o jogo anda sempre no mesmo ritmo (60 por segundo), em qualquer tela
+let ult = 0, acum = 0, lentos = 0, qn = 0;
+function animate(t) {
     requestAnimationFrame(animate);
-    update();
-    if (gameRunning) renderer.render(scene, cam);
+    let dt = Math.min(.1, (t - ult)/1000 || 0); ult = t; if (Math.abs(dt - 1/60) < .003) dt = 1/60;
+    acum = Math.min(acum + dt, .1); while (acum >= 1/60 - 1e-6) { acum -= 1/60; update(); }
+    visual(Math.min(dt, .05));
+    if (gameRunning && !document.hidden) { qn++; if (dt > .026) lentos++; if (qn >= 120) { if (lentos > 70 && auto < 2) { auto++; tela(); } qn = lentos = 0; } }
 }
-animate();
+requestAnimationFrame(animate);
     </script>
 <script src="/stats.js?v=496"></script>
 <script src="/avisos.js?v=7"></script>
     <script>initStats('brawl');</script>
-<script src="/mascote.js"></script>
 <script src="/gamepad.js?v=358"></script>
 <script src="/idiomas.js"></script>
 <script src="/telacheia.js"></script>

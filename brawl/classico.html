@@ -1,0 +1,2354 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <title>Arena Cogumelo 1</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { background: #0a0a1a; display: flex; justify-content: center; align-items: center; height: 100vh; overflow: hidden; font-family: 'Arial', sans-serif; touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+        #game-container { display: none; width: 100vw; height: 100vh; position: relative; cursor: crosshair; }
+        #game-container canvas { border-radius: 0; width: 100% !important; height: 100% !important; }
+        @media (min-width: 901px) { #game-container { width: 900px; height: 600px; } #game-container canvas { border-radius: 8px; width: 900px !important; height: 600px !important; } }
+        #joystick-move { position: absolute; bottom: 30px; left: 30px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3); z-index: 15; display: none; touch-action: none; }
+        #joystick-move .stick { position: absolute; top: 50%; left: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(255,255,255,0.4); }
+        #joystick-shoot { position: absolute; bottom: 30px; right: 30px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255,0,0,0.15); border: 2px solid rgba(255,80,80,0.4); z-index: 15; display: none; touch-action: none; }
+        #joystick-shoot .stick { position: absolute; top: 50%; left: 50%; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(255,80,80,0.5); }
+        @media (max-width: 900px), (pointer: coarse) { #joystick-move, #joystick-shoot { display: block; } }
+        #hud { position: absolute; top: 0; left: 0; right: 0; padding: 10px 20px; display: flex; justify-content: space-between; pointer-events: none; z-index: 10; }
+        #hud div { color: #fff; font: bold 16px monospace; text-shadow: 0 0 5px #000, 0 0 10px #000; }
+        #zone-warning { position: absolute; top: 45px; left: 0; right: 0; text-align: center; color: #ff5544; font: bold 20px monospace; text-shadow: 0 0 8px #000; z-index: 11; pointer-events: none; display: none; }
+        #hidden-tag { position: absolute; top: 75px; left: 0; right: 0; text-align: center; color: #66ff99; font: bold 15px monospace; text-shadow: 0 0 8px #000; z-index: 11; pointer-events: none; display: none; }
+        #overlay { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: none; background: rgba(0,0,0,0.75); z-index: 20; flex-direction: column; align-items: center; justify-content: center; }
+        #overlay.show { display: flex; }
+        #overlay h1 { font-size: 48px; font-family: monospace; margin-bottom: 15px; }
+        #overlay p { color: #fff; font: 22px monospace; margin: 8px; }
+        #overlay .sub { color: #aaa; font-size: 16px; margin-top: 20px; cursor: pointer; }
+        #minimap { position: absolute; top: 10px; right: 10px; width: 120px; height: 90px; background: rgba(0,0,0,0.6); border: 1px solid #444; border-radius: 4px; z-index: 10; pointer-events: none; }
+        @media (max-width: 900px) { #minimap { width: 90px; height: 68px; top: auto; bottom: 160px; right: 10px; } }
+        #minimap canvas { width: 100%; height: 100%; }
+        .version { position: absolute; bottom: 5px; right: 10px; color: rgba(255,255,255,0.3); font: 11px monospace; pointer-events: none; z-index: 30; }
+        #menu .version { position: absolute; bottom: 65px; right: 10px; }
+        @media (max-width: 900px) { #menu { width: 100vw; height: 100vh; border-radius: 0; border: none; } .game-title { font-size: 36px !important; } #btn-play { padding: 14px 50px; font-size: 18px; } .brawler-grid { grid-template-columns: repeat(2, 1fr) !important; } .shop-grid { grid-template-columns: repeat(2, 1fr) !important; } .mode-grid { grid-template-columns: 1fr !important; } }
+
+        #menu {
+            width: 900px; height: 600px;
+            background: linear-gradient(135deg, #1a0533, #0d1b2a, #1a0533);
+            border: 3px solid #00ff88; border-radius: 12px;
+            display: flex; flex-direction: column;
+            position: relative; overflow: hidden;
+        }
+        .menu-top {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 15px 25px; background: rgba(0,0,0,0.4);
+            border-bottom: 2px solid #222; position: relative; z-index: 1;
+        }
+        .player-info { display: flex; align-items: center; gap: 12px; }
+        .player-avatar { width: 44px; height: 44px; background: linear-gradient(135deg, #00ccff, #0066ff); border-radius: 50%; border: 2px solid #00ff88; display: flex; align-items: center; justify-content: center; font-size: 20px; }
+        .player-name { color: #fff; font-weight: bold; font-size: 16px; }
+        .player-level { color: #aaa; font-size: 12px; }
+        .trophies { display: flex; align-items: center; gap: 8px; background: rgba(255,215,0,0.1); padding: 8px 16px; border-radius: 20px; border: 1px solid rgba(255,215,0,0.3); }
+        .trophy-count { color: #ffd700; font-weight: bold; font-size: 18px; }
+        .gems { display: flex; align-items: center; gap: 6px; background: rgba(0,200,255,0.1); padding: 8px 14px; border-radius: 20px; border: 1px solid rgba(0,200,255,0.3); }
+        .gem-count { color: #00ccff; font-weight: bold; font-size: 16px; }
+        .gold { display: flex; align-items: center; gap: 6px; background: rgba(255,200,0,0.1); padding: 8px 14px; border-radius: 20px; border: 1px solid rgba(255,200,0,0.3); }
+        .gold-count { color: #ffcc00; font-weight: bold; font-size: 16px; }
+        .menu-center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; z-index: 1; }
+        .game-title { font-size: 52px; font-weight: 900; background: linear-gradient(to bottom, #00ff88, #00ccff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px; letter-spacing: 2px; }
+        .game-subtitle { color: #888; font-size: 14px; margin-bottom: 40px; letter-spacing: 4px; }
+        #btn-play { padding: 18px 80px; font-size: 22px; font-weight: bold; background: linear-gradient(135deg, #00cc66, #00ff88); color: #000; border: none; border-radius: 50px; cursor: pointer; letter-spacing: 2px; box-shadow: 0 4px 20px rgba(0,255,136,0.4); transition: all 0.2s; }
+        #btn-play:hover { transform: scale(1.05); }
+        .menu-bottom { display: flex; border-top: 2px solid #222; background: rgba(0,0,0,0.5); position: relative; z-index: 1; }
+        .nav-btn { flex: 1; padding: 16px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; background: none; border: none; cursor: pointer; color: #666; font-size: 11px; font-weight: bold; transition: all 0.2s; border-right: 1px solid #222; text-transform: uppercase; }
+        .nav-btn:last-child { border-right: none; }
+        .nav-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
+        .nav-btn.active { color: #00ff88; background: rgba(0,255,136,0.08); }
+        .nav-btn .nav-icon { font-size: 24px; }
+
+        #panel-brawlers, #panel-shop, #panel-trophies, #panel-modes, #panel-pass, #panel-ranking { display: none; position: absolute; top: 70px; left: 0; right: 0; bottom: 60px; overflow-y: auto; padding: 20px; z-index: 2; background: rgba(10,10,26,0.95); }
+        .brawler-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+        .brawler-card { background: rgba(30,30,60,0.8); border-radius: 10px; padding: 12px; text-align: center; border: 2px solid #333; cursor: pointer; transition: all 0.2s; }
+        .brawler-card:hover { border-color: #00ff88; transform: translateY(-2px); }
+        .brawler-card.mitico { border-color: #ff00ff; background: rgba(80,0,80,0.3); }
+        .brawler-card.selected { border-color: #00ff88; box-shadow: 0 0 15px rgba(0,255,136,0.3); }
+        .brawler-card.locked { opacity: 0.6; filter: grayscale(0.6); }
+        .brawler-icon { font-size: 36px; margin-bottom: 6px; }
+        .brawler-name { color: #fff; font-size: 12px; font-weight: bold; }
+        .brawler-rarity { font-size: 10px; padding: 2px 8px; border-radius: 10px; margin-top: 4px; display: inline-block; }
+        .rarity-comum { background: #444; color: #ccc; }
+        .rarity-raro { background: #0055aa; color: #66bbff; }
+        .rarity-epico { background: #6600aa; color: #cc66ff; }
+        .rarity-mitico { background: #aa0066; color: #ff66cc; }
+        .rarity-lendario { background: #aa6600; color: #ffcc00; }
+        .brawler-trophies { color: #ffd700; font-size: 11px; margin-top: 4px; }
+        .brawler-atk { color: #aaa; font-size: 10px; margin-top: 2px; }
+        .brawler-stats { color: #8fc; font-size: 10px; margin-top: 3px; }
+        .brawler-price { color: #ffcc00; font-size: 11px; font-weight: bold; margin-top: 4px; }
+
+        .shop-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+        .shop-item { background: linear-gradient(135deg, rgba(30,30,60,0.9), rgba(20,20,40,0.9)); border-radius: 12px; padding: 16px; text-align: center; border: 2px solid #333; cursor: pointer; transition: all 0.2s; }
+        .shop-item:hover { border-color: #ffcc00; transform: translateY(-2px); }
+        .shop-icon { font-size: 40px; margin-bottom: 8px; }
+        .shop-name { color: #fff; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+        .shop-desc { color: #999; font-size: 11px; margin-bottom: 6px; }
+        .shop-price { color: #ffcc00; font-size: 14px; font-weight: bold; }
+
+        .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .mode-card { background: linear-gradient(135deg, rgba(30,30,60,0.9), rgba(20,20,40,0.9)); border-radius: 12px; padding: 22px 16px; text-align: center; border: 2px solid #333; cursor: pointer; transition: all 0.2s; }
+        .mode-card:hover { border-color: #00ff88; transform: translateY(-2px); }
+        .mode-icon { font-size: 44px; margin-bottom: 8px; }
+        .mode-name { color: #fff; font-size: 16px; font-weight: bold; margin-bottom: 6px; }
+        .mode-desc { color: #999; font-size: 12px; line-height: 1.4; }
+
+        .trophy-road { display: flex; flex-direction: column; gap: 12px; }
+        .trophy-milestone { display: flex; align-items: center; gap: 15px; background: rgba(30,30,60,0.8); border-radius: 10px; padding: 14px; border: 2px solid #333; }
+        .trophy-milestone.unlocked { border-color: #ffd700; background: rgba(60,50,0,0.3); }
+        .milestone-count { color: #ffd700; font-weight: bold; font-size: 18px; min-width: 60px; }
+        .milestone-reward { color: #fff; font-size: 13px; }
+        .milestone-status { margin-left: auto; font-size: 20px; }
+        .btn-claim { margin-left: auto; padding: 8px 16px; background: linear-gradient(135deg, #ffd700, #ffaa00); color: #000; border: none; border-radius: 20px; font-weight: bold; font-size: 12px; cursor: pointer; }
+        .panel-title { color: #fff; font-size: 22px; font-weight: bold; margin-bottom: 16px; text-align: center; }
+        .close-panel { position: absolute; top: 10px; right: 15px; background: none; border: none; color: #fff; font-size: 28px; cursor: pointer; z-index: 10; }
+        #online-placar { position: absolute; top: 70px; left: 10px; background: rgba(0,0,0,0.55); color: #fff; font: 12px monospace; padding: 8px 12px; border-radius: 6px; z-index: 11; pointer-events: none; display: none; line-height: 1.6; }
+        #toast { position: fixed; top: 20px; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.9); color: #00ff88; font: bold 15px monospace; padding: 12px 24px; border-radius: 30px; border: 1px solid #00ff88; z-index: 100000; display: none; }
+
+        .shop-section-title { color: #ffcc00; font-size: 15px; font-weight: bold; margin: 6px 0 12px; text-align: center; letter-spacing: 1px; }
+        .shop-timer { color: #999; font-size: 11px; text-align: center; margin-bottom: 14px; }
+        .shop-tier-0 { border-color: #555; } .shop-tier-1 { border-color: #4488cc; } .shop-tier-2 { border-color: #aa55dd; } .shop-tier-3 { border-color: #dd8822; } .shop-tier-4 { border-color: #ff3355; }
+
+        #box-open-screen { position: fixed; inset: 0; background: rgba(5,5,20,0.97); z-index: 99998; display: none; flex-direction: column; align-items: center; justify-content: center; }
+        #box-open-screen.show { display: flex; }
+        #box-open-icon { font-size: 140px; cursor: pointer; transition: transform 0.15s; filter: drop-shadow(0 0 25px rgba(255,204,0,0.5)); }
+        #box-open-icon.shaking { animation: boxShake 0.4s infinite; }
+        #box-open-icon.exploded { animation: boxPop 0.4s ease-out forwards; }
+        @keyframes boxShake { 0%,100%{ transform: rotate(-6deg) scale(1); } 50%{ transform: rotate(6deg) scale(1.05); } }
+        @keyframes boxPop { 0%{ transform: scale(1); opacity:1; } 60%{ transform: scale(1.6); opacity:1; } 100%{ transform: scale(0.2); opacity:0; } }
+        #box-open-hint { color: #aaa; font: bold 15px monospace; margin-top: 24px; }
+        #box-open-rewards { display: none; flex-direction: column; align-items: center; gap: 10px; margin-top: 10px; }
+        #box-open-rewards.show { display: flex; }
+        .box-reward-item { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,204,0,0.4); border-radius: 12px; padding: 12px 26px; color: #fff; font: bold 18px monospace; animation: rewardPop 0.4s ease-out; }
+        @keyframes rewardPop { 0%{ transform: scale(0); opacity:0; } 70%{ transform: scale(1.15); } 100%{ transform: scale(1); opacity:1; } }
+        #box-open-close { margin-top: 26px; padding: 12px 40px; background: linear-gradient(135deg,#00cc66,#00ff88); color:#000; border:none; border-radius:30px; font-weight:bold; cursor:pointer; display:none; }
+        #box-open-close.show { display: block; }
+
+        .pass-track { display: flex; flex-direction: column; gap: 10px; }
+        .pass-row { display: flex; align-items: center; gap: 12px; background: rgba(30,30,60,0.8); border-radius: 10px; padding: 10px 14px; border: 2px solid #333; }
+        .pass-row.unlocked { border-color: #00ccff; }
+        .pass-lvl { color: #00ccff; font-weight: bold; min-width: 46px; font-size: 13px; }
+        .pass-reward { flex: 1; color: #fff; font-size: 12px; }
+        .pass-reward-plus { color: #ffcc00; }
+        .pass-plus-banner { text-align: center; background: linear-gradient(135deg, rgba(255,204,0,0.15), rgba(255,120,0,0.1)); border: 2px solid #ffcc00; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+        .pass-plus-banner button { margin-top: 8px; padding: 10px 26px; background: linear-gradient(135deg,#ffcc00,#ff8800); border: none; border-radius: 20px; font-weight: bold; cursor: pointer; }
+
+        .ranking-list { display: flex; flex-direction: column; gap: 6px; }
+        .ranking-row { display: flex; align-items: center; gap: 12px; background: rgba(30,30,60,0.7); border-radius: 8px; padding: 8px 14px; border: 2px solid transparent; }
+        .ranking-row.me { border-color: #00ff88; background: rgba(0,255,136,0.1); }
+        .ranking-pos { color: #ffd700; font-weight: bold; min-width: 32px; }
+        .ranking-name { flex: 1; color: #fff; font-size: 13px; }
+        .ranking-trophies { color: #ffd700; font-weight: bold; font-size: 13px; }
+    </style>
+
+<style id="device-screen-style">
+#device-screen {
+  position: fixed; inset: 0; background: #000; z-index: 99999;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #fff; font-family: Arial, sans-serif; text-align: center;
+}
+#device-screen h1 { font-size: 38px; margin: 0 0 10px; color: #ff4444; text-shadow: 0 0 20px #ff4444;}
+#device-screen p { font-size: 18px; margin: 0 0 30px;}
+#device-screen .opts { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+#device-screen .opt {
+  background: #222; border: 3px solid #555; border-radius: 16px;
+  padding: 28px 36px; cursor: pointer; min-width: 160px;
+}
+#device-screen .opt:hover, #device-screen .opt:active { background: #333; border-color: #ff4444; transform: scale(1.05); }
+#device-screen .ico { font-size: 56px; }
+#device-screen .lbl { font-size: 18px; font-weight: bold; margin-top: 8px;}
+#device-warn { color: #fa4; font-size: 14px; margin-top: 18px; min-height: 20px;}
+</style>
+<script src="/cogucoins.js?v=847"></script>
+<script src="/rank.js?v=2"></script>
+<script src="/letra.js"></script>
+</head>
+<body>
+
+<div id="device-screen">
+  <h1>🍄 ARENA COGUMELO 1</h1>
+  <p>Como você está jogando?</p>
+  <div class="opts">
+    <div class="opt" id="ds-pc"><div class="ico">🖥️</div><div class="lbl">COMPUTADOR</div></div>
+    <div class="opt" id="ds-mobile"><div class="ico">📱</div><div class="lbl">CELULAR</div></div>
+  </div>
+  <div id="device-warn"></div>
+</div>
+<script>
+(function(){
+  var s = document.getElementById('device-screen');
+  var warn = document.getElementById('device-warn');
+  var isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
+  document.getElementById('ds-pc').onclick = function(){
+    if (isTouch) { warn.textContent = '⚠️ Seu aparelho parece ser celular. Mesmo assim, jogar no PC.'; setTimeout(function(){ s.remove(); }, 600); return; }
+    s.remove();
+  };
+  document.getElementById('ds-mobile').onclick = function(){
+    document.body.classList.add('mobile-mode');
+    if (!isTouch) { warn.textContent = '⚠️ Modo celular ativado (alguns controles podem não ter touch).'; }
+    if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(function(){});
+    setTimeout(function(){ s.remove(); }, 400);
+  };
+})();
+</script>
+
+    <div id="menu">
+        <div class="menu-top">
+            <div class="player-info"><div class="player-avatar">🍄</div><div><div class="player-name">Lutador</div><div class="player-level">Nivel 1</div></div></div>
+            <div class="trophies"><span>🏆</span><span class="trophy-count" id="total-trophies">0</span></div>
+            <div class="gems"><span>💎</span><span class="gem-count" id="gem-count">120</span></div>
+            <div class="gold"><span>🪙</span><span class="gold-count" id="gold-count">2450</span></div>
+        </div>
+        <div class="menu-center">
+            <div class="game-title">ARENA COGUMELO 1</div>
+            <div class="game-subtitle">BATALHA DE ROBÔS</div>
+            <button id="btn-play">JOGAR</button>
+        </div>
+        <div id="panel-brawlers"><button class="close-panel" onclick="closePanel()">✕</button><div class="panel-title">LUTADORES</div><div class="brawler-grid" id="brawler-grid"></div></div>
+        <div id="panel-shop"><button class="close-panel" onclick="closePanel()">✕</button><div class="panel-title">LOJA</div><div id="shop-content"></div></div>
+        <div id="panel-trophies"><button class="close-panel" onclick="closePanel()">✕</button><div class="panel-title">TRILHA DE TROFÉUS</div><div class="trophy-road" id="trophy-road"></div></div>
+        <div id="panel-modes"><button class="close-panel" onclick="closePanel()">✕</button><div class="panel-title">ESCOLHA O MODO</div><div class="mode-grid" id="mode-grid"></div></div>
+        <div id="panel-pass"><button class="close-panel" onclick="closePanel()">✕</button><div class="panel-title">PASSE DE TEMPORADA</div><div id="pass-content"></div></div>
+        <div id="panel-ranking"><button class="close-panel" onclick="closePanel()">✕</button><div class="panel-title">TOP GLOBAL 🌍</div><div class="ranking-list" id="ranking-list"></div></div>
+        <div class="version">v2.1.0</div>
+        <div class="menu-bottom">
+            <button class="nav-btn" onclick="openPanel('shop')"><span class="nav-icon">🛒</span>LOJA</button>
+            <button class="nav-btn" onclick="openPanel('brawlers')"><span class="nav-icon">🤖</span>LUTADORES</button>
+            <button class="nav-btn" onclick="openPanel('pass')"><span class="nav-icon">🎫</span>PASSE</button>
+            <button class="nav-btn active" onclick="closePanel()"><span class="nav-icon">⚔️</span>BATALHA</button>
+            <button class="nav-btn" onclick="openPanel('trophies')"><span class="nav-icon">🏆</span>TROFÉUS</button>
+            <button class="nav-btn" onclick="openPanel('ranking')"><span class="nav-icon">🌍</span>RANKING</button>
+        </div>
+    </div>
+
+    <div id="box-open-screen">
+        <div id="box-open-icon">📦</div>
+        <div id="box-open-hint">Clique na caixa pra abrir!</div>
+        <div id="box-open-rewards"></div>
+        <button id="box-open-close">VOLTAR PRA LOJA</button>
+    </div>
+
+    <div id="game-container">
+        <div id="hud">
+            <div id="hud-brawler"></div>
+            <div id="hud-alive"></div>
+            <div id="hud-score"></div>
+        </div>
+        <div id="zone-warning"></div>
+        <div id="online-placar"></div>
+        <div id="hidden-tag">🌿 ESCONDIDO! Ninguém te vê</div>
+        <div id="overlay"><h1 id="overlay-title"></h1><p id="overlay-text1"></p><p id="overlay-text2"></p><p class="sub" id="overlay-sub"></p></div>
+        <div id="minimap"><canvas id="minimap-canvas" width="140" height="105"></canvas></div>
+        <div id="joystick-move"><div class="stick" id="stick-move"></div></div>
+        <div id="joystick-shoot"><div class="stick" id="stick-shoot"></div></div>
+        <div class="version">v2.0.0</div>
+    </div>
+    <div id="toast"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+// === AUDIO ===
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+document.addEventListener('click', () => audioCtx.resume());
+function playTone(freq, dur, type='square', vol=0.15) {
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + dur);
+}
+function sfxShoot(){playTone(600,0.06)}
+function sfxHit(){playTone(150,0.1,'sawtooth',0.2)}
+function sfxKill(){playTone(800,0.08);setTimeout(()=>playTone(1200,0.12),80)}
+function sfxDamage(){playTone(100,0.15,'sawtooth',0.2)}
+function sfxGameOver(){[300,250,200,150,100].forEach((f,i)=>setTimeout(()=>playTone(f,0.25,'sawtooth',0.25),i*130))}
+function sfxVictory(){[523,659,784,1047,1319].forEach((f,i)=>setTimeout(()=>playTone(f,0.12,'square',0.18),i*90))}
+function sfxShotgun(){for(let i=0;i<3;i++)setTimeout(()=>playTone(200+i*50,0.04,'sawtooth',0.12),i*15)}
+function sfxLaser(){playTone(1200,0.15,'sine',0.12)}
+function sfxBoom(){playTone(60,0.35,'sawtooth',0.3)}
+function sfxZap(){playTone(900,0.04);playTone(1100,0.04)}
+function sfxHeal(){[600,800,1000].forEach((f,i)=>setTimeout(()=>playTone(f,0.08,'sine',0.15),i*60))}
+function sfxPickup(){playTone(1000,0.06,'sine',0.15);setTimeout(()=>playTone(1400,0.08,'sine',0.15),60)}
+function sfxBuy(){[800,1000,1300].forEach((f,i)=>setTimeout(()=>playTone(f,0.08),i*70))}
+function sfxWarn(){playTone(220,0.3,'sawtooth',0.18)}
+
+// === BRAWLERS (10+, stats balanceados: força × velocidade × vida) ===
+const brawlers = [
+    { name:'Bolt',     icon:'🤖', rarity:'comum',    hp:130, dmg:18, speed:4,   color:0x00ccff, accent:0x0077aa, attack:'normal',  atkDesc:'Tiro simples',        unlocked:true },
+    { name:'Ferro',    icon:'🦾', rarity:'comum',    hp:190, dmg:11, speed:3,   color:0x888888, accent:0x555555, attack:'shotgun', atkDesc:'Espalha 5 tiros',     unlocked:false, price:300 },
+    { name:'Spark',    icon:'⚡', rarity:'raro',     hp:105, dmg:26, speed:5.5, color:0xffcc00, accent:0xff8800, attack:'zap',     atkDesc:'Raio rápido',         unlocked:false, price:600 },
+    { name:'Tanque',   icon:'🛡️', rarity:'raro',     hp:280, dmg:14, speed:2.5, color:0x44aa44, accent:0x226622, attack:'cannon',  atkDesc:'Bala grande lenta',   unlocked:false, price:700 },
+    { name:'Laser',    icon:'🔴', rarity:'epico',    hp:120, dmg:30, speed:4,   color:0xff3333, accent:0x881111, attack:'laser',   atkDesc:'Laser atravessa',     unlocked:false, price:1200 },
+    { name:'Shadow',   icon:'👁️', rarity:'epico',    hp:95,  dmg:20, speed:6,   color:0x6600cc, accent:0x330066, attack:'triple',  atkDesc:'3 tiros em leque',    unlocked:false, price:1300 },
+    { name:'Cogumelo', icon:'🍄', rarity:'mitico',   hp:230, dmg:14, speed:4,   color:0xff00ff, accent:0xffffff, attack:'spore',   atkDesc:'Esporos venenosos',   unlocked:false, price:2000, mitico:true },
+    { name:'Nuclear',  icon:'☢️', rarity:'lendario', hp:140, dmg:42, speed:3.5, color:0xff8800, accent:0xaa4400, attack:'bomb',    atkDesc:'Bomba explosiva',     unlocked:false, price:3000 },
+    { name:'Gelo',     icon:'❄️', rarity:'raro',     hp:150, dmg:22, speed:4.5, color:0x99ddff, accent:0x3388cc, attack:'sniper',  atkDesc:'Tiro longo veloz',    unlocked:false, price:800 },
+    { name:'Turbo',    icon:'🚀', rarity:'epico',    hp:110, dmg:16, speed:6.5, color:0xff5599, accent:0xaa1155, attack:'triple',  atkDesc:'Rápido demais!',      unlocked:false, price:1500 },
+    { name:'Rocha',    icon:'🪨', rarity:'epico',    hp:320, dmg:18, speed:2,   color:0x997755, accent:0x554433, attack:'cannon',  atkDesc:'Muralha que atira',   unlocked:false, price:1500 },
+    { name:'Fantasma', icon:'👻', rarity:'mitico',   hp:100, dmg:28, speed:5,   color:0xccddee, accent:0x8899aa, attack:'laser',   atkDesc:'Laser fantasmagórico', unlocked:false, price:2500, mitico:true },
+];
+// === +50 lutadores gerados (nomes/cores/stats determinísticos, mesma "receita" dos originais) ===
+(function gerarNovosLutadores(){
+    const prefixos = ['Turbo','Fera','Sombra','Trovão','Vulcão','Gelo','Fogo','Aço','Cristal','Vento','Raio','Pedra','Estrela','Nebulosa','Fúria','Choque','Brasa','Névoa','Garra','Eco','Prisma','Ciclone','Magma','Ônix','Zênite','Ártico','Fênix','Nova','Quantum','Ruptura'];
+    const sufixos = ['bot','tron','max','zor','ex','ax','on','ino','ão','yx','ik','us','oth','ara','prime','ix'];
+    const icones = ['🦁','🐺','🦂','🐉','🦅','🦈','🐙','🦇','🐝','🦖','🦕','🐲','🦄','🐧','🦉','🐆','🦓','🦍','🐊','🦏','🦣','🦫','🐿️','🦔','🐢','🦎','🐍','🦟','🕷️','🦗','🐌','🦋','🐞','🦀','🐡','🦑','🐳','🐬','🦭','🐋','🌪️','🔥','💥','⚙️','🧲','🔮','🛰️','🎯','🧨','⚗️'];
+    const ataques = ['normal','shotgun','zap','cannon','laser','triple','spore','bomb','sniper'];
+    const rarezas = ['comum','comum','raro','raro','epico','comum','raro','mitico','epico','lendario'];
+    const precoPorRaridade = { comum:250, raro:550, epico:1100, mitico:1900, lendario:2800 };
+    function hsl2hex(h,s,l){
+        s/=100; l/=100;
+        const k=n=>(n+h/30)%12;
+        const a=s*Math.min(l,1-l);
+        const f=n=>l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1)));
+        const toHex=x=>Math.round(255*Math.max(0,Math.min(1,x))).toString(16).padStart(2,'0');
+        return parseInt('0x'+toHex(f(0))+toHex(f(8))+toHex(f(4)));
+    }
+    for (let i=0;i<50;i++){
+        const name = prefixos[i%prefixos.length] + sufixos[Math.floor(i/3)%sufixos.length];
+        const icon = icones[i%icones.length];
+        const rarity = rarezas[i%rarezas.length];
+        const hue = (i*47)%360;
+        const color = hsl2hex(hue,65,55);
+        const accent = hsl2hex(hue,65,28);
+        const attack = ataques[i%ataques.length];
+        const rMul = rarity==='lendario'?1.35:rarity==='mitico'?1.22:rarity==='epico'?1.12:rarity==='raro'?1.05:1;
+        const hp = Math.round((90+(i%7)*18)*rMul);
+        const dmg = Math.round((10+(i%9)*2.4)*rMul);
+        const speed = +(2+(i%6)*0.7).toFixed(1);
+        brawlers.push({
+            name, icon, rarity, hp, dmg, speed, color, accent, attack,
+            atkDesc: 'Ataque especial', unlocked:false, price:precoPorRaridade[rarity],
+            mitico: rarity==='mitico'
+        });
+    }
+})();
+brawlers.forEach(b => b.trophies = 0);
+
+// === PERSISTÊNCIA (troféus, moedas, gemas, desbloqueios) ===
+const SAVE_KEY = 'arenaCogumeloSave';
+// jogador NOVO começa zerado: 0 moedas, 0 gemas, só o Bolt liberado (definido lá em cima)
+let gold = 0, gems = 0, claimedMilestones = [];
+let seasonTokens = 0, passPlusOwned = false, claimedPassRewards = [];
+let selectedBrawler = 0;
+function saveGame() {
+    try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify({
+            gold, gems, claimedMilestones, selectedBrawler,
+            seasonTokens, passPlusOwned, claimedPassRewards,
+            brawlers: brawlers.map(b => ({ name: b.name, trophies: b.trophies, unlocked: b.unlocked }))
+        }));
+    } catch (e) {}
+}
+function loadGame() {
+    let s;
+    try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { s = null; }
+    if (!s) return;
+    if (typeof s.gold === 'number') gold = s.gold;
+    if (typeof s.gems === 'number') gems = s.gems;
+    if (Array.isArray(s.claimedMilestones)) claimedMilestones = s.claimedMilestones;
+    if (typeof s.seasonTokens === 'number') seasonTokens = s.seasonTokens;
+    if (typeof s.passPlusOwned === 'boolean') passPlusOwned = s.passPlusOwned;
+    if (Array.isArray(s.claimedPassRewards)) claimedPassRewards = s.claimedPassRewards;
+    if (Array.isArray(s.brawlers)) {
+        s.brawlers.forEach(sb => {
+            const b = brawlers.find(x => x.name === sb.name);
+            if (b) { b.trophies = sb.trophies || 0; if (sb.unlocked) b.unlocked = true; }
+        });
+    }
+    if (typeof s.selectedBrawler === 'number' && brawlers[s.selectedBrawler] && brawlers[s.selectedBrawler].unlocked) selectedBrawler = s.selectedBrawler;
+}
+loadGame();
+function getTotalTrophies(){ return brawlers.reduce((s,b)=>s+b.trophies,0); }
+
+function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(t._timer);
+    t._timer = setTimeout(() => { t.style.display = 'none'; }, 2500);
+}
+
+function updateCurrencyDisplay() {
+    document.getElementById('total-trophies').textContent = getTotalTrophies();
+    document.getElementById('gem-count').textContent = gems;
+    document.getElementById('gold-count').textContent = gold;
+}
+
+// === MENU ===
+function renderBrawlers(){
+    const grid=document.getElementById('brawler-grid'); grid.innerHTML='';
+    brawlers.forEach((b,i)=>{
+        const c=document.createElement('div');
+        c.className=`brawler-card ${b.mitico?'mitico':''} ${i===selectedBrawler?'selected':''} ${b.unlocked?'':'locked'}`;
+        const priceHtml = b.unlocked ? '' : `<div class="brawler-price">🔒 ${b.price} 🪙</div>`;
+        c.innerHTML=`<div class="brawler-icon">${b.icon}</div><div class="brawler-name">${b.name}</div><span class="brawler-rarity rarity-${b.rarity}">${b.rarity.toUpperCase()}</span><div class="brawler-atk">${b.atkDesc}</div><div class="brawler-stats">❤️${b.hp} ⚔️${b.dmg} 👟${b.speed}</div><div class="brawler-trophies">🏆 ${b.trophies}</div>${priceHtml}`;
+        c.onclick=()=>{
+            if (!b.unlocked) {
+                if (gold >= b.price) {
+                    gold -= b.price; b.unlocked = true; selectedBrawler = i;
+                    sfxBuy(); showToast(`🎉 ${b.name} desbloqueado!`);
+                    saveGame(); updateCurrencyDisplay();
+                } else {
+                    showToast(`Faltam ${b.price - gold} 🪙 pra desbloquear ${b.name}!`);
+                }
+            } else {
+                selectedBrawler = i; saveGame();
+            }
+            renderBrawlers();
+        };
+        grid.appendChild(c);
+    });
+}
+
+// itens permanentes (não são "caixa temporária", ficam sempre na loja)
+const shopItems = [
+    { icon:'🪙', name:'500 Moedas', priceGems:20, action(){ gold+=500; return '+500 🪙!'; } },
+    { icon:'💰', name:'2000 Moedas', priceGems:60, action(){ gold+=2000; return '+2000 🪙!'; } },
+    { icon:'💎', name:'Bônus Diário', priceGems:0, action(){
+        const today = new Date().toDateString();
+        if (localStorage.getItem('arenaCogumeloDaily') === today) return '⏰ Já pegou hoje! Volta amanhã.';
+        try { localStorage.setItem('arenaCogumeloDaily', today); } catch(e) {}
+        gems += 10; return '+10 💎 de presente!';
+    } },
+];
+
+// === 90 CAIXAS TEMPORÁRIAS — a cada 2h só 6 aparecem na loja (rotação determinística) ===
+const ALL_BOXES = (function(){
+    const icons = ['📦','🎁','🧰','🗃️','🎒','🪆','🧧','🎇','🛍️','🗳️'];
+    const boxes = [];
+    for (let i=0;i<90;i++){
+        const tier = i % 5; // 0=comum .. 4=lendária
+        const priceGems = [15,35,60,100,160][tier];
+        const coinMin = [50,150,350,600,1000][tier];
+        const coinMax = coinMin + [150,250,400,600,900][tier];
+        const brawlerChance = [0,0.06,0.13,0.24,0.38][tier];
+        boxes.push({
+            id: 'box'+i,
+            icon: icons[i % icons.length],
+            name: 'Caixa ' + (i+1),
+            priceGems, tier,
+            open(){
+                const rewards = [];
+                const coins = coinMin + Math.floor(Math.random()*(coinMax-coinMin));
+                gold += coins;
+                rewards.push(`+${coins} 🪙`);
+                if (Math.random() < brawlerChance) {
+                    const locked = brawlers.filter(b=>!b.unlocked);
+                    if (locked.length) {
+                        const b = locked[Math.floor(Math.random()*locked.length)];
+                        b.unlocked = true;
+                        rewards.push(`${b.icon} Lutador novo: ${b.name}!`);
+                    }
+                }
+                if (tier >= 2 && Math.random() < 0.35) {
+                    const g = 5 + tier*6;
+                    gems += g;
+                    rewards.push(`+${g} 💎`);
+                }
+                return rewards;
+            }
+        });
+    }
+    return boxes;
+})();
+function getShopWindowSeed(){ return Math.floor(Date.now()/7200000); } // muda a cada 2 horas
+function mulberry32(a){ return function(){ a|=0; a = a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t = t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+function getRotatingBoxes(){
+    const seed = getShopWindowSeed();
+    const rnd = mulberry32(seed);
+    const idxs = ALL_BOXES.map((_,i)=>i);
+    for (let i=idxs.length-1;i>0;i--){ const j=Math.floor(rnd()*(i+1)); const tmp=idxs[i]; idxs[i]=idxs[j]; idxs[j]=tmp; }
+    return idxs.slice(0,6).map(i=>ALL_BOXES[i]);
+}
+function minutesUntilNextRotation(){
+    const msPerWindow = 7200000;
+    const next = (getShopWindowSeed()+1)*msPerWindow;
+    return Math.max(0, Math.ceil((next - Date.now())/60000));
+}
+
+function renderShop(){
+    const content = document.getElementById('shop-content');
+    content.innerHTML = '';
+
+    const rotTitle = document.createElement('div');
+    rotTitle.className = 'shop-section-title';
+    rotTitle.textContent = '📦 CAIXAS DA VEZ (trocam a cada 2 horas!)';
+    content.appendChild(rotTitle);
+    const timer = document.createElement('div');
+    timer.className = 'shop-timer';
+    timer.textContent = `⏳ Próxima troca em ${minutesUntilNextRotation()} min`;
+    content.appendChild(timer);
+
+    const boxGrid = document.createElement('div');
+    boxGrid.className = 'shop-grid';
+    getRotatingBoxes().forEach(box=>{
+        const el = document.createElement('div');
+        el.className = 'shop-item shop-tier-'+box.tier;
+        const priceTxt = box.priceGems > 0 ? `${box.priceGems} 💎` : 'GRÁTIS';
+        el.innerHTML = `<div class="shop-icon">${box.icon}</div><div class="shop-name">${box.name}</div><div class="shop-price">${priceTxt}</div>`;
+        el.onclick = ()=>{
+            if (gems < box.priceGems) { showToast(`Faltam ${box.priceGems - gems} 💎!`); return; }
+            gems -= box.priceGems;
+            saveGame(); updateCurrencyDisplay();
+            openBoxScreen(box);
+        };
+        boxGrid.appendChild(el);
+    });
+    content.appendChild(boxGrid);
+
+    const permTitle = document.createElement('div');
+    permTitle.className = 'shop-section-title';
+    permTitle.style.marginTop = '20px';
+    permTitle.textContent = '🛒 SEMPRE NA LOJA';
+    content.appendChild(permTitle);
+    const permGrid = document.createElement('div');
+    permGrid.className = 'shop-grid';
+    shopItems.forEach(item=>{
+        const el=document.createElement('div');el.className='shop-item';
+        const priceTxt = item.priceGems > 0 ? `${item.priceGems} 💎` : 'GRÁTIS';
+        el.innerHTML=`<div class="shop-icon">${item.icon}</div><div class="shop-name">${item.name}</div><div class="shop-price">${priceTxt}</div>`;
+        el.onclick=()=>{
+            if (item.priceGems > 0 && gems < item.priceGems) { showToast(`Faltam ${item.priceGems - gems} 💎!`); return; }
+            if (item.priceGems > 0) gems -= item.priceGems;
+            const msg = item.action();
+            sfxBuy(); showToast(msg);
+            saveGame(); updateCurrencyDisplay(); renderShop();
+        };
+        permGrid.appendChild(el);
+    });
+    content.appendChild(permGrid);
+}
+
+// === TELA DE ABRIR CAIXA (clica pra abrir, com animação) ===
+function openBoxScreen(box){
+    const screen = document.getElementById('box-open-screen');
+    const iconEl = document.getElementById('box-open-icon');
+    const hintEl = document.getElementById('box-open-hint');
+    const rewardsEl = document.getElementById('box-open-rewards');
+    const closeBtn = document.getElementById('box-open-close');
+    iconEl.textContent = box.icon;
+    iconEl.className = 'shaking';
+    hintEl.style.display = 'block';
+    hintEl.textContent = 'Clique na caixa pra abrir!';
+    rewardsEl.className = '';
+    rewardsEl.innerHTML = '';
+    closeBtn.className = '';
+    screen.classList.add('show');
+    iconEl.onclick = ()=>{
+        iconEl.onclick = null;
+        iconEl.className = 'exploded';
+        hintEl.style.display = 'none';
+        sfxBuy();
+        setTimeout(()=>{
+            const rewards = box.open();
+            saveGame(); updateCurrencyDisplay();
+            rewardsEl.className = 'show';
+            rewards.forEach((r,i)=>{
+                setTimeout(()=>{
+                    const item = document.createElement('div');
+                    item.className = 'box-reward-item';
+                    item.textContent = r;
+                    rewardsEl.appendChild(item);
+                    sfxPickup();
+                }, i*250);
+            });
+            setTimeout(()=>{ closeBtn.className = 'show'; }, rewards.length*250 + 150);
+        }, 420);
+    };
+    closeBtn.onclick = ()=>{
+        screen.classList.remove('show');
+        renderShop();
+    };
+}
+
+const milestones = [
+    { count:50,   reward:'200 Moedas 🪙',              grant(){ gold+=200; } },
+    { count:100,  reward:'20 Gemas 💎',                grant(){ gems+=20; } },
+    { count:200,  reward:'500 Moedas 🪙',              grant(){ gold+=500; } },
+    { count:350,  reward:'Lutador Gelo ❄️ grátis!',    grant(){ const b=brawlers.find(x=>x.name==='Gelo'); if(!b.unlocked){b.unlocked=true;} else {gold+=800;} } },
+    { count:500,  reward:'50 Gemas 💎',                grant(){ gems+=50; } },
+    { count:750,  reward:'1500 Moedas 🪙',             grant(){ gold+=1500; } },
+    { count:1000, reward:'Lutador Turbo 🚀 grátis!',   grant(){ const b=brawlers.find(x=>x.name==='Turbo'); if(!b.unlocked){b.unlocked=true;} else {gold+=1500;} } },
+    { count:1500, reward:'100 Gemas 💎',               grant(){ gems+=100; } },
+];
+function renderTrophies(){
+    const road=document.getElementById('trophy-road'),total=getTotalTrophies();
+    road.innerHTML='';
+    const info=document.createElement('div');
+    info.style.cssText='color:#ffd700;text-align:center;font-size:14px;margin-bottom:10px;';
+    info.textContent=`Você tem ${total} 🏆 — ganhe troféus nas batalhas pra destravar prêmios!`;
+    road.appendChild(info);
+    milestones.forEach((m,idx)=>{
+        const reached = total>=m.count;
+        const claimed = claimedMilestones.includes(idx);
+        const el=document.createElement('div');el.className=`trophy-milestone ${reached?'unlocked':''}`;
+        let statusHtml;
+        if (claimed) statusHtml = '<div class="milestone-status">✅</div>';
+        else if (reached) statusHtml = `<button class="btn-claim" data-idx="${idx}">RESGATAR!</button>`;
+        else statusHtml = '<div class="milestone-status">🔒</div>';
+        el.innerHTML=`<div class="milestone-count">🏆 ${m.count}</div><div class="milestone-reward">${m.reward}</div>${statusHtml}`;
+        road.appendChild(el);
+    });
+    road.querySelectorAll('.btn-claim').forEach(btn=>{
+        btn.onclick=()=>{
+            const idx=parseInt(btn.dataset.idx);
+            if (claimedMilestones.includes(idx)) return;
+            claimedMilestones.push(idx);
+            milestones[idx].grant();
+            sfxBuy(); showToast(`🎉 Prêmio resgatado: ${milestones[idx].reward}`);
+            saveGame(); updateCurrencyDisplay(); renderTrophies();
+        };
+    });
+}
+
+// === PASSE DE TEMPORADA ===
+const PASS_PLUS_PRICE = 6000;
+const passLevels = (function(){
+    const levels = [];
+    for (let i=1;i<=20;i++){
+        levels.push({
+            lvl: i,
+            need: i*80, // vales acumulados (seasonTokens)
+            free: i%5===0 ? `${i*30} 🪙` : (i%3===0 ? `${i*2} 💎` : `${i*15} 🪙`),
+            freeGrant(){ if (i%5===0) gold+=i*30; else if (i%3===0) gems+=i*2; else gold+=i*15; },
+            plus: i%5===0 ? `📦 Caixa lendária + ${i*80} 🪙` : `${i*60} 🪙 + ${i} 💎`,
+            plusGrant(){ if (i%5===0) { gold+=i*80; const b=brawlers.find(x=>!x.unlocked); if(b) b.unlocked=true; } else { gold+=i*60; gems+=i; } }
+        });
+    }
+    return levels;
+})();
+function renderPass(){
+    const c = document.getElementById('pass-content');
+    c.innerHTML = '';
+    const banner = document.createElement('div');
+    banner.className = 'pass-plus-banner';
+    banner.innerHTML = passPlusOwned
+        ? `<b>✨ Você tem o PASSE PLUS! ✨</b><div style="color:#ccc;font-size:11px;margin-top:4px">Recompensas em dobro liberadas.</div>`
+        : `<b>🎫 PASSE PLUS</b><div style="color:#ccc;font-size:11px;margin-top:4px">Recompensas MUITO maiores em cada nível!</div><button id="btn-buy-pass">Comprar por ${PASS_PLUS_PRICE} 🪙</button>`;
+    c.appendChild(banner);
+    if (!passPlusOwned) {
+        banner.querySelector('#btn-buy-pass').onclick = ()=>{
+            if (gold < PASS_PLUS_PRICE) { showToast(`Faltam ${PASS_PLUS_PRICE-gold} 🪙 pro Passe Plus!`); return; }
+            gold -= PASS_PLUS_PRICE; passPlusOwned = true;
+            sfxBuy(); showToast('✨ Passe Plus ativado!');
+            saveGame(); updateCurrencyDisplay(); renderPass();
+        };
+    }
+    const info = document.createElement('div');
+    info.style.cssText = 'color:#00ccff;text-align:center;font-size:13px;margin-bottom:10px;';
+    info.textContent = `Você tem ${seasonTokens} 🎟️ vales — ganhe vales terminando batalhas!`;
+    c.appendChild(info);
+    const track = document.createElement('div');
+    track.className = 'pass-track';
+    passLevels.forEach((lv,idx)=>{
+        const reached = seasonTokens >= lv.need;
+        const claimedFree = claimedPassRewards.includes('f'+idx);
+        const claimedPlus = claimedPassRewards.includes('p'+idx);
+        const row = document.createElement('div');
+        row.className = 'pass-row'+(reached?' unlocked':'');
+        let freeBtn = claimedFree ? '✅' : (reached ? `<button class="btn-claim" data-k="f${idx}">PEGAR</button>` : '🔒');
+        let plusBtn = !passPlusOwned ? '🔒 Plus' : (claimedPlus ? '✅' : (reached ? `<button class="btn-claim" data-k="p${idx}">PEGAR</button>` : '🔒'));
+        row.innerHTML = `<div class="pass-lvl">Nv ${lv.lvl}</div><div class="pass-reward">Grátis: ${lv.free} ${freeBtn}</div><div class="pass-reward pass-reward-plus">Plus: ${lv.plus} ${plusBtn}</div>`;
+        track.appendChild(row);
+    });
+    c.appendChild(track);
+    track.querySelectorAll('.btn-claim').forEach(btn=>{
+        btn.onclick = ()=>{
+            const k = btn.dataset.k;
+            if (claimedPassRewards.includes(k)) return;
+            const idx = parseInt(k.slice(1));
+            claimedPassRewards.push(k);
+            if (k[0]==='f') passLevels[idx].freeGrant(); else passLevels[idx].plusGrant();
+            sfxBuy(); showToast('🎉 Recompensa do passe resgatada!');
+            saveGame(); updateCurrencyDisplay(); renderPass();
+        };
+    });
+}
+
+// === TOP GLOBAL (simulado — sem backend, robôs com nomes engraçados + você) ===
+const RANKING_KEY = 'arenaCogumeloRankingBots';
+function getRankingBots(){
+    let bots;
+    try { bots = JSON.parse(localStorage.getItem(RANKING_KEY)); } catch(e) { bots = null; }
+    if (!Array.isArray(bots) || bots.length < 25) {
+        const nomes = ['ToinhoDoRobo','LagartixaTurbo','MestreCogumelo','PizzaVoadora','DonaFuria99','CapivaraLaser','ZeDoParafuso','RoboSortudo','NuvemNinja','BatataFrita_X','SrTrovao','MiauMecanico','FuraOlhoBot','GalinhaDeAco','ChefinhoRobo','TatuBlindado','PandaExplosivo','VoadorSemAsa','JacaréTech','EstrelaCadente7','FoguinhoBot','TucanoRaivoso','MolequeTurbo','RoboCapitao','SapoEletrico','TubaraoDeLata','AguiaDoAsfalto','CometaAzul','PipocaBomba','MinhocaoJato'];
+        bots = nomes.map((n,i)=>({ name: n, trophies: 300 + Math.floor(Math.random()*4200) + i*30 }));
+        try { localStorage.setItem(RANKING_KEY, JSON.stringify(bots)); } catch(e) {}
+    }
+    return bots;
+}
+function renderRanking(){
+    const list = document.getElementById('ranking-list');
+    list.innerHTML = '';
+    const bots = getRankingBots();
+    const myTrophies = getTotalTrophies();
+    const rows = bots.map(b=>({ name:b.name, trophies:b.trophies, me:false }));
+    rows.push({ name: '⭐ Você', trophies: myTrophies, me: true });
+    rows.sort((a,b)=>b.trophies-a.trophies);
+    const myPos = rows.findIndex(r=>r.me) + 1;
+    const info = document.createElement('div');
+    info.style.cssText = 'color:#ffd700;text-align:center;font-size:13px;margin-bottom:10px;';
+    info.textContent = `Sua posição: #${myPos} de ${rows.length} — ${myTrophies} 🏆`;
+    list.appendChild(info);
+    rows.forEach((r,i)=>{
+        const el = document.createElement('div');
+        el.className = 'ranking-row'+(r.me?' me':'');
+        const medal = i===0?'🥇':i===1?'🥈':i===2?'🥉':'';
+        el.innerHTML = `<div class="ranking-pos">${medal||('#'+(i+1))}</div><div class="ranking-name">${r.name}</div><div class="ranking-trophies">🏆 ${r.trophies}</div>`;
+        list.appendChild(el);
+    });
+}
+
+// === MODOS DE JOGO ===
+const gameModes = [
+    { id:'royale',        icon:'🌪️', name:'Battle Royale',   desc:'10 robôs, zona que fecha. Sobreviva até o fim!' },
+    { id:'matamata',       icon:'⚔️', name:'Mata-Mata',       desc:'90 segundos, todo mundo renasce. Quem derrubar mais, vence!' },
+    { id:'cristais',       icon:'💎', name:'Pega-Cristais',   desc:'Colete 10 cristais antes dos robôs. Se cair, perde os seus!' },
+    { id:'duelo',          icon:'🤺', name:'Duelo 1v1',       desc:'Você contra UM robô gigante e fortão. Sem ajuda!' },
+    { id:'bandeira',       icon:'🚩', name:'Pique-Bandeira',  desc:'Só existe 1 bandeira na arena. Seja o primeiro robô a pegar e vença na hora!' },
+    { id:'sobrevivencia',  icon:'🌊', name:'Sobrevivência',   desc:'Ondas de robôs cada vez maiores. Só 1 vida — quanto tempo você aguenta?' },
+    { id:'online',         icon:'🌍', name:'ONLINE',          desc:'Jogue contra pessoas DE VERDADE pela internet! Arena contínua com respawn.' },
+];
+let gameMode = 'royale';
+function renderModes(){
+    const grid=document.getElementById('mode-grid'); grid.innerHTML='';
+    gameModes.forEach(m=>{
+        const el=document.createElement('div');el.className='mode-card';
+        el.innerHTML=`<div class="mode-icon">${m.icon}</div><div class="mode-name">${m.name}</div><div class="mode-desc">${m.desc}</div>`;
+        el.onclick=()=>{
+            gameMode=m.id;
+            closePanel();
+            document.getElementById('menu').style.display='none';
+            document.getElementById('game-container').style.display='block';
+            startGame();
+        };
+        grid.appendChild(el);
+    });
+}
+
+const ALL_PANELS = ['brawlers','shop','trophies','modes','pass','ranking'];
+function openPanel(p){
+    ALL_PANELS.forEach(x=>document.getElementById('panel-'+x).style.display='none');
+    document.getElementById('panel-'+p).style.display='block';
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    if(p==='brawlers')renderBrawlers();if(p==='shop')renderShop();if(p==='trophies')renderTrophies();if(p==='modes')renderModes();if(p==='pass')renderPass();if(p==='ranking')renderRanking();
+}
+function closePanel(){
+    ALL_PANELS.forEach(x=>document.getElementById('panel-'+x).style.display='none');
+    document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.nav-btn')[3].classList.add('active');
+}
+updateCurrencyDisplay();
+document.getElementById('btn-play').onclick=()=>{ openPanel('modes'); };
+
+// === THREE.JS SETUP ===
+const container = document.getElementById('game-container');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87ceeb);
+scene.fog = new THREE.Fog(0x87ceeb, 100, 220);
+
+const cam = new THREE.PerspectiveCamera(50, 900/600, 0.1, 500);
+cam.position.set(0, 45, 30);
+cam.lookAt(0, 0, 5);
+
+let renderer;
+try {
+  renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', failIfMajorPerformanceCaveat: false });
+} catch(e) { renderer = null; }
+if (!renderer || !renderer.getContext()) {
+  container.innerHTML = '<div style="color:#fff;font-family:Arial;text-align:center;padding:60px 20px;font-size:20px;line-height:1.7">'+
+    '😢 Seu navegador não conseguiu abrir o 3D.<br><br>'+
+    '<b>Tente isto:</b><br>'+
+    '1) Feche as outras abas de jogos<br>'+
+    '2) Atualize a página (F5)<br>'+
+    '3) Ligue a "Aceleração de hardware" nas configurações do navegador<br><br>'+
+    '<a href="/" style="color:#00ff88;font-size:22px">← Voltar pros jogos</a></div>';
+  throw new Error('WebGL indisponível');
+}
+renderer.setSize(900, 600);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.1;
+container.insertBefore(renderer.domElement, container.firstChild);
+
+// Lights — sol realista (1 directional com sombra + ambiente, leve pro FPS)
+const ambLight = new THREE.AmbientLight(0x6688aa, 0.35);
+scene.add(ambLight);
+const dirLight = new THREE.DirectionalLight(0xfff4e0, 1.3);
+dirLight.position.set(40, 60, 30);
+dirLight.castShadow = true;
+dirLight.shadow.mapSize.set(1024, 1024);
+dirLight.shadow.camera.left = -80; dirLight.shadow.camera.right = 80;
+dirLight.shadow.camera.top = 80; dirLight.shadow.camera.bottom = -80;
+dirLight.shadow.bias = -0.001;
+scene.add(dirLight);
+const hemiLight = new THREE.HemisphereLight(0x99ccff, 0x445522, 0.55);
+scene.add(hemiLight);
+
+// Map
+const MAP_SIZE = 120;
+const floorGeo = new THREE.PlaneGeometry(MAP_SIZE, MAP_SIZE, 40, 40);
+const floorMat = new THREE.MeshStandardMaterial({ color: 0x3d8c40, roughness: 0.95 });
+const floor = new THREE.Mesh(floorGeo, floorMat);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+scene.add(floor);
+
+// Subtle grass variation with a darker grid pattern
+const gridGeo = new THREE.PlaneGeometry(MAP_SIZE, MAP_SIZE);
+const gridMat = new THREE.MeshBasicMaterial({ color: 0x2d6e30, transparent: true, opacity: 0.15 });
+const gridMesh = new THREE.Mesh(gridGeo, gridMat);
+gridMesh.rotation.x = -Math.PI / 2;
+gridMesh.position.y = 0.01;
+scene.add(gridMesh);
+
+// Walls (border) — stone look
+const wallMat = new THREE.MeshStandardMaterial({ color: 0x665555, roughness: 0.8, metalness: 0.1 });
+function addWall(x, z, w, d) {
+    const geo = new THREE.BoxGeometry(w, 4, d);
+    const mesh = new THREE.Mesh(geo, wallMat);
+    mesh.position.set(x, 2, z);
+    mesh.castShadow = true; mesh.receiveShadow = true;
+    scene.add(mesh);
+    return { x: x-w/2, z: z-d/2, w, d, mesh };
+}
+const halfMap = MAP_SIZE/2;
+const walls = [
+    addWall(0, -halfMap, MAP_SIZE, 1.5),
+    addWall(0, halfMap, MAP_SIZE, 1.5),
+    addWall(-halfMap, 0, 1.5, MAP_SIZE),
+    addWall(halfMap, 0, 1.5, MAP_SIZE),
+];
+
+// === MAP ELEMENTS ===
+let obstacleMeshes = [];
+let obstacleData = [];
+let waterMeshes = [];
+let waterData = [];
+let bushMeshes = [];
+let bushData = [];
+let medkits = [];
+let crystals = [];
+
+let decoMeshes = [];
+function generateMapElements() {
+    obstacleMeshes.forEach(m => scene.remove(m));
+    waterMeshes.forEach(m => scene.remove(m));
+    bushMeshes.forEach(m => scene.remove(m));
+    medkits.forEach(k => scene.remove(k.mesh));
+    crystals.forEach(c => scene.remove(c.mesh));
+    decoMeshes.forEach(m => scene.remove(m));
+    obstacleMeshes = []; obstacleData = [];
+    waterMeshes = []; waterData = [];
+    bushMeshes = []; bushData = [];
+    medkits = [];
+    crystals = [];
+    decoMeshes = [];
+
+    // PAREDES internas (pedra/concreto realista)
+    const wallColor = new THREE.MeshStandardMaterial({ color: 0x8b7355, roughness: 0.85, metalness: 0.05 });
+    for (let i = 0; i < 20; i++) {
+        const w = 2 + Math.random() * 5;
+        const d = 2 + Math.random() * 5;
+        const h = 3;
+        const x = (Math.random() - 0.5) * (MAP_SIZE - 15);
+        const z = (Math.random() - 0.5) * (MAP_SIZE - 15);
+        const geo = new THREE.BoxGeometry(w, h, d);
+        const mesh = new THREE.Mesh(geo, wallColor);
+        mesh.position.set(x, h/2, z);
+        mesh.castShadow = true; mesh.receiveShadow = true;
+        scene.add(mesh);
+        obstacleMeshes.push(mesh);
+        obstacleData.push({ x: x-w/2, z: z-d/2, w, d, h, type: 'wall' });
+    }
+
+    // AGUA (BLOQUEIA — ninguem pode andar)
+    const waterMat = new THREE.MeshStandardMaterial({ color: 0x1a6baa, roughness: 0.1, metalness: 0.3, transparent: true, opacity: 0.75 });
+    for (let i = 0; i < 8; i++) {
+        const w = 6 + Math.random() * 8;
+        const d = 6 + Math.random() * 8;
+        const x = (Math.random() - 0.5) * (MAP_SIZE - 20);
+        const z = (Math.random() - 0.5) * (MAP_SIZE - 20);
+        const geo = new THREE.BoxGeometry(w, 0.4, d);
+        const mesh = new THREE.Mesh(geo, waterMat);
+        mesh.position.set(x, -0.1, z);
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+        const edgeGeo = new THREE.BoxGeometry(w + 0.5, 0.3, d + 0.5);
+        const edgeMat = new THREE.MeshStandardMaterial({ color: 0x5a4a3a, roughness: 0.9 });
+        const edge = new THREE.Mesh(edgeGeo, edgeMat);
+        edge.position.set(x, 0.05, z);
+        scene.add(edge);
+        waterMeshes.push(mesh);
+        waterMeshes.push(edge);
+        waterData.push({ x: x-w/2, z: z-d/2, w, d });
+    }
+
+    // MOITAS (quem entra fica invisível!)
+    const bushMat = new THREE.MeshStandardMaterial({ color: 0x2d8c2d, roughness: 0.95, transparent: true, opacity: 0.9 });
+    for (let i = 0; i < 12; i++) {
+        const w = 4 + Math.random() * 5;
+        const d = 4 + Math.random() * 5;
+        const x = (Math.random() - 0.5) * (MAP_SIZE - 15);
+        const z = (Math.random() - 0.5) * (MAP_SIZE - 15);
+        const geo = new THREE.BoxGeometry(w, 2, d);
+        const mesh = new THREE.Mesh(geo, bushMat);
+        mesh.position.set(x, 1, z);
+        mesh.castShadow = true;
+        scene.add(mesh);
+        bushMeshes.push(mesh);
+        bushData.push({ x: x-w/2, z: z-d/2, w, d });
+    }
+
+    // KIT MÉDICOS (caixa branca com cruz vermelha — cura ao pegar!)
+    for (let i = 0; i < 12; i++) {
+        spawnMedkit();
+    }
+
+    // DECORAÇÃO (só visual, não bloqueia ninguém — deixa o mapa mais bonito!)
+    for (let i = 0; i < 22; i++) {
+        const x = (Math.random() - 0.5) * (MAP_SIZE - 6);
+        const z = (Math.random() - 0.5) * (MAP_SIZE - 6);
+        if (isInWater(x, z) || collideObstacles(x, z, 1.5)) continue;
+        const tree = new THREE.Group();
+        const trunkH = 1.6 + Math.random();
+        const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, trunkH, 6), new THREE.MeshStandardMaterial({ color: 0x6b4423, roughness: 0.9 }));
+        trunk.position.y = trunkH/2;
+        trunk.castShadow = true;
+        tree.add(trunk);
+        const leafHue = [0x2e8b2e, 0x3aa53a, 0x267326, 0x4caf50][i % 4];
+        const leaf = new THREE.Mesh(new THREE.ConeGeometry(1.1 + Math.random()*0.5, 2.2, 8), new THREE.MeshStandardMaterial({ color: leafHue, roughness: 0.85 }));
+        leaf.position.y = trunkH + 1.1;
+        leaf.castShadow = true;
+        tree.add(leaf);
+        tree.position.set(x, 0, z);
+        scene.add(tree);
+        decoMeshes.push(tree);
+    }
+    for (let i = 0; i < 16; i++) {
+        const x = (Math.random() - 0.5) * (MAP_SIZE - 6);
+        const z = (Math.random() - 0.5) * (MAP_SIZE - 6);
+        if (isInWater(x, z) || collideObstacles(x, z, 1)) continue;
+        const rockHue = [0x8a8a8a, 0x9a9a9a, 0x7a7a72, 0x8f8f7f][i % 4];
+        const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.3 + Math.random()*0.5), new THREE.MeshStandardMaterial({ color: rockHue, roughness: 0.95 }));
+        rock.position.set(x, 0.3, z);
+        rock.rotation.set(Math.random()*Math.PI, Math.random()*Math.PI, Math.random()*Math.PI);
+        rock.castShadow = true;
+        scene.add(rock);
+        decoMeshes.push(rock);
+    }
+    for (let i = 0; i < 30; i++) {
+        const x = (Math.random() - 0.5) * (MAP_SIZE - 4);
+        const z = (Math.random() - 0.5) * (MAP_SIZE - 4);
+        if (isInWater(x, z) || collideObstacles(x, z, 0.5)) continue;
+        const flowerHue = [0xffcc00, 0xff5599, 0xffffff, 0xff8800, 0xcc66ff][i % 5];
+        const flower = new THREE.Mesh(new THREE.SphereGeometry(0.16, 6, 6), new THREE.MeshBasicMaterial({ color: flowerHue }));
+        flower.position.set(x, 0.16, z);
+        scene.add(flower);
+        decoMeshes.push(flower);
+    }
+}
+
+function makeMedkitMesh() {
+    const group = new THREE.Group();
+    const boxGeo = new THREE.BoxGeometry(1.3, 0.9, 1.3);
+    const boxMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4 });
+    const box = new THREE.Mesh(boxGeo, boxMat);
+    box.position.y = 0.45;
+    box.castShadow = true;
+    group.add(box);
+    const crossMat = new THREE.MeshBasicMaterial({ color: 0xdd2222 });
+    const c1 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.1, 0.28), crossMat);
+    c1.position.y = 0.96;
+    group.add(c1);
+    const c2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.1, 0.8), crossMat);
+    c2.position.y = 0.96;
+    group.add(c2);
+    return group;
+}
+
+function spawnMedkit() {
+    const s = findSafeSpawn();
+    const mesh = makeMedkitMesh();
+    mesh.position.set(s.x, 0, s.z);
+    scene.add(mesh);
+    medkits.push({ mesh, x: s.x, z: s.z, alive: true });
+}
+
+function makeCrystalMesh() {
+    const geo = new THREE.OctahedronGeometry(0.6);
+    const mat = new THREE.MeshStandardMaterial({ color: 0x00eeff, roughness: 0.15, metalness: 0.4, emissive: 0x0088aa, emissiveIntensity: 0.6 });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.castShadow = true;
+    return mesh;
+}
+
+function spawnCrystal(px, pz) {
+    let x, z;
+    if (typeof px === 'number') { x = px + (Math.random()-0.5)*3; z = pz + (Math.random()-0.5)*3; }
+    else { const s = findSafeSpawn(); x = s.x; z = s.z; }
+    const half = MAP_SIZE/2 - 2;
+    x = Math.max(-half, Math.min(half, x));
+    z = Math.max(-half, Math.min(half, z));
+    const mesh = makeCrystalMesh();
+    mesh.position.set(x, 1, z);
+    scene.add(mesh);
+    crystals.push({ mesh, x, z, alive: true });
+}
+
+function isInWater(x, z) {
+    for (const w of waterData) {
+        if (x > w.x && x < w.x + w.w && z > w.z && z < w.z + w.d) return true;
+    }
+    return false;
+}
+
+function pushFromWater(x, z, r) {
+    for (const w of waterData) {
+        const cx = Math.max(w.x, Math.min(w.x + w.w, x));
+        const cz = Math.max(w.z, Math.min(w.z + w.d, z));
+        const dx = x - cx, dz = z - cz;
+        const dist = Math.sqrt(dx*dx + dz*dz);
+        if (dist < r && dist > 0) {
+            x += (dx/dist) * (r - dist);
+            z += (dz/dist) * (r - dist);
+        } else if (dist === 0) {
+            const toLeft = x - w.x, toRight = (w.x + w.w) - x;
+            const toTop = z - w.z, toBottom = (w.z + w.d) - z;
+            const minDist = Math.min(toLeft, toRight, toTop, toBottom);
+            if (minDist === toLeft) x = w.x - r;
+            else if (minDist === toRight) x = w.x + w.w + r;
+            else if (minDist === toTop) z = w.z - r;
+            else z = w.z + w.d + r;
+        }
+    }
+    return { x, z };
+}
+
+function isInBush(x, z) {
+    for (const b of bushData) {
+        if (x > b.x && x < b.x + b.w && z > b.z && z < b.z + b.d) return true;
+    }
+    return false;
+}
+
+// === GAME ENTITIES ===
+let playerObj;
+let enemyObjects = [];
+
+// Robô com visual próprio de cada lutador (cor + detalhe + formato pelo tipo de ataque)
+function createRobot(b, size) {
+    const group = new THREE.Group();
+    const mitico = !!b.mitico;
+    const accent = b.accent || 0x888888;
+
+    // body — formato varia pelo estilo do lutador
+    let bodyW = size, bodyD = size;
+    if (b.attack === 'cannon') { bodyW = size * 1.35; bodyD = size * 1.2; }   // tanques largos
+    if (b.speed >= 5.5) { bodyW = size * 0.8; bodyD = size * 0.8; }           // velozes magrinhos
+    const bodyGeo = new THREE.BoxGeometry(bodyW, size*1.2, bodyD);
+    const bodyMat = new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.4, metalness: 0.6 });
+    const body = new THREE.Mesh(bodyGeo, bodyMat);
+    body.position.y = size * 0.7;
+    body.castShadow = true;
+    group.add(body);
+
+    // faixa no peito com a cor de detalhe
+    const beltGeo = new THREE.BoxGeometry(bodyW * 1.02, size*0.25, bodyD * 1.02);
+    const beltMat = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.3, metalness: 0.7 });
+    const belt = new THREE.Mesh(beltGeo, beltMat);
+    belt.position.y = size * 0.7;
+    group.add(belt);
+
+    // ombreiras pros pesados (shotgun/cannon)
+    if (b.attack === 'shotgun' || b.attack === 'cannon') {
+        const padGeo = new THREE.BoxGeometry(size*0.35, size*0.35, size*0.5);
+        const padMat = new THREE.MeshStandardMaterial({ color: accent, roughness: 0.5, metalness: 0.5 });
+        const p1 = new THREE.Mesh(padGeo, padMat);
+        p1.position.set(-bodyW*0.62, size*1.15, 0);
+        group.add(p1);
+        const p2 = new THREE.Mesh(padGeo, padMat);
+        p2.position.set(bodyW*0.62, size*1.15, 0);
+        group.add(p2);
+    }
+
+    // head
+    const headGeo = new THREE.BoxGeometry(size*0.7, size*0.6, size*0.7);
+    const headMat = new THREE.MeshStandardMaterial({ color: b.color, roughness: 0.3, metalness: 0.7 });
+    const head = new THREE.Mesh(headGeo, headMat);
+    head.position.y = size * 1.5;
+    head.castShadow = true;
+    group.add(head);
+
+    // eyes — laser/sniper têm visor único, os outros 2 olhos
+    if (b.attack === 'laser' || b.attack === 'sniper') {
+        const visorGeo = new THREE.BoxGeometry(size*0.5, size*0.12, size*0.1);
+        const visorMat = new THREE.MeshBasicMaterial({ color: mitico ? 0xff0000 : 0xff4444 });
+        const visor = new THREE.Mesh(visorGeo, visorMat);
+        visor.position.set(0, size*1.55, size*0.33);
+        group.add(visor);
+    } else {
+        const eyeGeo = new THREE.SphereGeometry(size*0.12, 8, 8);
+        const eyeMat = new THREE.MeshBasicMaterial({ color: mitico ? 0xff0000 : 0x00ff00 });
+        const eye1 = new THREE.Mesh(eyeGeo, eyeMat);
+        eye1.position.set(-size*0.15, size*1.55, size*0.3);
+        group.add(eye1);
+        const eye2 = new THREE.Mesh(eyeGeo, eyeMat);
+        eye2.position.set(size*0.15, size*1.55, size*0.3);
+        group.add(eye2);
+    }
+
+    // antenna ou chapéu de cogumelo
+    if (mitico && b.attack === 'spore') {
+        const capGeo = new THREE.SphereGeometry(size*0.6, 12, 8, 0, Math.PI*2, 0, Math.PI/2);
+        const capMat = new THREE.MeshStandardMaterial({ color: 0xff00ff, roughness: 0.3 });
+        const cap = new THREE.Mesh(capGeo, capMat);
+        cap.position.y = size * 1.9;
+        group.add(cap);
+        const dotGeo = new THREE.SphereGeometry(size*0.1, 6, 6);
+        const dotMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        for (let i = 0; i < 4; i++) {
+            const dot = new THREE.Mesh(dotGeo, dotMat);
+            dot.position.set(Math.cos(i*1.5)*size*0.35, size*2.0, Math.sin(i*1.5)*size*0.35);
+            group.add(dot);
+        }
+    } else {
+        const antGeo = new THREE.CylinderGeometry(0.05, 0.05, size*0.5);
+        const antMat = new THREE.MeshStandardMaterial({ color: 0x888888 });
+        const ant = new THREE.Mesh(antGeo, antMat);
+        ant.position.y = size * 1.9;
+        group.add(ant);
+        const tipGeo = new THREE.SphereGeometry(size*0.1, 6, 6);
+        const tipMat = new THREE.MeshBasicMaterial({ color: accent });
+        const tip = new THREE.Mesh(tipGeo, tipMat);
+        tip.position.y = size * 2.15;
+        group.add(tip);
+    }
+
+    // HP bar
+    const hpBg = new THREE.Mesh(new THREE.PlaneGeometry(size*1.8, 0.25), new THREE.MeshBasicMaterial({ color: 0x333333 }));
+    hpBg.position.y = size * 2.5;
+    hpBg.rotation.x = -0.3;
+    group.add(hpBg);
+    const hpBar = new THREE.Mesh(new THREE.PlaneGeometry(size*1.8, 0.2), new THREE.MeshBasicMaterial({ color: 0x00ff00 }));
+    hpBar.position.y = size * 2.5;
+    hpBar.position.z = 0.01;
+    hpBar.rotation.x = -0.3;
+    group.add(hpBar);
+    group.userData.hpBar = hpBar;
+    group.userData.hpBarWidth = size * 1.8;
+
+    return group;
+}
+
+// deixa todos os materiais do robô prontos pra ficar transparentes (modo escondido)
+function makeGhostable(group) {
+    const mats = [];
+    group.traverse(o => { if (o.isMesh && o.material) { o.material = o.material.clone(); o.material.transparent = true; mats.push(o.material); } });
+    group.userData.ghostMats = mats;
+}
+function setGhostOpacity(group, opacity) {
+    if (!group.userData.ghostMats) return;
+    group.userData.ghostMats.forEach(m => { m.opacity = opacity; });
+}
+
+// === GAME STATE ===
+const player = { x:0, z:0, hp:100, maxHp:100, speed:0.2, dmg:18, attack:'normal', shootCooldown:0, hidden:false, dead:false, respawnTimer:0, kills:0, crystals:0 };
+let enemies = [];
+let gBullets = [];
+let gParticles = [];
+let score = 0, aliveCount = 10, gameOver = false, victory = false, gameRunning = false;
+let matchTimer = 0, crystalSpawnTimer = 0, totalFighters = 10;
+let CRYSTAL_GOAL = 10;
+let survivalWave = 1;
+const isCrystalLike = () => gameMode === 'cristais' || gameMode === 'bandeira';
+
+// Zona que fecha (battle royale)
+let zoneActive = false, zoneRadius = 90, zoneTargetRadius = 90, zonePhaseIdx = 0, zoneTimer = 0, zoneShrinking = false;
+let zoneMesh = null;
+const ZONE_PHASES = [90, 60, 40, 24, 12];
+const ZONE_HOLD = 900;    // 15s parada
+const ZONE_WARN = 300;    // avisa 5s antes
+const ZONE_SHRINK = 480;  // 8s encolhendo
+
+const keys = {};
+const mouse = { x: 0, y: 0 };
+const raycaster = new THREE.Raycaster();
+const mouseVec = new THREE.Vector2();
+
+document.addEventListener('keydown', e => keys[e.code] = true);
+document.addEventListener('keyup', e => keys[e.code] = false);
+container.addEventListener('mousemove', e => { const r = container.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; });
+container.addEventListener('mousedown', e => {
+    if (gameOver || victory) { backToMenu(); return; }
+    if (gameRunning) shootPlayer();
+});
+document.addEventListener('keydown', e => {
+    if (e.code === 'Escape') backToMenu();
+});
+
+function getWorldMouse() {
+    mouseVec.x = (mouse.x / 900) * 2 - 1;
+    mouseVec.y = -(mouse.y / 600) * 2 + 1;
+    raycaster.setFromCamera(mouseVec, cam);
+    const plane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+    const target = new THREE.Vector3();
+    raycaster.ray.intersectPlane(plane, target);
+    return target;
+}
+
+function fireBullets(fromX, fromZ, angle, attack, damage, owner, color) {
+    // avisa os outros jogadores do meu tiro (eles renderizam o projétil localmente)
+    if (owner === 'player' && gameMode === 'online') {
+        netSend({ acao: 'evento', t: 'tiro', id: MEU_ID, x: +fromX.toFixed(2), z: +fromZ.toFixed(2), ang: +angle.toFixed(3) });
+    }
+    const spd = 0.6;
+    const makeB = (a, s, sz, life, pierce, bomb) => {
+        const geo = new THREE.SphereGeometry(sz, 8, 8);
+        const mat = new THREE.MeshBasicMaterial({ color });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(fromX, 1.2, fromZ);
+        scene.add(mesh);
+        gBullets.push({ mesh, vx: Math.cos(a)*s, vz: Math.sin(a)*s, damage, life, owner, pierce, bomb });
+    };
+    switch(attack) {
+        case 'normal': makeB(angle, spd*1.2, 0.2, 50, false, false); sfxShoot(); break;
+        case 'shotgun': for(let i=-2;i<=2;i++) makeB(angle+i*0.15, spd, 0.15, 30, false, false); sfxShotgun(); break;
+        case 'zap': makeB(angle, spd*2, 0.12, 35, false, false); sfxZap(); break;
+        case 'cannon': makeB(angle, spd*0.5, 0.5, 80, false, false); sfxBoom(); break;
+        case 'laser': for(let i=0;i<3;i++) makeB(angle, spd*1.6, 0.1, 40, true, false); sfxLaser(); break;
+        case 'triple': for(let i=-1;i<=1;i++) makeB(angle+i*0.25, spd*1.3, 0.18, 40, false, false); sfxShoot(); break;
+        case 'spore': for(let i=0;i<5;i++) makeB(angle+(Math.random()-0.5)*0.8, spd*(0.7+Math.random()*0.5), 0.25, 35, false, false); break;
+        case 'bomb': makeB(angle, spd*0.8, 0.4, 55, false, true); sfxBoom(); break;
+        case 'sniper': makeB(angle, spd*2.4, 0.15, 75, false, false); sfxZap(); break;
+    }
+}
+
+function shootCooldownFor(attack) {
+    return attack==='zap'?8 : attack==='bomb'?25 : attack==='cannon'?22 : attack==='sniper'?20 : 15;
+}
+
+function shootPlayer() {
+    if (player.shootCooldown > 0 || player.dead) return;
+    const target = getWorldMouse();
+    if (!target) return;
+    const angle = Math.atan2(target.z - player.z, target.x - player.x);
+    const b = brawlers[selectedBrawler];
+    fireBullets(player.x, player.z, angle, b.attack, b.dmg, 'player', b.color);
+    player.shootCooldown = shootCooldownFor(b.attack);
+}
+
+function findSafeSpawn() {
+    for (let tries = 0; tries < 50; tries++) {
+        const x = (Math.random()-0.5) * (MAP_SIZE-20);
+        const z = (Math.random()-0.5) * (MAP_SIZE-20);
+        if (!isInWater(x, z) && !collideObstacles(x, z, 1.5)) return { x, z };
+    }
+    return { x: 0, z: 0 };
+}
+
+function spawnEnemies() {
+    enemyObjects.forEach(o => scene.remove(o.mesh));
+    enemyObjects = [];
+    enemies.forEach(e => scene.remove(e.mesh));
+    enemies = [];
+    let count = 9;
+    if (gameMode === 'duelo') count = 1;
+    else if (gameMode === 'online') count = 2;
+    else if (gameMode === 'matamata' || isCrystalLike()) count = 7;
+    else if (gameMode === 'sobrevivencia') count = 5;
+    totalFighters = count + 1;
+
+    // bots podem usar qualquer lutador da lista (não precisa estar desbloqueado pro jogador)
+    const pool = brawlers;
+    for (let i = 0; i < count; i++) {
+        const b = pool[Math.floor(Math.random() * pool.length)];
+        const spawn = findSafeSpawn();
+        const x = spawn.x, z = spawn.z;
+        const isDuel = gameMode === 'duelo';
+        const sizeMul = isDuel ? 1.8 : (b.mitico ? 1.4 : 1);
+        const mesh = createRobot(b, sizeMul);
+        makeGhostable(mesh);
+        mesh.position.set(x, 0, z);
+        scene.add(mesh);
+        const hpMul = isDuel ? 2.2 : 1;
+        const dmgBonus = isDuel ? 6 : 0;
+        enemies.push({
+            mesh, x, z, hp: b.hp * hpMul, maxHp: b.hp * hpMul, baseSpeed: b.speed*0.04, speed: b.speed*0.04,
+            dmg: b.dmg + dmgBonus, attack: b.attack, color: b.color, brawler: b,
+            shootCooldown: Math.random()*60, shootRate: 50+Math.random()*40,
+            targetX: x, targetZ: z, moveTimer: 0, alive: true, mitico: b.mitico||false, name: b.name,
+            hidden: false, kills: 0, crystals: 0, respawnTimer: 0,
+            px: x, pz: z, vx: 0, vz: 0, dodgeTimer: 0, dodgeDx: 0, dodgeDz: 0
+        });
+    }
+    aliveCount = totalFighters;
+}
+
+// Onda extra do modo Sobrevivência — quando limpa a arena, vem gente nova (mais forte!)
+function spawnNextWave(){
+    survivalWave++;
+    score += 50;
+    showToast(`🌊 Onda ${survivalWave}! Robôs mais fortes chegando!`);
+    const pool = brawlers;
+    const count = Math.min(4 + survivalWave, 16);
+    for (let i = 0; i < count; i++) {
+        const b = pool[Math.floor(Math.random() * pool.length)];
+        const spawn = findSafeSpawn();
+        const x = spawn.x, z = spawn.z;
+        const waveMul = 1 + survivalWave * 0.08;
+        const mesh = createRobot(b, b.mitico ? 1.4 : 1);
+        makeGhostable(mesh);
+        mesh.position.set(x, 0, z);
+        scene.add(mesh);
+        enemies.push({
+            mesh, x, z, hp: b.hp * waveMul, maxHp: b.hp * waveMul, baseSpeed: b.speed*0.04*Math.min(1.3,1+survivalWave*0.02), speed: b.speed*0.04,
+            dmg: b.dmg * waveMul, attack: b.attack, color: b.color, brawler: b,
+            shootCooldown: Math.random()*60, shootRate: Math.max(20, 50-survivalWave*1.5),
+            targetX: x, targetZ: z, moveTimer: 0, alive: true, mitico: b.mitico||false, name: b.name,
+            hidden: false, kills: 0, crystals: 0, respawnTimer: 0,
+            px: x, pz: z, vx: 0, vz: 0, dodgeTimer: 0, dodgeDx: 0, dodgeDz: 0
+        });
+    }
+    totalFighters = count + 1;
+    aliveCount = totalFighters;
+}
+
+function findClosestTarget(e) {
+    let closest = null, closestDist = Infinity;
+    // Player (só se não estiver escondido no mato!)
+    if (!player.hidden && !player.dead) {
+        const dpx = player.x - e.x, dpz = player.z - e.z;
+        const distP = Math.sqrt(dpx*dpx + dpz*dpz);
+        if (distP < closestDist) { closest = { x: player.x, z: player.z, type: 'player' }; closestDist = distP; }
+    }
+    // Outros robôs
+    for (const other of enemies) {
+        if (!other.alive || other === e) continue;
+        if (other.hidden) continue;
+        const dx = other.x - e.x, dz = other.z - e.z;
+        const d = Math.sqrt(dx*dx + dz*dz);
+        if (d < closestDist) { closest = { x: other.x, z: other.z, type: 'enemy', ref: other }; closestDist = d; }
+    }
+    // Kit médico (se estiver machucado, prefere ir curar)
+    if (e.hp < e.maxHp * 0.5) {
+        for (const k of medkits) {
+            if (!k.alive) continue;
+            const dx = k.x - e.x, dz = k.z - e.z;
+            const d = Math.sqrt(dx*dx + dz*dz);
+            if (d < closestDist * 0.8) { closest = { x: k.x, z: k.z, type: 'medkit' }; closestDist = d; }
+        }
+    }
+    // Cristais (modo pega-cristais: prioridade máxima)
+    if (isCrystalLike()) {
+        for (const c of crystals) {
+            if (!c.alive) continue;
+            const dx = c.x - e.x, dz = c.z - e.z;
+            const d = Math.sqrt(dx*dx + dz*dz);
+            if (d < closestDist * 1.5) { closest = { x: c.x, z: c.z, type: 'crystal' }; closestDist = d; }
+        }
+    }
+    return { target: closest, dist: closestDist };
+}
+
+// === ZONA QUE FECHA ===
+function setupZone() {
+    if (zoneMesh) { scene.remove(zoneMesh); zoneMesh = null; }
+    zoneActive = (gameMode === 'royale');
+    zonePhaseIdx = 0;
+    zoneRadius = ZONE_PHASES[0];
+    zoneTargetRadius = ZONE_PHASES[0];
+    zoneTimer = ZONE_HOLD;
+    zoneShrinking = false;
+    document.getElementById('zone-warning').style.display = 'none';
+    if (!zoneActive) return;
+    const ringGeo = new THREE.RingGeometry(0.97, 1.0, 64);
+    const ringMat = new THREE.MeshBasicMaterial({ color: 0xff3333, transparent: true, opacity: 0.55, side: THREE.DoubleSide, depthWrite: false });
+    zoneMesh = new THREE.Mesh(ringGeo, ringMat);
+    zoneMesh.rotation.x = -Math.PI / 2;
+    zoneMesh.position.y = 0.05;
+    zoneMesh.scale.set(zoneRadius, zoneRadius, 1);
+    scene.add(zoneMesh);
+}
+
+function updateZone() {
+    if (!zoneActive) return;
+    const warnEl = document.getElementById('zone-warning');
+    if (zoneShrinking) {
+        zoneRadius -= (zoneRadius - zoneTargetRadius) * 0.02 + 0.01;
+        if (zoneRadius <= zoneTargetRadius + 0.1) {
+            zoneRadius = zoneTargetRadius;
+            zoneShrinking = false;
+            zoneTimer = ZONE_HOLD;
+            warnEl.style.display = 'none';
+        } else {
+            warnEl.style.display = 'block';
+            warnEl.textContent = '🔴 A ZONA ESTÁ FECHANDO! CORRE PRO MEIO!';
+        }
+    } else if (zonePhaseIdx < ZONE_PHASES.length - 1) {
+        zoneTimer--;
+        if (zoneTimer <= ZONE_WARN && zoneTimer > 0) {
+            warnEl.style.display = 'block';
+            warnEl.textContent = `⚠️ A zona vai fechar em ${Math.ceil(zoneTimer/60)}s!`;
+            if (zoneTimer === ZONE_WARN) sfxWarn();
+        }
+        if (zoneTimer <= 0) {
+            zonePhaseIdx++;
+            zoneTargetRadius = ZONE_PHASES[zonePhaseIdx];
+            zoneShrinking = true;
+        }
+    } else {
+        warnEl.style.display = 'none';
+    }
+    zoneMesh.scale.set(zoneRadius, zoneRadius, 1);
+    // pulso visual
+    zoneMesh.material.opacity = 0.45 + Math.sin(Date.now()*0.005)*0.15;
+
+    // dano fora da zona
+    const ZONE_DPS = 0.2;
+    if (!player.dead) {
+        const pd = Math.sqrt(player.x*player.x + player.z*player.z);
+        if (pd > zoneRadius) {
+            player.hp -= ZONE_DPS;
+            if (Math.random() < 0.1) spawnParticle3D(player.x, player.z, 0xff3333);
+            if (player.hp <= 0) { killPlayer(); }
+        }
+    }
+    for (const e of enemies) {
+        if (!e.alive) continue;
+        const ed = Math.sqrt(e.x*e.x + e.z*e.z);
+        if (ed > zoneRadius) {
+            e.hp -= ZONE_DPS;
+            if (e.hp <= 0) killEnemy(e, null);
+        }
+    }
+}
+
+// === MULTIPLAYER ONLINE (relay WebSocket) ===
+const NET_URL = 'wss://zxbmtlkq6b.execute-api.sa-east-1.amazonaws.com/prod?jogo=arena';
+const MEU_ID = Math.random().toString(36).slice(2, 9);
+let ws = null, netTimer = null, peers = {};
+let meuNome = 'Robô';
+
+function ehOperador(n){ return ['samuel9','ovo gostoso','davi0'].indexOf(String(n||'').trim().toLowerCase())>=0; }
+function makeNameSprite(nome) {
+    const cv = document.createElement('canvas');
+    cv.width = 256; cv.height = 64;
+    const ctx = cv.getContext('2d');
+    ctx.font = 'bold 36px monospace';
+    ctx.textAlign = 'center';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = '#000';
+    if (ehOperador(nome)) { ctx.fillStyle = '#ff2222'; ctx.shadowColor = '#ff2222'; ctx.shadowBlur = 10; }
+    else { ctx.fillStyle = '#ffffff'; }
+    ctx.strokeText(nome, 128, 42);
+    ctx.fillText(nome, 128, 42);
+    ctx.shadowBlur = 0;
+    const tex = new THREE.CanvasTexture(cv);
+    const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    spr.scale.set(6, 1.5, 1);
+    spr.position.y = 4.3;
+    return spr;
+}
+
+function makePeerMesh(p) {
+    const b = brawlers[p.lutador] || brawlers[0];
+    const mesh = createRobot(b, 1.2);
+    makeGhostable(mesh);
+    mesh.add(makeNameSprite(p.nome));
+    mesh.position.set(p.x, 0, p.z);
+    scene.add(mesh);
+    return mesh;
+}
+
+function netConnect() {
+    netDisconnect();
+    try { ws = new WebSocket(NET_URL); } catch (e) { ws = null; showToast('📡 Não deu pra conectar!'); return; }
+    ws.onopen = () => {
+        showToast('🌍 Conectado! Procurando jogadores...');
+        netTimer = setInterval(netSendEstado, 140); // ~7x/s
+    };
+    ws.onmessage = ev => {
+        let m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+        handleNet(m);
+    };
+    ws.onclose = () => {
+        ws = null;
+        if (gameRunning && gameMode === 'online') {
+            showToast('📡 A conexão caiu! Voltando pro menu...');
+            backToMenu();
+        }
+    };
+    ws.onerror = () => {};
+}
+
+function netDisconnect() {
+    if (netTimer) { clearInterval(netTimer); netTimer = null; }
+    if (ws) { ws.onclose = null; try { ws.close(); } catch (e) {} ws = null; }
+    Object.values(peers).forEach(p => scene.remove(p.mesh));
+    peers = {};
+}
+
+function netSend(obj) {
+    if (ws && ws.readyState === 1) { try { ws.send(JSON.stringify(obj)); } catch (e) {} }
+}
+
+function netSendEstado() {
+    if (!gameRunning || gameMode !== 'online') return;
+    netSend({
+        acao: 'estado', t: 'estado', id: MEU_ID, nome: meuNome,
+        x: +player.x.toFixed(2), z: +player.z.toFixed(2),
+        ang: playerObj ? +playerObj.rotation.y.toFixed(2) : 0,
+        lutador: selectedBrawler, hp: player.dead ? 0 : Math.max(0, Math.round(player.hp)), pts: score
+    });
+}
+
+function handleNet(m) {
+    if (!gameRunning || gameMode !== 'online' || !m || !m.quem) return;
+    const q = m.quem;
+    if (m.t === 'estado') {
+        let p = peers[q];
+        const li = (typeof m.lutador === 'number' && brawlers[m.lutador]) ? m.lutador : 0;
+        if (!p) {
+            p = peers[q] = { x: m.x || 0, z: m.z || 0, tx: m.x || 0, tz: m.z || 0, ang: m.ang || 0, tang: m.ang || 0, lutador: li, nome: m.nome || 'Robô', hp: m.hp, pts: m.pts || 0, id: m.id, last: Date.now() };
+            p.mesh = makePeerMesh(p);
+            showToast('🎮 ' + p.nome + ' entrou na arena!');
+        }
+        if (li !== p.lutador || (m.nome && m.nome !== p.nome)) {
+            scene.remove(p.mesh);
+            p.lutador = li; p.nome = m.nome || p.nome;
+            p.mesh = makePeerMesh(p);
+        }
+        p.tx = m.x || 0; p.tz = m.z || 0; p.tang = m.ang || 0;
+        p.hp = m.hp; p.pts = m.pts || 0; p.id = m.id || p.id;
+        p.last = Date.now();
+    } else if (m.t === 'tiro') {
+        const p = peers[q];
+        const b = brawlers[p ? p.lutador : 0];
+        fireBullets(m.x || 0, m.z || 0, m.ang || 0, b.attack, b.dmg, 'peer_' + q, b.color);
+        if (p) p.last = Date.now();
+    } else if (m.t === 'morri') {
+        // alguém morreu por um tiro MEU → ganho o abate
+        if (m.para === MEU_ID) {
+            player.kills++;
+            score += 10;
+            sfxKill();
+            showToast('💥 Você derrubou ' + ((peers[q] && peers[q].nome) || 'um robô') + '!');
+        }
+    }
+}
+
+function updatePeers() {
+    const now = Date.now();
+    for (const q of Object.keys(peers)) {
+        const p = peers[q];
+        if (now - p.last > 6000) { scene.remove(p.mesh); delete peers[q]; continue; }
+        // interpolação suave
+        p.x += (p.tx - p.x) * 0.2;
+        p.z += (p.tz - p.z) * 0.2;
+        let da = p.tang - p.ang;
+        while (da > Math.PI) da -= Math.PI * 2;
+        while (da < -Math.PI) da += Math.PI * 2;
+        p.ang += da * 0.2;
+        p.mesh.position.set(p.x, 0, p.z);
+        p.mesh.rotation.y = p.ang;
+        const mb = brawlers[p.lutador] || brawlers[0];
+        const r = Math.max(0, Math.min(1, (p.hp || 0) / mb.hp));
+        p.mesh.userData.hpBar.scale.x = r;
+        p.mesh.userData.hpBar.material.color.setHex(r > 0.5 ? 0x00ff00 : r > 0.25 ? 0xffff00 : 0xff0000);
+        p.mesh.visible = (p.hp || 0) > 0;
+    }
+}
+
+function updatePlacarOnline() {
+    const rows = [{ nome: '⭐ ' + meuNome, pts: score, raw: meuNome }]
+        .concat(Object.values(peers).map(p => ({ nome: p.nome, pts: p.pts || 0, raw: p.nome })))
+        .concat(enemies.map(e => ({ nome: '🤖 ' + e.name, pts: e.kills * 10, raw: e.name })))
+        .sort((a, b) => b.pts - a.pts)
+        .slice(0, 8);
+    document.getElementById('online-placar').innerHTML =
+        '<b>🏆 PLACAR</b><br>' + rows.map((r, i) => ehOperador(r.raw)
+            ? `<span style="color:#ff2222;font-weight:bold">${i + 1}º ${r.nome} — ${r.pts}</span>`
+            : `${i + 1}º ${r.nome} — ${r.pts}`).join('<br>');
+}
+
+function startGame() {
+    const b = brawlers[selectedBrawler];
+    player.hp = b.hp; player.maxHp = b.hp;
+    player.speed = b.speed * 0.05;
+    player.dmg = b.dmg; player.attack = b.attack;
+    player.shootCooldown = 0;
+    player.hidden = false; player.dead = false; player.respawnTimer = 0;
+    player.kills = 0; player.crystals = 0;
+    score = 0; gameOver = false; victory = false;
+    matchTimer = gameMode === 'matamata' ? 90 * 60 : 0;
+    crystalSpawnTimer = 0;
+    CRYSTAL_GOAL = gameMode === 'bandeira' ? 1 : 10;
+    survivalWave = 1;
+
+    // Clear old
+    if (playerObj) scene.remove(playerObj);
+    gBullets.forEach(b => scene.remove(b.mesh));
+    gBullets = [];
+    gParticles.forEach(p => scene.remove(p.mesh));
+    gParticles = [];
+
+    generateMapElements();
+
+    const pSpawn = findSafeSpawn();
+    player.x = pSpawn.x; player.z = pSpawn.z;
+
+    playerObj = createRobot(b, 1.2);
+    makeGhostable(playerObj);
+    playerObj.position.set(player.x, 0, player.z);
+    scene.add(playerObj);
+
+    spawnEnemies();
+    setupZone();
+    if (isCrystalLike()) { const n = gameMode === 'bandeira' ? 1 : 5; for (let i = 0; i < n; i++) spawnCrystal(); }
+    gameRunning = true;
+    if (gameMode === 'online') {
+        meuNome = localStorage.getItem('cg_usuario') || ('Robô' + Math.floor(100 + Math.random() * 900));
+        document.getElementById('online-placar').style.display = 'block';
+        netConnect();
+    } else {
+        document.getElementById('online-placar').style.display = 'none';
+        netDisconnect();
+    }
+    document.getElementById('overlay').classList.remove('show');
+    document.getElementById('hidden-tag').style.display = 'none';
+    resizeGame();
+}
+
+function trophiesEarned() {
+    return Math.floor(score/10) + (victory ? 10 : 0);
+}
+
+function backToMenu() {
+    gameRunning = false;
+    netDisconnect();
+    document.getElementById('online-placar').style.display = 'none';
+    document.getElementById('game-container').style.display = 'none';
+    document.getElementById('menu').style.display = 'flex';
+    document.getElementById('zone-warning').style.display = 'none';
+    document.getElementById('hidden-tag').style.display = 'none';
+    if (score > 0 || victory) {
+        brawlers[selectedBrawler].trophies += trophiesEarned();
+        gold += score;  // moedas por batalha!
+        seasonTokens += Math.max(1, Math.floor(score/5)); // vales do Passe de Temporada
+        saveGame();
+        updateCurrencyDisplay();
+    }
+}
+
+function collideObstacles(x, z, r) {
+    for (const o of obstacleData) {
+        const cx = Math.max(o.x, Math.min(o.x + o.w, x));
+        const cz = Math.max(o.z, Math.min(o.z + o.d, z));
+        const dx = x - cx, dz = z - cz;
+        if (dx*dx + dz*dz < r*r) return true;
+    }
+    return false;
+}
+
+function pushFromObstacles(x, z, r) {
+    for (const o of obstacleData) {
+        const cx = Math.max(o.x, Math.min(o.x + o.w, x));
+        const cz = Math.max(o.z, Math.min(o.z + o.d, z));
+        const dx = x - cx, dz = z - cz;
+        const dist = Math.sqrt(dx*dx + dz*dz);
+        if (dist < r && dist > 0) {
+            x += (dx/dist) * (r - dist);
+            z += (dz/dist) * (r - dist);
+        }
+    }
+    return { x, z };
+}
+
+function spawnParticle3D(x, z, color) {
+    const geo = new THREE.SphereGeometry(0.12, 4, 4);
+    const mat = new THREE.MeshBasicMaterial({ color });
+    const mesh = new THREE.Mesh(geo, mat);
+    mesh.position.set(x, 1 + Math.random(), z);
+    scene.add(mesh);
+    gParticles.push({ mesh, vx: (Math.random()-0.5)*0.3, vy: Math.random()*0.2, vz: (Math.random()-0.5)*0.3, life: 20 });
+}
+
+const modeHasRespawn = () => gameMode === 'matamata' || gameMode === 'cristais' || gameMode === 'online';
+
+function killPlayer() {
+    if (player.dead) return;
+    sfxDamage();
+    for(let k=0;k<10;k++) spawnParticle3D(player.x, player.z, brawlers[selectedBrawler].color);
+    if (modeHasRespawn()) {
+        player.dead = true;
+        player.respawnTimer = gameMode === 'online' ? 180 : 120;
+        playerObj.visible = false;
+        if (isCrystalLike() && player.crystals > 0) {
+            for (let i = 0; i < player.crystals; i++) spawnCrystal(player.x, player.z);
+            player.crystals = 0;
+        }
+    } else {
+        gameOver = true;
+        sfxGameOver();
+        showOverlay();
+    }
+}
+
+function killEnemy(e, killerOwner) {
+    if (!e.alive) return;
+    e.alive = false;
+    sfxKill();
+    for(let k=0;k<10;k++) spawnParticle3D(e.x, e.z, e.color);
+    if (killerOwner === 'player') {
+        player.kills++;
+        score += e.mitico ? 50 : 10;
+    } else if (killerOwner && killerOwner.startsWith('enemy_')) {
+        const ki = parseInt(killerOwner.split('_')[1]);
+        if (enemies[ki]) enemies[ki].kills++;
+    }
+    if (isCrystalLike() && e.crystals > 0) {
+        for (let i = 0; i < e.crystals; i++) spawnCrystal(e.x, e.z);
+        e.crystals = 0;
+    }
+    if (modeHasRespawn()) {
+        e.respawnTimer = 120;
+        e.mesh.visible = false;
+    } else {
+        aliveCount--;
+        scene.remove(e.mesh);
+        checkEndConditions();
+    }
+}
+
+function checkEndConditions() {
+    if (gameOver || victory) return;
+    if (gameMode === 'royale' || gameMode === 'duelo' || gameMode === 'bandeira') {
+        if (!player.dead && player.hp > 0 && aliveCount <= 1) { victory = true; sfxVictory(); showOverlay(); }
+    } else if (gameMode === 'sobrevivencia') {
+        if (!player.dead && player.hp > 0 && aliveCount <= 1) { spawnNextWave(); }
+    }
+}
+
+function respawnEntity() {
+    // player
+    if (player.dead && player.respawnTimer > 0) {
+        player.respawnTimer--;
+        if (player.respawnTimer <= 0) {
+            const s = findSafeSpawn();
+            player.x = s.x; player.z = s.z;
+            player.hp = player.maxHp;
+            player.dead = false;
+            playerObj.visible = true;
+            sfxHeal();
+        }
+    }
+    for (const e of enemies) {
+        if (!e.alive && e.respawnTimer > 0) {
+            e.respawnTimer--;
+            if (e.respawnTimer <= 0) {
+                const s = findSafeSpawn();
+                e.x = s.x; e.z = s.z;
+                e.hp = e.maxHp;
+                e.alive = true;
+                e.mesh.visible = true;
+                e.mesh.position.set(e.x, 0, e.z);
+            }
+        }
+    }
+}
+
+function endMataMata() {
+    // ranking por abates
+    const ranking = [{ name: 'Você', kills: player.kills }].concat(
+        enemies.map(e => ({ name: e.name, kills: e.kills }))
+    ).sort((a, b) => b.kills - a.kills);
+    const myPos = ranking.findIndex(r => r.name === 'Você') + 1;
+    score = player.kills * 10;
+    if (myPos === 1) { victory = true; sfxVictory(); }
+    else { gameOver = true; sfxGameOver(); }
+    showOverlayMataMata(myPos, ranking[0]);
+}
+
+function update() {
+    if (!gameRunning || gameOver || victory) return;
+
+    respawnEntity();
+
+    // timer do mata-mata
+    if (gameMode === 'matamata') {
+        matchTimer--;
+        if (matchTimer <= 0) { endMataMata(); return; }
+    }
+
+    // cristais/bandeira aparecendo
+    if (isCrystalLike()) {
+        const maxAtivos = gameMode === 'bandeira' ? 1 : 8;
+        crystalSpawnTimer--;
+        if (crystalSpawnTimer <= 0 && crystals.filter(c => c.alive).length < maxAtivos) {
+            spawnCrystal();
+            crystalSpawnTimer = 240;
+        }
+        // gira os cristais
+        for (const c of crystals) { if (c.alive) { c.mesh.rotation.y += 0.04; c.mesh.position.y = 1 + Math.sin(Date.now()*0.003 + c.x)*0.2; } }
+    }
+
+    // Player movement — keyboard + touch
+    const _prevPx = player.x, _prevPz = player.z;
+    if (!player.dead) {
+        let dx = 0, dz = 0;
+        if (keys['KeyW']||keys['ArrowUp']) dz -= 1;
+        if (keys['KeyS']||keys['ArrowDown']) dz += 1;
+        if (keys['KeyA']||keys['ArrowLeft']) dx -= 1;
+        if (keys['KeyD']||keys['ArrowRight']) dx += 1;
+        if (touchMove.active) { dx += touchMove.dx; dz += touchMove.dz; }
+        if (dx || dz) {
+            const len = Math.sqrt(dx*dx+dz*dz);
+            player.x += (dx/len) * player.speed;
+            player.z += (dz/len) * player.speed;
+        }
+        // Touch shoot
+        if (touchShoot.active && touchShoot.shooting && (touchShoot.dx !== 0 || touchShoot.dz !== 0)) {
+            if (player.shootCooldown <= 0) {
+                const angle = Math.atan2(touchShoot.dz, touchShoot.dx);
+                const b = brawlers[selectedBrawler];
+                fireBullets(player.x, player.z, angle, b.attack, b.dmg, 'player', b.color);
+                player.shootCooldown = shootCooldownFor(b.attack);
+            }
+        }
+    }
+    const half = MAP_SIZE/2 - 1;
+    player.x = Math.max(-half, Math.min(half, player.x));
+    player.z = Math.max(-half, Math.min(half, player.z));
+    const pushed = pushFromObstacles(player.x, player.z, 0.8);
+    player.x = pushed.x; player.z = pushed.z;
+    const pushedW = pushFromWater(player.x, player.z, 1.0);
+    player.x = pushedW.x; player.z = pushedW.z;
+    player.vx = player.x - _prevPx; player.vz = player.z - _prevPz;
+
+    playerObj.position.set(player.x, 0, player.z);
+
+    // MATO = INVISÍVEL! (bots não te veem, e você fica translúcido pra saber)
+    player.hidden = !player.dead && isInBush(player.x, player.z);
+    setGhostOpacity(playerObj, player.hidden ? 0.3 : 1);
+    document.getElementById('hidden-tag').style.display = player.hidden ? 'block' : 'none';
+
+    // Player face mouse
+    const target = getWorldMouse();
+    if (target) playerObj.lookAt(target.x, 0, target.z);
+
+    // HP bar
+    const hpRatio = Math.max(0, player.hp / player.maxHp);
+    playerObj.userData.hpBar.scale.x = hpRatio;
+    playerObj.userData.hpBar.material.color.setHex(hpRatio > 0.5 ? 0x00ff00 : hpRatio > 0.25 ? 0xffff00 : 0xff0000);
+
+    if (player.shootCooldown > 0) player.shootCooldown--;
+
+    // pega kit médico
+    if (!player.dead) {
+        for (const k of medkits) {
+            if (!k.alive) continue;
+            if (Math.abs(player.x - k.x) < 1.4 && Math.abs(player.z - k.z) < 1.4) {
+                if (player.hp < player.maxHp) {
+                    player.hp = Math.min(player.maxHp, player.hp + 50);
+                    k.alive = false;
+                    scene.remove(k.mesh);
+                    sfxHeal();
+                    for(let p=0;p<6;p++) spawnParticle3D(k.x, k.z, 0x00ff88);
+                }
+            }
+        }
+        // pega cristal
+        if (isCrystalLike()) {
+            for (const c of crystals) {
+                if (!c.alive) continue;
+                if (Math.abs(player.x - c.x) < 1.4 && Math.abs(player.z - c.z) < 1.4) {
+                    c.alive = false;
+                    scene.remove(c.mesh);
+                    player.crystals++;
+                    score += 10;
+                    sfxPickup();
+                    for(let p=0;p<5;p++) spawnParticle3D(c.x, c.z, 0x00eeff);
+                    if (player.crystals >= CRYSTAL_GOAL) { victory = true; sfxVictory(); showOverlay(); return; }
+                }
+            }
+        }
+    }
+
+    // Camera follow
+    cam.position.x = player.x;
+    cam.position.z = player.z + 30;
+    cam.position.y = 45;
+    cam.lookAt(player.x, 0, player.z + 5);
+
+    // zona
+    updateZone();
+    if (gameOver || victory) return;
+
+    // jogadores online (interpola, remove sem sinal, placar)
+    if (gameMode === 'online') {
+        updatePeers();
+        updatePlacarOnline();
+    }
+
+    // Enemies — AI: cada um por si
+    for (let ei = 0; ei < enemies.length; ei++) {
+        const e = enemies[ei];
+        if (!e.alive) continue;
+
+        e.speed = e.baseSpeed;
+        // Bush hides
+        e.hidden = isInBush(e.x, e.z);
+        e.mesh.visible = !e.hidden || Math.sqrt((player.x-e.x)**2+(player.z-e.z)**2) < 5;
+
+        e.moveTimer--;
+        const { target, dist } = findClosestTarget(e);
+        const _prevEx = e.x, _prevEz = e.z;
+
+        // fora da zona? corre pro meio!
+        const eDistCenter = Math.sqrt(e.x*e.x + e.z*e.z);
+        if (zoneActive && eDistCenter > zoneRadius - 4) {
+            const md = eDistCenter || 1;
+            e.x -= (e.x/md)*e.speed*1.2;
+            e.z -= (e.z/md)*e.speed*1.2;
+        } else if (target && dist < 25) {
+            const mx = target.x - e.x, mz = target.z - e.z;
+            const md = Math.sqrt(mx*mx + mz*mz);
+            const stopDist = (target.type === 'medkit' || target.type === 'crystal') ? 0.3 : 1;
+            if (md > stopDist) { e.x += (mx/md)*e.speed; e.z += (mz/md)*e.speed; }
+        } else {
+            if (e.moveTimer <= 0) {
+                e.targetX = Math.max(-half, Math.min(half, e.x + (Math.random()-0.5)*30));
+                e.targetZ = Math.max(-half, Math.min(half, e.z + (Math.random()-0.5)*30));
+                e.moveTimer = 60 + Math.random()*100;
+            }
+            const mx = e.targetX - e.x, mz = e.targetZ - e.z;
+            const md = Math.sqrt(mx*mx + mz*mz);
+            if (md > 0.5) { e.x += (mx/md)*e.speed; e.z += (mz/md)*e.speed; }
+        }
+
+        // Bot esperto: desvia de tiros que vêm na direção dele
+        if (e.dodgeTimer > 0) e.dodgeTimer--;
+        for (const bl of gBullets) {
+            if (bl.owner === 'enemy_'+ei) continue;
+            const bdx = e.x - bl.mesh.position.x, bdz = e.z - bl.mesh.position.z;
+            const bdist2 = bdx*bdx + bdz*bdz;
+            if (bdist2 > 100) continue;
+            const bvlen = Math.sqrt(bl.vx*bl.vx + bl.vz*bl.vz) || 1;
+            const approach = (bl.vx/bvlen)*bdx + (bl.vz/bvlen)*bdz;
+            if (approach > 1.5 && approach < 9) {
+                if (e.dodgeTimer <= 0) {
+                    e.dodgeDx = -bl.vz/bvlen; e.dodgeDz = bl.vx/bvlen;
+                    if (Math.random() < 0.5) { e.dodgeDx = -e.dodgeDx; e.dodgeDz = -e.dodgeDz; }
+                    e.dodgeTimer = 22;
+                }
+                break;
+            }
+        }
+        if (e.dodgeTimer > 0) { e.x += e.dodgeDx * e.speed * 1.5; e.z += e.dodgeDz * e.speed * 1.5; }
+
+        e.vx = e.x - _prevEx; e.vz = e.z - _prevEz;
+        e.x = Math.max(-half, Math.min(half, e.x));
+        e.z = Math.max(-half, Math.min(half, e.z));
+        const ep = pushFromObstacles(e.x, e.z, 0.6);
+        e.x = ep.x; e.z = ep.z;
+        const ew = pushFromWater(e.x, e.z, 0.8);
+        e.x = ew.x; e.z = ew.z;
+        e.mesh.position.set(e.x, 0, e.z);
+
+        // bot pega kit médico
+        for (const k of medkits) {
+            if (!k.alive) continue;
+            if (Math.abs(e.x - k.x) < 1.4 && Math.abs(e.z - k.z) < 1.4 && e.hp < e.maxHp) {
+                e.hp = Math.min(e.maxHp, e.hp + 50);
+                k.alive = false;
+                scene.remove(k.mesh);
+                for(let p=0;p<4;p++) spawnParticle3D(k.x, k.z, 0x00ff88);
+            }
+        }
+        // bot pega cristal
+        if (isCrystalLike()) {
+            for (const c of crystals) {
+                if (!c.alive) continue;
+                if (Math.abs(e.x - c.x) < 1.4 && Math.abs(e.z - c.z) < 1.4) {
+                    c.alive = false;
+                    scene.remove(c.mesh);
+                    e.crystals++;
+                    if (e.crystals >= CRYSTAL_GOAL) {
+                        gameOver = true; sfxGameOver();
+                        showOverlayCrystalLoss(e);
+                        return;
+                    }
+                }
+            }
+        }
+
+        // Face target
+        if (target) e.mesh.lookAt(target.x, 0, target.z);
+
+        // HP bar
+        const er = Math.max(0, e.hp / e.maxHp);
+        e.mesh.userData.hpBar.scale.x = er;
+        e.mesh.userData.hpBar.material.color.setHex(er > 0.5 ? 0x00ff00 : er > 0.25 ? 0xffff00 : 0xff0000);
+
+        // Shoot at closest target (não atira em kit/cristal!)
+        e.shootCooldown--;
+        if (e.shootCooldown <= 0 && target && dist < 25 && (target.type === 'player' || target.type === 'enemy')) {
+            // mira melhor: antecipa pra onde o alvo está indo
+            let tvx = 0, tvz = 0;
+            if (target.type === 'player') { tvx = player.vx || 0; tvz = player.vz || 0; }
+            else if (target.ref) { tvx = target.ref.vx || 0; tvz = target.ref.vz || 0; }
+            const leadTime = Math.min(18, dist / 10);
+            const predX = target.x + tvx * leadTime, predZ = target.z + tvz * leadTime;
+            const a = Math.atan2(predZ - e.z, predX - e.x);
+            fireBullets(e.x, e.z, a, e.attack, e.dmg, 'enemy_'+ei, e.color);
+            e.shootCooldown = e.shootRate;
+        }
+    }
+
+    // Bullets
+    for (let i = gBullets.length-1; i >= 0; i--) {
+        const b = gBullets[i];
+        b.mesh.position.x += b.vx;
+        b.mesh.position.z += b.vz;
+        b.life--;
+        const bx = b.mesh.position.x, bz = b.mesh.position.z;
+
+        if (b.life <= 0 || Math.abs(bx) > half+5 || Math.abs(bz) > half+5) { scene.remove(b.mesh); gBullets.splice(i,1); continue; }
+
+        // Wall collision
+        if (!b.pierce && collideObstacles(bx, bz, 0.2)) {
+            if (b.bomb) for(let k=0;k<8;k++) spawnParticle3D(bx, bz, 0xff6600);
+            scene.remove(b.mesh); gBullets.splice(i,1); continue;
+        }
+
+        // Hit enemies
+        if (b.owner === 'player') {
+            for (const e of enemies) {
+                if (!e.alive) continue;
+                if (Math.abs(bx-e.x)<1.2 && Math.abs(bz-e.z)<1.2) {
+                    e.hp -= b.damage;
+                    sfxHit();
+                    for(let k=0;k<3;k++) spawnParticle3D(bx, bz, e.color);
+                    if (!b.pierce) { scene.remove(b.mesh); gBullets.splice(i,1); }
+                    if (e.hp <= 0) killEnemy(e, 'player');
+                    if (gameOver || victory) return;
+                    break;
+                }
+            }
+        } else if (b.owner.startsWith('peer_')) {
+            // Tiro de jogador remoto — DANO confiado no alvo: só EU aplico dano em mim
+            if (!player.dead && Math.abs(bx-player.x)<1 && Math.abs(bz-player.z)<1) {
+                player.hp -= b.damage;
+                sfxDamage();
+                for(let k=0;k<3;k++) spawnParticle3D(player.x, player.z, brawlers[selectedBrawler].color);
+                scene.remove(b.mesh); gBullets.splice(i,1);
+                if (player.hp <= 0) {
+                    const pq = b.owner.slice(5);
+                    const shooter = peers[pq];
+                    if (shooter && shooter.id) netSend({ acao: 'evento', t: 'morri', id: MEU_ID, para: shooter.id });
+                    killPlayer();
+                }
+                continue;
+            }
+        } else {
+            // Enemy bullet — can hit player or other enemies
+            const ownerIdx = parseInt(b.owner.split('_')[1]);
+
+            // Hit player
+            if (!player.dead && Math.abs(bx-player.x)<1 && Math.abs(bz-player.z)<1) {
+                player.hp -= b.damage;
+                sfxDamage();
+                for(let k=0;k<3;k++) spawnParticle3D(player.x, player.z, brawlers[selectedBrawler].color);
+                scene.remove(b.mesh); gBullets.splice(i,1);
+                if (player.hp <= 0) killPlayer();
+                if (gameOver || victory) return;
+                continue;
+            }
+
+            // Hit other enemies
+            for (let j = 0; j < enemies.length; j++) {
+                if (j === ownerIdx || !enemies[j].alive) continue;
+                const e = enemies[j];
+                if (Math.abs(bx-e.x)<1.2 && Math.abs(bz-e.z)<1.2) {
+                    e.hp -= b.damage;
+                    for(let k=0;k<3;k++) spawnParticle3D(bx, bz, e.color);
+                    if (!b.pierce) { scene.remove(b.mesh); gBullets.splice(i,1); }
+                    if (e.hp <= 0) killEnemy(e, b.owner);
+                    if (gameOver || victory) return;
+                    break;
+                }
+            }
+        }
+    }
+
+    // Particles
+    for (let i = gParticles.length-1; i >= 0; i--) {
+        const p = gParticles[i];
+        p.mesh.position.x += p.vx;
+        p.mesh.position.y += p.vy;
+        p.mesh.position.z += p.vz;
+        p.vy -= 0.01;
+        p.life--;
+        if (p.life <= 0) { scene.remove(p.mesh); gParticles.splice(i,1); }
+    }
+
+    // Kit médicos flutuam de leve
+    for (const k of medkits) {
+        if (!k.alive) continue;
+        k.mesh.rotation.y += 0.02;
+        k.mesh.position.y = Math.sin(Date.now()*0.003 + k.x)*0.1;
+    }
+
+    // HUD
+    const bSel = brawlers[selectedBrawler];
+    const deadTxt = player.dead ? ' 💀 renascendo...' : '';
+    document.getElementById('hud-brawler').textContent = `${bSel.icon} ${bSel.name} | HP: ${Math.max(0,Math.round(player.hp))}${deadTxt}`;
+    if (gameMode === 'matamata') {
+        document.getElementById('hud-alive').textContent = `⏱ ${Math.ceil(matchTimer/60)}s | Abates: ${player.kills}`;
+    } else if (gameMode === 'bandeira') {
+        document.getElementById('hud-alive').textContent = player.crystals > 0 ? '🚩 Você tem a bandeira!! CORRE!' : '🚩 Ache a bandeira na arena!';
+    } else if (isCrystalLike()) {
+        const best = enemies.reduce((m,e)=>Math.max(m,e.crystals),0);
+        document.getElementById('hud-alive').textContent = `💎 ${player.crystals}/${CRYSTAL_GOAL} (robô melhor: ${best})`;
+    } else if (gameMode === 'online') {
+        document.getElementById('hud-alive').textContent = `🌍 Jogadores: ${Object.keys(peers).length + 1 + enemies.length} | Abates: ${player.kills}`;
+    } else if (gameMode === 'duelo') {
+        const foe = enemies[0];
+        document.getElementById('hud-alive').textContent = foe && foe.alive ? `🤺 ${foe.name}: ${Math.max(0,Math.round(foe.hp))} HP` : '🤺 Duelo';
+    } else if (gameMode === 'sobrevivencia') {
+        document.getElementById('hud-alive').textContent = `🌊 Onda ${survivalWave} | Vivos: ${aliveCount-1}/${totalFighters-1}`;
+    } else {
+        document.getElementById('hud-alive').textContent = `Vivos: ${aliveCount}/${totalFighters}`;
+    }
+    document.getElementById('hud-score').textContent = `Pontos: ${score}`;
+
+    // Minimap
+    drawMinimap();
+}
+
+function showOverlay() {
+    const ol = document.getElementById('overlay');
+    ol.classList.add('show');
+    try{ if(window.CgRank) CgRank.resultado(victory?'ganhou':'perdeu'); }catch(_){}
+    if (victory) {
+        document.getElementById('overlay-title').innerHTML = '<span style="color:#ffd700">VITÓRIA!</span>';
+        document.getElementById('overlay-text1').textContent = isCrystalLike() ? `💎 ${CRYSTAL_GOAL} cristais! Você venceu!` : '#1 LUGAR!';
+        document.getElementById('overlay-text2').textContent = `Pontos: ${score} | +${trophiesEarned()} 🏆 | +${score} 🪙`;
+    } else {
+        document.getElementById('overlay-title').innerHTML = '<span style="color:#ff4444">ELIMINADO!</span>';
+        document.getElementById('overlay-text1').textContent = `Posição: #${aliveCount}`;
+        document.getElementById('overlay-text2').textContent = `Pontos: ${score} | +${trophiesEarned()} 🏆 | +${score} 🪙`;
+    }
+    document.getElementById('overlay-sub').textContent = 'Clique pra voltar ao menu';
+}
+
+function showOverlayMataMata(myPos, top) {
+    const ol = document.getElementById('overlay');
+    ol.classList.add('show');
+    try{ if(window.CgRank) CgRank.resultado(myPos===1?'ganhou':'perdeu'); }catch(_){}
+    if (victory) {
+        document.getElementById('overlay-title').innerHTML = '<span style="color:#ffd700">CAMPEÃO!</span>';
+        document.getElementById('overlay-text1').textContent = `⚔️ ${player.kills} abates — ninguém te segurou!`;
+    } else {
+        document.getElementById('overlay-title').innerHTML = '<span style="color:#ff4444">FIM DE JOGO!</span>';
+        document.getElementById('overlay-text1').textContent = `Você ficou em #${myPos} (${player.kills} abates). Campeão: ${top.name} com ${top.kills}`;
+    }
+    document.getElementById('overlay-text2').textContent = `Pontos: ${score} | +${trophiesEarned()} 🏆 | +${score} 🪙`;
+    document.getElementById('overlay-sub').textContent = 'Clique pra voltar ao menu';
+}
+
+function showOverlayCrystalLoss(e) {
+    const ol = document.getElementById('overlay');
+    ol.classList.add('show');
+    try{ if(window.CgRank) CgRank.resultado('perdeu'); }catch(_){}
+    document.getElementById('overlay-title').innerHTML = '<span style="color:#ff4444">PERDEU!</span>';
+    document.getElementById('overlay-text1').textContent = `O robô ${e.name} juntou ${CRYSTAL_GOAL} cristais primeiro!`;
+    document.getElementById('overlay-text2').textContent = `Você pegou ${player.crystals} 💎 | Pontos: ${score} | +${trophiesEarned()} 🏆`;
+    document.getElementById('overlay-sub').textContent = 'Clique pra voltar ao menu';
+}
+
+function drawMinimap() {
+    const mc = document.getElementById('minimap-canvas').getContext('2d');
+    mc.fillStyle = '#1a3a1a'; mc.fillRect(0, 0, 140, 105);
+    const scale = 140 / MAP_SIZE;
+    const cx = 70, cy = 52;
+    // water (solid — blocked area)
+    mc.fillStyle = 'rgba(20,80,180,0.8)';
+    for (const w of waterData) mc.fillRect(cx + (w.x+w.w/2)*scale - w.w*scale/2, cy + (w.z+w.d/2)*scale - w.d*scale/2, w.w*scale, w.d*scale);
+    // bushes
+    mc.fillStyle = 'rgba(30,100,30,0.5)';
+    for (const b of bushData) mc.fillRect(cx + (b.x+b.w/2)*scale - b.w*scale/2, cy + (b.z+b.d/2)*scale - b.d*scale/2, b.w*scale, b.d*scale);
+    // kit médicos
+    mc.fillStyle = '#ffffff';
+    for (const k of medkits) { if(k.alive) mc.fillRect(cx + k.x*scale - 1, cy + k.z*scale - 1, 2, 2); }
+    // cristais
+    if (isCrystalLike()) {
+        mc.fillStyle = '#00eeff';
+        for (const c of crystals) { if(c.alive) mc.fillRect(cx + c.x*scale - 1.5, cy + c.z*scale - 1.5, 3, 3); }
+    }
+    // zona
+    if (zoneActive) {
+        mc.strokeStyle = 'rgba(255,60,60,0.9)';
+        mc.lineWidth = 1.5;
+        mc.beginPath();
+        mc.arc(cx, cy, zoneRadius * scale, 0, Math.PI * 2);
+        mc.stroke();
+    }
+    // jogadores online
+    if (gameMode === 'online') {
+        mc.fillStyle = '#ff44ff';
+        for (const q in peers) { const p = peers[q]; if ((p.hp||0) > 0) mc.fillRect(cx + p.x * scale - 2, cy + p.z * scale - 2, 4, 4); }
+    }
+    // player
+    mc.fillStyle = '#00ff88';
+    mc.fillRect(cx + player.x * scale - 2, cy + player.z * scale - 2, 4, 4);
+    // enemies (only if not hidden)
+    for (const e of enemies) {
+        if (!e.alive || e.hidden) continue;
+        mc.fillStyle = '#' + e.color.toString(16).padStart(6, '0');
+        mc.fillRect(cx + e.x * scale - 1.5, cy + e.z * scale - 1.5, 3, 3);
+    }
+    mc.strokeStyle = '#333'; mc.strokeRect(0, 0, 140, 105);
+}
+
+// === TOUCH CONTROLS ===
+const isMobile = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+const touchMove = { active: false, dx: 0, dz: 0, id: null };
+const touchShoot = { active: false, dx: 0, dz: 0, id: null, shooting: false };
+
+function setupTouchControls() {
+    const joyMove = document.getElementById('joystick-move');
+    const stickMove = document.getElementById('stick-move');
+    const joyShoot = document.getElementById('joystick-shoot');
+    const stickShoot = document.getElementById('stick-shoot');
+
+    function handleMoveStart(e) {
+        e.preventDefault();
+        const t = e.changedTouches[0];
+        touchMove.active = true;
+        touchMove.id = t.identifier;
+    }
+    function handleMoveMove(e) {
+        e.preventDefault();
+        for (const t of e.changedTouches) {
+            if (t.identifier === touchMove.id) {
+                const rect = joyMove.getBoundingClientRect();
+                const cx = rect.left + rect.width/2;
+                const cy = rect.top + rect.height/2;
+                let dx = t.clientX - cx, dy = t.clientY - cy;
+                const maxR = rect.width/2 - 10;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist > maxR) { dx = (dx/dist)*maxR; dy = (dy/dist)*maxR; }
+                stickMove.style.transform = `translate(${dx}px, ${dy}px)`;
+                touchMove.dx = dx / maxR;
+                touchMove.dz = dy / maxR;
+            }
+        }
+    }
+    function handleMoveEnd(e) {
+        for (const t of e.changedTouches) {
+            if (t.identifier === touchMove.id) {
+                touchMove.active = false;
+                touchMove.dx = 0; touchMove.dz = 0;
+                stickMove.style.transform = '';
+                touchMove.id = null;
+            }
+        }
+    }
+
+    function handleShootStart(e) {
+        e.preventDefault();
+        const t = e.changedTouches[0];
+        touchShoot.active = true;
+        touchShoot.id = t.identifier;
+        touchShoot.shooting = true;
+    }
+    function handleShootMove(e) {
+        e.preventDefault();
+        for (const t of e.changedTouches) {
+            if (t.identifier === touchShoot.id) {
+                const rect = joyShoot.getBoundingClientRect();
+                const cx = rect.left + rect.width/2;
+                const cy = rect.top + rect.height/2;
+                let dx = t.clientX - cx, dy = t.clientY - cy;
+                const maxR = rect.width/2 - 10;
+                const dist = Math.sqrt(dx*dx + dy*dy);
+                if (dist > maxR) { dx = (dx/dist)*maxR; dy = (dy/dist)*maxR; }
+                stickShoot.style.transform = `translate(${dx}px, ${dy}px)`;
+                touchShoot.dx = dx / maxR;
+                touchShoot.dz = dy / maxR;
+            }
+        }
+    }
+    function handleShootEnd(e) {
+        for (const t of e.changedTouches) {
+            if (t.identifier === touchShoot.id) {
+                touchShoot.active = false;
+                touchShoot.shooting = false;
+                touchShoot.dx = 0; touchShoot.dz = 0;
+                stickShoot.style.transform = '';
+                touchShoot.id = null;
+            }
+        }
+    }
+
+    joyMove.addEventListener('touchstart', handleMoveStart, { passive: false });
+    joyMove.addEventListener('touchmove', handleMoveMove, { passive: false });
+    joyMove.addEventListener('touchend', handleMoveEnd);
+    joyMove.addEventListener('touchcancel', handleMoveEnd);
+
+    joyShoot.addEventListener('touchstart', handleShootStart, { passive: false });
+    joyShoot.addEventListener('touchmove', handleShootMove, { passive: false });
+    joyShoot.addEventListener('touchend', handleShootEnd);
+    joyShoot.addEventListener('touchcancel', handleShootEnd);
+
+    // Tap anywhere else to go back to menu on game over
+    container.addEventListener('touchstart', (e) => {
+        if (gameOver || victory) { backToMenu(); e.preventDefault(); }
+    }, { passive: false });
+}
+setupTouchControls();
+
+// Resize renderer for mobile
+function resizeGame() {
+    const w = container.clientWidth || 900;
+    const h = container.clientHeight || 600;
+    renderer.setSize(w, h);
+    cam.aspect = w / h;
+    cam.updateProjectionMatrix();
+}
+window.addEventListener('resize', resizeGame);
+
+function animate() {
+    requestAnimationFrame(animate);
+    update();
+    if (gameRunning) renderer.render(scene, cam);
+}
+animate();
+    </script>
+<script src="/stats.js?v=496"></script>
+<script src="/avisos.js?v=7"></script>
+    <script>initStats('brawl');</script>
+<script src="/mascote.js"></script>
+<script src="/gamepad.js?v=358"></script>
+<script src="/idiomas.js"></script>
+<script src="/telacheia.js"></script>
+<script src="/coguloja.js"></script>
+<script>
+// trocar Cogu Coins pela moeda desse jogo
+window.cgCoguLoja({ chave:'arenaCogumeloSave', campo:'gold', nome:'moedas', emoji:'🪙', taxa:400 });
+</script>
+</body>
+</html>
