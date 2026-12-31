@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v873 (2026-12-31)
+- 🛹 **Fuga do Dino: PRANCHA DINO!** Uma prancha voadora com cara de dinossauro. Aperte o botão, a tecla E ou toque 2 vezes na tela. São 3 por corrida e, se bater, ela quebra e você continua correndo!
+- 🌳☀️ **Fuga da Prisão: agora tem o lado de fora!** Quando você foge, amanhece: grama, árvores, flores, lago, morros, sol, borboletas e duas capivaras amigas te esperando. Dá pra pular a cena tocando na tela ou com Espaço.
+
 ## v872 (2026-12-31)
 - ☄️ **Chuva de Meteoros TODA NOVA!** Cidade à noite com lua, prédios acesos e postes, meteoros de pedra pegando fogo, explosão com onda e buraco no chão, boneco novo (faz cara de susto!) e as 10 skins redesenhadas. Lobby novo com o seu boneco, e o Top ganhou uma tela só dele. Recorde, moedas, skins e habilidades continuam.
 - 🌐 Na sala online da Chuva de Meteoros a chuva agora é igual pra todo mundo de verdade.
