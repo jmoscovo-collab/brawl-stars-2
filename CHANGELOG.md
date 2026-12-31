@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v874 (2026-12-31)
+- 🛹 **Fuga do Dino:** a prancha agora é no **Espaço** (no celular, toque 2 vezes na tela) e não aparece mais nada dela no lado esquerdo da partida. Pra pular, use a seta pra cima ou W.
+
 ## v873 (2026-12-31)
 - 🛹 **Fuga do Dino: PRANCHA DINO!** Uma prancha voadora com cara de dinossauro. Aperte o botão, a tecla E ou toque 2 vezes na tela. São 3 por corrida e, se bater, ela quebra e você continua correndo!
 - 🌳☀️ **Fuga da Prisão: agora tem o lado de fora!** Quando você foge, amanhece: grama, árvores, flores, lago, morros, sol, borboletas e duas capivaras amigas te esperando. Dá pra pular a cena tocando na tela ou com Espaço.
