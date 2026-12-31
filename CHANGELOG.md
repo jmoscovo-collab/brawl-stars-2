@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v875 (2026-12-31)
+- 🎬 **4 anúncios novos** na página de vídeos: Fuga do Dino, Cogu Pênaltis, Fuga da Prisão e Parkour do Cogumelo, cada um no tamanho normal e no do TikTok, com música e narração.
+- 🔙 **Saiu do jogo? Volta pro lugar dele!** Quando você sai de um jogo, a página inicial já abre em cima do cartão dele (e ele pisca).
+- 🟦 **Piso Certo todo novo em 3D:** o caminho certo acende de verde, você memoriza e atravessa a ponte de vidro. Fases sem fim, 5 mundos, estrelas, 14 cogumelos, poderes (Espiar e Balão), lobby novo e recordes. O modo antigo continua como "Só na sorte" e o seu recorde foi guardado.
+
 ## v874 (2026-12-31)
 - 🛹 **Fuga do Dino:** a prancha agora é no **Espaço** (no celular, toque 2 vezes na tela) e não aparece mais nada dela no lado esquerdo da partida. Pra pular, use a seta pra cima ou W.
 
