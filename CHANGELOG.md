@@ -1,5 +1,14 @@
 # Changelog - Cogumelo Games (site)
 
+## v880 (2026-12-31)
+- **Capivara Run 2 todo novo em 3D:** noite mágica com lua, árvores roxas, plataformas com cogumelos brilhantes e cortina de luz nas pontas do mapa
+- As sombras viraram capivaras fantasmas coloridas que soltam faíscas e imitam até a corrida
+- As 160 skins em 3D com a cor certa do nome (Ouro é dourado, Gelo é azulzinho...) e as raras têm listras, chifre, coroa, asa, chapéu de bruxo...
+- 4 cenários diferentes, muda a cada partida
+- Lobby novo com a sua capivara e as sombras atrás; loja, caixas, fundir e trocar com visual novo; suas skins aparecem primeiro
+- Pausa, pulo e setas melhores no celular, e funciona em pé ou deitado (setinhas mostram onde está o cogumelo e a sombra)
+- Recorde, moedas, skins e acessórios de todo mundo continuam guardados
+
 ## v879 (2026-12-31)
 - **Capivara Run todo novo em 3D:** floresta, plataformas de grama, moedas e diamantes girando, e a capivara correndo de verdade
 - As 19 skins viraram bonecos 3D com rosto, braço e perna (e aparecem em foto na loja e nas skins)
