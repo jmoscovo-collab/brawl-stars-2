@@ -1,5 +1,15 @@
 # Changelog - Cogumelo Games (site)
 
+## v879 (2026-12-31)
+- **Capivara Run todo novo em 3D:** floresta, plataformas de grama, moedas e diamantes girando, e a capivara correndo de verdade
+- As 19 skins viraram bonecos 3D com rosto, braço e perna (e aparecem em foto na loja e nas skins)
+- Cada modo ganhou o seu mundo: lua com a Terra no céu, vulcão, floresta rosa, deserto, neve, ouro e noite com lanterna
+- Lobby novo com o boneco no meio, dá pra girar com o dedo; não pergunta mais se é PC ou celular
+- Funciona com o celular em pé ou deitado, com setinha avisando de que lado vem a capivara
+- Pausa (Esc, P ou botão), faixa de fase nova e o jogo anda na mesma velocidade em qualquer tela
+- Conserto: o tempo jogado no Capivara Run agora conta (antes dava erro)
+- Recorde, moedas, diamantes e skins de todo mundo continuam guardados
+
 ## v878 (2026-12-31)
 - 🤖 **Arena Cogumelo 1 toda nova em 3D:** robôs redondinhos com braços, pernas e a arma de cada ataque, água que mexe, moitas de verdade, muralha com torres, explosões e números de dano.
 - 🏟️ Lobby novo com o seu robô no palco (dá pra girar com o dedo), setas pra trocar de lutador e foto 3D de todos os lutadores.
