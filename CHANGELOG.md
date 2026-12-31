@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v889 (2026-12-31)
+- 🍄 **Cogumelo Clicker refeito em 3D!** O cogumelo amassa quando você clica, solta cogumelinhos, usa a luva, a coroa e os tênis que você compra, e o mundo muda conforme você fica forte.
+- 🏋️ Academia e 🏁 Corrida novas em 3D, contra tartaruga, coelho, raposa, guepardo e foguete. Toque sem parar pra correr mais!
+- ⬆️ Agora dá pra evoluir de 1 em 1, de 10 em 10 ou tudo de uma vez no MÁX.
+- 💾 Seus pontos, níveis, tênis e a abóbora de Halloween continuam todos lá.
+- 🔧 Consertado: trocar Cogu Coins por pontos podia sumir quando a página recarregava.
+
 ## v888 (2026-12-31)
 - 🎥 **Fuga do Dino: modo streamer** em contas escolhidas: botões e teclas de 1 a 8 mudam os metros na hora. Corrida com modo streamer não vale recorde.
 - 🪙 Pular por cima da moeda não pega mais: agora só pega quem encosta nela.
