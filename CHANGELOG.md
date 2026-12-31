@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v870 (2026-12-31)
+- 🎈 **Capivara no Balão TODA REDESENHADA, sem quadradinho!** Capivaras lisinhas com olho brilhando, balão colorido que balança, pássaros batendo asa, avião, foguete, satélite, disco voador e meteoro com fogo, ilha, montanhas e céu novos. Menu, letras e botões bonitos. O progresso e o recorde continuam.
+- 🎥 Parkour do Cogumelo: o botão esquerdo do mouse também vira a tela, e o aviso no começo sumiu.
+- 🧹 Os jogos novos não mostram mais o botão da versão antiga.
+
 ## v869 (2026-12-31)
 - 🎥 **Parkour do Cogumelo: agora dá pra virar a tela!** No celular, arraste o dedo na direita (fora dos botões). No computador, segure o botão direito do mouse e arraste. Dá pra olhar pros lados, pra cima e pra baixo, e o cogumelo anda pra onde você está olhando.
 
