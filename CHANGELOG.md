@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v872 (2026-12-31)
+- ☄️ **Chuva de Meteoros TODA NOVA!** Cidade à noite com lua, prédios acesos e postes, meteoros de pedra pegando fogo, explosão com onda e buraco no chão, boneco novo (faz cara de susto!) e as 10 skins redesenhadas. Lobby novo com o seu boneco, e o Top ganhou uma tela só dele. Recorde, moedas, skins e habilidades continuam.
+- 🌐 Na sala online da Chuva de Meteoros a chuva agora é igual pra todo mundo de verdade.
+- 🍄 Trocar Cogu Coins por moedas ficou 2x mais caro em todos os jogos.
+
 ## v871 (2026-12-31)
 - 🦖 **Fuga do Dino no celular:** um arrasto do dedo agora anda uma pista só. Dá pra ficar no meio! Pra andar mais uma, é só levantar o dedo e arrastar de novo.
 

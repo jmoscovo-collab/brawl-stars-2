@@ -13,7 +13,7 @@ window.cgCoguLoja = function (op) {
   var CAMPO = op.campo || null;
   var NOME = op.nome || 'moedas';
   var EMOJI = op.emoji || '🪙';
-  var TAXA = op.taxa || 40;           // quantas moedas do jogo cada 🍄 vale
+  var TAXA = Math.max(1, (op.taxa || 40) / 2);   // quantas moedas do jogo cada 🍄 vale (v872: metade, o Davi pediu mais caro)
   var baixo = op.botaoEmBaixo || 166;
   if (!CHAVE) return;
 
