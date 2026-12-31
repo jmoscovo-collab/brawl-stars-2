@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v890 (2026-12-31)
+- ✈️ **Corrida no Céu muito mais fácil de controlar:** o avião vai pra onde a seta do mouse aponta e para na hora quando você solta a tecla ou o dedo.
+- 🧲 Argolas maiores, que puxam o avião um pouquinho pro meio.
+- 🐢 Todos os aviões um pouco mais devagar, e raspar nas coisas não derruba mais.
+
 ## v889 (2026-12-31)
 - 🍄 **Cogumelo Clicker refeito em 3D!** O cogumelo amassa quando você clica, solta cogumelinhos, usa a luva, a coroa e os tênis que você compra, e o mundo muda conforme você fica forte.
 - 🏋️ Academia e 🏁 Corrida novas em 3D, contra tartaruga, coelho, raposa, guepardo e foguete. Toque sem parar pra correr mais!
