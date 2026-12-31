@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v869 (2026-12-31)
+- 🎥 **Parkour do Cogumelo: agora dá pra virar a tela!** No celular, arraste o dedo na direita (fora dos botões). No computador, segure o botão direito do mouse e arraste. Dá pra olhar pros lados, pra cima e pra baixo, e o cogumelo anda pra onde você está olhando.
+
 ## v868 (2026-12-31)
 - ⚽ **Pênaltis TODO NOVO em 3D!** Lobby dentro do estádio, torcida nas cores dos times, rede que balança, goleiro que mergulha e câmera que voa com a bola. Segure pra carregar a força e solte no anel verde pro CHUTE PERFEITO. Na defesa a câmera fica atrás do gol. 8 jogadores em 3D (cogumelos e capivaras), bolas em 3D na loja, placar com bolinhas, pausa e música. Funciona com o celular em pé. Os 200 adversários, moedas, bolas, poderes, Copa, Champions e o amistoso online continuam, e a versão antiga fica em ⚙️ Mais.
 - 🐛 Amistoso online não trava mais quando o amigo chuta rápido demais.
