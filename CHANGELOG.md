@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v904 (2026-12-31)
+- 🛝 **Jogo novo: Cogu Tobogã!** Corrida em 3D num toboágua gigante com 10 corredores. Empurre os outros pra fora, encha o turbo com moedas e voe pela borda pra cair na pista de baixo (a mira verde mostra onde). 15 pistas em 5 mundos, 12 heróis, 8 boias e 4 melhorias.
+- 🎨 Rua Suja, Capy.io e Cogu Toca agora têm capa de desenho, igual aos outros jogos.
+
 ## v903 (2026-12-31)
 - 🎉 **Rua Suja 3D, Capy.io e Cogu Toca voltaram pra página inicial!** Agora todo mundo pode achar e jogar, com capas novas em 3D.
 

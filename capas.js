@@ -6,7 +6,7 @@
    Cenários: ceu noite mar espaco cidade deserto grama arena cozinha palco caverna roxo pista praia neve.
    Pra usar um desenho pronto (svg/jpg) em vez do gerado: coloque em FOTOS. */
 (function () {
-  var FOTOS = { 'cogumelo-detetive': '/fotos/cogumelo-detetive.svg?v=1', fps: '/fotos/capa-fps.jpg?v=1', capyio: '/fotos/capa-capyio.jpg?v=1', toupeira: '/fotos/capa-toupeira.jpg?v=1' };   // capa detalhada do sumô, guardada: sumo: '/fotos/cogu-sumo.jpg?v=1'
+  var FOTOS = { 'cogumelo-detetive': '/fotos/cogumelo-detetive.svg?v=1' };   // capa detalhada do sumô, guardada: sumo: '/fotos/cogu-sumo.jpg?v=1'
   var CAPAS = {
     cogucoins: ['palco', 'cogu', ['moeda', 'presente', 'estrela']], comunidade: ['ceu', 'controle', ['tijolo', 'lampada', 'cogu']],
     brawl: ['arena', 'robo', ['explosao', 'estrela', 'cogu']], capivara: ['grama', 'capivara', ['moeda', 'arvore', 'estrela']],
@@ -15,7 +15,7 @@
     zombie: ['noite', 'zumbi', ['machado', 'lanterna', 'abobora']], parkour: ['ceu', 'cogu', ['tijolo', 'moeda', 'estrela']],
     fps: ['cidade', 'blaster', ['alvo', 'explosao', 'tijolo']], ninja: ['noite', 'coguNinja', ['espada', 'shuriken', 'capivara']],
     prisao: ['cidade', 'capivara', ['chave', 'grade', 'sirene']], demo3d: ['espaco', 'diamante', ['estrela', 'planeta', 'estrela']],
-    capyio: ['grama', 'capivara', ['maca', 'estrela', 'moeda']], dino: ['deserto', 'dino', ['cacto', 'vulcao', 'osso']],
+    capyio: ['grama', 'capyCobra', ['maca', 'estrela', 'moeda']], dino: ['deserto', 'dino', ['cacto', 'vulcao', 'osso']],
     furacao: ['ceu', 'furacao', ['casa', 'carro:#ffcc22', 'arvore']], desenha: ['palco', 'paleta', ['lapis', 'interrogacao', 'pincel']],
     estaciona: ['cidade', 'carro:#ff5a3a', ['placaP', 'cone', 'carro:#3ac46a']], quiz: ['roxo', 'interrogacao', ['lampada', 'certo', 'errado']],
     minijogos: ['roxo', 'dado', ['alvo', 'controle', 'estrela']], emojiquiz: ['roxo', 'carinha', ['interrogacao', 'estrela', 'lampada']],
@@ -64,6 +64,7 @@
     voador: ['ceu', 'coguVoador', ['nuvem', 'moeda', 'estrela']],
     turbobol: ['arena', 'carro:#2fa0ff', ['bolaFutebol', 'carro:#ff7a2f', 'gol']],
     parque: ['grama', 'capivara', ['castelo', 'balao', 'estrela']], horda: ['roxo', 'coguForte', ['espada', 'explosao', 'morcego']],
+    toupeira: ['grama', 'coguToca', ['marreta', 'estrela', 'bomba']], toboga: ['praia', 'coguBoia', ['gota', 'moeda', 'trofeu']],
   };
   var CEN = { // [céu em cima, céu embaixo, chão, enfeite]
     ceu: ['#3aa0ff', '#bfe6ff', '#4cc44c', 'nuvens'], noite: ['#0b0420', '#3a1a5a', '#1e1530', 'lua'],
@@ -113,6 +114,25 @@
       g.beginPath(); g.ellipse(0, -4, 50, 42, 0, Math.PI, 0); g.closePath(); pinta(g, cor || '#e8322a');
       el(g, -26, -20, 8, 6, '#fff8ea'); el(g, 2, -34, 10, 6, '#fff8ea'); el(g, 28, -18, 8, 6, '#fff8ea'); el(g, -6, -14, 5, 4, '#fff8ea');
       brilho(g, -22, -30, 10);
+    },
+    coguToca: function (g) { // cogumelo saindo da toca
+      el(g, 0, 36, 58, 20, '#8a5a30'); el(g, 0, 33, 44, 13, '#2a1810');
+      g.save(); g.beginPath(); g.rect(-80, -90, 160, 123); g.ellipse(0, 33, 44, 13, 0, 0, Math.PI); g.clip(); g.translate(0, -4); DES.cogu(g); g.restore();
+      g.beginPath(); g.ellipse(0, 33, 44, 13, 0, .1, Math.PI - .1); g.stroke();
+      el(g, -33, 34, 8, 7, '#f6ead0'); el(g, 33, 34, 8, 7, '#f6ead0'); ci(g, -50, 46, 6, '#a8743c'); ci(g, 46, 49, 5, '#a8743c');
+    },
+    marreta: function (g) { g.save(); g.rotate(.5); re(g, -6, -10, 12, 62, '#e0a860', 5); re(g, -36, -42, 72, 36, '#c8813c', 7); re(g, -38, -44, 13, 40, '#ffcf4a', 4); re(g, 25, -44, 13, 40, '#ffcf4a', 4); brilho(g, -8, -34, 8); g.restore(); },
+    capyCobra: function (g) { // capivara comprida igual cobra
+      for (var i = 11; i >= 1; i--) ci(g, 14 - i * 8.4, 20 + Math.sin(i * .62) * 20, 20 - i * .9, i % 2 ? '#b5835a' : '#96683f');
+      ci(g, 10, -28, 9, '#96683f'); ci(g, 38, -30, 9, '#96683f'); el(g, 25, -4, 31, 28, '#b5835a');
+      el(g, 37, 8, 20, 15, '#96683f'); el(g, 32, 3, 3, 4, K); el(g, 44, 3, 3, 4, K); g.beginPath(); g.arc(38, 11, 6, .2, Math.PI - .2); g.stroke();
+      olho(g, 12, -12, 7.5); olho(g, 36, -14, 7.5); ci(g, 24, -38, 10, '#ff9a2a'); el(g, 30, -48, 7, 3.5, '#4ab04a', -.5);
+    },
+    coguBoia: function (g) { // cogumelo de boia descendo na agua
+      g.beginPath(); g.ellipse(0, 50, 66, 15, 0, 0, 7); pinta(g, '#5ad0ff');
+      g.save(); g.translate(0, -16); li(g, -20, 18, -44, -4, K, 17); li(g, -20, 18, -44, -4, '#f6ead0', 9); li(g, 20, 18, 44, -4, K, 17); li(g, 20, 18, 44, -4, '#f6ead0', 9); DES.cogu(g); g.restore();
+      g.save(); g.beginPath(); g.ellipse(0, 32, 54, 21, 0, 0, 7); g.fillStyle = '#fff'; g.fill(); g.clip(); g.fillStyle = '#ff4a4a'; [-54, -12, 30].forEach(function (x) { g.fillRect(x, 8, 21, 50); }); g.restore();
+      g.beginPath(); g.ellipse(0, 32, 54, 21, 0, 0, 7); g.stroke(); g.beginPath(); g.ellipse(0, 24, 30, 7, 0, .1, Math.PI - .1); g.stroke(); brilho(g, -38, 24, 8);
     },
     bingo: function (g) { // cartela de bingo com um cogumelo no meio
       re(g, -44, -54, 88, 106, '#fff', 9); re(g, -44, -54, 88, 25, '#7a3ae0', 9);
