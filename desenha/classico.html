@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="description" content="Desenha e Adivinha — jogue estilo Gartic com seus amigos! Cogumelo Games.">
+<title>🎨 Desenha e Adivinha — Cogumelo Games</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    background:linear-gradient(160deg,#1a0a3a,#0a1030 60%,#0a0a2a);
+    font-family:Arial, sans-serif; color:#fff;
+    min-height:100vh; overflow-x:hidden;
+}
+#topo {
+    display:flex; align-items:center; justify-content:space-between;
+    padding:8px 12px; background:rgba(0,0,0,0.35); position:sticky; top:0; z-index:30;
+}
+#topo a.home {
+    text-decoration:none; color:#fff; font-weight:bold; font-size:16px;
+    background:rgba(255,255,255,0.1); padding:8px 14px; border-radius:12px;
+}
+#topo .titulo { font-size:18px; font-weight:900;
+    background:linear-gradient(to right,#ff5eae,#ffd93d,#6be9ff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.wrap { max-width:960px; margin:0 auto; padding:14px; }
+h1.big { font-size:34px; text-align:center; margin:14px 0 6px;
+    background:linear-gradient(to right,#ff5eae,#ffd93d,#6be9ff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.sub { text-align:center; color:#bbb; margin-bottom:16px; font-size:15px; }
+.card {
+    background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.12);
+    border-radius:18px; padding:18px; margin:12px 0;
+}
+.btn {
+    font-size:17px; font-weight:bold; padding:12px 22px; border:none; border-radius:14px;
+    background:linear-gradient(135deg,#ff5eae,#a24bff); color:#fff; cursor:pointer; margin:5px;
+}
+.btn:active { transform:scale(0.96); }
+.btn.verde { background:linear-gradient(135deg,#00c86e,#00a2ff); }
+.btn.amarelo { background:linear-gradient(135deg,#ffb300,#ff6a00); color:#3a2000; }
+.btn.pequeno { font-size:14px; padding:7px 14px; }
+.btn:disabled { opacity:0.5; }
+.abas { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; }
+.jogador {
+    display:inline-flex; align-items:center; gap:6px; background:rgba(255,255,255,0.1);
+    border-radius:20px; padding:6px 14px; margin:5px; font-size:16px; font-weight:bold;
+}
+.codigo { font-size:30px; font-weight:900; letter-spacing:4px; color:#ffd93d; }
+/* JOGO */
+#jogo { display:none; }
+#hud {
+    display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;
+    background:rgba(0,0,0,0.3); border-radius:14px; padding:10px 14px; margin-bottom:10px;
+}
+#palavraHud { font-size:22px; font-weight:900; letter-spacing:6px; color:#6be9ff; }
+#tempoHud { font-size:22px; font-weight:900; color:#ffd93d; }
+#vezHud { font-size:15px; color:#ff9ed6; }
+.jarea { display:flex; gap:12px; align-items:flex-start; flex-wrap:wrap; }
+#canvasBox { flex:1; min-width:280px; }
+canvas#tela { width:100%; background:#fff; border-radius:14px; touch-action:none; display:block; }
+#ferramentas { display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-top:8px; }
+.cor { width:30px; height:30px; border-radius:50%; border:3px solid rgba(255,255,255,0.3); cursor:pointer; }
+.cor.sel { border-color:#fff; transform:scale(1.15); }
+#lateral { width:230px; min-width:200px; flex:0 0 auto; }
+#placarLista .linha { display:flex; justify-content:space-between; background:rgba(255,255,255,0.08);
+    border-radius:10px; padding:6px 10px; margin:4px 0; font-size:15px; }
+#chat { background:rgba(0,0,0,0.3); border-radius:12px; padding:8px; height:180px; overflow-y:auto; margin-top:8px; font-size:14px; }
+#chat p { margin:3px 0; }
+#chatEntrada { display:flex; gap:6px; margin-top:6px; }
+#chatInput { flex:1; padding:10px; border-radius:10px; border:none; font-size:15px; }
+.acerto { color:#00ff88; font-weight:bold; }
+.sistema { color:#ffd93d; }
+.aviso-jogo { text-align:center; font-size:20px; color:#ff9ed6; margin:20px 0; }
+#rankingBox { display:none; text-align:center; }
+.medalha { font-size:22px; margin:8px 0; }
+@media(max-width:720px){ #lateral{ width:100%; } canvas#tela{ max-height:46vh; } }
+</style>
+<script src="/cogucoins.js?v=847"></script>
+<script src="/letra.js"></script>
+</head>
+<body>
+<div id="topo">
+    <a class="home" href="/">🏠 Início</a>
+    <span class="titulo">🎨 Desenha e Adivinha</span>
+    <span style="width:70px"></span>
+</div>
+
+<!-- LOBBY -->
+<div id="lobby" class="wrap">
+    <h1 class="big">🎨 Desenha e Adivinha</h1>
+    <p class="sub">Desenhe e faça a galera adivinhar! Estilo Gartic, só com amigos de verdade. 🖍️✨</p>
+    <div id="lobbyArea"></div>
+</div>
+
+<!-- JOGO -->
+<div id="jogo" class="wrap">
+    <div id="hud">
+        <span id="palavraHud">_ _ _</span>
+        <span id="vezHud">—</span>
+        <span id="tempoHud">70</span>
+    </div>
+    <div class="jarea">
+        <div id="canvasBox" style="position:relative;">
+            <canvas id="tela" width="800" height="520"></canvas>
+            <div id="denunciaOverlay" style="display:none;position:absolute;inset:0;background:rgba(20,10,40,0.94);border-radius:14px;align-items:center;justify-content:center;text-align:center;flex-direction:column;gap:8px;padding:20px;">
+                <div style="font-size:40px;">🚩</div>
+                <div style="font-size:18px;font-weight:bold;color:#fff;">Denúncia enviada, obrigado!</div>
+                <div style="font-size:13px;color:#bbb;">Esse desenho ficou escondido só pra você.</div>
+            </div>
+            <div id="ferramentas"></div>
+            <div id="denunciaBtnBox" style="margin-top:6px;"></div>
+        </div>
+        <div id="lateral">
+            <div class="card" style="padding:10px;">
+                <b>🏆 Placar</b> <span id="metaHud" style="font-size:12px;color:#ffd93d;float:right;"></span>
+                <div id="placarLista"></div>
+                <div id="dicaBox"></div>
+            </div>
+            <div id="chat"></div>
+            <div id="chatEntrada">
+                <input id="chatInput" placeholder="Seu chute..." maxlength="30" autocomplete="off">
+                <button class="btn pequeno verde" onclick="enviarChute()">➤</button>
+            </div>
+        </div>
+    </div>
+    <div id="rankingBox" class="card"></div>
+</div>
+
+<script>
+// ================== BANCO DE PALAVRAS ==================
+const PALAVRAS = [
+ "gato","cachorro","cavalo","vaca","porco","galinha","pato","peixe","tubarão","baleia",
+ "leão","tigre","macaco","elefante","girafa","zebra","urso","coelho","rato","cobra",
+ "sapo","tartaruga","borboleta","abelha","aranha","formiga","joaninha","pinguim","coruja","papagaio",
+ "sol","lua","estrela","nuvem","chuva","arco-íris","fogo","montanha","árvore","flor",
+ "folha","rio","praia","mar","ilha","foguete","pizza","hambúrguer","cachorro-quente","batata frita",
+ "sorvete","bolo","chocolate","pipoca","queijo","ovo","pão","biscoito","bala","pirulito",
+ "suco","leite","macarrão","arroz","banana","maçã","laranja","uva","morango","melancia",
+ "abacaxi","limão","manga","carro","ônibus","caminhão","moto","bicicleta","avião","helicóptero",
+ "barco","trem","navio","casa","porta","janela","cadeira","mesa","cama","sofá",
+ "televisão","geladeira","fogão","chuveiro","relógio","espelho","escada","chave","livro","lápis",
+ "caneta","borracha","tesoura","cola","mochila","caderno","régua","bola","boneca","pipa",
+ "balão","robô","dado","tambor","piano","camiseta","calça","sapato","meia","chapéu",
+ "óculos","luva","vestido","bota","guarda-chuva","celular","computador","fone","câmera","martelo",
+ "pincel","palhaço","rei","rainha","pirata","fantasma","bruxa","dragão","super-herói","sereia",
+ "coração","caranguejo","polvo","dinossauro","unicórnio","castelo","ponte","farol","pé","mão",
+ "olho","boca","nariz","orelha","canguru","coala","lobo","raposa","esquilo","morcego",
+ "foca","hipopótamo","rinoceronte","gorila","chimpanzé","panda","jacaré","crocodilo","lagarto","caracol",
+ "lesma","grilo","mosca","mosquito","besouro","bode","carneiro","touro","burro","pavão",
+ "avestruz","flamingo","cisne","águia","pomba","pardal","tucano","arara","golfinho","lula",
+ "camarão","hamster","vento","neve","gelo","trovão","relâmpago","deserto","cachoeira","lago",
+ "floresta","caverna","pedra","areia","cogumelo","pudim","brigadeiro","sushi","lasanha","espaguete",
+ "torta","coxinha","feijão","salada","sopa","panqueca","waffle","donut","manteiga","iogurte",
+ "picolé","algodão-doce","chiclete","amendoim","coco","abacate","cereja","goiaba","cenoura","batata",
+ "tomate","cebola","alho","pepino","milho","trator","ambulância","táxi","metrô","submarino",
+ "canoa","trenó","van","short","saia","blusa","jaqueta","casaco","pijama","gravata",
+ "cinto","coroa","tiara","pulseira","colar","anel","bolsa","sandália","tênis","chinelo",
+ "boné","capacete","médico","professor","bombeiro","policial","cozinheiro","cantor","astronauta","nadador",
+ "mágico","vampiro","esqueleto","zumbi","alienígena","monstro","gigante","fada","duende","ninja",
+ "cavaleiro","dedo","cabelo","barriga","dente","braço","perna","ioiô","pião","quebra-cabeça",
+ "carrinho de brinquedo","bola de gude","corda de pular","dominó","baralho","xadrez","videogame","pelúcia","ursinho de pelúcia","carrossel",
+ "gangorra","balanço","escorregador","piscina","flauta","violino","trompete","microfone","armário","gaveta",
+ "banheira","pia","torneira","lâmpada","almofada","cobertor","travesseiro","toalha","vassoura","balde",
+ "sabão","pente","mapa","lupa","calculadora","tablet","computador portátil","teclado","mouse","drone",
+ "controle remoto","bola de basquete","bola de vôlei","raquete","medalha","troféu","prego","parafuso","pá","machado",
+ "torre","moinho","celeiro","cerca","portão","telhado","chaminé","garagem","fazenda","igreja",
+ "hospital","escola","biblioteca","museu","teatro","cinema","parque de diversões","roda-gigante","montanha-russa","termômetro"
+];
+
+// ================== MULTIPLAYER ==================
+const MP_API = 'https://y67msybrr8.execute-api.sa-east-1.amazonaws.com';
+const MP_WS  = 'wss://zxbmtlkq6b.execute-api.sa-east-1.amazonaws.com/prod?jogo=desenha';
+const MAX = 4;
+
+let mp = { ws:null, sala:'', souHost:false, meuNome:'', jogadores:[], pollConvites:null,
+    ping:null, vigia:null, checaSala:null, lastMsg:0, emJogo:false, comecou:false,
+    cfgTempo:70, cfgMeta:10 };
+
+// estado do jogo (autoritativo no host)
+let G = { drawer:'', palavra:'', ordem:[], idx:0, tempoRodada:70, metaPontos:10, num:0, placar:{},
+    tempo:70, tickTimer:null, roundTimer:null, acertaram:[], inicioRodada:0, souDrawer:false, revelou:false, denunciado:false,
+    letrasReveladas:new Set(), pintouAuto:false };
+
+// preço em Cogu Coins das ajudas
+const PRECO_DICA = 15, PRECO_PINTURA = 40;
+
+function mpLogado(){ return !!localStorage.getItem('cg_usuario'); }
+
+/* ===== cgOn: status ONLINE/OFFLINE dos amigos (bolinha + convite offline) ===== */
+var cgOnStatus = {}, cgOnTimer = null, cgOnCtx = null;
+function cgOnPara(){ if(cgOnTimer){ clearInterval(cgOnTimer); cgOnTimer = null; } cgOnCtx = null; }
+function cgOnPonto(n){
+    var s = cgOnStatus[n];
+    var cor = s === true ? '#00e05a' : (s === false ? '#ff3344' : '#777');
+    var brilho = s === true ? 'box-shadow:0 0 7px #00e05a;' : '';
+    return '<span style="display:inline-block;width:11px;height:11px;border-radius:50%;background:' + cor + ';' + brilho + 'vertical-align:middle;margin-right:5px;"></span>';
+}
+function cgOnTag(n){
+    var s = cgOnStatus[n];
+    if(s === undefined) return '';
+    return '<span style="font-size:12px;color:' + (s ? '#00e05a' : '#ff3344') + ';margin-left:5px;">' + (s ? 'online' : 'offline') + '</span>';
+}
+function cgOnOrdena(lista){
+    return lista.slice().sort(function(a,b){ return (cgOnStatus[b] === true ? 1 : 0) - (cgOnStatus[a] === true ? 1 : 0); });
+}
+function cgOnPinta(){
+    if(!cgOnCtx) return;
+    var el = document.getElementById(cgOnCtx.id); if(!el){ cgOnPara(); return; }
+    var alvo = el.querySelector('.cgOnLista'); if(!alvo){ cgOnPara(); return; }
+    alvo.innerHTML = cgOnOrdena(cgOnCtx.amigos).map(cgOnCtx.linha).join('');
+}
+async function cgOnBusca(){
+    if(!cgOnCtx) return;
+    try{
+        var d = await mpApi({acao:'online', nomes: cgOnCtx.amigos});
+        if(d && d.online){
+            for(var k in d.online) cgOnStatus[k] = !!d.online[k];
+            cgOnPinta();
+        }
+    }catch(e){}
+}
+// liga o polling de 20s; para sozinho quando o container sai da tela (não vaza timer)
+function cgOnLiga(id, amigos, linha){
+    cgOnPara();
+    if(!mpLogado() || !amigos || !amigos.length) return;
+    cgOnCtx = { id: id, amigos: amigos, linha: linha };
+    cgOnBusca();
+    cgOnTimer = setInterval(function(){
+        if(!cgOnCtx || !document.getElementById(cgOnCtx.id)){ cgOnPara(); return; }
+        cgOnBusca();
+    }, 20000);
+}
+function cgOnAvisoOffline(d){
+    if(!d || !d.offline) return false;
+    var nome = d.alvo || 'seu amigo';
+    cgOnStatus[nome] = false; cgOnPinta();
+    var html = '<div class="cg-tit">📨 Convite guardado</div>' +
+        '<div style="font-size:14px;margin:6px 0;">O(a) <b>' + nome + '</b> está offline agora 😴 — ele(a) vai ver o convite quando entrar no site!</div>' +
+        '<button class="no">OK</button>';
+    if(window.cgNotifCard){
+        var c = window.cgNotifCard(html);
+        var b = (c && c.querySelector) ? c.querySelector('.no') : null;
+        if(b) b.onclick = function(){ c.remove(); };
+        setTimeout(function(){ if(c && c.parentNode) c.remove(); }, 9000);
+    } else if(typeof mostraMsg === 'function'){
+        mostraMsg('📨 Convite enviado! Mas ' + nome + ' está offline 😴 — vai ver quando entrar no site.', '#ffd34d', 4000);
+    }
+    return true;
+}
+
+async function mpApi(payload){
+    const r = await fetch(MP_API, { method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(Object.assign({
+            nome: localStorage.getItem('cg_usuario'),
+            senhaHash: localStorage.getItem('cg_senhaHash')
+        }, payload)) });
+    return r.json();
+}
+function mpEnvia(o){
+    if(mp.ws && mp.ws.readyState===1)
+        mp.ws.send(JSON.stringify(Object.assign({acao:'mp', sala:mp.sala}, o)));
+}
+function mpFechaWs(){
+    if(mp.ws){ try{mp.ws.onclose=null; mp.ws.close();}catch(e){} mp.ws=null; }
+    [mp.ping, mp.vigia].forEach(t=>t&&clearInterval(t));
+    [mp.checaSala].forEach(t=>t&&clearTimeout(t));
+    mp.ping=mp.vigia=mp.checaSala=null;
+}
+function mpDesliga(msg){
+    mpFechaWs(); pararTimers(); mp.emJogo=false; mp.comecou=false;
+    document.getElementById('jogo').style.display='none';
+    document.getElementById('lobby').style.display='block';
+    renderLobby(msg);
+}
+
+// ---------- LOBBY ----------
+function renderLobby(aviso){
+    const area = document.getElementById('lobbyArea');
+    if(!mpLogado()){
+        area.innerHTML = `<div class="card"><p class="aviso-jogo">🔒 Faça login na sua conta pra jogar com amigos!</p>
+            <div style="text-align:center"><a class="btn" href="/conta/">Fazer login</a></div></div>`;
+        return;
+    }
+    area.innerHTML = `${aviso?`<div class="card" style="text-align:center;color:#ff9ed6;font-size:18px;">${aviso}</div>`:''}
+        <div class="card" style="text-align:center;">
+            <div class="abas">
+                <button class="btn" onclick="criarSala()">➕ CRIAR SALA</button>
+                <button class="btn amarelo" onclick="verConvites()">📬 MEUS CONVITES</button>
+            </div>
+            <div id="mpArea" style="margin-top:14px;"></div>
+        </div>`;
+}
+function codigoSala(){
+    const L='ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s='';
+    for(let i=0;i<6;i++) s+=L[Math.floor(Math.random()*L.length)];
+    return s;
+}
+async function criarSala(){
+    if(mp.pollConvites){ clearInterval(mp.pollConvites); mp.pollConvites=null; }
+    conecta(codigoSala(), true);
+    const area = document.getElementById('mpArea');
+    area.innerHTML = `<h2 class="codigo">${mp.sala}</h2>
+        <p style="color:#6be9ff;margin:6px 0;">⏳ esperando os amigos entrarem... (máx ${MAX})</p>
+        <div id="salaJogadores"></div>
+        <div class="card" style="margin:10px 0;padding:10px;">
+            <p style="font-size:14px;color:#bbb;margin-bottom:6px;">⏱️ Tempo por rodada:</p>
+            <div id="cfgTempoBox"></div>
+            <p style="font-size:14px;color:#bbb;margin:10px 0 6px;">🎯 Pontos pra vencer:</p>
+            <div id="cfgMetaBox"></div>
+        </div>
+        <div id="mpAmigos"><p>carregando amigos...</p></div>
+        <div id="botaoComeca"></div>`;
+    renderSalaJogadores();
+    renderConfigJogo();
+    try{
+        const d = await mpApi({acao:'entrar'});
+        const amigos = d.amigos || [];
+        const el = document.getElementById('mpAmigos'); if(!el) return;
+        const cgOnLinha = a =>
+            `<span class="jogador">${cgOnPonto(a)}🎨 ${a}${cgOnTag(a)}
+                 <button class="btn pequeno" onclick="convidar('${a}',this)">📨 Convidar</button></span>`;
+        el.innerHTML = amigos.length
+            ? `<h3 style="margin:10px 0 4px;font-size:16px;">Convide seus amigos:</h3><div class="cgOnLista">` + amigos.map(cgOnLinha).join('') + `</div>`
+            : `<p>Você ainda não tem amigos adicionados 😅</p>`;
+        cgOnLiga('mpAmigos', amigos, cgOnLinha);
+    }catch(e){
+        const el=document.getElementById('mpAmigos'); if(el) el.innerHTML='<p>Não deu pra carregar os amigos 😢</p>';
+    }
+}
+async function convidar(alvo, btn){
+    btn.disabled=true; btn.textContent='...';
+    try{
+        const d = await mpApi({acao:'convidar', alvo, sala:mp.sala, jogo:'desenha'});
+        if(d.ok && d.offline){ btn.textContent='📨 Convite guardado'; cgOnAvisoOffline(Object.assign({alvo}, d)); }
+        else btn.textContent = d.ok ? '✅ Convidado!' : '😢 não deu';
+        if(!d.ok) btn.disabled=false;
+    }catch(e){ btn.textContent='😢 erro'; btn.disabled=false; }
+}
+function verConvites(){
+    mpFechaWs();
+    cgOnPara();
+    const area = document.getElementById('mpArea');
+    area.innerHTML = `<h3>📬 Seus convites</h3><div id="mpConvites"><p>procurando...</p></div>`;
+    const busca = async ()=>{
+        try{
+            const d = await mpApi({acao:'convites'});
+            const el = document.getElementById('mpConvites'); if(!el) return;
+            const agora = Date.now();
+            const cs = (d.convites||[]).filter(c => agora-(c.ts||0) < 30000 && (c.jogo==='desenha'||!c.jogo));
+            el.innerHTML = cs.length ? cs.map(c=>{
+                const resta = Math.max(0, Math.ceil((30000-(agora-(c.ts||0)))/1000));
+                return `<p style="margin:8px 0;font-size:17px;">🎨 <b>${c.de}</b> te convidou!
+                 <button class="btn pequeno verde" onclick="entrarSala('${c.sala}')">ENTRAR</button>
+                 <span style="color:#ffd93d;font-size:14px;">⏱️ ${resta}s</span></p>`;
+            }).join('') : '<p>Nenhum convite ainda... peça pro seu amigo criar uma sala! 😄</p>';
+        }catch(e){}
+    };
+    busca();
+    if(mp.pollConvites) clearInterval(mp.pollConvites);
+    mp.pollConvites = setInterval(busca, 1000);
+}
+function entrarSala(sala){
+    if(mp.pollConvites){ clearInterval(mp.pollConvites); mp.pollConvites=null; }
+    const area = document.getElementById('mpArea');
+    if(area) area.innerHTML = `<p style="color:#6be9ff;">⏳ Entrando na sala ${sala}...</p>`;
+    conecta(sala, false);
+}
+function renderConfigJogo(){
+    const box1 = document.getElementById('cfgTempoBox'); if(!box1) return;
+    const box2 = document.getElementById('cfgMetaBox'); if(!box2) return;
+    const tempos = [30,45,60,70,90];
+    const metas = [5,10,15,20,30];
+    box1.innerHTML = tempos.map(t=>`<button class="btn pequeno${mp.cfgTempo===t?' amarelo':''}" onclick="setCfgTempo(${t})">${t}s</button>`).join('');
+    box2.innerHTML = metas.map(p=>`<button class="btn pequeno${mp.cfgMeta===p?' amarelo':''}" onclick="setCfgMeta(${p})">${p} pts</button>`).join('');
+}
+function setCfgTempo(v){ mp.cfgTempo=v; renderConfigJogo(); }
+function setCfgMeta(v){ mp.cfgMeta=v; renderConfigJogo(); }
+function renderSalaJogadores(){
+    const el = document.getElementById('salaJogadores'); if(!el) return;
+    el.innerHTML = `<p style="margin:8px 0;">Jogadores (${mp.jogadores.length}/${MAX}):</p>` +
+        mp.jogadores.map((n,i)=>`<span class="jogador">${i===0?'👑':'🎨'} ${n}</span>`).join('');
+    const bc = document.getElementById('botaoComeca');
+    if(bc){
+        if(mp.souHost && mp.jogadores.length>=2)
+            bc.innerHTML = `<button class="btn verde" style="margin-top:12px;" onclick="hostComeca()">▶️ COMEÇAR</button>`;
+        else if(mp.souHost)
+            bc.innerHTML = `<p style="color:#bbb;margin-top:10px;">Precisa de pelo menos 2 jogadores 🙂</p>`;
+        else
+            bc.innerHTML = `<p style="color:#bbb;margin-top:10px;">Esperando o host começar... 🎮</p>`;
+    }
+}
+
+// ---------- CONEXÃO ----------
+function conecta(sala, souHost){
+    mpFechaWs();
+    mp.sala=sala; mp.souHost=souHost;
+    mp.meuNome = localStorage.getItem('cg_usuario') || 'VOCÊ';
+    mp.jogadores = souHost ? [mp.meuNome] : [];
+    mp.comecou=false; mp.emJogo=false;
+    mp.ws = new WebSocket(MP_WS);
+    mp.ws.onopen = ()=>{
+        mp.lastMsg = Date.now();
+        mpEnvia({t:'oi', nome:mp.meuNome});
+        if(!souHost){
+            mp.checaSala = setTimeout(()=>{
+                if(!mp.comecou && mp.jogadores.length<=1) mpDesliga('🚪 SALA INDISPONÍVEL!');
+            }, 8000);
+        }
+        mp.ping = setInterval(()=>mpEnvia({t:'ping'}), 4000);
+        mp.vigia = setInterval(()=>{
+            if(mp.comecou && Date.now()-mp.lastMsg > 12000) mpDesliga('🚪 SALA INDISPONÍVEL! Alguém saiu.');
+        }, 2000);
+    };
+    mp.ws.onmessage = recebe;
+    mp.ws.onclose = ()=>{ if(mp.comecou) mpDesliga('🚪 SALA INDISPONÍVEL!'); };
+}
+function recebe(ev){
+    let m; try{ m = JSON.parse(ev.data); }catch(e){ return; }
+    if(!m || m.sala !== mp.sala) return; // ignora sala diferente
+    mp.lastMsg = Date.now();
+    const eu = (m.quem === mp.meuNome);
+    switch(m.t){
+        case 'ping': return;
+        case 'oi':
+            if(mp.checaSala){ clearTimeout(mp.checaSala); mp.checaSala=null; }
+            if(mp.souHost && !mp.comecou){
+                if(!mp.jogadores.includes(m.nome) && mp.jogadores.length<MAX) mp.jogadores.push(m.nome);
+                mpEnvia({t:'jogadores', lista:mp.jogadores});
+                renderSalaJogadores();
+            }
+            return;
+        case 'jogadores':
+            if(!mp.souHost){ mp.jogadores = m.lista||[]; renderSalaJogadores(); }
+            return;
+        case 'comeca':
+            if(!mp.comecou){ mp.comecou=true; iniciaJogoUI(m.ordem, m.tempoRodada, m.metaPontos); }
+            return;
+        case 'rodada':
+            aplicaRodada(m); return;
+        case 'traco':
+            if(!eu && !G.souDrawer) desenhaSegmento(m.x0,m.y0,m.x1,m.y1,m.cor,m.grossura); return;
+        case 'linha': case 'ponto': case 'reta': case 'retangulo': case 'circulo': case 'balde':
+            if(!eu && !G.souDrawer) aplicaOp(m, false); return;
+        case 'redraw':
+            if(!eu && !G.souDrawer){ limpaCanvas(); (m.ops||[]).forEach(function(op){ aplicaOp(op,false); }); } return;
+        case 'limpa':
+            if(!eu && !G.souDrawer) limpaCanvas(); return;
+        case 'chute':
+            if(mp.souHost) hostProcessaChute(m); return;
+        case 'chatmsg':
+            addChat(`<b>${m.nome}:</b> ${m.texto}`); return;
+        case 'acertou':
+            addChat(`🎉 <span class="acerto">${m.nome} acertou!</span>`, 'acerto'); tocaAcerto(); return;
+        case 'placar':
+            G.placar = m.placar; renderPlacar(); return;
+        case 'fimrodada':
+            aplicaFimRodada(m); return;
+        case 'fim':
+            mostraRanking(m.ranking); return;
+    }
+}
+
+// ---------- INÍCIO DO JOGO ----------
+function hostComeca(){
+    if(!mp.souHost || mp.jogadores.length<2) return;
+    const ordem = mp.jogadores.slice();
+    const tempoRodada = mp.cfgTempo || 70;
+    const metaPontos = mp.cfgMeta || 10;
+    G.ordem = ordem; G.tempoRodada = tempoRodada; G.metaPontos = metaPontos; G.idx = 0;
+    G.placar = {}; ordem.forEach(n=>G.placar[n]=0);
+    mpEnvia({t:'comeca', ordem, tempoRodada, metaPontos});
+    mp.comecou=true; iniciaJogoUI(ordem, tempoRodada, metaPontos);
+    setTimeout(hostNovaRodada, 800);
+}
+function iniciaJogoUI(ordem, tempoRodada, metaPontos){
+    mp.emJogo=true;
+    if(mp.pollConvites){ clearInterval(mp.pollConvites); mp.pollConvites=null; }
+    G.ordem = ordem; G.tempoRodada = tempoRodada || 70; G.metaPontos = metaPontos || 10;
+    if(!mp.souHost){ G.placar={}; ordem.forEach(n=>G.placar[n]=0); }
+    document.getElementById('lobby').style.display='none';
+    document.getElementById('jogo').style.display='block';
+    document.getElementById('rankingBox').style.display='none';
+    document.getElementById('chat').innerHTML='';
+    document.getElementById('metaHud').textContent = `🎯 meta: ${G.metaPontos} pts`;
+    montaFerramentas();
+    limpaCanvas();
+    renderPlacar();
+    addChat('🎮 <span class="sistema">O jogo começou! Boa sorte!</span>');
+}
+
+// ---------- RODADAS (host) ----------
+function hostNovaRodada(){
+    const drawer = G.ordem[G.idx % G.ordem.length];
+    const palavra = PALAVRAS[Math.floor(Math.random()*PALAVRAS.length)];
+    G.drawer = drawer; G.palavra = palavra; G.acertaram=[]; G.num = G.idx+1;
+    mpEnvia({t:'rodada', drawer, palavra, num:G.num});
+    aplicaRodada({drawer, palavra, num:G.num});
+    // timer autoritativo do host
+    limparHostTimers();
+    G.roundTimer = setTimeout(()=>hostFimRodada(false), G.tempoRodada*1000);
+}
+function limparHostTimers(){ if(G.roundTimer){ clearTimeout(G.roundTimer); G.roundTimer=null; } }
+function hostProcessaChute(m){
+    if(m.nome === G.drawer) return; // desenhista não chuta
+    if(G.acertaram.includes(m.nome)) return;
+    if(normaliza(m.texto) === normaliza(G.palavra)){
+        G.placar[m.nome] = (G.placar[m.nome]||0) + 1;
+        G.acertaram.push(m.nome);
+        mpEnvia({t:'acertou', nome:m.nome});
+        addChat(`🎉 <span class="acerto">${m.nome} acertou!</span>`, 'acerto'); tocaAcerto();
+        mpEnvia({t:'placar', placar:G.placar}); G.placar=G.placar; renderPlacar();
+        // todos (menos desenhista) acertaram?
+        const adivinhadores = G.ordem.filter(n=>n!==G.drawer);
+        if(adivinhadores.every(n=>G.acertaram.includes(n))) hostFimRodada(true);
+    } else {
+        mpEnvia({t:'chatmsg', nome:m.nome, texto:m.texto});
+        addChat(`<b>${m.nome}:</b> ${m.texto}`);
+    }
+}
+function hostFimRodada(todosAcertaram){
+    limparHostTimers();
+    if(G.acertaram.length===0){
+        G.placar[G.drawer] = (G.placar[G.drawer]||0) + 1; // ninguém acertou: desenhista ganha ponto
+    }
+    mpEnvia({t:'fimrodada', palavra:G.palavra, placar:G.placar});
+    aplicaFimRodada({palavra:G.palavra, placar:G.placar});
+    const alguemChegouNaMeta = Object.values(G.placar).some(p=>p>=G.metaPontos);
+    if(alguemChegouNaMeta){
+        setTimeout(()=>{
+            const ranking = Object.entries(G.placar).sort((a,b)=>b[1]-a[1]).map(([nome,pts])=>({nome,pts}));
+            mpEnvia({t:'fim', ranking}); mostraRanking(ranking);
+        }, 3500);
+        return;
+    }
+    G.idx++;
+    setTimeout(hostNovaRodada, 3500);
+}
+
+// ---------- RODADAS (todos) ----------
+function aplicaRodada(m){
+    G.drawer = m.drawer; G.num=m.num;
+    if(mp.souHost) G.palavra = m.palavra;
+    else G.palavra = m.palavra; // recebida; só o desenhista exibe
+    G.souDrawer = (m.drawer === mp.meuNome);
+    G.revelou = false;
+    G.denunciado = false;
+    G.pintouAuto = false;
+    G.letrasReveladas = new Set();
+    G.inicioRodada = Date.now();
+    limpaCanvas();
+    const ov = document.getElementById('denunciaOverlay'); if(ov) ov.style.display='none';
+    document.getElementById('rankingBox').style.display='none';
+    document.getElementById('jogo').style.display='block';
+    const vez = document.getElementById('vezHud');
+    vez.textContent = G.souDrawer ? '✏️ VOCÊ desenha!' : `✏️ ${G.drawer} está desenhando`;
+    const ph = document.getElementById('palavraHud');
+    if(G.souDrawer){ ph.textContent = G.palavra.toUpperCase(); ph.style.letterSpacing='2px'; }
+    else { ph.textContent = mascara(G.palavra); ph.style.letterSpacing='6px'; }
+    document.getElementById('chatInput').disabled = G.souDrawer;
+    document.getElementById('chatInput').placeholder = G.souDrawer ? 'Você está desenhando...' : 'Seu chute...';
+    montaFerramentas();
+    renderBotaoDenuncia();
+    renderBotaoDica();
+    addChat(`🖍️ <span class="sistema">Rodada ${G.num} — ${G.souDrawer?'você está desenhando!':G.drawer+' desenhando'}</span>`);
+    iniciaCronometro();
+}
+function aplicaFimRodada(m){
+    pararTimers(); G.revelou=true;
+    G.placar = m.placar || G.placar; renderPlacar();
+    document.getElementById('palavraHud').textContent = m.palavra.toUpperCase();
+    document.getElementById('palavraHud').style.letterSpacing='2px';
+    addChat(`✅ <span class="sistema">A palavra era: <b>${m.palavra.toUpperCase()}</b></span>`);
+}
+
+// ---------- CRONÔMETRO ----------
+function iniciaCronometro(){
+    pararTimers();
+    G.tempo = G.tempoRodada || 70;
+    document.getElementById('tempoHud').textContent = G.tempo;
+    G.tickTimer = setInterval(()=>{
+        G.tempo--;
+        if(G.tempo<0){ pararTimers(); return; }
+        document.getElementById('tempoHud').textContent = G.tempo;
+        if(G.tempo<=10 && G.tempo>0) tocaTique();
+    }, 1000);
+}
+function pararTimers(){ if(G.tickTimer){ clearInterval(G.tickTimer); G.tickTimer=null; } }
+
+// ---------- CANVAS / DESENHO ----------
+const tela = document.getElementById('tela');
+const ctx = tela.getContext('2d');
+let corAtual = '#000000', grossuraAtual = 5, desenhando=false, ultimo=null;
+let ferramenta = 'pincel';            // pincel | reta | retangulo | circulo | balde
+let bufferLinha = null, flushTimer = null, primeiroLoteDoTraco = true;
+let snapshot = null, inicioForma = null;
+let historico = [];                    // pra desfazer (lista de operações)
+const CORES = ['#000000','#ffffff','#e11d48','#f97316','#facc15','#22c55e','#0ea5e9','#6366f1','#a855f7','#92400e','#ec4899','#94a3b8'];
+
+tela.style.cursor = 'crosshair';
+function montaFerramentas(){
+    const f = document.getElementById('ferramentas');
+    if(!G.souDrawer){ f.innerHTML = `<span style="color:#666;font-size:13px;">👀 adivinhe o desenho!</span>`; return; }
+    const ferrs = [['pincel','✏️'],['reta','📏'],['retangulo','▭'],['circulo','⚪'],['balde','🪣'],['borracha','🧽']];
+    f.innerHTML = CORES.map(c=>`<span class="cor${c===corAtual?' sel':''}" style="background:${c}" onclick="pickCor('${c}')"></span>`).join('')
+        + ' &nbsp; '
+        + ferrs.map(([id,ic])=>`<button class="btn pequeno${ferramenta===id?' amarelo':''}" onclick="pickFerramenta('${id}')">${ic}</button>`).join('')
+        + `<button class="btn pequeno" onclick="mudaGrossura()">➖ ${grossuraAtual}px</button>`
+        + `<button class="btn pequeno" onclick="desfazer()">↩️ Desfazer</button>`
+        + `<button class="btn pequeno" style="background:#c00" onclick="limparTudo()">🗑️ Limpar</button>`
+        + `<button class="btn pequeno" style="background:linear-gradient(135deg,#a855f7,#6366f1)" onclick="pintarAutomatico()" ${G.pintouAuto?'disabled':''}>🪄 Pintura mágica (-${PRECO_PINTURA}🍄)</button>`;
+}
+function pickCor(c){ corAtual=c; if(ferramenta==='borracha') ferramenta='pincel'; montaFerramentas(); }
+function pickFerramenta(t){ ferramenta=t; montaFerramentas(); }
+function pickBorracha(){ ferramenta='borracha'; montaFerramentas(); }
+function mudaGrossura(){ const g=[3,6,10,16,24]; grossuraAtual = g[(g.indexOf(grossuraAtual)+1)%g.length]||6; montaFerramentas(); }
+function corEfetiva(){ return ferramenta==='borracha' ? '#ffffff' : corAtual; }
+function grossuraEfetiva(){ return ferramenta==='borracha' ? Math.max(18,grossuraAtual*2) : grossuraAtual; }
+function desfazer(){
+    if(!G.souDrawer || !historico.length) return;
+    historico.pop();
+    limpaCanvas();
+    for(const op of historico) aplicaOp(op, true);
+    mpEnvia({t:'redraw', ops:historico});
+}
+// desenha uma forma qualquer no ctx (usado local e nos peers)
+function aplicaOp(op, local){
+    ctx.strokeStyle=op.cor; ctx.fillStyle=op.cor; ctx.lineWidth=op.gr; ctx.lineCap='round'; ctx.lineJoin='round';
+    const W=tela.width, H=tela.height;
+    if(op.t==='linha' && op.pts && op.pts.length){
+        ctx.beginPath(); ctx.moveTo(op.pts[0][0]*W, op.pts[0][1]*H);
+        for(var pi=1; pi<op.pts.length; pi++) ctx.lineTo(op.pts[pi][0]*W, op.pts[pi][1]*H);
+        ctx.stroke();
+        // bolinha só na PONTA REAL do traço (início/fim do gesto), não em cada lote enviado —
+        // senão o traço fica cheio de bolotas no meio pra quem tá vendo (era o motivo do desenho "bugado")
+        if(op.first){ ctx.fillStyle=op.cor; ctx.beginPath(); ctx.arc(op.pts[0][0]*W,op.pts[0][1]*H,op.gr/2,0,7); ctx.fill(); }
+        if(op.last){ var lp=op.pts[op.pts.length-1]; ctx.fillStyle=op.cor; ctx.beginPath(); ctx.arc(lp[0]*W,lp[1]*H,op.gr/2,0,7); ctx.fill(); }
+    }
+    else if(op.t==='ponto'){ ctx.fillStyle=op.cor; ctx.beginPath(); ctx.arc(op.x0*W,op.y0*H,op.gr/2,0,7); ctx.fill(); }
+    else if(op.t==='traco'){ ctx.beginPath(); ctx.moveTo(op.x0*W,op.y0*H); ctx.lineTo(op.x1*W,op.y1*H); ctx.stroke(); }
+    else if(op.t==='reta'){ ctx.beginPath(); ctx.moveTo(op.x0*W,op.y0*H); ctx.lineTo(op.x1*W,op.y1*H); ctx.stroke(); }
+    else if(op.t==='retangulo'){ ctx.strokeRect(Math.min(op.x0,op.x1)*W, Math.min(op.y0,op.y1)*H, Math.abs(op.x1-op.x0)*W, Math.abs(op.y1-op.y0)*H); }
+    else if(op.t==='circulo'){ ctx.beginPath(); ctx.ellipse((op.x0+op.x1)/2*W,(op.y0+op.y1)/2*H, Math.abs(op.x1-op.x0)/2*W, Math.abs(op.y1-op.y0)/2*H, 0,0,7); ctx.stroke(); }
+    else if(op.t==='balde'){ baldeTinta(op.x0*W|0, op.y0*H|0, op.cor); }
+}
+function limparTudo(){ if(!G.souDrawer) return; historico=[]; limpaCanvas(); mpEnvia({t:'limpa'}); }
+function limpaCanvas(){ ctx.fillStyle='#fff'; ctx.fillRect(0,0,tela.width,tela.height); }
+function resetHistorico(){ historico = []; }
+function desenhaSegmento(x0,y0,x1,y1,cor,gr){
+    ctx.strokeStyle=cor; ctx.lineWidth=gr; ctx.lineCap='round'; ctx.lineJoin='round';
+    ctx.beginPath(); ctx.moveTo(x0*tela.width, y0*tela.height); ctx.lineTo(x1*tela.width, y1*tela.height); ctx.stroke();
+}
+function posCanvas(e){
+    const r = tela.getBoundingClientRect();
+    const p = e.touches ? e.touches[0] : e;
+    return { x:(p.clientX-r.left)/r.width, y:(p.clientY-r.top)/r.height };
+}
+function registra(op){ historico.push(op); if(historico.length>400) historico.shift(); }
+function inicioDesenho(e){
+    if(!G.souDrawer) return; e.preventDefault();
+    const p = posCanvas(e);
+    if(ferramenta==='balde'){
+        baldeTinta(p.x*tela.width|0, p.y*tela.height|0, corAtual);
+        const op={t:'balde',x0:p.x,y0:p.y,x1:p.x,y1:p.y,cor:corAtual,gr:grossuraAtual};
+        registra(op); mpEnvia(op);
+        return;
+    }
+    desenhando=true; ultimo=p; inicioForma=p; primeiroLoteDoTraco=true;
+    if(ferramenta==='pincel' || ferramenta==='borracha'){
+        // clique = pinta uma bolinha do tamanho do pincel (sem precisar arrastar)
+        pintaPonto(p.x, p.y, corEfetiva(), grossuraEfetiva());
+    } else {
+        snapshot = ctx.getImageData(0,0,tela.width,tela.height); // pra prévia da forma
+    }
+}
+function pintaPonto(x,y,cor,gr){
+    ctx.fillStyle=cor;
+    ctx.beginPath(); ctx.arc(x*tela.width, y*tela.height, gr/2, 0, 7); ctx.fill();
+    const op={t:'ponto',x0:x,y0:y,x1:x,y1:y,cor:cor,gr:gr};
+    registra(op); mpEnvia(op);
+}
+function moveDesenho(e){
+    if(!desenhando || !G.souDrawer) return; e.preventDefault();
+    const p = posCanvas(e);
+    if(ferramenta==='pincel' || ferramenta==='borracha'){
+        desenhaSegmento(ultimo.x,ultimo.y,p.x,p.y,corEfetiva(),grossuraEfetiva());
+        registra({t:'traco',x0:ultimo.x,y0:ultimo.y,x1:p.x,y1:p.y,cor:corEfetiva(),gr:grossuraEfetiva()});
+        // acumula os pontos e envia em LOTE (evita listras por mensagem perdida)
+        if(!bufferLinha) bufferLinha = { t:'linha', pts:[[ultimo.x,ultimo.y]], cor:corEfetiva(), gr:grossuraEfetiva(), first:primeiroLoteDoTraco };
+        bufferLinha.pts.push([p.x,p.y]);
+        if(bufferLinha.pts.length >= 12) flushLinha();
+        else if(!flushTimer) flushTimer = setTimeout(flushLinha, 60);
+        ultimo=p;
+    } else {
+        // prévia da forma: restaura o snapshot e desenha por cima
+        ctx.putImageData(snapshot,0,0);
+        aplicaOp({t:ferramenta,x0:inicioForma.x,y0:inicioForma.y,x1:p.x,y1:p.y,cor:corAtual,gr:grossuraAtual});
+    }
+}
+function flushLinha(){
+    if(flushTimer){ clearTimeout(flushTimer); flushTimer=null; }
+    if(bufferLinha && bufferLinha.pts.length>1){ mpEnvia(bufferLinha); primeiroLoteDoTraco=false; }
+    bufferLinha = null;
+}
+function fimDesenho(e){
+    if(ferramenta==='pincel' || ferramenta==='borracha'){
+        if(bufferLinha) bufferLinha.last = true; // marca a ponta final do traço pra quem tá vendo
+        flushLinha();
+    }
+
+    if(desenhando && G.souDrawer && ferramenta!=='pincel' && ferramenta!=='borracha' && inicioForma){
+        const p = (e && (e.changedTouches?e.changedTouches[0]:e)) ? posCanvas(e) : ultimo;
+        const op={t:ferramenta,x0:inicioForma.x,y0:inicioForma.y,x1:p.x,y1:p.y,cor:corAtual,gr:grossuraAtual};
+        if(snapshot) ctx.putImageData(snapshot,0,0);
+        aplicaOp(op); registra(op); mpEnvia(op);
+    }
+    desenhando=false; ultimo=null; inicioForma=null; snapshot=null;
+}
+// balde de tinta (floodfill simples)
+function baldeTinta(sx,sy,corHex){
+    if(sx<0||sy<0||sx>=tela.width||sy>=tela.height) return;
+    const img = ctx.getImageData(0,0,tela.width,tela.height), d=img.data, W=tela.width, H=tela.height;
+    const idx=(sy*W+sx)*4, alvo=[d[idx],d[idx+1],d[idx+2]];
+    const rgb = [parseInt(corHex.slice(1,3),16),parseInt(corHex.slice(3,5),16),parseInt(corHex.slice(5,7),16)];
+    if(Math.abs(alvo[0]-rgb[0])+Math.abs(alvo[1]-rgb[1])+Math.abs(alvo[2]-rgb[2])<12) return;
+    const pilha=[[sx,sy]], tol=40;
+    function bate(i){ return Math.abs(d[i]-alvo[0])<tol && Math.abs(d[i+1]-alvo[1])<tol && Math.abs(d[i+2]-alvo[2])<tol; }
+    let n=0;
+    while(pilha.length && n++<200000){
+        const [x,y]=pilha.pop(); if(x<0||y<0||x>=W||y>=H) continue;
+        const i=(y*W+x)*4; if(!bate(i)) continue;
+        d[i]=rgb[0]; d[i+1]=rgb[1]; d[i+2]=rgb[2]; d[i+3]=255;
+        pilha.push([x+1,y],[x-1,y],[x,y+1],[x,y-1]);
+    }
+    ctx.putImageData(img,0,0);
+}
+// ---------- PINTURA AUTOMÁTICA (gasta Cogu Coins, desenha algo meio bonito sozinho) ----------
+const ASPECT = tela.height/tela.width; // pra desenhar círculos redondos de verdade (canvas não é quadrado)
+function redondo(ry){ return ry*ASPECT; }
+function escolha(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function opLinha(pts,cor,gr){ return {t:'linha', pts:pts, cor:cor, gr:gr, first:true, last:true}; }
+function opReta(x0,y0,x1,y1,cor,gr){ return {t:'reta', x0,y0,x1,y1,cor,gr}; }
+function opRetangulo(x0,y0,x1,y1,cor,gr){ return {t:'retangulo', x0,y0,x1,y1,cor,gr}; }
+function opCirculo(cx,cy,rx,ry,cor,gr){ return {t:'circulo', x0:cx-rx, y0:cy-ry, x1:cx+rx, y1:cy+ry, cor, gr}; }
+function opPonto(x,y,cor,gr){ return {t:'ponto', x0:x, y0:y, x1:x, y1:y, cor, gr}; }
+function opBalde(x,y,cor){ return {t:'balde', x0:x, y0:y, x1:x, y1:y, cor, gr:1}; }
+
+// --- desenhos certinhos pra algumas palavras bem conhecidas ---
+function desenhoSol(){
+    const ops=[], r=0.14;
+    ops.push(opCirculo(0.5,0.5,redondo(r),r,'#000',4)); ops.push(opBalde(0.5,0.5,'#facc15'));
+    for(let i=0;i<8;i++){
+        const ang=i*Math.PI/4;
+        ops.push(opReta(0.5+Math.cos(ang)*redondo(r)*1.15, 0.5+Math.sin(ang)*r*1.15,
+                         0.5+Math.cos(ang)*redondo(r)*1.55, 0.5+Math.sin(ang)*r*1.55, '#f97316', 6));
+    }
+    return ops;
+}
+function desenhoLua(){
+    const ops=[], r=0.16;
+    ops.push(opCirculo(0.5,0.5,redondo(r),r,'#000',4)); ops.push(opBalde(0.5,0.5,'#facc15'));
+    ops.push(opCirculo(0.5+redondo(r)*0.55,0.5-r*0.15,redondo(r)*0.9,r*0.9,'#fff',2));
+    ops.push(opBalde(0.5+redondo(r)*0.55,0.5-r*0.15,'#ffffff'));
+    return ops;
+}
+function desenhoEstrela(){
+    const ops=[], cx=0.5, cy=0.5, rOut=0.18, rIn=0.08, pts=[];
+    for(let i=0;i<10;i++){
+        const r=i%2===0?rOut:rIn, ang=-Math.PI/2+i*Math.PI/5;
+        pts.push([cx+Math.cos(ang)*redondo(r), cy+Math.sin(ang)*r]);
+    }
+    pts.push(pts[0]);
+    ops.push(opLinha(pts,'#000',4)); ops.push(opBalde(cx,cy,'#facc15'));
+    return ops;
+}
+function desenhoCoracao(){
+    const ops=[], pts=[], N=40, sx=0.021*redondo(1), sy=0.016;
+    for(let i=0;i<=N;i++){
+        const t=Math.PI*2*i/N;
+        const x=16*Math.pow(Math.sin(t),3);
+        const y=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+        pts.push([0.5+x*sx, 0.4+y*sy]);
+    }
+    ops.push(opLinha(pts,'#000',4)); ops.push(opBalde(0.5,0.42,'#ef4444'));
+    return ops;
+}
+function desenhoNuvem(){
+    const ops=[], partes=[[0.38,0.5,0.09],[0.5,0.44,0.12],[0.62,0.5,0.09],[0.46,0.54,0.08],[0.56,0.54,0.08]];
+    partes.forEach(([x,y,r])=>ops.push(opCirculo(x,y,redondo(r),r,'#000',3)));
+    partes.forEach(([x,y])=>ops.push(opBalde(x,y,'#e5e7eb')));
+    return ops;
+}
+function desenhoArvore(){
+    const ops=[];
+    ops.push(opRetangulo(0.46,0.55,0.54,0.8,'#000',3)); ops.push(opBalde(0.5,0.68,'#92400e'));
+    ops.push(opCirculo(0.5,0.4,redondo(0.2),0.2,'#000',4)); ops.push(opBalde(0.5,0.4,'#16a34a'));
+    return ops;
+}
+function desenhoFlor(){
+    const ops=[], cx=0.5, cy=0.35, rp=0.07, pontos=[];
+    for(let i=0;i<6;i++){ const ang=i*Math.PI/3; pontos.push([cx+Math.cos(ang)*redondo(0.1), cy+Math.sin(ang)*0.1]); }
+    pontos.forEach(([x,y])=>ops.push(opCirculo(x,y,redondo(rp),rp,'#000',3)));
+    pontos.forEach(([x,y])=>ops.push(opBalde(x,y,'#ec4899')));
+    ops.push(opCirculo(cx,cy,redondo(0.05),0.05,'#000',3)); ops.push(opBalde(cx,cy,'#facc15'));
+    ops.push(opReta(cx,cy+0.1,cx,0.75,'#16a34a',4));
+    return ops;
+}
+function desenhoCasa(){
+    const ops=[];
+    ops.push(opRetangulo(0.32,0.45,0.68,0.78,'#000',4)); ops.push(opBalde(0.5,0.6,'#fde68a'));
+    ops.push(opLinha([[0.28,0.45],[0.5,0.25],[0.72,0.45],[0.28,0.45]],'#000',4)); ops.push(opBalde(0.5,0.37,'#ef4444'));
+    ops.push(opRetangulo(0.46,0.6,0.54,0.78,'#000',3)); ops.push(opBalde(0.5,0.69,'#92400e'));
+    return ops;
+}
+function desenhoPeixe(){
+    const ops=[], ry=0.13, rx=redondo(ry)*1.4;
+    ops.push(opCirculo(0.45,0.5,rx,ry,'#000',4)); ops.push(opBalde(0.45,0.5,'#0ea5e9'));
+    ops.push(opLinha([[0.45+rx,0.5-ry*0.7],[0.45+rx+0.12,0.5],[0.45+rx,0.5+ry*0.7],[0.45+rx,0.5-ry*0.7]],'#000',4));
+    ops.push(opBalde(0.45+rx+0.04,0.5,'#0ea5e9'));
+    ops.push(opPonto(0.45-rx*0.5,0.46,'#000',6));
+    return ops;
+}
+function desenhoBola(){
+    const ops=[], r=0.16, cor=escolha(['#ef4444','#3b82f6','#22c55e','#f97316']);
+    ops.push(opCirculo(0.5,0.5,redondo(r),r,'#000',4)); ops.push(opBalde(0.5,0.5,cor));
+    ops.push(opReta(0.5-redondo(r),0.5,0.5+redondo(r),0.5,'#000',2));
+    ops.push(opReta(0.5,0.5-r,0.5,0.5+r,'#000',2));
+    return ops;
+}
+function desenhoPizza(){
+    const ops=[];
+    ops.push(opLinha([[0.5,0.3],[0.3,0.75],[0.7,0.75],[0.5,0.3]],'#000',4));
+    ops.push(opBalde(0.5,0.6,'#fde68a'));
+    ops.push(opPonto(0.45,0.5,'#b91c1c',10)); ops.push(opPonto(0.55,0.6,'#b91c1c',10)); ops.push(opPonto(0.5,0.68,'#b91c1c',10));
+    return ops;
+}
+function desenhoSorvete(){
+    const ops=[];
+    ops.push(opLinha([[0.44,0.5],[0.56,0.5],[0.5,0.78],[0.44,0.5]],'#000',3)); ops.push(opBalde(0.5,0.6,'#d97706'));
+    ops.push(opCirculo(0.5,0.4,redondo(0.11),0.11,'#000',4)); ops.push(opBalde(0.5,0.4,'#fce7f3'));
+    return ops;
+}
+function desenhoCarro(){
+    const ops=[], cor=escolha(['#ef4444','#3b82f6','#22c55e','#f97316']);
+    ops.push(opRetangulo(0.25,0.5,0.75,0.65,'#000',4)); ops.push(opBalde(0.5,0.57,cor));
+    ops.push(opLinha([[0.35,0.5],[0.4,0.38],[0.6,0.38],[0.65,0.5],[0.35,0.5]],'#000',3)); ops.push(opBalde(0.5,0.45,cor));
+    const ry=0.07, rx=redondo(ry);
+    ops.push(opCirculo(0.35,0.68,rx,ry,'#000',4)); ops.push(opBalde(0.35,0.68,'#1a1a1a'));
+    ops.push(opCirculo(0.65,0.68,rx,ry,'#000',4)); ops.push(opBalde(0.65,0.68,'#1a1a1a'));
+    return ops;
+}
+function desenhoGato(){
+    const ops=[], cor=escolha(['#f97316','#78716c','#facc15']);
+    const rCabY=0.13, rCabX=redondo(rCabY);
+    ops.push(opCirculo(0.5,0.45,rCabX,rCabY,'#000',4)); ops.push(opBalde(0.5,0.45,cor));
+    ops.push(opLinha([[0.5-rCabX*0.8,0.45-rCabY*0.7],[0.5-rCabX*1.1,0.45-rCabY*2],[0.5-rCabX*0.1,0.45-rCabY*1],[0.5-rCabX*0.8,0.45-rCabY*0.7]],'#000',3));
+    ops.push(opBalde(0.5-rCabX*0.6,0.45-rCabY*1.3,cor));
+    ops.push(opLinha([[0.5+rCabX*0.8,0.45-rCabY*0.7],[0.5+rCabX*1.1,0.45-rCabY*2],[0.5+rCabX*0.1,0.45-rCabY*1],[0.5+rCabX*0.8,0.45-rCabY*0.7]],'#000',3));
+    ops.push(opBalde(0.5+rCabX*0.6,0.45-rCabY*1.3,cor));
+    ops.push(opPonto(0.5-rCabX*0.35,0.45,'#000',6)); ops.push(opPonto(0.5+rCabX*0.35,0.45,'#000',6));
+    ops.push(opPonto(0.5,0.5,'#ec4899',5));
+    ops.push(opReta(0.5-rCabX*0.2,0.52,0.5-rCabX*1.3,0.5,'#000',2));
+    ops.push(opReta(0.5+rCabX*0.2,0.52,0.5+rCabX*1.3,0.5,'#000',2));
+    const ry2=0.15, rx2=redondo(ry2)*1.1;
+    ops.push(opCirculo(0.5,0.72,rx2,ry2,'#000',4)); ops.push(opBalde(0.5,0.72,cor));
+    return ops;
+}
+function desenhoBorboleta(){
+    const ops=[], cor=escolha(['#ec4899','#6366f1','#f97316','#22c55e']);
+    const ry=0.14, rx=redondo(ry);
+    ops.push(opCirculo(0.5-rx*0.9,0.42,rx,ry,'#000',3)); ops.push(opBalde(0.5-rx*0.9,0.42,cor));
+    ops.push(opCirculo(0.5+rx*0.9,0.42,rx,ry,'#000',3)); ops.push(opBalde(0.5+rx*0.9,0.42,cor));
+    ops.push(opCirculo(0.5-rx*0.7,0.6,rx*0.75,ry*0.75,'#000',3)); ops.push(opBalde(0.5-rx*0.7,0.6,cor));
+    ops.push(opCirculo(0.5+rx*0.7,0.6,rx*0.75,ry*0.75,'#000',3)); ops.push(opBalde(0.5+rx*0.7,0.6,cor));
+    ops.push(opReta(0.5,0.35,0.5,0.68,'#000',4));
+    return ops;
+}
+// --- comida/fruta: cada uma com forma própria (antes caíam todas no mesmo "fruta redonda" genérico) ---
+function desenhoHamburguer(){
+    const ops=[];
+    ops.push(opCirculo(0.5,0.38,redondo(0.1)*1.3,0.1,'#000',3)); ops.push(opBalde(0.5,0.38,'#d97706'));
+    ops.push(opPonto(0.44,0.35,'#fff',4)); ops.push(opPonto(0.5,0.33,'#fff',4)); ops.push(opPonto(0.56,0.35,'#fff',4));
+    ops.push(opRetangulo(0.28,0.46,0.72,0.51,'#000',3)); ops.push(opBalde(0.5,0.485,'#16a34a'));
+    ops.push(opRetangulo(0.28,0.51,0.72,0.6,'#000',3)); ops.push(opBalde(0.5,0.555,'#78350f'));
+    ops.push(opRetangulo(0.28,0.6,0.72,0.64,'#000',3)); ops.push(opBalde(0.5,0.62,'#facc15'));
+    ops.push(opRetangulo(0.3,0.64,0.7,0.75,'#000',3)); ops.push(opBalde(0.5,0.7,'#fbbf24'));
+    return ops;
+}
+function desenhoCachorroQuente(){
+    const ops=[];
+    ops.push(opRetangulo(0.22,0.52,0.78,0.68,'#000',3)); ops.push(opBalde(0.5,0.6,'#fbbf24'));
+    ops.push(opCirculo(0.5,0.51,redondo(0.065)*4.4,0.065,'#000',3)); ops.push(opBalde(0.5,0.48,'#b45309'));
+    ops.push(opLinha([[0.28,0.5],[0.36,0.46],[0.44,0.5],[0.52,0.46],[0.6,0.5],[0.68,0.46],[0.74,0.5]],'#facc15',3));
+    return ops;
+}
+function desenhoBatataFrita(){
+    const ops=[];
+    [0.37,0.42,0.47,0.5,0.53,0.58,0.63].forEach((x,i)=>{
+        ops.push(opRetangulo(x-0.015,0.38+(i%2)*0.04,x+0.015,0.6,'#000',2)); ops.push(opBalde(x,0.5,'#fde047'));
+    });
+    ops.push(opLinha([[0.33,0.58],[0.67,0.58],[0.62,0.85],[0.38,0.85],[0.33,0.58]],'#000',3)); ops.push(opBalde(0.5,0.72,'#ef4444'));
+    return ops;
+}
+function desenhoBolo(){
+    const ops=[];
+    ops.push(opRetangulo(0.3,0.55,0.7,0.78,'#000',3)); ops.push(opBalde(0.5,0.68,'#f9a8d4'));
+    ops.push(opRetangulo(0.28,0.5,0.72,0.56,'#000',3)); ops.push(opBalde(0.5,0.53,'#ffffff'));
+    ops.push(opRetangulo(0.48,0.3,0.52,0.5,'#000',2)); ops.push(opBalde(0.5,0.4,'#ef4444'));
+    ops.push(opCirculo(0.5,0.27,redondo(0.03),0.03,'#000',2)); ops.push(opBalde(0.5,0.27,'#facc15'));
+    return ops;
+}
+function desenhoChocolate(){
+    const ops=[];
+    ops.push(opRetangulo(0.28,0.4,0.72,0.66,'#000',3)); ops.push(opBalde(0.5,0.53,'#5b3a1e'));
+    [0.4,0.5,0.6].forEach(x=>ops.push(opReta(x,0.4,x,0.66,'#2a1a0e',2)));
+    ops.push(opReta(0.28,0.53,0.72,0.53,'#2a1a0e',2));
+    return ops;
+}
+function desenhoPipoca(){
+    const ops=[];
+    ops.push(opLinha([[0.38,0.55],[0.62,0.55],[0.67,0.85],[0.33,0.85],[0.38,0.55]],'#000',3)); ops.push(opBalde(0.5,0.72,'#ef4444'));
+    ops.push(opReta(0.44,0.55,0.41,0.85,'#fff',3)); ops.push(opReta(0.56,0.55,0.59,0.85,'#fff',3));
+    [[0.42,0.46],[0.5,0.4],[0.58,0.46],[0.46,0.52],[0.54,0.52]].forEach(([x,y])=>{
+        ops.push(opCirculo(x,y,redondo(0.055),0.055,'#000',2)); ops.push(opBalde(x,y,'#fffbeb'));
+    });
+    return ops;
+}
+function desenhoQueijo(){
+    const ops=[];
+    ops.push(opLinha([[0.3,0.38],[0.68,0.5],[0.3,0.62],[0.3,0.38]],'#000',3)); ops.push(opBalde(0.4,0.5,'#facc15'));
+    ops.push(opCirculo(0.45,0.47,redondo(0.03),0.03,'#000',2)); ops.push(opBalde(0.45,0.47,'#ffffff'));
+    ops.push(opCirculo(0.42,0.56,redondo(0.025),0.025,'#000',2)); ops.push(opBalde(0.42,0.56,'#ffffff'));
+    return ops;
+}
+function desenhoOvo(){
+    const ops=[];
+    ops.push(opCirculo(0.5,0.55,redondo(0.17)*0.78,0.22,'#000',3)); ops.push(opBalde(0.5,0.55,'#ffffff'));
+    ops.push(opCirculo(0.5,0.45,redondo(0.12)*0.75,0.12,'#000',2)); ops.push(opBalde(0.5,0.45,'#fde047'));
+    return ops;
+}
+function desenhoPao(){
+    const ops=[];
+    ops.push(opCirculo(0.5,0.55,redondo(0.17)*1.3,0.17,'#000',3)); ops.push(opBalde(0.5,0.55,'#e3a857'));
+    ops.push(opReta(0.38,0.44,0.45,0.58,'#78350f',2)); ops.push(opReta(0.5,0.42,0.57,0.58,'#78350f',2)); ops.push(opReta(0.62,0.44,0.57,0.6,'#78350f',2));
+    return ops;
+}
+function desenhoBiscoito(){
+    const ops=[];
+    ops.push(opCirculo(0.5,0.5,redondo(0.17),0.17,'#000',3)); ops.push(opBalde(0.5,0.5,'#d9a066'));
+    [[0.44,0.44],[0.56,0.46],[0.47,0.56],[0.58,0.58],[0.5,0.5]].forEach(([x,y])=>ops.push(opPonto(x,y,'#5b3a1e',7)));
+    return ops;
+}
+function desenhoBala(){
+    const ops=[], cor=escolha(['#ef4444','#ec4899','#3b82f6','#22c55e']);
+    ops.push(opCirculo(0.5,0.5,redondo(0.14),0.14,'#000',3)); ops.push(opBalde(0.5,0.5,cor));
+    ops.push(opLinha([[0.3,0.5],[0.18,0.42],[0.18,0.58],[0.3,0.5]],'#000',2)); ops.push(opBalde(0.24,0.5,'#d1d5db'));
+    ops.push(opLinha([[0.7,0.5],[0.82,0.42],[0.82,0.58],[0.7,0.5]],'#000',2)); ops.push(opBalde(0.76,0.5,'#d1d5db'));
+    return ops;
+}
+function desenhoPirulito(){
+    const ops=[], cor=escolha(['#ec4899','#ef4444','#3b82f6']);
+    ops.push(opReta(0.5,0.61,0.5,0.88,'#a8a29e',4));
+    ops.push(opCirculo(0.5,0.45,redondo(0.16),0.16,'#000',3)); ops.push(opBalde(0.5,0.45,cor));
+    ops.push(opLinha([[0.5,0.45],[0.5,0.33],[0.38,0.4],[0.47,0.5],[0.58,0.52]],'#fff',2));
+    return ops;
+}
+function desenhoRefrigerante(){
+    const ops=[];
+    ops.push(opLinha([[0.38,0.35],[0.62,0.35],[0.58,0.75],[0.42,0.75],[0.38,0.35]],'#000',3)); ops.push(opBalde(0.5,0.55,'#ef4444'));
+    ops.push(opReta(0.4,0.42,0.6,0.42,'#fff',2)); ops.push(opReta(0.41,0.52,0.59,0.52,'#fff',2));
+    ops.push(opReta(0.55,0.3,0.62,0.18,'#60a5fa',4));
+    return ops;
+}
+function desenhoSuco(){
+    const ops=[];
+    ops.push(opLinha([[0.36,0.4],[0.64,0.4],[0.58,0.78],[0.42,0.78],[0.36,0.4]],'#000',3)); ops.push(opBalde(0.5,0.6,'#f97316'));
+    ops.push(opReta(0.56,0.4,0.63,0.2,'#000',3));
+    return ops;
+}
+function desenhoLeite(){
+    const ops=[];
+    ops.push(opLinha([[0.36,0.78],[0.36,0.42],[0.5,0.3],[0.64,0.42],[0.64,0.78],[0.36,0.78]],'#000',3)); ops.push(opBalde(0.5,0.6,'#ffffff'));
+    ops.push(opReta(0.36,0.5,0.64,0.5,'#3b82f6',2));
+    return ops;
+}
+function desenhoCafe(){
+    const ops=[];
+    ops.push(opRetangulo(0.36,0.45,0.6,0.72,'#000',3)); ops.push(opBalde(0.48,0.65,'#ffffff'));
+    ops.push(opRetangulo(0.38,0.47,0.58,0.52,'#000',2)); ops.push(opBalde(0.48,0.495,'#78350f'));
+    ops.push(opLinha([[0.6,0.5],[0.68,0.5],[0.68,0.62],[0.6,0.62]],'#000',3));
+    ops.push(opLinha([[0.42,0.4],[0.45,0.32],[0.42,0.26]],'#9ca3af',2)); ops.push(opLinha([[0.52,0.4],[0.55,0.32],[0.52,0.26]],'#9ca3af',2));
+    return ops;
+}
+function desenhoMacarrao(){
+    const ops=[];
+    ops.push(opLinha([[0.28,0.55],[0.72,0.55],[0.62,0.8],[0.38,0.8],[0.28,0.55]],'#000',3)); ops.push(opBalde(0.5,0.68,'#bfdbfe'));
+    ops.push(opLinha([[0.34,0.55],[0.4,0.42],[0.46,0.54],[0.52,0.4],[0.58,0.54],[0.64,0.44]],'#facc15',4));
+    return ops;
+}
+function desenhoArroz(){
+    const ops=[];
+    ops.push(opLinha([[0.28,0.55],[0.72,0.55],[0.62,0.8],[0.38,0.8],[0.28,0.55]],'#000',3)); ops.push(opBalde(0.5,0.68,'#ffffff'));
+    ops.push(opReta(0.44,0.3,0.56,0.5,'#92400e',2)); ops.push(opReta(0.5,0.3,0.6,0.5,'#92400e',2));
+    return ops;
+}
+function desenhoBanana(){
+    const ops=[];
+    ops.push(opLinha([[0.4,0.28],[0.33,0.38],[0.31,0.5],[0.34,0.62],[0.42,0.71],[0.53,0.75],[0.62,0.72],
+        [0.57,0.66],[0.49,0.62],[0.43,0.53],[0.41,0.42],[0.43,0.33],[0.4,0.28]],'#000',3));
+    ops.push(opBalde(0.42,0.5,'#fde047'));
+    ops.push(opReta(0.4,0.28,0.36,0.2,'#78350f',3));
+    return ops;
+}
+function desenhoMaca(){
+    const ops=[], cor=escolha(['#ef4444','#22c55e']);
+    ops.push(opCirculo(0.5,0.56,redondo(0.17),0.17,'#000',3)); ops.push(opBalde(0.5,0.56,cor));
+    ops.push(opReta(0.5,0.39,0.47,0.28,'#78350f',3));
+    ops.push(opLinha([[0.5,0.3],[0.58,0.26],[0.56,0.33],[0.5,0.3]],'#000',2)); ops.push(opBalde(0.54,0.29,'#16a34a'));
+    return ops;
+}
+function desenhoLaranja(){
+    const ops=[];
+    ops.push(opCirculo(0.5,0.52,redondo(0.18),0.18,'#000',3)); ops.push(opBalde(0.5,0.52,'#f97316'));
+    ops.push(opCirculo(0.5,0.35,redondo(0.022),0.022,'#16a34a',2)); ops.push(opBalde(0.5,0.35,'#16a34a'));
+    [[0.5,0.38,0.5,0.66],[0.43,0.42,0.57,0.62],[0.57,0.42,0.43,0.62]].forEach(([x0,y0,x1,y1])=>ops.push(opReta(x0,y0,x1,y1,'#ea580c',1)));
+    return ops;
+}
+function desenhoUva(){
+    const ops=[], cor=escolha(['#a855f7','#7c3aed']);
+    [[0.46,0.42],[0.54,0.42],[0.42,0.5],[0.5,0.5],[0.58,0.5],[0.46,0.58],[0.54,0.58]].forEach(([x,y])=>{
+        ops.push(opCirculo(x,y,redondo(0.055),0.055,'#000',2)); ops.push(opBalde(x,y,cor));
+    });
+    ops.push(opReta(0.5,0.42,0.5,0.3,'#78350f',2));
+    ops.push(opLinha([[0.5,0.32],[0.58,0.27],[0.56,0.34],[0.5,0.32]],'#000',2)); ops.push(opBalde(0.54,0.31,'#16a34a'));
+    return ops;
+}
+function desenhoMorango(){
+    const ops=[];
+    ops.push(opLinha([[0.5,0.42],[0.62,0.46],[0.66,0.58],[0.58,0.72],[0.5,0.8],[0.42,0.72],[0.34,0.58],[0.38,0.46],[0.5,0.42]],'#000',3));
+    ops.push(opBalde(0.5,0.58,'#ef4444'));
+    ops.push(opLinha([[0.4,0.42],[0.5,0.33],[0.6,0.42],[0.5,0.46],[0.4,0.42]],'#000',2)); ops.push(opBalde(0.5,0.4,'#16a34a'));
+    [[0.44,0.54],[0.56,0.54],[0.4,0.64],[0.6,0.64],[0.5,0.6],[0.5,0.72]].forEach(([x,y])=>ops.push(opPonto(x,y,'#facc15',4)));
+    return ops;
+}
+function desenhoMelancia(){
+    const ops=[];
+    ops.push(opLinha([[0.5,0.3],[0.72,0.68],[0.28,0.68],[0.5,0.3]],'#000',3)); ops.push(opBalde(0.5,0.58,'#ef4444'));
+    ops.push(opReta(0.5,0.3,0.72,0.68,'#16a34a',6)); ops.push(opReta(0.5,0.3,0.28,0.68,'#16a34a',6));
+    [[0.46,0.48],[0.54,0.48],[0.5,0.58]].forEach(([x,y])=>ops.push(opPonto(x,y,'#000',5)));
+    return ops;
+}
+function desenhoAbacaxi(){
+    const ops=[];
+    ops.push(opCirculo(0.5,0.6,redondo(0.2)*0.7,0.2,'#000',3)); ops.push(opBalde(0.5,0.6,'#eab308'));
+    [0.43,0.47,0.51].forEach(x=>{ ops.push(opReta(x,0.46,x+0.04,0.74,'#a16207',1)); ops.push(opReta(x+0.04,0.46,x,0.74,'#a16207',1)); });
+    [[[0.44,0.42],[0.38,0.18],[0.48,0.4],[0.44,0.42]],
+     [[0.47,0.42],[0.5,0.12],[0.53,0.42],[0.47,0.42]],
+     [[0.52,0.4],[0.62,0.18],[0.56,0.42],[0.52,0.4]]].forEach(pts=>{
+        ops.push(opLinha(pts,'#000',2)); ops.push(opBalde(pts[0][0]*0.4+pts[1][0]*0.3+pts[2][0]*0.3, pts[0][1]*0.4+pts[1][1]*0.3+pts[2][1]*0.3,'#16a34a'));
+    });
+    return ops;
+}
+function desenhoLimao(){
+    const ops=[];
+    ops.push(opLinha([[0.5,0.36],[0.6,0.42],[0.63,0.52],[0.6,0.62],[0.5,0.68],[0.4,0.62],[0.37,0.52],[0.4,0.42],[0.5,0.36]],'#000',3));
+    ops.push(opBalde(0.5,0.52,'#d9f99d'));
+    ops.push(opReta(0.5,0.36,0.5,0.3,'#16a34a',3));
+    return ops;
+}
+function desenhoPera(){
+    const ops=[];
+    ops.push(opCirculo(0.5,0.42,redondo(0.09),0.09,'#000',3)); ops.push(opBalde(0.5,0.42,'#bef264'));
+    ops.push(opCirculo(0.5,0.62,redondo(0.15),0.15,'#000',3)); ops.push(opBalde(0.5,0.62,'#bef264'));
+    ops.push(opReta(0.5,0.33,0.47,0.24,'#78350f',2));
+    return ops;
+}
+function desenhoManga(){
+    const ops=[];
+    ops.push(opLinha([[0.5,0.3],[0.6,0.34],[0.67,0.46],[0.65,0.6],[0.55,0.7],[0.45,0.7],[0.35,0.6],[0.33,0.46],[0.4,0.34],[0.5,0.3]],'#000',3));
+    ops.push(opBalde(0.5,0.5,'#fb923c'));
+    ops.push(opReta(0.5,0.3,0.47,0.22,'#16a34a',2));
+    return ops;
+}
+function desenhoSorveteCasquinha(){
+    const ops=[];
+    ops.push(opLinha([[0.4,0.5],[0.6,0.5],[0.5,0.85],[0.4,0.5]],'#000',3)); ops.push(opBalde(0.5,0.65,'#d9a066'));
+    ops.push(opReta(0.43,0.55,0.57,0.68,'#a16207',1)); ops.push(opReta(0.57,0.55,0.43,0.68,'#a16207',1));
+    ops.push(opCirculo(0.5,0.4,redondo(0.12),0.12,'#000',3)); ops.push(opBalde(0.5,0.4,'#f9a8d4'));
+    ops.push(opCirculo(0.5,0.26,redondo(0.09),0.09,'#000',3)); ops.push(opBalde(0.5,0.26,'#fde68a'));
+    return ops;
+}
+function desenhoPoteDeMel(){
+    const ops=[];
+    ops.push(opLinha([[0.38,0.4],[0.62,0.4],[0.66,0.48],[0.66,0.76],[0.34,0.76],[0.34,0.48],[0.38,0.4]],'#000',3));
+    ops.push(opBalde(0.5,0.6,'#f59e0b'));
+    ops.push(opRetangulo(0.36,0.32,0.64,0.4,'#000',3)); ops.push(opBalde(0.5,0.36,'#78350f'));
+    ops.push(opLinha([[0.4,0.48],[0.45,0.54],[0.4,0.6],[0.45,0.66]],'#fde68a',3));
+    return ops;
+}
+const DESENHOS_ESPECIFICOS = {
+    sol:desenhoSol, lua:desenhoLua, estrela:desenhoEstrela, coracao:desenhoCoracao, nuvem:desenhoNuvem,
+    arvore:desenhoArvore, flor:desenhoFlor, casa:desenhoCasa, peixe:desenhoPeixe, bola:desenhoBola,
+    pizza:desenhoPizza, sorvete:desenhoSorvete, carro:desenhoCarro, gato:desenhoGato, borboleta:desenhoBorboleta,
+    hamburguer:desenhoHamburguer, cachorroquente:desenhoCachorroQuente, batatafrita:desenhoBatataFrita,
+    bolo:desenhoBolo, chocolate:desenhoChocolate, pipoca:desenhoPipoca, queijo:desenhoQueijo, ovo:desenhoOvo,
+    pao:desenhoPao, biscoito:desenhoBiscoito, bala:desenhoBala, pirulito:desenhoPirulito,
+    refrigerante:desenhoRefrigerante, suco:desenhoSuco, leite:desenhoLeite, cafe:desenhoCafe,
+    macarrao:desenhoMacarrao, arroz:desenhoArroz, banana:desenhoBanana, maca:desenhoMaca, laranja:desenhoLaranja,
+    uva:desenhoUva, morango:desenhoMorango, melancia:desenhoMelancia, abacaxi:desenhoAbacaxi, limao:desenhoLimao,
+    pera:desenhoPera, manga:desenhoManga, sorvetedecasquinha:desenhoSorveteCasquinha, potedemel:desenhoPoteDeMel
+};
+
+// --- categorias (pra desenhar algo parecido quando não tem desenho certinho pra palavra) ---
+const CATEGORIA_ANIMAL = ["cachorro","cavalo","vaca","porco","galinha","pato","tubarão","baleia","leão","tigre",
+    "macaco","elefante","girafa","zebra","urso","coelho","rato","cobra","sapo","tartaruga","abelha","aranha",
+    "formiga","joaninha","pinguim","coruja","papagaio","caranguejo","polvo","cavalo-marinho","dinossauro","estrela do mar",
+    "canguru","coala","lhama","alpaca","rena","cervo","javali","lobo","raposa","esquilo","ouriço","morcego","foca","lontra","castor","texugo","hipopótamo","rinoceronte","gorila","chimpanzé","orangotango","panda","urso-polar","hiena","chita","pantera","leopardo","lince","gambá","tatu","preguiça","capivara","jacaré","crocodilo","lagarto","camaleão","iguana","salamandra","escorpião","caracol","lesma","minhoca","grilo","gafanhoto","libélula","mosca","mosquito","vaga-lume","besouro","lagarta","bode","carneiro","búfalo","touro","burro","mula","pavão","avestruz","flamingo","cisne","águia","falcão","gavião","corvo","pomba","pardal","beija-flor","tucano","arara","canário","golfinho","orca","lula","água-viva","camarão","lagosta","ouriço-do-mar","morsa","narval","peixe-boi","enguia","bagre","piranha","salmão","atum","bacalhau","hamster","porquinho-da-índia","periquito","faisão"];
+const CATEGORIA_NATUREZA = ["chuva","arco-íris","fogo","montanha","folha","rio","praia","mar","ilha","vulcão",
+    "planeta","foguete","estrela cadente","cometa",
+    "vento","neve","gelo","trovão","relâmpago","furacão","tornado","terremoto","deserto","oásis","cachoeira","lago","lagoa","pântano","floresta","selva","savana","caverna","gruta","geleira","iceberg","dunas","rocha","pedra","areia","lama","nevoeiro","orvalho","galáxia","universo","buraco negro","asteroide","satélite","eclipse","constelação","pôr do sol","aurora boreal","lava","magma","ninho","toca","colmeia","teia de aranha","raiz","tronco","galho","semente","broto","cacto","bambu","trevo","cogumelo","musgo","alga","coral","recife"];
+const CATEGORIA_COMIDA = ["hambúrguer","cachorro-quente","batata frita","bolo","chocolate","pipoca","queijo","ovo",
+    "pão","biscoito","bala","pirulito","refrigerante","suco","leite","café","macarrão","arroz",
+    "banana","maçã","laranja","uva","morango","melancia","abacaxi","limão","pera","manga","sorvete de casquinha","pote de mel",
+    "sushi","lasanha","espaguete","torta","pudim","brigadeiro","beijinho","paçoca","pamonha","tapioca","coxinha","pastel","empada","esfirra","kibe","churrasco","picanha","frango assado","feijão","feijoada","farofa","salada","sopa","canja","omelete","panqueca","waffle","croissant","rosquinha","donut","cupcake","muffin","torrada","manteiga","geleia","iogurte","milk-shake","picolé","algodão-doce","chiclete","amendoim","castanha","nozes","coco","abacate","kiwi","pêssego","ameixa","cereja","framboesa","mirtilo","jabuticaba","maracujá","goiaba","caju","tangerina","carambola","cenoura","batata","tomate","cebola","alho","pepino","abobrinha","berinjela","pimentão","brócolis","couve-flor","repolho","alface","espinafre","milho","ervilha","chá","vinho","cerveja","champanhe","iogurte de morango","torta de maçã","pão de queijo"];
+const CATEGORIA_VEICULO = ["ônibus","caminhão","moto","bicicleta","avião","helicóptero","barco","trem","navio",
+    "patinete","carrinho de rolimã","trator","guindaste","escavadeira","caminhão de lixo","ambulância","carro de bombeiros","carro de polícia","táxi","metrô","bonde","teleférico","submarino","iate","canoa","caiaque","jangada","balão de ar quente","nave espacial","carroça","trenó","jet ski","monociclo","triciclo","limusine","van","caminhonete","ônibus escolar","carro de corrida"];
+const CATEGORIA_ROUPA = ["camiseta","calça","sapato","meia","chapéu","óculos","luva","cachecol","vestido","bota",
+    "short","saia","blusa","jaqueta","casaco","pijama","biquíni","sunga","maiô","gravata","cinto","colete","macacão","uniforme","fantasia","coroa","tiara","pulseira","colar","brinco","anel","bolsa","carteira","sandália","tênis","chinelo","touca","boné","capacete","máscara"];
+const CATEGORIA_PERSONAGEM = ["palhaço","rei","rainha","pirata","fantasma","bruxa","dragão","robô","super-herói","sereia","unicórnio",
+    "médico","enfermeira","professor","bombeiro","policial","cozinheiro","padeiro","cantor","dançarina","astronauta","mergulhador","nadador","jogador de futebol","detetive","mágico","vampiro","lobisomem","múmia","esqueleto","zumbi","alienígena","monstro","gigante","anão","fada","duende","gnomo","tritão","centauro","grifo","fênix","ninja","samurai","cavaleiro","faraó","imperador","xamã","caçador","explorador","cientista"];
+const CATEGORIA_CORPO = ["pé","mão","olho","boca","nariz","orelha",
+    "dedo","unha","cabelo","barba","bigode","sobrancelha","joelho","cotovelo","umbigo","pescoço","queixo","testa","bochecha","ombro","barriga","dente","língua","coxa","braço","perna"];
+const CATEGORIA_BRINQUEDO = ["boneca","pipa","balão","dado","carta","tambor","violão","piano","bola de futebol",
+    "ioiô","pião","quebra-cabeça","boneco de lego","carrinho de brinquedo","bola de gude","estilingue","bambolê","corda de pular","jogo de tabuleiro","dominó","baralho","xadrez","videogame","controle de videogame","boneco de ação","pelúcia","ursinho de pelúcia","carrossel","gangorra","balanço","escorregador","cama elástica","piscina de bolinhas"];
+
+function desenhoAnimal(){
+    const ops=[], cor=escolha(['#92400e','#f97316','#78716c','#facc15','#a855f7']);
+    const cx=0.5, cyCorpo=0.62, cyCabeca=0.37, rCorpoY=0.15, rCorpoX=redondo(rCorpoY)*1.5, rCabY=0.11, rCabX=redondo(rCabY);
+    ops.push(opCirculo(cx,cyCorpo,rCorpoX,rCorpoY,'#000',4)); ops.push(opBalde(cx,cyCorpo,cor));
+    ops.push(opCirculo(cx,cyCabeca,rCabX,rCabY,'#000',4)); ops.push(opBalde(cx,cyCabeca,cor));
+    ops.push(opLinha([[cx-rCabX*0.7,cyCabeca-rCabY*0.6],[cx-rCabX*0.95,cyCabeca-rCabY*1.8],[cx-rCabX*0.2,cyCabeca-rCabY*0.9],[cx-rCabX*0.7,cyCabeca-rCabY*0.6]],'#000',3));
+    ops.push(opLinha([[cx+rCabX*0.7,cyCabeca-rCabY*0.6],[cx+rCabX*0.95,cyCabeca-rCabY*1.8],[cx+rCabX*0.2,cyCabeca-rCabY*0.9],[cx+rCabX*0.7,cyCabeca-rCabY*0.6]],'#000',3));
+    ops.push(opPonto(cx-rCabX*0.35,cyCabeca,'#000',8)); ops.push(opPonto(cx+rCabX*0.35,cyCabeca,'#000',8));
+    [-rCorpoX*0.6,-rCorpoX*0.2,rCorpoX*0.2,rCorpoX*0.6].forEach(dx=>
+        ops.push(opReta(cx+dx,cyCorpo+rCorpoY*0.9,cx+dx,cyCorpo+rCorpoY*1.6,'#000',5)));
+    ops.push(opLinha([[cx+rCorpoX*0.95,cyCorpo],[cx+rCorpoX*1.25,cyCorpo-0.05],[cx+rCorpoX*1.3,cyCorpo+0.08]],cor,5));
+    return ops;
+}
+function desenhoVeiculo(){
+    const ops=[], cor=escolha(['#e11d48','#0ea5e9','#22c55e','#f97316','#facc15']);
+    ops.push(opRetangulo(0.25,0.45,0.75,0.62,'#000',4)); ops.push(opBalde(0.5,0.53,cor));
+    ops.push(opRetangulo(0.42,0.33,0.62,0.45,'#000',4)); ops.push(opBalde(0.52,0.39,cor));
+    const ry=0.07, rx=redondo(ry);
+    ops.push(opCirculo(0.35,0.66,rx,ry,'#000',4)); ops.push(opBalde(0.35,0.66,'#1a1a1a'));
+    ops.push(opCirculo(0.65,0.66,rx,ry,'#000',4)); ops.push(opBalde(0.65,0.66,'#1a1a1a'));
+    return ops;
+}
+function desenhoComida(){
+    const ops=[], cor=escolha(['#ef4444','#f97316','#facc15','#84cc16','#eab308']), ry=0.16, rx=redondo(ry);
+    ops.push(opCirculo(0.5,0.52,rx,ry,'#000',4)); ops.push(opBalde(0.5,0.52,cor));
+    ops.push(opLinha([[0.5,0.52-ry],[0.46,0.52-ry-0.07],[0.5,0.52-ry-0.03]],'#16a34a',4));
+    return ops;
+}
+function desenhoRoupa(){
+    const ops=[], cor=escolha(['#ef4444','#3b82f6','#22c55e','#f97316','#a855f7']);
+    const pts=[[0.38,0.3],[0.46,0.22],[0.54,0.22],[0.62,0.3],[0.58,0.38],[0.58,0.65],[0.42,0.65],[0.42,0.38],[0.38,0.3]];
+    ops.push(opLinha(pts,'#000',4)); ops.push(opBalde(0.5,0.5,cor));
+    return ops;
+}
+function desenhoPersonagem(){
+    const ops=[], cor=escolha(['#f97316','#3b82f6','#a855f7','#ec4899','#22c55e']);
+    const ry=0.09, rx=redondo(ry);
+    ops.push(opCirculo(0.5,0.28,rx,ry,'#000',4)); ops.push(opBalde(0.5,0.28,'#ffe0bd'));
+    ops.push(opPonto(0.5-rx*0.3,0.28,'#000',6)); ops.push(opPonto(0.5+rx*0.3,0.28,'#000',6));
+    ops.push(opRetangulo(0.4,0.37,0.6,0.62,'#000',4)); ops.push(opBalde(0.5,0.5,cor));
+    ops.push(opReta(0.4,0.42,0.28,0.56,'#000',4)); ops.push(opReta(0.6,0.42,0.72,0.56,'#000',4));
+    ops.push(opReta(0.45,0.62,0.4,0.82,'#000',4)); ops.push(opReta(0.55,0.62,0.6,0.82,'#000',4));
+    return ops;
+}
+function desenhoCorpo(){
+    const ops=[], ry=0.2, rx=redondo(ry);
+    ops.push(opCirculo(0.5,0.5,rx,ry,'#000',4)); ops.push(opBalde(0.5,0.5,'#ffe0bd'));
+    ops.push(opPonto(0.5-rx*0.35,0.42,'#000',10)); ops.push(opPonto(0.5+rx*0.35,0.42,'#000',10));
+    ops.push(opLinha([[0.47,0.52],[0.5,0.58],[0.53,0.52]],'#000',3));
+    ops.push(opLinha([[0.4,0.65],[0.5,0.7],[0.6,0.65]],'#000',4));
+    return ops;
+}
+function desenhoBrinquedo(){
+    const ops=[], cor=escolha(['#ef4444','#3b82f6','#f97316','#a855f7','#22c55e']), ry=0.15, rx=redondo(ry);
+    ops.push(opCirculo(0.5,0.4,rx,ry,'#000',4)); ops.push(opBalde(0.5,0.4,cor));
+    ops.push(opReta(0.5,0.55,0.5,0.8,'#000',2));
+    return ops;
+}
+function desenhoNatureza(){
+    const ops=[];
+    ops.push(opCirculo(0.78,0.22,redondo(0.08),0.08,'#000',3)); ops.push(opBalde(0.78,0.22,'#facc15'));
+    ops.push(opLinha([[0.1,0.9],[0.1,0.75],[0.4,0.35],[0.6,0.6],[0.8,0.3],[0.9,0.75],[0.9,0.9],[0.1,0.9]],'#000',4));
+    // várias sementes na base pra garantir que o verde preenche tudo mesmo com a serrilhada da linha diagonal
+    [0.15,0.2,0.25,0.3,0.35,0.4,0.45,0.48,0.52,0.55,0.6,0.65,0.7,0.75,0.8,0.85].forEach(x=>ops.push(opBalde(x,0.87,'#16a34a')));
+    return ops;
+}
+function desenhoObjeto(){
+    const ops=[], cor=escolha(['#6366f1','#0ea5e9','#a855f7','#f97316','#22c55e']);
+    ops.push(opRetangulo(0.32,0.32,0.68,0.68,'#000',4)); ops.push(opBalde(0.5,0.5,cor));
+    ops.push(opReta(0.5,0.32,0.5,0.68,'#fff',4)); ops.push(opReta(0.32,0.5,0.68,0.5,'#fff',4));
+    return ops;
+}
+const GENERICOS = { animal:desenhoAnimal, veiculo:desenhoVeiculo, comida:desenhoComida, roupa:desenhoRoupa,
+    personagem:desenhoPersonagem, corpo:desenhoCorpo, brinquedo:desenhoBrinquedo, natureza:desenhoNatureza, objeto:desenhoObjeto };
+function categoriaDe(p){
+    if(CATEGORIA_ANIMAL.includes(p)) return 'animal';
+    if(CATEGORIA_VEICULO.includes(p)) return 'veiculo';
+    if(CATEGORIA_COMIDA.includes(p)) return 'comida';
+    if(CATEGORIA_ROUPA.includes(p)) return 'roupa';
+    if(CATEGORIA_PERSONAGEM.includes(p)) return 'personagem';
+    if(CATEGORIA_CORPO.includes(p)) return 'corpo';
+    if(CATEGORIA_BRINQUEDO.includes(p)) return 'brinquedo';
+    if(CATEGORIA_NATUREZA.includes(p)) return 'natureza';
+    return 'objeto';
+}
+function geraDesenhoAutomatico(palavra){
+    const chave = normaliza(palavra);
+    if(DESENHOS_ESPECIFICOS[chave]) return DESENHOS_ESPECIFICOS[chave]();
+    return (GENERICOS[categoriaDe(palavra)]||desenhoObjeto)();
+}
+function pintarAutomatico(){
+    if(!G.souDrawer || G.pintouAuto || !window.CoguCoins) return;
+    if(!CoguCoins.gasta(PRECO_PINTURA)){
+        addChat(`😕 <span class="sistema">Faltam Cogu Coins pra pintura mágica (precisa 🍄${PRECO_PINTURA}).</span>`);
+        return;
+    }
+    G.pintouAuto = true;
+    historico = [];
+    limpaCanvas();
+    const ops = geraDesenhoAutomatico(G.palavra);
+    ops.forEach(op=>{ aplicaOp(op,true); registra(op); });
+    mpEnvia({t:'redraw', ops:historico});
+    montaFerramentas();
+    addChat(`🪄 <span class="sistema">Pintura mágica usada! (-${PRECO_PINTURA}🍄)</span>`);
+}
+
+tela.addEventListener('mousedown', inicioDesenho);
+tela.addEventListener('mousemove', moveDesenho);
+window.addEventListener('mouseup', fimDesenho);
+tela.addEventListener('touchstart', inicioDesenho, {passive:false});
+tela.addEventListener('touchmove', moveDesenho, {passive:false});
+tela.addEventListener('touchend', fimDesenho);
+
+// ---------- CHAT / CHUTE ----------
+function enviarChute(){
+    const inp = document.getElementById('chatInput');
+    const txt = (inp.value||'').trim();
+    if(!txt || G.souDrawer) return;
+    inp.value='';
+    mpEnvia({t:'chute', nome:mp.meuNome, texto:txt});
+    if(mp.souHost) hostProcessaChute({nome:mp.meuNome, texto:txt}); // host processa o próprio
+}
+document.getElementById('chatInput').addEventListener('keydown', e=>{ if(e.key==='Enter') enviarChute(); });
+function addChat(html, cls){
+    const c = document.getElementById('chat');
+    const p = document.createElement('p'); if(cls) p.className=cls; p.innerHTML=html;
+    c.appendChild(p); c.scrollTop = c.scrollHeight;
+}
+
+// ---------- DENÚNCIA ----------
+function renderBotaoDenuncia(){
+    const box = document.getElementById('denunciaBtnBox'); if(!box) return;
+    // só quem tá adivinhando pode denunciar (o desenhista não denuncia o próprio desenho)
+    if(G.souDrawer || G.denunciado){ box.innerHTML=''; return; }
+    box.innerHTML = `<button class="btn pequeno" style="background:#c00" onclick="denunciarDesenho()">🚩 Denunciar desenho</button>`;
+}
+function denunciarDesenho(){
+    if(G.souDrawer || G.denunciado) return;
+    try{
+        const registro = {
+            desenho: tela.toDataURL('image/png'),
+            palavra: G.palavra || '',
+            desenhista: G.drawer || '',
+            denunciante: mp.meuNome || '',
+            sala: mp.sala || '',
+            data: new Date().toISOString()
+        };
+        const lista = JSON.parse(localStorage.getItem('denuncias') || '[]');
+        lista.push(registro);
+        // mantém só as últimas 50 pra não estourar o localStorage
+        while(lista.length > 50) lista.shift();
+        localStorage.setItem('denuncias', JSON.stringify(lista));
+    }catch(e){ /* localStorage cheio ou indisponível — ainda assim escondemos o desenho */ }
+    G.denunciado = true;
+    const ov = document.getElementById('denunciaOverlay');
+    if(ov) ov.style.display='flex';
+    renderBotaoDenuncia();
+    addChat('🚩 <span class="sistema">Você denunciou este desenho.</span>');
+}
+
+// ---------- PLACAR / RANKING ----------
+function renderPlacar(){
+    const el = document.getElementById('placarLista');
+    const arr = Object.entries(G.placar).sort((a,b)=>b[1]-a[1]);
+    el.innerHTML = arr.map(([n,p])=>`<div class="linha"><span>${n===G.drawer?'✏️ ':''}${n}</span><b>${p}</b></div>`).join('');
+}
+function mostraRanking(ranking){
+    pararTimers(); mp.emJogo=false;
+    const dbox = document.getElementById('denunciaBtnBox'); if(dbox) dbox.innerHTML='';
+    const medalhas=['🥇','🥈','🥉','🎖️'];
+    const box = document.getElementById('rankingBox');
+    box.style.display='block';
+    box.innerHTML = `<h2 style="font-size:26px;margin-bottom:10px;">🏆 RANKING FINAL 🏆</h2>` +
+        ranking.map((r,i)=>`<div class="medalha">${medalhas[i]||'⭐'} <b>${r.nome}</b> — ${r.pts} pontos</div>`).join('') +
+        `<div style="margin-top:16px;">
+            <button class="btn verde" onclick="voltarLobby()">🏠 Voltar ao início</button>
+            ${mp.souHost?'<button class="btn amarelo" onclick="hostComeca()">🔁 Jogar de novo</button>':''}
+        </div>`;
+    document.getElementById('chatInput').disabled=true;
+}
+function voltarLobby(){ mpFechaWs(); pararTimers(); mp.comecou=false; mp.emJogo=false;
+    document.getElementById('jogo').style.display='none';
+    document.getElementById('lobby').style.display='block';
+    renderLobby('');
+}
+
+// ---------- UTIL ----------
+function normaliza(s){ return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,''); }
+function mascara(p){
+    return p.split('').map((c,i)=>{
+        if(c===' ') return '  ';
+        if(!/[a-zA-Zà-ú]/.test(c)) return c;
+        return G.letrasReveladas.has(i) ? c.toUpperCase() : '_';
+    }).join(' ');
+}
+
+// ---------- DICA (gasta Cogu Coins pra revelar uma letra) ----------
+function renderBotaoDica(){
+    const box = document.getElementById('dicaBox'); if(!box) return;
+    if(G.souDrawer || G.revelou){ box.innerHTML=''; return; }
+    box.innerHTML = `<button class="btn pequeno amarelo" style="width:100%;margin-top:6px;" onclick="pedirDica()">💡 Dica (-${PRECO_DICA}🍄)</button>`;
+}
+function pedirDica(){
+    if(G.souDrawer || G.revelou || !window.CoguCoins) return;
+    const faltam = G.palavra.split('').map((c,i)=>({c,i})).filter(o=>/[a-zA-Zà-ú]/.test(o.c) && !G.letrasReveladas.has(o.i));
+    if(faltam.length<=1){
+        addChat('💡 <span class="sistema">Já tem quase tudo revelado, só falta você adivinhar! 😄</span>');
+        return;
+    }
+    if(!CoguCoins.gasta(PRECO_DICA)){
+        addChat(`😕 <span class="sistema">Faltam Cogu Coins pra dica (precisa 🍄${PRECO_DICA}).</span>`);
+        return;
+    }
+    const sorteada = faltam[Math.floor(Math.random()*faltam.length)];
+    G.letrasReveladas.add(sorteada.i);
+    document.getElementById('palavraHud').textContent = mascara(G.palavra);
+    addChat(`💡 <span class="sistema">Dica usada! Uma letra foi revelada. (-${PRECO_DICA}🍄)</span>`);
+}
+
+// ---------- SONS (WebAudio) ----------
+let actx=null;
+function ac(){ if(!actx){ try{ actx=new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } return actx; }
+function bip(freq, dur, tipo){
+    const a=ac(); if(!a) return;
+    const o=a.createOscillator(), g=a.createGain();
+    o.type=tipo||'sine'; o.frequency.value=freq;
+    o.connect(g); g.connect(a.destination);
+    g.gain.setValueAtTime(0.15, a.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, a.currentTime+dur);
+    o.start(); o.stop(a.currentTime+dur);
+}
+function tocaAcerto(){ bip(660,0.1,'square'); setTimeout(()=>bip(880,0.15,'square'),110); setTimeout(()=>bip(1100,0.2,'square'),240); }
+function tocaTique(){ bip(400,0.05,'triangle'); }
+
+// ---------- BOOT ----------
+function ajustaCanvas(){ /* canvas usa width/height internos fixos; CSS escala */ }
+window.addEventListener('load', ()=>{
+    limpaCanvas();
+    // entrada direta por ?sala=XXXX
+    const params = new URLSearchParams(location.search);
+    const salaConvite = params.get('sala');
+    if(salaConvite && mpLogado()){
+        renderLobby('');
+        entrarSala(salaConvite.toUpperCase());
+    } else {
+        renderLobby('');
+    }
+});
+</script>
+<script src="/stats.js?v=496"></script>
+<script src="/avisos.js?v=7"></script>
+<script>
+if (window.initStats) initStats('desenha');
+</script>
+<script src="/mascote.js"></script>
+<script src="/gamepad.js?v=358"></script>
+<script src="/idiomas.js"></script>
+<script src="/telacheia.js"></script>
+</body>
+</html>

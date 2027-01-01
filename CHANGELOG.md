@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v931 (2027-01-01)
+- Desenha e Adivinha refeito em 3D: agora dá pra jogar com robôs que desenham e adivinham
+- Escolha 1 de 3 palavras, use pincel arco-íris, neon, balde, formas e carimbos
+- Jogue com até 4 amigos na sala; 8 heróis em 3D torcem do lado do quadro
+
 ## v930 (2027-01-01)
 - Labirinto Assombrado refeito em 3D com 20 labirintos: ache as 3 chaves e fuja pela porta
 - Fantasmas e monstros novos, machado, lanterna, armários com surpresa e mapa que vai aparecendo
