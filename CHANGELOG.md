@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v937 (2027-01-01)
+- Vídeo novo: a roleta escolhe um jogo só e explica tudo sobre a Cuidar da Capivara
+
 ## v936 (2027-01-01)
 - Cavando Fundo refeito em 3D: cave um mundo de blocos, ache minérios, baús e desça até o Fundo do Mundo
 - Dinamite, elevador e loja em 3D
