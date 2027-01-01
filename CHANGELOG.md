@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v909 (2026-12-31)
+- 🪓 Zombie Survival: os machados agora têm lâmina de machado de verdade.
+- 🎳 Boliche do Cogumelo refeito em 3D: pinos que caem e batem uns nos outros, contra 3 robôs ou 2 jogadores.
+- 🌀 25 Pistas Malucas com rampas, portões, giradores e buracos.
+- 🏖️ 5 lugares e 14 bolas (6 novas com cabeça de bicho e melancia!). Moedas, bolas e recorde continuam.
+
 ## v908 (2026-12-31)
 - 🧟 Zombie Survival refeito do zero em 3D: 6 tipos de zumbi e chefão a cada 5 ondas.
 - 🪓 10 armas (5 novas: Martelão, Estilingue Atômico, Motosserra, Sabre de Luz e Canhão de Abóbora), Super Giro e poderes.
