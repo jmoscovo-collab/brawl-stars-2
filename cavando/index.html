@@ -466,24 +466,65 @@ function mexeCor(cor, f){
     b = Math.max(0, Math.min(255, Math.round(b * f)));
     return 'rgb(' + r + ',' + g + ',' + b + ')';
 }
-function texturaPedra(cor, pintas){
-    const k = cor + ':' + (pintas || 0);
+function texturaPedra(cor, pintas, grama){
+    const k = cor + ':' + (pintas || 0) + ':' + (grama ? 1 : 0);
     if (cacheTextura.has(k)) return cacheTextura.get(k);
-    const N = 16;
+    const N = 32;
     const cv2 = document.createElement('canvas');
     cv2.width = N; cv2.height = N;
     const g2 = cv2.getContext('2d');
+    // granulado em "blobs" (manchas maiores) + ruído fino por cima, fica mais parecido com pedra de verdade
+    const manchas = [];
+    for (let i = 0; i < 9; i++) manchas.push({ x:Math.random()*N, y:Math.random()*N, r:3+Math.random()*5, f:0.78+Math.random()*0.5 });
     for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-        const n = 0.80 + Math.random() * 0.40;                 // granulado
-        const borda = (x === 0 || y === 0 || x === N-1 || y === N-1) ? 0.62 : 1;
+        let n = 0.84 + Math.random() * 0.30;                   // ruído fino
+        for (const mm of manchas) {
+            const d = Math.hypot(x-mm.x, y-mm.y);
+            if (d < mm.r) n *= (mm.f + (1-mm.f) * (d/mm.r));
+        }
+        const borda = (x===0||y===0||x===N-1||y===N-1) ? 0.55 : (x===1||y===1||x===N-2||y===N-2) ? 0.82 : 1;
         g2.fillStyle = mexeCor(cor, n * borda);                // cantinho escuro = parece cubo de verdade
         g2.fillRect(x, y, 1, 1);
     }
-    if (pintas) {                                              // veiazinhas do minério
-        for (let i = 0; i < 22; i++) {
+    // rachadurinhas escuras finas, tipo pedra de mina de verdade
+    g2.strokeStyle = mexeCor(cor, 0.45);
+    g2.lineWidth = 1;
+    for (let i = 0; i < 3; i++) {
+        g2.beginPath();
+        let cx = Math.random()*N, cy = Math.random()*N;
+        g2.moveTo(cx, cy);
+        const passos = 2 + Math.floor(Math.random()*2);
+        for (let s = 0; s < passos; s++) {
+            cx += (Math.random()-0.5) * 10; cy += (Math.random()-0.5) * 10;
+            g2.lineTo(cx, cy);
+        }
+        g2.stroke();
+    }
+    if (pintas) {                                              // veiazinhas do minério (brilhantes, cruzando o bloco)
+        for (let i = 0; i < 5; i++) {
+            g2.strokeStyle = mexeCor(pintas, 1.1 + Math.random()*0.4);
+            g2.lineWidth = 1 + Math.random()*1.5;
+            g2.beginPath();
+            let cx = Math.random()*N, cy = Math.random()*N;
+            g2.moveTo(cx, cy);
+            for (let s = 0; s < 3; s++) { cx += (Math.random()-0.5)*14; cy += (Math.random()-0.5)*14; g2.lineTo(cx, cy); }
+            g2.stroke();
+        }
+        for (let i = 0; i < 14; i++) {                         // pepitinhas
             const x = 1 + Math.floor(Math.random() * (N-3)), y = 1 + Math.floor(Math.random() * (N-3));
-            g2.fillStyle = mexeCor(pintas, 0.85 + Math.random() * 0.5);
-            g2.fillRect(x, y, 2, 2);
+            g2.fillStyle = mexeCor(pintas, 0.9 + Math.random() * 0.5);
+            const s = 1 + Math.floor(Math.random()*2);
+            g2.fillRect(x, y, s, s);
+        }
+    }
+    if (grama) {                                                // topo verde tipo gramado, só na terra da superfície
+        g2.fillStyle = mexeCor(0x4caf50, 0.85);
+        g2.fillRect(0, 0, N, N*0.30);
+        for (let i = 0; i < 26; i++) {
+            const x = Math.random()*N, hgt = 2+Math.random()*4;
+            g2.strokeStyle = mexeCor(0x3d8b40, 0.8 + Math.random()*0.5);
+            g2.lineWidth = 1;
+            g2.beginPath(); g2.moveTo(x, N*0.30); g2.lineTo(x + (Math.random()-0.5)*2, N*0.30 - hgt); g2.stroke();
         }
     }
     const t = new THREE.CanvasTexture(cv2);
@@ -511,8 +552,10 @@ function materialDe(tipoKey){
         });
     } else {
         const partes = tipoKey.split(':');
-        const cr = corDaCamada(+partes[1], partes[2] === '1');
-        mat = new THREE.MeshStandardMaterial({ color:0xffffff, map:texturaPedra(cr), roughness:0.95, metalness:0.05 });
+        const idxCam = +partes[1];
+        const cr = corDaCamada(idxCam, partes[2] === '1');
+        const comGrama = idxCam === 0;                          // só a camada de cima (Terra Fofa) ganha topo gramado
+        mat = new THREE.MeshStandardMaterial({ color:0xffffff, map:texturaPedra(cr, 0, comGrama), roughness:0.95, metalness:0.05 });
     }
     const mesh = new THREE.InstancedMesh(geoCubo, mat, MAXI);
     mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
@@ -761,14 +804,52 @@ function criaLojinha(){
     // picareta exposta em cima do balcão
     caixa(0.7, 0.08, 0.08, 0x8d5a2b, -0.8, 1.16, 1.1, lojinha);
     caixa(0.3, 0.12, 0.12, 0x9ea7b8, -0.5, 1.2, 1.1, lojinha);
+    // arvorezinhas e moitas decorando a entrada da mina (dá vida à superfície, tudo estático e barato)
+    const arvores = [[-4.2,0,2.6],[4.6,0,-2.2],[-3.4,0,-3.4],[5.8,0,3.2],[-6.2,0,-0.8]];
+    arvores.forEach(([ax,ay,az])=>{
+        caixa(0.26, 1.5, 0.26, 0x6d4c30, ax, 0.75, az, lojinha);
+        caixa(1.3, 1.0, 1.3, 0x3d8b40, ax, 1.75, az, lojinha);
+        caixa(0.9, 0.7, 0.9, 0x4caf50, ax, 2.35, az, lojinha);
+    });
+    const moitas = [[2.4,0,2.8],[-2.6,0,3.0],[3.6,0,-3.6],[-4.8,0,1.4]];
+    moitas.forEach(([mx,my,mz])=>{
+        caixa(0.7, 0.45, 0.7, 0x4caf50, mx, 0.22, mz, lojinha);
+    });
     lojinha.position.set(11.5, 0, 6.5);
     scene.add(lojinha);
 }
 function criaSol(){
-    sol = new THREE.Mesh(new THREE.SphereGeometry(6, 12, 10),
+    sol = new THREE.Group();
+    const nucleo = new THREE.Mesh(new THREE.SphereGeometry(6, 12, 10),
         new THREE.MeshBasicMaterial({ color:0xffe066, fog:false }));
+    sol.add(nucleo);
+    const brilho = new THREE.Mesh(new THREE.SphereGeometry(9, 12, 10),              // auréola suave em volta do sol
+        new THREE.MeshBasicMaterial({ color:0xfff3b0, fog:false, transparent:true, opacity:0.35 }));
+    sol.add(brilho);
     sol.position.set(60, 55, -70);
     scene.add(sol);
+}
+// nuvens baixinhas de caixas (poucos blocos, nada de instancing: elas nunca mudam) — só aparecem perto da superfície
+let nuvens;
+function criaNuvens(){
+    nuvens = new THREE.Group();
+    const matNuvem = new THREE.MeshBasicMaterial({ color:0xffffff, fog:true, transparent:true, opacity:0.92 });
+    for (let i = 0; i < 9; i++) {
+        const g = new THREE.Group();
+        const partes = 3 + Math.floor(Math.random()*3);
+        for (let j = 0; j < partes; j++) {
+            const w = 3 + Math.random()*3, h = 1.1 + Math.random()*0.6, d = 2.5 + Math.random()*2.5;
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), matNuvem);
+            m.position.set((Math.random()-0.5)*5, (Math.random()-0.5)*0.6, (Math.random()-0.5)*3);
+            g.add(m);
+        }
+        const ang = (i / 9) * Math.PI * 2 + Math.random()*0.4;
+        const raio = 45 + Math.random()*55;
+        g.position.set(Math.cos(ang)*raio, 16 + Math.random()*10, Math.sin(ang)*raio);
+        g.userData.vel = 0.15 + Math.random()*0.25;
+        nuvens.add(g);
+    }
+    scene.add(nuvens);
 }
 
 function iniciaCena(){
@@ -838,6 +919,7 @@ function iniciaCena(){
     atualizaPicareta();
     criaLojinha();
     criaSol();
+    criaNuvens();
     redimensiona();
 }
 
@@ -972,7 +1054,7 @@ function usaElevador(){
     vaiPraSuperficie();
 }
 
-// ==================== FAÍSCAS (partículas simples) ====================
+// ==================== FAÍSCAS E POEIRA (partículas simples) ====================
 const faiscaPool = [];
 function faisca(x,y,z,cor){
     let f = faiscaPool.find(o => !o.mesh.visible);
@@ -999,6 +1081,39 @@ function atualizaFaiscas(dt){
         f.mesh.position.x += f.vx * dt;
         f.mesh.position.y += f.vy * dt;
         f.mesh.position.z += f.vz * dt;
+    }
+}
+// nuvenzinha de poeira cinza quando o bloco quebra (some flutuando devagar, dá volume ao impacto)
+const poeiraPool = [];
+function poeira(x,y,z,cor){
+    let f = poeiraPool.find(o => !o.mesh.visible);
+    if (!f) {
+        if (poeiraPool.length >= 22) return;
+        const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 5, 4),
+            new THREE.MeshBasicMaterial({ color:cor, transparent:true, opacity:0.55, fog:true }));
+        scene.add(m);
+        f = { mesh:m, vida:0, vx:0, vy:0, vz:0, escala:1 };
+        poeiraPool.push(f);
+    }
+    f.mesh.material.color.setHex(cor);
+    f.mesh.material.opacity = 0.5;
+    f.mesh.position.set(x,y,z);
+    f.mesh.scale.setScalar(0.4 + Math.random()*0.3);
+    f.mesh.visible = true;
+    f.vida = 0.9 + Math.random()*0.3;
+    f.vx = (Math.random()-0.5)*0.9; f.vy = 0.5 + Math.random()*0.6; f.vz = (Math.random()-0.5)*0.9;
+}
+function atualizaPoeira(dt){
+    for (const f of poeiraPool) {
+        if (!f.mesh.visible) continue;
+        f.vida -= dt;
+        if (f.vida <= 0) { f.mesh.visible = false; continue; }
+        f.vy -= 2.2 * dt;
+        f.mesh.position.x += f.vx * dt;
+        f.mesh.position.y += f.vy * dt;
+        f.mesh.position.z += f.vz * dt;
+        f.mesh.scale.multiplyScalar(1 + dt*0.5);           // cresce um pouco, como poeira se espalhando
+        f.mesh.material.opacity = Math.max(0, f.vida) * 0.5;
     }
 }
 
@@ -1065,6 +1180,8 @@ function quebra(x,y,z){
     som(240 + Math.random()*80, 0.06, 'triangle', 0.07);
     const cf = b.tipo === 'minerio' ? ((MINERIO_POR_ID[b.ore]||{}).cor || 0xffffff) : camadaDe(y).cor2;
     for (let i=0;i<6;i++) faisca(x+0.5, -(y+0.5), z+0.5, cf);
+    const cPoeira = b.tipo === 'minerio' ? cf : camadaDe(y).cor;
+    for (let i=0;i<4;i++) poeira(x+0.5, -(y+0.5), z+0.5, cPoeira);
 
     if (b.tipo === 'gas') {
         criaGas(x+0.5, -(y+0.5), z+0.5);
@@ -1360,6 +1477,7 @@ function atualiza(dt){
     }
 
     atualizaFaiscas(dt);
+    atualizaPoeira(dt);
     if (MINERIOS.every(x => livro[x.id] > 0)) ganhaConquista('livro');
     atualizaHud();
 }
@@ -1413,7 +1531,15 @@ function atualizaLuzes(){
         if (sombraLigada) luzSol.castShadow = escuro < 0.7;   // no fundo escuro não precisa
     }
     if (luzCeu) luzCeu.intensity = 0.55 * (1 - escuro) + 0.05;
-    if (sol) sol.visible = escuro < 0.85;
+    if (sol) { sol.visible = escuro < 0.85; sol.position.set(p.x + 60, 55, p.z - 70); }
+    if (nuvens) {
+        nuvens.visible = escuro < 0.85;
+        if (nuvens.visible) nuvens.children.forEach(nv => {
+            nv.position.x += nv.userData.vel * 0.016;       // deriva bem devagar, só decoração
+            const rx = nv.position.x - p.x, rz = nv.position.z - p.z;
+            if (Math.hypot(rx, rz) > 140) { nv.position.x = p.x - rx; nv.position.z = p.z - rz; }
+        });
+    }
     if (lojinha) lojinha.visible = prof < 40;
     // perto da barraquinha? abre os upgrades do Zé (1x, fecha e só reabre se afastar)
     if (lojinha && lojinha.visible && jogando) {
@@ -1444,6 +1570,12 @@ function atualizaLuzes(){
         const forca = 0.55 + 0.75 * Math.max(0.3, energia / energiaMax());
         lanterna.intensity = escuro > 0.05 ? forca * 1.5 : forca * 0.6;
     }
+
+    // minério pulsando: brilho suave tipo "gema viva", ajuda a achar ele no escuro
+    const pulso = 0.5 + 0.5 * Math.sin(tGlobal * 2.4);
+    grupos.forEach((g, k) => {
+        if (k.indexOf('minerio:') === 0) g.mat.emissiveIntensity = 0.42 + pulso * 0.38;
+    });
 }
 
 function atualizaCamera(dt){

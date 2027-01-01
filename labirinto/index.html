@@ -145,6 +145,11 @@
     background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(160,0,0,0.7) 100%);
     transition: opacity 0.3s;
   }
+  /* vinheta escura permanente, só pra dar clima (CSS puro, sem custo de render 3D) */
+  #mood-vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 54;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 50%, rgba(0,0,0,0.55) 100%);
+  }
 
   /* ===== aviso deitar o celular ===== */
   #rotate-screen {
@@ -213,6 +218,7 @@
 <div id="jumpscare"><div id="jumpscare-face">👹</div></div>
 <div id="blood-overlay"></div>
 <div id="damage-vignette"></div>
+<div id="mood-vignette"></div>
 <div id="interact-hint">✋ Aperte <b>E</b> pra abrir o armário</div>
 
 <div id="bars">
@@ -269,8 +275,8 @@ import { PointerLockControls } from 'three/addons/controls/PointerLockControls.j
 
 // ===== Setup =====
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x000000);
-scene.fog = new THREE.FogExp2(0x000000, 0.09);
+scene.background = new THREE.Color(0x050308);
+scene.fog = new THREE.FogExp2(0x050308, 0.09);
 
 const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 100);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -533,22 +539,115 @@ ceil.rotation.x = Math.PI/2;
 ceil.position.set((MAZE_W-1)*CELL/2, CELL, (MAZE_H-1)*CELL/2);
 scene.add(ceil);
 
-// luz ambiente fraquinha
+// vigas de madeira velha no teto (corredores), só detalhe visual — geometria/material reaproveitados
+const beamGeo = new THREE.BoxGeometry(CELL*0.92, 0.12, 0.2);
+const beamMat = new THREE.MeshStandardMaterial({color: 0x2a1a10, roughness: 1});
+for (let z=0; z<MAZE_H; z++) {
+  for (let x=0; x<MAZE_W; x++) {
+    if (MAZE[z][x] === '0' && (x+z*3) % 5 === 0) {
+      const b = new THREE.Mesh(beamGeo, beamMat);
+      b.position.set(x*CELL, CELL-0.1, z*CELL);
+      b.rotation.y = (x%2===0) ? 0 : Math.PI/2;
+      scene.add(b);
+    }
+  }
+}
+
+// luz ambiente fraquinha + hemisfério frio (barato: 1 luz só, dá contraste teto/chão sem custar nada)
 scene.add(new THREE.AmbientLight(0x221511, 0.1));
+scene.add(new THREE.HemisphereLight(0x332244, 0x100800, 0.25));
+
+// ===== TEIAS DE ARANHA nos cantos (planos com textura, sem luz nem sombra — baratíssimo) =====
+const cobwebTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,128,128);
+  ctx.strokeStyle = 'rgba(220,220,220,0.55)';
+  ctx.lineWidth = 1.2;
+  const cx = 4, cy = 4;
+  for (let a=0; a<8; a++) {
+    const ang = a/8*Math.PI*2;
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(ang)*170, cy+Math.sin(ang)*170);
+    ctx.stroke();
+  }
+  for (let r=14; r<120; r+=16) {
+    ctx.beginPath();
+    for (let a=0; a<=8; a++) {
+      const ang = a/8*Math.PI*2;
+      const rr = r + Math.sin(a*2)*3;
+      const px = cx+Math.cos(ang)*rr, py = cy+Math.sin(ang)*rr;
+      if (a===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+  }
+  return new THREE.CanvasTexture(c);
+})();
+const cobwebMat = new THREE.MeshBasicMaterial({map: cobwebTex, transparent: true, depthWrite: false, side: THREE.DoubleSide});
+const cobwebGeo = new THREE.PlaneGeometry(1.1, 1.1);
+{
+  const spots = [];
+  for (let i=0; i<14; i++) spots.push(openCells[Math.floor(Math.random()*openCells.length)]);
+  spots.forEach((c, i) => {
+    const w = new THREE.Mesh(cobwebGeo, cobwebMat);
+    const corner = i % 4;
+    const ox = (corner===0||corner===1) ? 1.7 : -1.7;
+    const oz = (corner===0||corner===2) ? 1.7 : -1.7;
+    w.position.set(c.x*CELL+ox, CELL-0.5, c.z*CELL+oz);
+    w.rotation.set(Math.PI/2 - 0.3, 0, Math.random()*Math.PI);
+    scene.add(w);
+  });
+}
+
+// ===== NÉVOA baixa rasteira (partículas, 1 único draw call, bem leve) =====
+const mistCount = 90;
+const mistGeo = new THREE.BufferGeometry();
+const mistPos = new Float32Array(mistCount*3);
+for (let i=0; i<mistCount; i++) {
+  const c = openCells[Math.floor(Math.random()*openCells.length)];
+  mistPos[i*3]   = c.x*CELL + (Math.random()-0.5)*CELL;
+  mistPos[i*3+1] = 0.15 + Math.random()*0.4;
+  mistPos[i*3+2] = c.z*CELL + (Math.random()-0.5)*CELL;
+}
+mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPos, 3));
+const mistTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0, 'rgba(200,200,210,0.5)');
+  g.addColorStop(1, 'rgba(200,200,210,0)');
+  ctx.fillStyle = g; ctx.fillRect(0,0,64,64);
+  return new THREE.CanvasTexture(c);
+})();
+const mistMat = new THREE.PointsMaterial({
+  map: mistTex, size: 2.4, transparent: true, opacity: 0.35,
+  depthWrite: false, sizeAttenuation: true, color: 0xaaaabb,
+});
+const mist = new THREE.Points(mistGeo, mistMat);
+scene.add(mist);
 
 // ===== TOCHAS nas paredes (tremulando) =====
 const torches = [];
+const sconceMat = new THREE.MeshStandardMaterial({color: 0x2a2a2a, metalness: 0.7, roughness: 0.5});
+const sconceGeo = new THREE.CylinderGeometry(0.05, 0.07, 0.5, 6);
+const flameGeo = new THREE.ConeGeometry(0.13, 0.4, 8);
 for (let i=0; i<8; i++) {
   const c = openCells[Math.floor(Math.random()*openCells.length)];
   const t = new THREE.PointLight(0xff7722, 1.5, 8, 2);
   t.position.set(c.x*CELL, 2.5, c.z*CELL);
   scene.add(t);
-  // chama visível
+  // suporte de ferro preso na parede
+  const sconce = new THREE.Mesh(sconceGeo, sconceMat);
+  sconce.position.set(t.position.x, t.position.y - 0.35, t.position.z);
+  sconce.rotation.z = Math.PI/2 * (Math.random()<0.5?1:-1) * 0.15;
+  scene.add(sconce);
+  // chama visível (formato de chama, aponta pra cima)
   const flame = new THREE.Mesh(
-    new THREE.SphereGeometry(0.15, 8, 8),
+    flameGeo,
     new THREE.MeshBasicMaterial({color: 0xffaa33})
   );
   flame.position.copy(t.position);
+  flame.position.y += 0.1;
   scene.add(flame);
   torches.push({light: t, flame, baseInt: 1.5});
 }
@@ -837,11 +936,18 @@ const keyPositions = [
   openCells[Math.floor(openCells.length*0.6)],
   openCells[openCells.length-2],
 ];
+const pedestalGeo = new THREE.CylinderGeometry(0.28, 0.34, 0.9, 10);
+const pedestalMat = new THREE.MeshStandardMaterial({color: 0x3a3a3a, roughness: 0.9});
 keyPositions.forEach(c => {
   const k = new THREE.Mesh(keyGeo, keyMat);
   k.position.set(c.x*CELL, 1.2, c.z*CELL);
   k.castShadow = true;
   scene.add(k);
+  // pedestal de pedra embaixo da chave (só visual)
+  const pedestal = new THREE.Mesh(pedestalGeo, pedestalMat);
+  pedestal.position.set(c.x*CELL, 0.45, c.z*CELL);
+  pedestal.receiveShadow = true;
+  scene.add(pedestal);
   // luzinha amarela em cada chave
   const l = new THREE.PointLight(0xffaa00, 1.5, 6);
   l.position.copy(k.position);
@@ -1276,8 +1382,11 @@ function animate() {
     // tochas tremulam
     torches.forEach(t => {
       t.light.intensity = t.baseInt + Math.sin(clock.elapsedTime*15 + t.flame.position.x)*0.4 + (Math.random()-0.5)*0.3;
-      t.flame.scale.setScalar(0.9 + Math.random()*0.3);
+      t.flame.scale.set(0.85 + Math.random()*0.25, 0.9 + Math.random()*0.4, 0.85 + Math.random()*0.25);
     });
+
+    // névoa rasteira sobe e desce devagar (1 objeto só, bem barato — sem girar pra não "varrer" o mapa)
+    mist.position.y = Math.sin(clock.elapsedTime * 0.3) * 0.05;
 
     // animação machado
     if (axeSwing > 0) {

@@ -36,7 +36,7 @@ a.voltar { color:#c9a; text-decoration:none; margin-top:14px; font-size:14px; }
 .cli .pac div { height:100%; background:#3ac44a; }
 .cli .tag { position:absolute; top:-8px; left:50%; transform:translateX(-50%); font-size:10px; background:#ff3a5a; color:#fff; padding:1px 6px; border-radius:8px; white-space:nowrap; }
 #mesa { position:relative; width:min(78vw,260px); height:min(78vw,260px); }
-#pizzaCv { width:100%; height:100%; display:block; }
+#mesa3d { width:100%; height:100%; display:block; border-radius:50%; }
 #forno { position:absolute; inset:0; background:rgba(40,10,0,0.88); border-radius:50%; display:none; flex-direction:column; align-items:center; justify-content:center; gap:10px; }
 #forno.on { display:flex; }
 #barraForno { width:80%; height:24px; border-radius:12px; position:relative; overflow:hidden; border:3px solid #fff;
@@ -58,6 +58,7 @@ a.voltar { color:#c9a; text-decoration:none; margin-top:14px; font-size:14px; }
 #voa { position:fixed; pointer-events:none; font-weight:bold; font-size:22px; text-shadow:0 2px 4px #000; transition:transform 1s, opacity 1s; z-index:9; }
 </style>
 <script src="/cogucoins.js?v=847"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 <h1>🍕 Pizzaria Maluca</h1>
@@ -82,7 +83,7 @@ a.voltar { color:#c9a; text-decoration:none; margin-top:14px; font-size:14px; }
     <div id="hud"><span id="hudDia"></span><span id="hudTempo"></span><span id="hudGrana"></span></div>
     <div id="clientes"></div>
     <div id="mesa">
-        <canvas id="pizzaCv" width="300" height="300"></canvas>
+        <canvas id="mesa3d"></canvas>
         <div id="forno">
             <div style="font-size:20px; font-weight:bold">🔥 No forno!</div>
             <div id="barraForno"><div id="ponteiro"></div></div>
@@ -311,35 +312,117 @@ function fimDoDia() {
     msg(txt);
 }
 
-/* ================= DESENHO ================= */
-var pc = document.getElementById('pizzaCv').getContext('2d');
-function desenhaPizza() {
-    var c = pc, p = D ? D.pizza : novaPizza();
-    c.clearRect(0, 0, 300, 300);
-    // tábua
-    c.fillStyle = '#a8742a'; c.beginPath(); c.arc(150, 150, 146, 0, 7); c.fill();
-    c.strokeStyle = '#8a5a1a'; c.lineWidth = 2; for (var i = 1; i < 5; i++) { c.beginPath(); c.arc(150, 150, i * 30, 0, 7); c.stroke(); }
-    // massa
-    var cor = { crua: '#f4e0b0', quase: '#f0c878', perfeita: '#e8a848', tostada: '#b8742a', queimada: '#3a2010' }[p.assada] || '#f8e8c0';
-    c.fillStyle = cor; c.beginPath(); c.arc(150, 150, 128, 0, 7); c.fill();
-    c.fillStyle = 'rgba(0,0,0,0.08)'; c.beginPath(); c.arc(150, 150, 128, 0, 7); c.arc(150, 150, 112, 0, 7, true); c.fill();
-    if (p.molho) {
-        var m = MOLHOS.filter(function (x) { return x.id === p.molho; })[0];
-        c.fillStyle = m.cor; c.globalAlpha = p.assada === 'queimada' ? 0.4 : 1;
-        c.beginPath(); for (var k = 0; k < 24; k++) { var a = k / 24 * Math.PI * 2, r = 106 + Math.sin(k * 3.7) * 4; c[k ? 'lineTo' : 'moveTo'](150 + Math.cos(a) * r, 150 + Math.sin(a) * r); }
-        c.closePath(); c.fill(); c.globalAlpha = 1;
-    }
-    c.font = '30px Arial'; c.textAlign = 'center'; c.textBaseline = 'middle';
+/* ================= DESENHO 3D ================= */
+// Cena Three.js: mesma mecânica de sempre, só a pizza/forno agora têm relevo 3D.
+var cv3d = document.getElementById('mesa3d');
+var ren3d = null, cena3d = null, cam3d = null, grupoPizza = null, massa3d = null, molho3d = null;
+var ingGrupo3d = null, fogoGrupo3d = null, queimado3d = null, texCacheIng = {};
+var pr3d = Math.min(1.5, window.devicePixelRatio || 1); // regra do site: pixelRatio <= 1.5
+
+function corMassa(assada) {
+    return { crua: 0xf4e0b0, quase: 0xf0c878, perfeita: 0xe8a848, tostada: 0xb8742a, queimada: 0x3a2010 }[assada] || 0xf8e8c0;
+}
+function texturaEmoji(emoji) {
+    if (texCacheIng[emoji]) return texCacheIng[emoji];
+    var cvv = document.createElement('canvas'); cvv.width = 64; cvv.height = 64;
+    var g = cvv.getContext('2d'); g.font = '46px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(emoji, 32, 36);
+    var t = new THREE.CanvasTexture(cvv);
+    texCacheIng[emoji] = t; return t;
+}
+function iniciaCena3d() {
+    if (!window.THREE || ren3d) return;
+    try {
+        ren3d = new THREE.WebGLRenderer({ canvas: cv3d, antialias: true, alpha: true });
+        ren3d.setPixelRatio(pr3d);
+        cena3d = new THREE.Scene();
+        cam3d = new THREE.PerspectiveCamera(32, 1, 0.1, 30);
+        cam3d.position.set(0, 3.1, 3.5);
+        cam3d.lookAt(0, 0, 0);
+        cena3d.add(new THREE.HemisphereLight(0xfff4d8, 0x3a2008, 0.95));
+        var sol3d = new THREE.DirectionalLight(0xfff0c8, 0.75);
+        sol3d.position.set(2, 4, 3);
+        cena3d.add(sol3d);
+        // tábua de madeira
+        var tabua = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 0.12, 36), new THREE.MeshStandardMaterial({ color: 0xa8742a, roughness: 0.85 }));
+        tabua.position.y = -0.14; cena3d.add(tabua);
+        var aro = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.05, 8, 36), new THREE.MeshStandardMaterial({ color: 0x8a5a1a, roughness: 0.8 }));
+        aro.rotation.x = Math.PI / 2; aro.position.y = -0.08; cena3d.add(aro);
+        // grupo da pizza (massa + molho + ingredientes), fica por cima da tábua
+        grupoPizza = new THREE.Group(); cena3d.add(grupoPizza);
+        massa3d = new THREE.Mesh(new THREE.CylinderGeometry(1.28, 1.3, 0.16, 36), new THREE.MeshStandardMaterial({ color: 0xf8e8c0, roughness: 0.9 }));
+        grupoPizza.add(massa3d);
+        molho3d = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.03, 32), new THREE.MeshStandardMaterial({ color: 0xd8321a, roughness: 0.6 }));
+        molho3d.position.y = 0.095; molho3d.visible = false; grupoPizza.add(molho3d);
+        ingGrupo3d = new THREE.Group(); grupoPizza.add(ingGrupo3d);
+        queimado3d = new THREE.Mesh(new THREE.CylinderGeometry(1.29, 1.29, 0.01, 32), new THREE.MeshBasicMaterial({ color: 0x282828, transparent: true, opacity: 0.5 }));
+        queimado3d.position.y = 0.17; queimado3d.visible = false; grupoPizza.add(queimado3d);
+        // forninho atrás (aparece só quando D.forno está ativo, via forno3d.visible)
+        fogoGrupo3d = new THREE.Group(); fogoGrupo3d.visible = false; cena3d.add(fogoGrupo3d);
+        for (var i = 0; i < 5; i++) {
+            var chama = new THREE.Mesh(new THREE.ConeGeometry(0.18 + Math.random() * 0.08, 0.5 + Math.random() * 0.3, 8),
+                new THREE.MeshBasicMaterial({ color: i % 2 ? 0xff9a2a : 0xffe14a }));
+            var ang = (i / 5) * Math.PI * 2;
+            chama.position.set(Math.cos(ang) * 0.9, -0.1, Math.sin(ang) * 0.9 + 1.0);
+            chama.userData.base = chama.position.y; chama.userData.fase = Math.random() * 10;
+            fogoGrupo3d.add(chama);
+        }
+        ajustaTamanho3d();
+    } catch (e) { ren3d = null; }
+}
+function ajustaTamanho3d() {
+    if (!ren3d) return;
+    var w = cv3d.clientWidth || 260, h = cv3d.clientHeight || 260;
+    if (!w || !h) return;
+    ren3d.setSize(w, h, false);
+    cam3d.aspect = w / h; cam3d.updateProjectionMatrix();
+}
+window.addEventListener('resize', ajustaTamanho3d);
+
+function montaIngredientes3d(p) {
+    if (!ingGrupo3d) return;
+    while (ingGrupo3d.children.length) { var m = ingGrupo3d.children.pop(); if (m.material) m.material.dispose(); }
     p.ings.forEach(function (id, n) {
-        var ing = INGS.filter(function (x) { return x.id === id; })[0], q = p.pos[n];
-        c.save(); c.translate(q.x, q.y); c.rotate(q.rot); if (p.assada === 'queimada') c.globalAlpha = 0.5; c.fillText(ing.e, 0, 0); c.restore();
+        var ing = INGS.filter(function (x) { return x.id === id; })[0], q = p.pos[n]; if (!ing || !q) return;
+        var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaEmoji(ing.e), transparent: true, depthWrite: false }));
+        var x3 = (q.x - 150) / 95 * 1.0, z3 = (q.y - 150) / 95 * 1.0;
+        spr.position.set(x3, 0.14, z3); spr.scale.set(0.34, 0.34, 1);
+        if (p.assada === 'queimada') spr.material.opacity = 0.5;
+        ingGrupo3d.add(spr);
     });
-    if (p.assada === 'queimada') { c.fillStyle = 'rgba(40,40,40,0.5)'; c.beginPath(); c.arc(150, 150, 128, 0, 7); c.fill(); }
+}
+function desenhaPizza() {
+    var p = D ? D.pizza : novaPizza();
+    iniciaCena3d();
+    if (ren3d) {
+        massa3d.material.color.setHex(corMassa(p.assada));
+        if (p.molho) {
+            var m = MOLHOS.filter(function (x) { return x.id === p.molho; })[0];
+            molho3d.visible = true; molho3d.material.color.set(m.cor);
+            molho3d.material.opacity = p.assada === 'queimada' ? 0.4 : 1; molho3d.material.transparent = p.assada === 'queimada';
+        } else molho3d.visible = false;
+        montaIngredientes3d(p);
+        queimado3d.visible = p.assada === 'queimada';
+    }
     var est = document.getElementById('estadoPizza');
     est.textContent = p.assada ? ({ crua: '😬 Ficou crua...', quase: '🙂 Quase no ponto', perfeita: '🤩 No ponto PERFEITO!', tostada: '🙂 Um pouco tostada', queimada: '🔥 QUEIMOU!' }[p.assada] + ' → toque no cliente pra entregar')
         : (p.molho || p.ings.length ? 'Monte a pizza e aperte 🔥 Assar' : '👆 Escolha o molho');
     document.getElementById('btAssar').disabled = !!p.assada;
 }
+function desenha3dUmaVez() { if (ren3d && cena3d && cam3d) ren3d.render(cena3d, cam3d); }
+// laço de render próprio da cena 3D (leve: só o necessário, sem mexer no loop do jogo)
+var tGlobal3d = 0, ultRender3d = 0;
+function render3dLoop(t) {
+    requestAnimationFrame(render3dLoop);
+    if (!ren3d || !document.getElementById('telaJogo').classList.contains('on')) return;
+    var dt = Math.min(0.1, (t - (ultRender3d || t)) / 1000); ultRender3d = t; tGlobal3d += dt;
+    var fornoOn = !!(D && D.forno);
+    fogoGrupo3d.visible = fornoOn;
+    if (fornoOn) fogoGrupo3d.children.forEach(function (c) { c.position.y = c.userData.base + Math.sin(tGlobal3d * 8 + c.userData.fase) * 0.05; c.scale.y = 1 + Math.sin(tGlobal3d * 10 + c.userData.fase) * 0.12; });
+    grupoPizza.rotation.y += dt * 0.12; // giro bem lento, só pra dar vida
+    desenha3dUmaVez();
+}
+requestAnimationFrame(render3dLoop);
 function atualizaClientes() {
     var box = document.getElementById('clientes'); box.innerHTML = '';
     D.clientes.forEach(function (cl, i) {

@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v923 (2027-01-01)
+- Pizzaria Maluca agora é 3D: pizza, massa e ingredientes ganharam relevo de verdade, com forno de chamas animadas
+- Labirinto Assombrado com clima mais pesado: teias de aranha, névoa rasteira, vigas no teto, tochas com suporte de ferro e pedestais nas chaves
+- Cavando Fundo com visual mais rico: texturas de pedra com rachaduras e veias de minério de verdade, topo gramado na superfície, sol com brilho, nuvens e árvores na entrada da mina
+- O jogo em si é o mesmo nos três: mecânica, moedas e progresso continuam iguais
+
 ## v922 (2027-01-01)
 - Cogumelo Clicker: 3 evoluções novas depois de LENDÁRIO: MÍSTICO, DIVINO e ETERNO
 - 2 mundos novos pra desbloquear quando o clique fica gigante: Dimensão Mística e Céu Eterno
