@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v944 (2027-01-01)
+- Parkour do Cogumelo: 8 fases novas e bem difíceis no final do jogo (28 fases no total!)
+
 ## v943 (2027-01-01)
 - Corrigido de vez o bug de trocar Cogu Coins: quem tem conta podia ver as moedas ganhas na troca sumirem quando a página recarregava sozinha logo em seguida, antes da troca terminar de subir pra nuvem
 
