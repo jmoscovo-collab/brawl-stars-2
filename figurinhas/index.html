@@ -117,12 +117,13 @@ h1.titulo {
 #pilha { position:relative; width:min(84vw,280px); height:min(56vh,360px); margin:8px auto; }
 .cartaPack {
     position:absolute; inset:0; border-radius:20px; border:4px solid #555;
-    background:linear-gradient(150deg,#232350,#3a2a6a); display:flex; flex-direction:column;
+    background:linear-gradient(150deg,rgba(35,35,80,0.55),rgba(58,42,106,0.55)); display:flex; flex-direction:column;
     align-items:center; justify-content:center; padding:12px; cursor:pointer;
-    transition:transform .25s, opacity .25s;
+    transition:transform .25s, opacity .25s; text-shadow:0 0 8px rgba(0,0,0,0.85), 0 0 3px rgba(0,0,0,0.9);
 }
-.cartaPack.costas { background:linear-gradient(150deg,#4a2a7a,#22224f); }
-.cartaPack .cpem { font-size:64px; }
+.cartaPack.costas { background:linear-gradient(150deg,rgba(74,42,122,0.55),rgba(34,34,79,0.55)); }
+.cartaPack .cpem { font-size:64px; display:none; } /* a cena 3D (carta holográfica) cuida do desenho agora */
+.cartaPack .cpem.semCena3d { display:block; }
 .cartaPack .cpnome { font-size:19px; font-weight:bold; margin:4px 0; }
 .cartaPack .cprar { font-size:14px; font-weight:bold; }
 .cartaPack .cptag { font-size:17px; font-weight:900; margin-top:8px; }
@@ -187,16 +188,20 @@ a.voltar { position:fixed; top:8px; left:10px; color:#888; text-decoration:none;
 
 /* embalagem do pacote (sacudir + rasgar) */
 #embal { position:relative; width:min(80vw,260px); height:min(52vh,340px); margin:10px auto; perspective:700px; }
+#embal3d {
+    position:absolute; inset:0; width:100%; height:100%; display:block; border-radius:18px; pointer-events:none;
+}
 .pkt {
-    position:absolute; inset:0; border-radius:18px; border:4px solid #ffd700;
-    background:linear-gradient(150deg,#5a2ea6,#2a1a6a 60%,#8a1f5a);
-    box-shadow:0 0 26px rgba(255,215,0,0.45), inset 0 0 40px rgba(0,0,0,0.5);
+    position:absolute; inset:0; border-radius:18px; border:4px solid rgba(255,215,0,0.5);
+    background:transparent;
+    box-shadow:inset 0 0 40px rgba(0,0,0,0.25);
     display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px;
     overflow:hidden; user-select:none; -webkit-user-select:none; touch-action:none;
 }
-.pkt .pIc { font-size:66px; filter:drop-shadow(0 0 12px rgba(255,255,255,0.5)); }
-.pkt .pNome { font-size:18px; font-weight:900; color:#ffd700; }
-.pkt .pDica { font-size:13px; color:#fff; opacity:0.9; padding:0 10px; }
+.pkt .pIc { display:none; } /* a 3D cuida do visual do pacote agora, fica só o texto */
+.pkt .pIc.semCena3d { display:block; font-size:66px; filter:drop-shadow(0 0 12px rgba(255,255,255,0.5)); }
+.pkt .pNome { font-size:18px; font-weight:900; color:#ffd700; text-shadow:0 0 8px rgba(0,0,0,0.6); }
+.pkt .pDica { font-size:13px; color:#fff; opacity:0.9; padding:0 10px; text-shadow:0 0 6px rgba(0,0,0,0.7); }
 .pkt .serra {
     position:absolute; top:26%; left:0; right:0; height:0;
     border-top:4px dashed rgba(255,255,255,0.75);
@@ -212,8 +217,14 @@ a.voltar { position:fixed; top:8px; left:10px; color:#888; text-decoration:none;
 #embal .baixo { top:26%; bottom:0; }
 #embal.aberto .topo { transform:translateY(-140%) rotate(-10deg); opacity:0; }
 #embal.aberto .baixo { transform:translateY(140%) rotate(8deg); opacity:0; }
+#embal.aberto #embal3d { transition:opacity .5s; opacity:0; }
 #rasgaBarra { width:min(80vw,260px); height:12px; margin:6px auto 0; background:#222248; border-radius:8px; overflow:hidden; }
 #rasgaBarra div { height:100%; width:0%; background:linear-gradient(to right,#ffd700,#fff); }
+
+/* canvas 3D atrás da carta revelada (flip + brilho holográfico) */
+#pilha3d {
+    position:absolute; inset:0; width:100%; height:100%; display:block; border-radius:20px; pointer-events:none; z-index:-1;
+}
 
 /* brilho da beirada avisando a raridade */
 .cartaPack.costas.g1 { box-shadow:0 0 12px rgba(255,255,255,0.25); }
@@ -300,6 +311,7 @@ a.voltar { position:fixed; top:8px; left:10px; color:#888; text-decoration:none;
 </style>
 <script src="/cogucoins.js?v=847"></script>
 <script src="/letra.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 <a class="voltar" href="/">← Cogumelo Games</a>
@@ -363,6 +375,7 @@ a.voltar { position:fixed; top:8px; left:10px; color:#888; text-decoration:none;
     <h2 id="packTitulo" style="font-size:20px; margin:6px 0">🎁 Abrindo pacotinho!</h2>
     <div class="sub" id="packAjuda">Toca na carta pra virar 👇</div>
     <div id="embal" style="display:none">
+        <canvas id="embal3d"></canvas>
         <div class="topo"><div class="pkt" id="pktTopo"></div></div>
         <div class="baixo"><div class="pkt" id="pktBaixo" style="margin-top:-26vh"></div></div>
     </div>
@@ -371,7 +384,7 @@ a.voltar { position:fixed; top:8px; left:10px; color:#888; text-decoration:none;
         <button class="btn azul" id="btnSacode">🤲 SACUDIR</button>
         <button class="btn verde" id="btnRasga">✂️ RASGAR O PACOTE</button>
     </div>
-    <div id="pilha"></div>
+    <div id="pilha"><canvas id="pilha3d"></canvas></div>
     <div id="boxPack">
         <button class="btn azul" id="btnAbrirTudo">⏭ PULAR (abrir tudo)</button>
         <button class="btn cinza" id="btnFechaPack">✅ PRONTO</button>
@@ -947,6 +960,223 @@ function compra(p) {
     abrePacote(p, false);
 }
 
+// ================= CENA 3D: pacotinho brilhante + carta holográfica =================
+// Mesma mecânica de sempre (sacudir/rasgar/virar) — só a camada de desenho vira 3D.
+// Cuidado: só renderiza quando #painelPack está visível; loop próprio, leve.
+var COR_RAR_HEX = { comum:0x9a9aae, legal:0x3fbf5f, rara:0x3f8fff, epica:0xb45bff, lendaria:0xff9500, secreta:0xffe14d };
+var cv3dEmbal = el('embal3d'), cv3dPilha = el('pilha3d');
+var pr3dFig = Math.min(1.5, window.devicePixelRatio || 1); // regra do site: pixelRatio <= 1.5
+var ren3dEmbal = null, cena3dEmbal = null, cam3dEmbal = null, pacote3dGrupo = null, pacoteTampa3d = null, pacoteCorpo3d = null;
+var ren3dPilha = null, cena3dPilha = null, cam3dPilha = null, cartaGrupo3d = null, cartaFrente3d = null, cartaVerso3d = null;
+var texCacheFig3d = {};
+var tGlobalFig3d = 0, ultRenderFig3d = 0;
+var estadoEmbal3d = { sacudindo:0, aberto:false, cor:0x9a9aae };
+var estadoCarta3d = { grau:1, flip:0, alvo:0, f:null, bri:false, pronta:false };
+
+function texturaEmojiFig(emoji) {
+    if (texCacheFig3d[emoji]) return texCacheFig3d[emoji];
+    var cvv = document.createElement('canvas'); cvv.width = 110; cvv.height = 110;
+    var g = cvv.getContext('2d'); g.font = '78px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(emoji, 55, 62);
+    var t = new THREE.CanvasTexture(cvv);
+    texCacheFig3d[emoji] = t; return t;
+}
+function iniciaCena3dEmbal() {
+    if (!window.THREE || ren3dEmbal || !cv3dEmbal) return;
+    try {
+        ren3dEmbal = new THREE.WebGLRenderer({ canvas:cv3dEmbal, antialias:true, alpha:true });
+        ren3dEmbal.setPixelRatio(pr3dFig);
+        cena3dEmbal = new THREE.Scene();
+        cam3dEmbal = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
+        cam3dEmbal.position.set(0, 0.2, 3.2);
+        cam3dEmbal.lookAt(0, 0, 0);
+        cena3dEmbal.add(new THREE.HemisphereLight(0xfff4ff, 0x20123a, 1.0));
+        var sol = new THREE.DirectionalLight(0xffffff, 0.9);
+        sol.position.set(2, 3, 4);
+        cena3dEmbal.add(sol);
+        var sol2 = new THREE.DirectionalLight(0x8fd8ff, 0.5);
+        sol2.position.set(-3, -2, 2);
+        cena3dEmbal.add(sol2);
+
+        pacote3dGrupo = new THREE.Group(); cena3dEmbal.add(pacote3dGrupo);
+        // pacotinho de alumínio/plástico: cilindro bem achatado, metálico e brilhante
+        var matCorpo = new THREE.MeshStandardMaterial({ color:0x9a9aae, metalness:0.75, roughness:0.28, emissive:0x111122, emissiveIntensity:0.3 });
+        pacoteCorpo3d = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.05, 1.55, 28, 1, false), matCorpo);
+        pacoteCorpo3d.rotation.z = Math.PI / 2;
+        pacote3dGrupo.add(pacoteCorpo3d);
+        var tampaGeo = new THREE.SphereGeometry(1.05, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2);
+        var matTampa = new THREE.MeshStandardMaterial({ color:0xffd700, metalness:0.7, roughness:0.3 });
+        var tampaA = new THREE.Mesh(tampaGeo, matTampa);
+        tampaA.rotation.z = -Math.PI / 2; tampaA.position.x = 0.77;
+        var tampaB = new THREE.Mesh(tampaGeo, matTampa);
+        tampaB.rotation.z = Math.PI / 2; tampaB.position.x = -0.77;
+        pacoteTampa3d = new THREE.Group(); pacoteTampa3d.add(tampaA, tampaB);
+        pacote3dGrupo.add(pacoteTampa3d);
+        // linha de serrilha brilhante no meio
+        var serra = new THREE.Mesh(new THREE.TorusGeometry(1.06, 0.025, 8, 28), new THREE.MeshStandardMaterial({ color:0xffffff, metalness:0.2, roughness:0.4, emissive:0xffffff, emissiveIntensity:0.25 }));
+        serra.rotation.y = Math.PI / 2;
+        pacote3dGrupo.add(serra);
+
+        ajustaTamanho3dEmbal();
+    } catch (e) { ren3dEmbal = null; }
+}
+function ajustaTamanho3dEmbal() {
+    if (!ren3dEmbal || !cv3dEmbal) return;
+    var w = cv3dEmbal.clientWidth || 260, h = cv3dEmbal.clientHeight || 340;
+    if (!w || !h) return;
+    ren3dEmbal.setSize(w, h, false);
+    cam3dEmbal.aspect = w / h; cam3dEmbal.updateProjectionMatrix();
+}
+function cena3dNovoPacote(p) {
+    iniciaCena3dEmbal();
+    estadoEmbal3d.sacudindo = 0;
+    estadoEmbal3d.aberto = false;
+    var rar = p.garante || 'comum';
+    estadoEmbal3d.cor = COR_RAR_HEX[rar] || COR_RAR_HEX.comum;
+    if (pacoteCorpo3d) {
+        pacoteCorpo3d.material.color.setHex(estadoEmbal3d.cor);
+        pacoteCorpo3d.visible = true;
+        pacoteCorpo3d.scale.set(1, 1, 1);
+        pacoteCorpo3d.position.set(0, 0, 0);
+        pacoteCorpo3d.material.opacity = 1; pacoteCorpo3d.material.transparent = false;
+    }
+    if (pacoteTampa3d) { pacoteTampa3d.visible = true; pacoteTampa3d.children.forEach(function(m){ m.material.opacity = 1; m.material.transparent = false; }); }
+    if (pacote3dGrupo) pacote3dGrupo.rotation.set(0, 0, 0);
+}
+function cena3dSacode() {
+    estadoEmbal3d.sacudindo = 1;
+}
+function cena3dAbre() {
+    estadoEmbal3d.aberto = true;
+}
+
+function iniciaCena3dPilha() {
+    if (!window.THREE || ren3dPilha || !cv3dPilha) return;
+    try {
+        ren3dPilha = new THREE.WebGLRenderer({ canvas:cv3dPilha, antialias:true, alpha:true });
+        ren3dPilha.setPixelRatio(pr3dFig);
+        cena3dPilha = new THREE.Scene();
+        cam3dPilha = new THREE.PerspectiveCamera(30, 1, 0.1, 30);
+        cam3dPilha.position.set(0, 0, 3.4);
+        cam3dPilha.lookAt(0, 0, 0);
+        cena3dPilha.add(new THREE.HemisphereLight(0xffffff, 0x221133, 1.0));
+        var sol = new THREE.DirectionalLight(0xffffff, 0.85);
+        sol.position.set(1.5, 2, 3);
+        cena3dPilha.add(sol);
+
+        cartaGrupo3d = new THREE.Group(); cena3dPilha.add(cartaGrupo3d);
+        var geoCarta = new THREE.PlaneGeometry(1.5, 2.1);
+        cartaVerso3d = new THREE.Mesh(geoCarta, new THREE.MeshStandardMaterial({ color:0x2a1a6a, metalness:0.4, roughness:0.4, side:THREE.DoubleSide }));
+        cartaVerso3d.rotation.y = Math.PI;
+        cartaGrupo3d.add(cartaVerso3d);
+        cartaFrente3d = new THREE.Mesh(geoCarta, new THREE.MeshStandardMaterial({
+            color:0xffffff, metalness:0.3, roughness:0.35, side:THREE.DoubleSide,
+            emissive:0x000000, emissiveIntensity:0.6, transparent:true
+        }));
+        cartaGrupo3d.add(cartaFrente3d);
+        cartaGrupo3d.visible = false;
+
+        ajustaTamanho3dPilha();
+    } catch (e) { ren3dPilha = null; }
+}
+function ajustaTamanho3dPilha() {
+    if (!ren3dPilha || !cv3dPilha) return;
+    var w = cv3dPilha.clientWidth || 280, h = cv3dPilha.clientHeight || 360;
+    if (!w || !h) return;
+    ren3dPilha.setSize(w, h, false);
+    cam3dPilha.aspect = w / h; cam3dPilha.updateProjectionMatrix();
+}
+// mostra o "verso" brilhante da próxima carta (brilho de acordo com a raridade, grau 1-6)
+function cena3dPilhaCostas(grau) {
+    iniciaCena3dPilha();
+    estadoCarta3d.grau = grau || 1;
+    estadoCarta3d.pronta = false;
+    estadoCarta3d.flip = 0; estadoCarta3d.alvo = 0;
+    if (cartaGrupo3d) {
+        cartaGrupo3d.visible = true;
+        cartaGrupo3d.rotation.y = 0;
+    }
+    if (cartaVerso3d) {
+        var g = Math.max(1, Math.min(6, grau || 1));
+        var corzinha = [0x9a9aae,0x3fbf5f,0x3f8fff,0xb45bff,0xff9500,0xffe14d][g - 1];
+        cartaVerso3d.material.color.setHex(0x2a1a6a);
+        cartaVerso3d.material.emissive.setHex(corzinha);
+        cartaVerso3d.material.emissiveIntensity = 0.15 + g * 0.12;
+    }
+    if (cartaFrente3d) cartaFrente3d.material.map = null;
+}
+// vira a carta em 3D (PlaneGeometry com textura do emoji) e liga brilho holográfico se for boa
+function cena3dRevelaCarta(f, ehBri) {
+    if (!cartaFrente3d) { iniciaCena3dPilha(); }
+    if (!cartaFrente3d) return;
+    var rar = f ? f.rar : 'comum';
+    var corHex = COR_RAR_HEX[rar] || COR_RAR_HEX.comum;
+    cartaFrente3d.material.map = texturaEmojiFig(f ? f.em : '❓');
+    cartaFrente3d.material.color.setHex(0xffffff);
+    cartaFrente3d.material.emissive.setHex(corHex);
+    var grauAlto = ORDEM_RAR.indexOf(rar) >= 3 || ehBri;
+    cartaFrente3d.material.emissiveIntensity = grauAlto ? 0.55 : 0.18;
+    cartaFrente3d.material.needsUpdate = true;
+    estadoCarta3d.f = f; estadoCarta3d.bri = !!ehBri; estadoCarta3d.pronta = true;
+    estadoCarta3d.alvo = Math.PI; // gira pra mostrar a frente
+}
+function cena3dParaPilha() {
+    estadoCarta3d.pronta = false;
+    if (cartaGrupo3d) cartaGrupo3d.visible = false;
+}
+function semCena3dPilha() { return !window.THREE || !ren3dPilha; }
+
+// loop de render 3D — agendado cedo; só desenha quando a tela de pacote está visível
+function loop3dFig(t) {
+    requestAnimationFrame(loop3dFig);
+    var painelVisivel = !!(el('painelPack') && el('painelPack').classList.contains('on'));
+    if (!painelVisivel) return;
+    var dt = Math.min(0.1, (t - (ultRenderFig3d || t)) / 1000); ultRenderFig3d = t; tGlobalFig3d += dt;
+
+    // ---- pacote ----
+    var embalVisivel = !!(el('embal') && el('embal').style.display !== 'none');
+    if (embalVisivel && ren3dEmbal && pacote3dGrupo) {
+        ajustaTamanho3dEmbal();
+        pacote3dGrupo.rotation.y += dt * 0.35; // giro lento, dá vida
+        if (estadoEmbal3d.sacudindo > 0) {
+            estadoEmbal3d.sacudindo = Math.max(0, estadoEmbal3d.sacudindo - dt * 2.3);
+            var f = estadoEmbal3d.sacudindo;
+            pacote3dGrupo.rotation.z = Math.sin(tGlobalFig3d * 40) * 0.22 * f;
+            pacote3dGrupo.position.y = Math.sin(tGlobalFig3d * 55) * 0.06 * f;
+        } else {
+            pacote3dGrupo.rotation.z *= 0.9;
+            pacote3dGrupo.position.y *= 0.85;
+        }
+        if (estadoEmbal3d.aberto && pacoteCorpo3d) {
+            // "rasga": as duas tampas se separam e tudo esmaece
+            pacoteTampa3d.children[0].position.x += dt * 2.2;
+            pacoteTampa3d.children[1].position.x -= dt * 2.2;
+            pacoteCorpo3d.material.transparent = true;
+            pacoteCorpo3d.material.opacity = Math.max(0, pacoteCorpo3d.material.opacity - dt * 2.2);
+            pacoteTampa3d.children.forEach(function(m){ m.material.transparent = true; m.material.opacity = pacoteCorpo3d.material.opacity; });
+        }
+        ren3dEmbal.render(cena3dEmbal, cam3dEmbal);
+    }
+
+    // ---- carta revelada ----
+    var pilhaVisivel = !!(el('pilha') && el('pilha').style.display !== 'none');
+    if (pilhaVisivel && ren3dPilha && cartaGrupo3d && cartaGrupo3d.visible) {
+        ajustaTamanho3dPilha();
+        if (estadoCarta3d.flip < estadoCarta3d.alvo) {
+            estadoCarta3d.flip = Math.min(estadoCarta3d.alvo, estadoCarta3d.flip + dt * 4.2);
+            cartaGrupo3d.rotation.y = estadoCarta3d.flip;
+        }
+        // balancinho leve + brilho holográfico animado pra raridades altas
+        cartaGrupo3d.rotation.x = Math.sin(tGlobalFig3d * 1.3) * 0.035;
+        if (estadoCarta3d.pronta && (ORDEM_RAR.indexOf((estadoCarta3d.f || {}).rar) >= 3 || estadoCarta3d.bri)) {
+            cartaFrente3d.material.emissiveIntensity = 0.4 + Math.sin(tGlobalFig3d * 5) * 0.25;
+        }
+        ren3dPilha.render(cena3dPilha, cam3dPilha);
+    }
+}
+requestAnimationFrame(loop3dFig); // começa antes de montar a cena, como manda a regra da casa
+window.addEventListener('resize', function(){ ajustaTamanho3dEmbal(); ajustaTamanho3dPilha(); });
+
 // ================= ABRIR PACOTE =================
 var packAtual = null;
 function abrePacote(p, gratis) {
@@ -984,13 +1214,15 @@ function mostraEmbalagem(p) {
     if (emb) {
         emb.classList.remove('aberto');
         emb.style.display = 'block';
-        var dentro = '<div class="pIc">' + p.ic + '</div><div class="pNome">' + p.nome + '</div>' +
+        cena3dNovoPacote(p);
+        var semCena = !window.THREE || !ren3dEmbal;
+        var dentro = '<div class="pIc' + (semCena ? ' semCena3d' : '') + '">' + p.ic + '</div><div class="pNome">' + p.nome + '</div>' +
                      '<div class="pDica">✂️ passa o dedo em cima da linha pra rasgar!</div><div class="serra"></div>';
         var t = el('pktTopo'), b = el('pktBaixo');
         if (t) t.innerHTML = dentro;
         if (b) b.innerHTML = dentro;
     }
-    if (pilha) { pilha.innerHTML = ''; pilha.style.display = 'none'; }
+    if (pilha) { limpaPilha(pilha); pilha.style.display = 'none'; }
     if (box) box.style.display = 'block';
     if (bp) bp.style.display = 'none';
     if (rb) rb.style.display = 'block';
@@ -1008,6 +1240,7 @@ function sacode() {
     });
     bip(180 + Math.random() * 120, 0.08, 'square', 0.07);
     vibra(35);
+    cena3dSacode();
     var frases = ['Tem coisa boa aí dentro! 👀', 'Ouvi um barulho de LENDÁRIA! 😱', 'Sacode mais! 🤲', 'Tá pesado esse pacote! 💪'];
     masc(frases[Math.floor(Math.random() * frases.length)], 2000);
 }
@@ -1023,6 +1256,7 @@ function abreEmbalagem() {
     packAtual.aberto = true;
     somRasgo();
     vibra([25, 40, 25]);
+    cena3dAbre();
     var emb = el('embal');
     if (emb) emb.classList.add('aberto');
     var box = el('boxEmbal'); if (box) box.style.display = 'none';
@@ -1057,21 +1291,30 @@ function ligaRasgo() {
     }, { passive:true });
 }
 
+// remove as cartas DOM da pilha mas preserva o <canvas id="pilha3d"> que fica por trás
+function limpaPilha(pilha) {
+    if (!pilha) return;
+    var manter = el('pilha3d');
+    pilha.innerHTML = '';
+    if (manter) pilha.appendChild(manter);
+}
 function montaPilha() {
     var pilha = el('pilha');
     if (!pilha || !packAtual) return;
-    pilha.innerHTML = '';
+    limpaPilha(pilha);
     var restam = packAtual.cartas.length - packAtual.idx;
     if (restam <= 0) { fimDaPilha(); return; }
     var mostra = Math.min(restam, 3);
     // brilho da beirada revela o quão boa é a próxima carta 👀
     var prox = packAtual.cartas[packAtual.idx];
     var grau = prox ? (ORDEM_RAR.indexOf(fig(prox).rar) + 1) : 1;
+    cena3dPilhaCostas(grau);
+    var semCena = semCena3dPilha();
     for (var k = mostra - 1; k >= 0; k--) {
         var c = document.createElement('div');
         c.className = 'cartaPack costas' + (k === 0 ? ' g' + grau : '');
         c.style.transform = 'translateY(' + (k * 6) + 'px) scale(' + (1 - k * 0.03) + ')';
-        c.innerHTML = '<div class="cpem">🎴</div><div class="cpnome">Figurinha ' + (packAtual.idx + 1) + ' de ' + packAtual.cartas.length + '</div>' +
+        c.innerHTML = '<div class="cpem' + (semCena ? ' semCena3d' : '') + '">🎴</div><div class="cpnome">Figurinha ' + (packAtual.idx + 1) + ' de ' + packAtual.cartas.length + '</div>' +
             (k === 0 ? '<div class="cprar" style="color:#ffd700">' + dicaBrilho(grau) + '</div>' : '') +
             '<div class="cpajuda">👆 toca pra virar!</div>';
         if (k === 0) c.onclick = viraCarta;
@@ -1127,10 +1370,11 @@ function viraCarta() {
     if (pilha) {
         var c = document.createElement('div');
         var R = RARIDADES[f.rar];
+        var semCena = semCena3dPilha();
         c.className = 'cartaPack r-' + R.cls + (ehBri ? ' holo' : '');
         c.innerHTML =
             (ORDEM_RAR.indexOf(f.rar) >= 4 ? '<div class="raios"></div>' : '') +
-            '<div class="cpem">' + f.em + '</div>' +
+            '<div class="cpem' + (semCena ? ' semCena3d' : '') + '">' + f.em + '</div>' +
             '<div class="cpnome">' + (ehBri ? '✨ ' : '') + f.nome + (ehBri ? ' ✨' : '') + '</div>' +
             '<div class="cprar txt-' + R.cls + '">' + R.ic + ' ' + R.nome + ' · nº ' + f.n +
                 (ehBri ? '<br><span style="color:#fff">✨ BRILHANTE! ✨</span>' : '') + '</div>' +
@@ -1144,9 +1388,10 @@ function viraCarta() {
             packAtual.idx++;
             setTimeout(function(){ montaPilha(); }, 200);
         };
-        pilha.innerHTML = '';
+        limpaPilha(pilha);
         pilha.appendChild(c);
         ligaInclina(c);
+        cena3dRevelaCarta(f, ehBri);
     }
     var iR = ORDEM_RAR.indexOf(f.rar);
     if (iR >= 3 || ehBri) efeitoFesta(Math.max(iR, ehBri ? 4 : 0));
@@ -1204,10 +1449,17 @@ function abrirTudo() {
 function fimDaPilha() {
     if (!packAtual) return;
     var pilha = el('pilha');
-    if (pilha) pilha.innerHTML = '<div class="cartaPack" style="cursor:default"><div class="cpem">🎊</div>' +
-        '<div class="cpnome">Pacote aberto!</div>' +
-        '<div class="cprar txt-legal">✨ ' + packAtual.novas + ' nova(s) · 🔁 ' + packAtual.reps + ' repetida(s)' +
-        (packAtual.brilhos ? '<br><span style="color:#fff">✨ ' + packAtual.brilhos + ' BRILHANTE(S)!</span>' : '') + '</div></div>';
+    if (pilha) {
+        limpaPilha(pilha);
+        var fim = document.createElement('div');
+        fim.className = 'cartaPack'; fim.style.cursor = 'default';
+        fim.innerHTML = '<div class="cpem semCena3d">🎊</div>' +
+            '<div class="cpnome">Pacote aberto!</div>' +
+            '<div class="cprar txt-legal">✨ ' + packAtual.novas + ' nova(s) · 🔁 ' + packAtual.reps + ' repetida(s)' +
+            (packAtual.brilhos ? '<br><span style="color:#fff">✨ ' + packAtual.brilhos + ' BRILHANTE(S)!</span>' : '') + '</div>';
+        pilha.appendChild(fim);
+    }
+    cena3dParaPilha();
     txt('packAjuda', 'Olha tudo o que veio 👇');
     var box = el('resumoPack');
     if (box) {

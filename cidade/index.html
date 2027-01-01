@@ -23,6 +23,11 @@ h1 { font-size:26px; margin-bottom:2px; color:#1a5c2a; text-shadow:0 2px 0 rgba(
 #hud { display:flex; gap:6px; margin-bottom:10px; flex-wrap:wrap; justify-content:center; }
 #hud span { background:rgba(255,255,255,0.85); border:2px solid #4a8c5a; border-radius:12px; padding:5px 12px; font-weight:bold; font-size:14px; color:#234; }
 #hud small { display:block; font-size:10px; color:#567; font-weight:normal; }
+#diorama3d {
+    width:min(96vw, 680px); height:min(52vw, 220px); margin-bottom:10px;
+    background:rgba(255,255,255,0.25); border:3px solid #4a8c5a; border-radius:16px; overflow:hidden;
+}
+#diorama3d canvas { display:block; width:100%; height:100%; }
 #mapa {
     display:grid; grid-template-columns:repeat(12,1fr); gap:3px;
     width:min(96vw, 680px); background:rgba(255,255,255,0.35); border:3px solid #4a8c5a; border-radius:16px; padding:6px;
@@ -98,6 +103,7 @@ a.voltar { color:#2a5c3a; text-decoration:none; margin-top:12px; font-weight:bol
 </style>
 <script src="/cogucoins.js?v=847"></script>
 <script src="/letra.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
 <body>
 <button id="btnMundos" onclick="abreMundos()">🏠<small id="btnMundosTx">MUNDOS</small></button>
@@ -109,6 +115,7 @@ a.voltar { color:#2a5c3a; text-decoration:none; margin-top:12px; font-weight:bol
     <span>👥 <b id="hPop">0</b><small id="hPopTx">moradores</small></span>
     <span>😊 <b id="hFelic">x1.0</b><small>felicidade</small></span>
 </div>
+<div id="diorama3d"><canvas id="diorama3dCv"></canvas></div>
 <div id="mapa"></div>
 <div class="nuvem" style="top:6%; animation-duration:55s">☁️</div>
 <div class="nuvem" style="top:13%; animation-duration:80s; animation-delay:-30s; font-size:32px">☁️</div>
@@ -428,7 +435,129 @@ function desenhaMapa(){
         }
         mapaEl.appendChild(d);
     });
+    atualizaDiorama3d();
 }
+
+// ============ DIORAMA 3D (só decoração — NÃO mexe no estado do jogo) ============
+// Reflete os mesmos dados de lotes()/PREDIOS/mundoAtual num mini diorama isométrico.
+// A grade .lote acima continua sendo o jogo de verdade; isso aqui é só a "vitrine".
+var dioramaCv = document.getElementById('diorama3dCv');
+var ren3d = null, cena3d = null, cam3d = null, grupoCidade3d = null, luzSol3d = null, luzAmb3d = null;
+var texCacheEmoji3d = {};
+var pr3d = Math.min(1.5, window.devicePixelRatio || 1); // regra do site: pixelRatio <= 1.5
+
+function texturaEmoji3d(emoji){
+    if(texCacheEmoji3d[emoji]) return texCacheEmoji3d[emoji];
+    var cv = document.createElement('canvas'); cv.width = 64; cv.height = 64;
+    var g = cv.getContext('2d'); g.font = '44px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(emoji, 32, 36);
+    var tx = new THREE.CanvasTexture(cv);
+    texCacheEmoji3d[emoji] = tx;
+    return tx;
+}
+function iniciaDiorama3d(){
+    if(!window.THREE || ren3d) return;
+    try{
+        ren3d = new THREE.WebGLRenderer({ canvas: dioramaCv, antialias:true, alpha:true });
+        ren3d.setPixelRatio(pr3d);
+        cena3d = new THREE.Scene();
+        cam3d = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+        cam3d.position.set(0, 12, 13);
+        cam3d.lookAt(0, 0, 0);
+        luzAmb3d = new THREE.HemisphereLight(0xffffff, 0x3a2a1a, 1);
+        cena3d.add(luzAmb3d);
+        luzSol3d = new THREE.DirectionalLight(0xffffff, 0.9);
+        luzSol3d.position.set(6, 10, 4);
+        cena3d.add(luzSol3d);
+        // chão base do diorama (um "tapete" representando o terreno)
+        var chao = new THREE.Mesh(new THREE.BoxGeometry(LADO, 0.3, LADO), new THREE.MeshStandardMaterial({ color:0x8fce7a, roughness:0.95 }));
+        chao.position.y = -0.2;
+        chao.name = 'chaoDiorama';
+        cena3d.add(chao);
+        grupoCidade3d = new THREE.Group();
+        cena3d.add(grupoCidade3d);
+        ajustaTamanhoDiorama3d();
+        ajustaLuzMundo3d();
+    }catch(e){ ren3d = null; }
+}
+function ajustaTamanhoDiorama3d(){
+    if(!ren3d) return;
+    var w = dioramaCv.clientWidth || 300, h = dioramaCv.clientHeight || 150;
+    if(!w || !h) return;
+    ren3d.setSize(w, h, false);
+    cam3d.aspect = w / h; cam3d.updateProjectionMatrix();
+}
+window.addEventListener('resize', ajustaTamanhoDiorama3d);
+
+// cores/luz do diorama acompanham o mesmo "mundo" (body.mundo-*) já usado no CSS
+function ajustaLuzMundo3d(){
+    if(!cena3d) return;
+    var chao = cena3d.getObjectByName('chaoDiorama');
+    var cores = {
+        cidade: { ceu:0x7ec8e3, chao:0x8fce7a, luz:0xffffff, amb:0x3a2a1a, sol:0.9 },
+        praia:  { ceu:0x6ec6ff, chao:0xf0d998, luz:0xfff2d0, amb:0x6a4a20, sol:1.05 },
+        neve:   { ceu:0xc8dcee, chao:0xdceaf5, luz:0xdfefff, amb:0x445566, sol:0.7 },
+        espaco: { ceu:0x0b0b2a, chao:0x3a3a6a, luz:0x9aa0ff, amb:0x10102a, sol:0.45 }
+    };
+    var c = cores[mundoAtual] || cores.cidade;
+    cena3d.background = new THREE.Color(c.ceu);
+    if(chao) chao.material.color.setHex(c.chao);
+    luzSol3d.color.setHex(c.luz); luzSol3d.intensity = c.sol;
+    luzAmb3d.color.setHex(c.luz); luzAmb3d.groundColor.setHex(c.amb);
+}
+
+// reconstrói os prédios do diorama — só roda quando desenhaMapa() chama, nunca no loop de render
+function atualizaDiorama3d(){
+    iniciaDiorama3d();
+    if(!ren3d) return;
+    ajustaLuzMundo3d();
+    while(grupoCidade3d.children.length){
+        var m = grupoCidade3d.children.pop();
+        if(m.material){ if(m.material.map) m.material.map.dispose && m.material.map.dispose(); m.material.dispose(); }
+        if(m.geometry) m.geometry.dispose();
+    }
+    var arv = MUNDOS[mundoAtual].arvore;
+    lotes().forEach(function(l, i){
+        var r = Math.floor(i/LADO), c = i%LADO;
+        var x = c - (LADO-1)/2, z = r - (LADO-1)/2;
+        if(l === 'trancado'){
+            var bloco = new THREE.Mesh(new THREE.BoxGeometry(0.7,0.15,0.7), new THREE.MeshStandardMaterial({ color:0x6a8a5a, roughness:0.9 }));
+            bloco.position.set(x, -0.03, z);
+            grupoCidade3d.add(bloco);
+            var spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaEmoji3d(arv), transparent:true, depthWrite:false }));
+            spr.position.set(x, 0.35, z); spr.scale.set(0.55,0.55,1);
+            grupoCidade3d.add(spr);
+        } else if(!l){
+            var vazio = new THREE.Mesh(new THREE.BoxGeometry(0.7,0.06,0.7), new THREE.MeshStandardMaterial({ color:0xa5d98f, roughness:0.95 }));
+            vazio.position.set(x, -0.08, z);
+            grupoCidade3d.add(vazio);
+        } else {
+            var altura = Math.min(0.3 + l.nv * 0.18, 3.2);
+            var predioMesh = new THREE.Mesh(new THREE.BoxGeometry(0.62, altura, 0.62), new THREE.MeshStandardMaterial({ color:0xe8d9a8, roughness:0.8 }));
+            predioMesh.position.set(x, altura/2, z);
+            grupoCidade3d.add(predioMesh);
+            var sprP = new THREE.Sprite(new THREE.SpriteMaterial({ map: texturaEmoji3d(emojiDe(l)), transparent:true, depthWrite:false }));
+            sprP.position.set(x, altura + 0.28, z); sprP.scale.set(0.6,0.6,1);
+            grupoCidade3d.add(sprP);
+        }
+    });
+}
+// loop de render próprio do diorama: agendado ANTES de montar a cena 3D, e bem leve
+// (só gira a câmera de leve e redesenha — nunca recalcula estado do jogo aqui)
+var anguloDiorama3d = 0, ultRenderDiorama3d = 0;
+function renderDiorama3dLoop(t){
+    requestAnimationFrame(renderDiorama3dLoop);
+    if(!ren3d) return;
+    var dt = Math.min(0.1, (t - (ultRenderDiorama3d || t)) / 1000); ultRenderDiorama3d = t;
+    anguloDiorama3d += dt * 0.08; // giro bem lento, só pra dar vida
+    var raio = 13.5;
+    cam3d.position.x = Math.sin(anguloDiorama3d) * raio;
+    cam3d.position.z = Math.cos(anguloDiorama3d) * raio;
+    cam3d.position.y = 12;
+    cam3d.lookAt(0, 0, 0);
+    ren3d.render(cena3d, cam3d);
+}
+requestAnimationFrame(renderDiorama3dLoop);
 var msgTimer=null;
 function mostraMsg(txt, ms){
     var m=document.getElementById('msg');

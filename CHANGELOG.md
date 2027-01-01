@@ -1,5 +1,13 @@
 # Changelog - Cogumelo Games (site)
 
+## v925 (2027-01-01)
+- Álbum de Figurinhas: abrir o pacote agora é uma cena 3D (embalagem brilhante que sacode e rasga de verdade, cartas viram com brilho holográfico nas raras)
+- Cidade Capivara ganhou um diorama 3D da cidade em cima do mapa, mostrando os prédios construídos em 3D
+- Caça ao Tesouro refeito em 3D: ilha, capivara exploradora, árvores e buracos cavados
+- Portas Misteriosas refeito em 3D: salas, plataformas, portas brilhantes e inimigos
+- Capy Dash ficou 2D mesmo (só o visual melhorou: céu com ciclo dia/tarde/noite, montanhas, poeira nas patinhas)
+- O jogo em si é o mesmo em todos: mecânica, moedas e progresso continuam iguais
+
 ## v924 (2027-01-01)
 - Estacionamento Maluco refeito em 3D com 60 fases em 6 lugares: mercado, praia, neve, cidade à noite, vulcão e Lua
 - Ganhe até 3 estrelas por fase, desvie dos carros andando e cuidado com o gelo que escorrega

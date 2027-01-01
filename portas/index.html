@@ -9,6 +9,8 @@
 html,body { height:100%; overflow:hidden; }
 body { background:#141428; font-family:Arial,sans-serif; color:#fff; user-select:none; }
 canvas { display:block; position:fixed; inset:0; touch-action:none; }
+#cv3d { z-index:0; }
+#cv { z-index:1; background:transparent; }
 
 /* ===== LOJA (sem texto) ===== */
 #loja { position:fixed; inset:0; z-index:20; background:rgba(8,8,24,0.9); display:none; align-items:center; justify-content:center; }
@@ -55,10 +57,12 @@ canvas { display:block; position:fixed; inset:0; touch-action:none; }
 #irFoguete { background:linear-gradient(135deg,#2a9aee,#5fd0ff); }
 #xFoguete { background:#556; margin-left:8px; }
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="/cogucoins.js?v=847"></script>
 <script src="/letra.js"></script>
 </head>
 <body>
+<canvas id="cv3d"></canvas>
 <canvas id="cv"></canvas>
 <button class="ctl" id="bEsq" style="display:none">◀️</button>
 <button class="ctl" id="bDir" style="display:none">▶️</button>
@@ -325,11 +329,153 @@ function resize(){
     ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
     CHAO_Y = H - (ehCelular() ? 185 : 90);
     if(pl && pl.y > CHAO_Y){ pl.y = CHAO_Y; pl.vy = 0; } // não deixa a capivara cair pra fora quando a tela muda
+    ajustaTamanho3d();
 }
 addEventListener('resize', resize);
 addEventListener('orientationchange', function(){ setTimeout(resize, 300); });
 if(window.visualViewport) visualViewport.addEventListener('resize', resize);
 resize();
+
+// ============ MUNDO 3D (Three.js) — mesma lógica/colisão de sempre, só o desenho virou 3D ============
+// escala: 1 unidade 3D = ESCALA3D px do jogo (mapeia x,y do jogo 2D pra x,y em 3D; z é a "profundidade" do corredor)
+var ESCALA3D = 42;
+function px3(v){ return v / ESCALA3D; }
+var cv3d = document.getElementById('cv3d');
+var ren3d, cena3d, cam3d;
+var luzSol3d, luzAmb3d, luzPortas3d;
+var grupoCena3d = null; // tudo que muda de fase fica dentro (plats, portas, inimigos, etc — recriado a cada fase)
+var grupoJogador3d = null, grupoEspada3d = null;
+var texCacheEmoji3d = {};
+function textura3d(emoji, tam){
+    tam = tam || 64;
+    var chave = emoji + '_' + tam;
+    if(texCacheEmoji3d[chave]) return texCacheEmoji3d[chave];
+    var c = document.createElement('canvas'); c.width = c.height = tam;
+    var g = c.getContext('2d');
+    g.font = Math.floor(tam*0.78) + 'px Arial';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(emoji, tam/2, tam/2 + tam*0.04);
+    var t = new THREE.CanvasTexture(c);
+    texCacheEmoji3d[chave] = t;
+    return t;
+}
+function sprite3d(emoji, tam, escalaM){
+    var mat = new THREE.SpriteMaterial({ map: textura3d(emoji, tam), transparent:true, depthWrite:false });
+    var s = new THREE.Sprite(mat);
+    s.scale.set(escalaM, escalaM, 1);
+    return s;
+}
+// sprite pra textos compridos tipo "🪙+50" (canvas mais largo que alto)
+var texCacheTexto3d = {};
+function sprite3dTexto(texto){
+    if(!texCacheTexto3d[texto]){
+        var c = document.createElement('canvas'); c.width = 180; c.height = 64;
+        var g = c.getContext('2d');
+        g.font = 'bold 34px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = '#fff'; g.shadowColor = 'rgba(0,0,0,0.7)'; g.shadowBlur = 6;
+        g.fillText(texto, 90, 34);
+        texCacheTexto3d[texto] = new THREE.CanvasTexture(c);
+    }
+    var mat = new THREE.SpriteMaterial({ map: texCacheTexto3d[texto], transparent:true, depthWrite:false });
+    var s = new THREE.Sprite(mat);
+    s.scale.set(1.7, 0.6, 1);
+    return s;
+}
+function iniciaCena3d(){
+    if(!window.THREE || ren3d) return;
+    try{
+        ren3d = new THREE.WebGLRenderer({ canvas:cv3d, antialias:true, alpha:false });
+        ren3d.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+        cena3d = new THREE.Scene();
+        cam3d = new THREE.PerspectiveCamera(62, 1, 0.1, 400);
+        luzAmb3d = new THREE.HemisphereLight(0xcfd8ff, 0x201018, 0.85);
+        cena3d.add(luzAmb3d);
+        luzSol3d = new THREE.DirectionalLight(0xfff4d8, 0.65);
+        luzSol3d.position.set(4, 9, 6);
+        cena3d.add(luzSol3d);
+        luzPortas3d = new THREE.PointLight(0xffd27a, 0, 14);
+        cena3d.add(luzPortas3d);
+        grupoCena3d = new THREE.Group();
+        cena3d.add(grupoCena3d);
+        montaJogador3d();
+        ajustaTamanho3d();
+    }catch(e){ ren3d = null; }
+}
+function ajustaTamanho3d(){
+    if(!ren3d) return;
+    ren3d.setSize(W, H, false);
+    cam3d.aspect = W / Math.max(1,H);
+    cam3d.updateProjectionMatrix();
+}
+
+// cápsula "feita à mão" (r128 não tem CapsuleGeometry): cilindro + 2 tampas esféricas, leve e simples
+function corpoCapsula3d(raio, altura, material){
+    var g = new THREE.Group();
+    var cil = new THREE.Mesh(new THREE.CylinderGeometry(raio, raio, altura, 10), material);
+    g.add(cil);
+    var tampaCima = new THREE.Mesh(new THREE.SphereGeometry(raio, 10, 8, 0, Math.PI*2, 0, Math.PI/2), material);
+    tampaCima.position.y = altura/2;
+    g.add(tampaCima);
+    var tampaBaixo = new THREE.Mesh(new THREE.SphereGeometry(raio, 10, 8, 0, Math.PI*2, Math.PI/2, Math.PI/2), material);
+    tampaBaixo.position.y = -altura/2;
+    g.add(tampaBaixo);
+    return g;
+}
+// ---- jogador 3D: cápsula com carinha de capivara + espada ----
+function montaJogador3d(){
+    grupoJogador3d = new THREE.Group();
+    var corpo = corpoCapsula3d(0.55, 0.9, new THREE.MeshStandardMaterial({ color:0xa9744f, roughness:0.85 }));
+    corpo.position.y = 0.95;
+    grupoJogador3d.add(corpo);
+    var rosto = sprite3d('🦫', 64, 1.3);
+    rosto.position.set(0.5, 1.15, 0.45);
+    grupoJogador3d.add(rosto);
+    grupoJogador3d.userData.rosto = rosto;
+    grupoEspada3d = sprite3d('🥢', 56, 0.9);
+    grupoEspada3d.position.set(0.85, 0.75, 0.3);
+    grupoJogador3d.add(grupoEspada3d);
+    cena3d.add(grupoJogador3d);
+}
+
+// ---- porta 3D: moldura de madeira com brilho + número (usado no hub) ----
+function montaPorta3d(p, hue){
+    var g = new THREE.Group();
+    var moldura = new THREE.Mesh(
+        new THREE.BoxGeometry(1.5, 2.5, 0.35),
+        new THREE.MeshStandardMaterial({ color:0x6b3d1a, roughness:0.8 })
+    );
+    moldura.position.y = 1.25;
+    g.add(moldura);
+    var folha = new THREE.Mesh(
+        new THREE.BoxGeometry(1.15, 2.15, 0.16),
+        new THREE.MeshStandardMaterial({ color:0xa0622d, roughness:0.7, emissive:0x2a1a06, emissiveIntensity:0.3 })
+    );
+    folha.position.set(0, 1.2, 0.12);
+    g.add(folha);
+    g.userData.folha = folha;
+    var mac = new THREE.Mesh(new THREE.SphereGeometry(0.06,8,8), new THREE.MeshStandardMaterial({ color:0xffd700, metalness:0.6, roughness:0.3 }));
+    mac.position.set(0.35, 1.1, 0.22);
+    g.add(mac);
+    // brilho ao redor (halo) — mostra se a porta está disponível
+    var halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: textura3d('✨', 64), transparent:true, opacity:0.85, depthWrite:false }));
+    halo.position.set(0, 2.75, 0.2); halo.scale.set(1.1,1.1,1);
+    g.add(halo);
+    g.userData.halo = halo;
+    // número da porta, numa placa (a porta de saída da fase, n=0, não mostra número)
+    if(p.n > 0){
+        var numTex = textura3d(String(p.n), 48);
+        var placa = new THREE.Sprite(new THREE.SpriteMaterial({ map:numTex, transparent:true, depthWrite:false }));
+        placa.position.set(0, 1.85, 0.3); placa.scale.set(0.8,0.8,1);
+        g.add(placa);
+    }
+    // anel de "segurando" pra entrar (aparece só quando dwell ativo)
+    var anel = new THREE.Mesh(new THREE.RingGeometry(0.01,0.34,24,1,0,0.01), new THREE.MeshBasicMaterial({ color:0xffd700, side:THREE.DoubleSide, transparent:true }));
+    anel.position.set(0, 2.35, 0.3);
+    anel.visible = false;
+    g.add(anel);
+    g.userData.anel = anel;
+    return g;
+}
 
 // ============ ESTADO ============
 var fase = null, rodando = false, cam = 0, portaAtual = 0, modo = 'hub';
@@ -349,6 +495,7 @@ function iniciaHub(voltandoDaPorta){
     mostraTouch(true);
     rodando = true; ultimoT = performance.now();
     requestAnimationFrame(loop);
+    monta3dDaFase();
 }
 function inicia(n){
     modo = 'fase';
@@ -363,6 +510,7 @@ function inicia(n){
     document.getElementById('bMundo').style.display = 'none';
     rodando = true; ultimoT = performance.now();
     requestAnimationFrame(loop);
+    monta3dDaFase();
 }
 function mostraTouch(sim){
     var d = (sim && ehCelular()) ? 'flex' : 'none';
@@ -553,260 +701,226 @@ function loop(agora){
     else if(fx.length) (function anim(){ desenha(); if(fx.length) requestAnimationFrame(anim); })();
 }
 
-// ============ DESENHO ============
-// ============ DESENHO DO CHEFÃO — um monstro diferente por mundo! ============
-function desenhaBoss(ii, hue){
-    var t = performance.now()/1000;
-    var flip = ii.vel > 0 ? -1 : 1;
-    var boca = Math.sin(t*4)*0.15 + 0.15;
-    var flut = Math.sin(t*2.4) * 6;
-    var corCorpo = 'hsl(' + hue + ',70%,40%)';
-    var corCorpo2 = 'hsl(' + hue + ',80%,55%)';
-    var corChifre = 'hsl(' + ((hue+180)%360) + ',80%,70%)';
-    ctx.save();
-    ctx.translate(ii.x, CHAO_Y - ii.tam*0.02 + flut);
-    ctx.scale(flip, 1);
-    var s = ii.tam / 60; // escala geral do desenho
-    ctx.scale(s, s);
-
-    // aura pulsante atrás do chefão
-    var auraR = 46 + Math.sin(t*3)*5;
-    var grad = ctx.createRadialGradient(0,-20,4, 0,-20,auraR);
-    grad.addColorStop(0, 'hsla(' + hue + ',100%,65%,0.55)');
-    grad.addColorStop(1, 'hsla(' + hue + ',100%,50%,0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath(); ctx.arc(0,-20,auraR,0,7); ctx.fill();
-
-    // sombra no chão
-    ctx.fillStyle = 'rgba(0,0,0,0.35)';
-    ctx.beginPath(); ctx.ellipse(0, 4-flut*0.3, 34, 8, 0, 0, 7); ctx.fill();
-
-    // pernas grossas
-    ctx.fillStyle = corCorpo;
-    ctx.fillRect(-24, -18, 14, 22);
-    ctx.fillRect(10, -18, 14, 22);
-
-    // corpo musculoso
-    ctx.beginPath();
-    ctx.ellipse(0, -46, 30, 34, 0, 0, 7);
-    ctx.fill();
-    // barriga mais clara
-    ctx.fillStyle = corCorpo2;
-    ctx.beginPath(); ctx.ellipse(0, -38, 18, 20, 0, 0, 7); ctx.fill();
-
-    // braços
-    ctx.fillStyle = corCorpo;
-    ctx.beginPath(); ctx.ellipse(-30, -50, 10, 18, 0.5, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(30, -50, 10, 18, -0.5, 0, 7); ctx.fill();
-    // garras
-    ctx.fillStyle = '#fff';
-    for(var g=-1;g<=1;g++){ ctx.beginPath(); ctx.moveTo(-34+g*4,-38); ctx.lineTo(-32+g*4,-30); ctx.lineTo(-30+g*4,-38); ctx.fill(); }
-    for(var g=-1;g<=1;g++){ ctx.beginPath(); ctx.moveTo(34+g*4,-38); ctx.lineTo(32+g*4,-30); ctx.lineTo(30+g*4,-38); ctx.fill(); }
-
-    // cabeça
-    ctx.fillStyle = corCorpo;
-    ctx.beginPath(); ctx.arc(0, -78, 22, 0, 7); ctx.fill();
-
-    // chifres
-    ctx.fillStyle = corChifre;
-    ctx.beginPath(); ctx.moveTo(-14,-92); ctx.quadraticCurveTo(-26,-112,-8,-118); ctx.quadraticCurveTo(-14,-100,-4,-90); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(14,-92); ctx.quadraticCurveTo(26,-112,8,-118); ctx.quadraticCurveTo(14,-100,4,-90); ctx.fill();
-
-    // orelhas pontudas
-    ctx.fillStyle = corCorpo2;
-    ctx.beginPath(); ctx.moveTo(-20,-84); ctx.lineTo(-30,-96); ctx.lineTo(-14,-90); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(20,-84); ctx.lineTo(30,-96); ctx.lineTo(14,-90); ctx.fill();
-
-    // olhos brilhantes (piscam de vez em quando)
-    var pisca = (Math.sin(t*1.3) > 0.94);
-    ctx.fillStyle = pisca ? corCorpo : '#fff';
-    ctx.beginPath(); ctx.ellipse(-9,-80,6,pisca?1:6.5,0,0,7); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(9,-80,6,pisca?1:6.5,0,0,7); ctx.fill();
-    if(!pisca){
-        ctx.fillStyle = '#ff2020';
-        ctx.beginPath(); ctx.arc(-9,-80,3,0,7); ctx.fill();
-        ctx.beginPath(); ctx.arc(9,-80,3,0,7); ctx.fill();
-        ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.arc(-10.5,-81.5,1.1,0,7); ctx.fill();
-        ctx.beginPath(); ctx.arc(7.5,-81.5,1.1,0,7); ctx.fill();
+// ============ MONTAGEM DA FASE EM 3D ============
+// descarta os objetos 3D da fase anterior (libera geometria/material da GPU)
+function limpaGrupo3d(g){
+    // não descarta texturas (map) aqui: os emojis/textos são cacheados e reaproveitados entre fases
+    while(g.children.length){
+        var o = g.children.pop();
+        if(o.geometry) o.geometry.dispose();
+        if(o.material) o.material.dispose();
+        if(o.children && o.children.length){
+            o.children.forEach(function(c){
+                if(c.geometry) c.geometry.dispose();
+                if(c.material) c.material.dispose();
+            });
+        }
     }
-    // sobrancelhas bravas
-    ctx.strokeStyle = '#1a1a1a'; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.moveTo(-17,-88); ctx.lineTo(-4,-85); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(17,-88); ctx.lineTo(4,-85); ctx.stroke();
-
-    // boca com presas
-    ctx.fillStyle = '#3a0a0a';
-    ctx.beginPath(); ctx.ellipse(0,-66,10,4+boca*10,0,0,7); ctx.fill();
-    ctx.fillStyle = '#fff';
-    ctx.beginPath(); ctx.moveTo(-7,-68); ctx.lineTo(-5,-60); ctx.lineTo(-3,-68); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(7,-68); ctx.lineTo(5,-60); ctx.lineTo(3,-68); ctx.fill();
-
-    ctx.restore();
 }
-function desenha(){
-    if(!fase) return;
+// cápsula/esfera com carinha de emoji — usada pros inimigos e pro chefão
+function montaInimigo3d(ii, hue){
+    var g = new THREE.Group();
+    var escala = ii.tam / 60;
+    var cor = ii.boss ? new THREE.Color('hsl(' + hue + ',70%,40%)') : new THREE.Color('hsl(' + ((hue+140)%360) + ',55%,42%)');
+    var corpo = corpoCapsula3d(0.42*escala, 0.5*escala, new THREE.MeshStandardMaterial({ color:cor, roughness:0.75, emissive:cor, emissiveIntensity:0.12 }));
+    corpo.position.y = 0.6*escala;
+    g.add(corpo);
+    var rosto = sprite3d(ii.e, 64, 0.95*escala);
+    rosto.position.set(0, 0.65*escala, 0.42*escala);
+    g.add(rosto);
+    g.userData.rosto = rosto;
+    if(ii.boss){
+        // chifrinhos simples (conezinhos) — só o chefão ganha
+        var chifreMat = new THREE.MeshStandardMaterial({ color:'hsl(' + ((hue+180)%360) + ',80%,70%)', roughness:0.4 });
+        [-1,1].forEach(function(s){
+            var chifre = new THREE.Mesh(new THREE.ConeGeometry(0.1*escala, 0.4*escala, 6), chifreMat);
+            chifre.position.set(s*0.22*escala, 1.15*escala, 0.1*escala);
+            chifre.rotation.z = s*0.3;
+            g.add(chifre);
+        });
+    }
+    // barra de vida flutuando em cima
+    var barraFundo = new THREE.Mesh(new THREE.PlaneGeometry(0.9*escala, 0.12*escala), new THREE.MeshBasicMaterial({ color:0x000000, transparent:true, opacity:0.55, depthWrite:false }));
+    barraFundo.position.set(0, 1.35*escala, 0.42*escala);
+    g.add(barraFundo);
+    var barraVida = new THREE.Mesh(new THREE.PlaneGeometry(0.86*escala, 0.08*escala), new THREE.MeshBasicMaterial({ color: ii.boss?0xff4444:0x4dff88, depthWrite:false }));
+    barraVida.position.set(0, 1.35*escala, 0.43*escala);
+    g.add(barraVida);
+    g.userData.barraVida = barraVida;
+    g.userData.larguraBarra = 0.86*escala;
+    return g;
+}
+// monta tudo da fase atual dentro de grupoCena3d (chamado sempre que entra no hub ou numa porta nova)
+function monta3dDaFase(){
+    if(!ren3d) return;
+    limpaGrupo3d(grupoCena3d);
     var n = fase.n;
     var hue = modo==='hub' ? (262 + (andar-1)*36)%360 : (n*23 + andar*57)%360;
-    var g = ctx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,'hsl('+hue+',45%,'+(modo==='hub'?22:16)+'%)');
-    g.addColorStop(1,'hsl('+((hue+40)%360)+',50%,'+(modo==='hub'?34:30)+'%)');
-    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
-    ctx.save(); ctx.translate(-cam,0);
+    cena3d.background = new THREE.Color('hsl(' + hue + ',40%,' + (modo==='hub'?14:10) + '%)');
+    cena3d.fog = new THREE.Fog(cena3d.background.getHex(), 26, 130);
+    luzSol3d.color.set('hsl(' + ((hue+30)%360) + ',60%,85%)');
 
+    // chão + plataformas
     fase.plats.forEach(function(p){
-        var py = p.chao ? CHAO_Y : CHAO_Y - p.y;
-        ctx.fillStyle = p.chao ? 'hsl('+hue+',35%,22%)' : 'hsl('+hue+',45%,38%)';
-        ctx.fillRect(p.x, py, p.w, p.chao ? H-py : p.h);
-        ctx.fillStyle = 'hsl('+((hue+90)%360)+',55%,45%)';
-        ctx.fillRect(p.x, py, p.w, 8);
+        var larg = px3(p.w), alt = p.chao ? 1.4 : px3(p.h);
+        var mesh = new THREE.Mesh(
+            new THREE.BoxGeometry(larg, alt, 2.6),
+            new THREE.MeshStandardMaterial({ color:'hsl(' + hue + ',35%,' + (p.chao?28:42) + '%)', roughness:0.9 })
+        );
+        var topoY = p.chao ? 0 : px3(p.y);
+        mesh.position.set(px3(p.x) + larg/2, topoY - alt/2, 0);
+        mesh.receiveShadow = true;
+        grupoCena3d.add(mesh);
+        // friso claro no topo (detalhe visual)
+        var friso = new THREE.Mesh(new THREE.BoxGeometry(larg, 0.08, 2.64), new THREE.MeshStandardMaterial({ color:'hsl(' + ((hue+90)%360) + ',55%,52%)' }));
+        friso.position.set(mesh.position.x, topoY + 0.04, 0);
+        grupoCena3d.add(friso);
     });
-    ctx.textAlign = 'center';
 
     if(modo === 'hub'){
-        // as 100 portas — todas iguais, só com o número!
         fase.portas.forEach(function(p){
-            ctx.fillStyle = '#7a4620';
-            ctx.fillRect(p.x-26, CHAO_Y-86, 52, 86);
-            ctx.fillStyle = '#a0622d';
-            ctx.fillRect(p.x-22, CHAO_Y-82, 44, 82);
-            ctx.fillStyle = '#ffd700';
-            ctx.beginPath(); ctx.arc(p.x+12, CHAO_Y-42, 3.5, 0, 7); ctx.fill();
-            ctx.fillStyle = '#ffe9c8'; ctx.font = 'bold 17px Arial';
-            ctx.fillText(p.n, p.x, CHAO_Y-52);
-            // trancada por 1 hora: mostra a ampulheta e os minutos que faltam
-            if(portaTrancada(p.n)){
-                var min = Math.ceil((travas[p.n] - Date.now())/60000);
-                ctx.font = '18px Arial';
-                ctx.fillText('⏳' + min, p.x, CHAO_Y-96);
-            }
-            // anel de entrar enchendo
-            if(dwellAlvo === p.n && dwell > 0.05){
-                ctx.strokeStyle = '#ffd700'; ctx.lineWidth = 5;
-                ctx.beginPath(); ctx.arc(p.x, CHAO_Y-120, 15, -Math.PI/2, -Math.PI/2 + (dwell/5)*Math.PI*2); ctx.stroke();
-            }
+            var pg = montaPorta3d(p, hue);
+            pg.position.set(px3(p.x), 0, 0);
+            grupoCena3d.add(pg);
+            p.mesh3d = pg;
         });
     } else {
+        // espinhos (fileira de cones)
         fase.espinhos.forEach(function(s){
-            ctx.fillStyle = '#dfe3ee';
-            for(var xx=s.x; xx<s.x+s.w; xx+=16){
-                ctx.beginPath(); ctx.moveTo(xx,CHAO_Y); ctx.lineTo(xx+8,CHAO_Y-20); ctx.lineTo(xx+16,CHAO_Y); ctx.fill();
+            var qtd = Math.max(1, Math.round(px3(s.w) / 0.38));
+            for(var i=0;i<qtd;i++){
+                var esp = new THREE.Mesh(new THREE.ConeGeometry(0.19,0.5,5), new THREE.MeshStandardMaterial({ color:0xdfe3ee, roughness:0.3, metalness:0.2 }));
+                esp.position.set(px3(s.x) + i*0.38 + 0.19, 0.25, 0);
+                grupoCena3d.add(esp);
             }
         });
-        fase.baus.forEach(function(b){ ctx.font='36px Arial'; ctx.fillText(b.aberto?'📭':'🎁', b.x, CHAO_Y-6); });
-        fase.moedinhas.forEach(function(m){ if(!m.pega){ ctx.font='26px Arial'; ctx.fillText('🪙', m.x, CHAO_Y - m.y); } });
+        // baús
+        fase.baus.forEach(function(b){
+            var sp = sprite3d(b.aberto ? '📭' : '🎁', 64, 0.85);
+            sp.position.set(px3(b.x), 0.5, 0.2);
+            grupoCena3d.add(sp);
+            b.mesh3d = sp;
+        });
+        // moedinhas
+        fase.moedinhas.forEach(function(m){
+            var sp = sprite3d('🪙', 48, 0.5);
+            sp.position.set(px3(m.x), px3(m.y) + 0.3, 0.15);
+            sp.visible = !m.pega;
+            grupoCena3d.add(sp);
+            m.mesh3d = sp;
+        });
+        // porta de saída no fim da fase — ganha moldura e brilho, igual as do hub
+        var portaFim = montaPorta3d({ n:0 }, hue);
+        portaFim.position.set(px3(fase.fim) - 0.75, 0, 0);
+        portaFim.scale.set(1.25,1.25,1.25);
+        grupoCena3d.add(portaFim);
+        fase.portaFim3d = portaFim;
+        // cadeado/fechadura quando tem bicho vivo (arena/boss)
+        var cadeado = sprite3d('🔒', 56, 0.7);
+        cadeado.position.set(px3(fase.fim) - 0.75, 2.6, 0.35);
+        grupoCena3d.add(cadeado);
+        fase.cadeado3d = cadeado;
+        // inimigos (e chefão)
+        fase.inimigos.forEach(function(ii){
+            var mesh = montaInimigo3d(ii, hue);
+            mesh.position.set(px3(ii.x), 0, 0);
+            mesh.visible = ii.vivo;
+            grupoCena3d.add(mesh);
+            ii.mesh3d = mesh;
+        });
+    }
+}
+
+// ============ SYNC 3D A CADA FRAME (só posições/estado — nenhuma lógica de jogo aqui) ============
+var fxSprites3d = []; // { obj, fx } — sprite 3D pareado com cada efeito fx[]
+function atualiza3d(){
+    if(!ren3d || !fase) return;
+    var andando = Math.abs(pl.vx) > 30 && pl.chao;
+    var passo = andando ? Math.sin(performance.now()/110) : 0;
+
+    // jogador
+    grupoJogador3d.position.set(px3(pl.x), 0, 0);
+    grupoJogador3d.rotation.y = pl.dir < 0 ? Math.PI : 0;
+    grupoJogador3d.position.y = Math.sin(passo)*0.04; // leve balanço ao andar
+    grupoJogador3d.visible = !(pl.inv > 0 && Math.floor(pl.inv*10)%2===0);
+    if(grupoEspada3d) grupoEspada3d.material.rotation = pl.atq > 0 ? 0.9 : 0;
+
+    if(modo === 'hub'){
+        fase.portas.forEach(function(p){
+            if(!p.mesh3d) return;
+            var trancada = portaTrancada(p.n);
+            p.mesh3d.userData.halo.visible = !trancada;
+            p.mesh3d.userData.folha.material.emissiveIntensity = trancada ? 0.05 : 0.3;
+            var anel = p.mesh3d.userData.anel;
+            if(dwellAlvo === p.n && dwell > 0.05){
+                anel.visible = true;
+                anel.geometry.dispose();
+                anel.geometry = new THREE.RingGeometry(0.01, 0.34, 24, 1, 0, Math.max(0.02, (dwell/5)*Math.PI*2));
+            } else anel.visible = false;
+        });
+    } else {
+        fase.inimigos.forEach(function(ii){
+            if(!ii.mesh3d) return;
+            ii.mesh3d.visible = ii.vivo;
+            if(!ii.vivo) return;
+            ii.mesh3d.position.set(px3(ii.x), ii.boss ? Math.sin(performance.now()/420)*0.08 : 0, 0);
+            ii.mesh3d.rotation.y = ii.vel > 0 ? Math.PI : 0;
+            var frac = Math.max(0, ii.hp/ii.hpMax);
+            ii.mesh3d.userData.barraVida.scale.x = frac;
+            ii.mesh3d.userData.barraVida.position.x = -ii.mesh3d.userData.larguraBarra*(1-frac)/2;
+        });
+        fase.moedinhas.forEach(function(m){ if(m.mesh3d) m.mesh3d.visible = !m.pega; });
+        fase.baus.forEach(function(b){
+            if(!b.mesh3d) return;
+            b.mesh3d.material.map = textura3d(b.aberto ? '📭' : '🎁', 64);
+            b.mesh3d.material.needsUpdate = true;
+        });
         var vivos = fase.inimigos.filter(function(i){ return i.vivo; }).length;
         var aberta = (fase.tipo==='arena'||fase.tipo==='boss') ? vivos===0 : true;
-        ctx.font = '64px Arial';
-        ctx.fillText(aberta ? '🚪' : '🔒', fase.fim-40, CHAO_Y-4);
-        if(!aberta){ ctx.font='26px Arial'; ctx.fillText('👾×'+vivos, fase.fim-40, CHAO_Y-80); }
-        fase.inimigos.forEach(function(ii){
-            if(!ii.vivo) return;
-            if(ii.boss){
-                desenhaBoss(ii, hue);
-            } else {
-                ctx.font = ii.tam + 'px Arial';
-                ctx.save();
-                ctx.translate(ii.x, CHAO_Y-2);
-                if(ii.vel > 0) ctx.scale(-1,1);
-                ctx.fillText(ii.e, 0, 0);
-                ctx.restore();
-            }
-            var bw = ii.boss ? ii.tam*1.5 : ii.tam;
-            ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.fillRect(ii.x-bw/2, CHAO_Y-ii.tam-(ii.boss?34:16), bw, ii.boss?10:7);
-            ctx.fillStyle = ii.boss ? '#ff4444' : '#4dff88';
-            ctx.fillRect(ii.x-bw/2, CHAO_Y-ii.tam-(ii.boss?34:16), bw*Math.max(0,ii.hp/ii.hpMax), ii.boss?10:7);
-        });
-    }
-
-    // jogador — a Capivara Aventureira, desenhada só pra esse jogo!
-    if(!(pl.inv > 0 && Math.floor(pl.inv*10)%2===0)){
-        ctx.save();
-        ctx.translate(pl.x, pl.y);
-        if(pl.dir < 0) ctx.scale(-1,1);
-        var andando = Math.abs(pl.vx) > 30 && pl.chao;
-        var passo = andando ? Math.sin(performance.now()/70)*4 : 0;
-        var respira = Math.sin(performance.now()/450)*1.2;
-        // rabinho fofo
-        ctx.fillStyle = '#8a5c3a';
-        ctx.beginPath(); ctx.ellipse(-24, -22-passo*0.3, 6, 5, 0.3, 0, 7); ctx.fill();
-        // perninhas
-        ctx.fillStyle = '#6b4529';
-        ctx.fillRect(-16, -10 + passo, 8, 10 - passo);
-        ctx.fillRect(2,   -10 - passo, 8, 10 + passo);
-        // corpo redondinho com sombra de barriga
-        ctx.fillStyle = '#a9744f';
-        ctx.beginPath(); ctx.ellipse(-3, -26+respira*0.3, 22, 17+respira*0.3, 0, 0, 7); ctx.fill();
-        ctx.fillStyle = '#c69269';
-        ctx.beginPath(); ctx.ellipse(-4, -19, 15, 8, 0, 0, 7); ctx.fill();
-        // pelinho no lombo (textura)
-        ctx.strokeStyle = 'rgba(90,58,36,0.4)'; ctx.lineWidth = 1.5;
-        for(var pp=-14; pp<12; pp+=6){ ctx.beginPath(); ctx.moveTo(pp,-36); ctx.lineTo(pp-2,-30); ctx.stroke(); }
-        // cabeça quadradinha de capivara
-        ctx.fillStyle = '#a9744f';
-        ctx.beginPath(); ctx.ellipse(15, -36, 13, 11, -0.15, 0, 7); ctx.fill();
-        // bochecha
-        ctx.fillStyle = '#bb8760';
-        ctx.beginPath(); ctx.ellipse(17, -30, 8, 6, 0, 0, 7); ctx.fill();
-        // focinho claro
-        ctx.fillStyle = '#dcb28c';
-        ctx.beginPath(); ctx.ellipse(25, -32, 7, 6, 0, 0, 7); ctx.fill();
-        // narina
-        ctx.fillStyle = '#4a2c18';
-        ctx.beginPath(); ctx.ellipse(27.5, -33, 1.6, 1.1, 0, 0, 7); ctx.fill();
-        // bigodinhos
-        ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1;
-        ctx.beginPath(); ctx.moveTo(28,-31); ctx.lineTo(36,-33); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(28,-29); ctx.lineTo(36,-28); ctx.stroke();
-        // orelha de trás (mais escura, dá profundidade)
-        ctx.fillStyle = '#6b4529';
-        ctx.beginPath(); ctx.arc(6, -47, 3, 0, 7); ctx.fill();
-        // orelhinha da frente
-        ctx.fillStyle = '#8a5a3a';
-        ctx.beginPath(); ctx.arc(10, -47, 4, 0, 7); ctx.fill();
-        ctx.fillStyle = '#5a3a24';
-        ctx.beginPath(); ctx.arc(10, -47, 2, 0, 7); ctx.fill();
-        // olho com brilho
-        ctx.fillStyle = '#1e1208';
-        ctx.beginPath(); ctx.ellipse(17.5, -39, 2.6, 3, 0, 0, 7); ctx.fill();
-        ctx.fillStyle = '#fff';
-        ctx.beginPath(); ctx.arc(18.6, -40.2, 0.9, 0, 7); ctx.fill();
-        // sobrancelha fofa
-        ctx.strokeStyle = '#5a3a24'; ctx.lineWidth = 1.4;
-        ctx.beginPath(); ctx.moveTo(14,-44); ctx.quadraticCurveTo(18,-46,21,-44); ctx.stroke();
-        // faixa de aventureira na testa com nozinho
-        ctx.strokeStyle = '#d8322a'; ctx.lineWidth = 3.5;
-        ctx.beginPath(); ctx.moveTo(4, -44); ctx.lineTo(26, -41); ctx.stroke();
-        ctx.beginPath(); ctx.moveTo(5, -44); ctx.lineTo(-2, -50); ctx.stroke();
-        ctx.fillStyle = '#d8322a';
-        ctx.beginPath(); ctx.arc(4, -44, 2.6, 0, 7); ctx.fill();
-        // espada na patinha, com leve rastro quando ataca
-        if(pl.atq > 0){
-            ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 4;
-            ctx.beginPath(); ctx.arc(20,-20, 26, -0.3, 0.9); ctx.stroke();
+        if(fase.cadeado3d) fase.cadeado3d.visible = !aberta;
+        if(fase.portaFim3d){
+            fase.portaFim3d.userData.folha.material.emissiveIntensity = aberta ? 0.55 : 0.05;
+            fase.portaFim3d.userData.halo.visible = aberta;
         }
-        ctx.font = '30px Arial'; ctx.textAlign = 'center';
-        ctx.save();
-        ctx.translate(24, -18);
-        ctx.rotate(pl.atq > 0 ? 0.9 : 0.15);
-        ctx.fillText(ESPADAS[eq].e, 0, 0);
-        ctx.restore();
-        ctx.restore();
     }
-    // efeitos
-    ctx.font = '26px Arial';
-    for(var i=fx.length-1; i>=0; i--){
-        var f = fx[i];
-        f.y -= 0.7; f.vida -= 0.016;
-        ctx.globalAlpha = Math.max(0, Math.min(1, f.vida));
-        ctx.fillText(f.t, f.x, f.y);
-        if(f.vida <= 0) fx.splice(i,1);
-    }
-    ctx.globalAlpha = 1;
-    ctx.restore();
 
-    // HUD sem palavras
+    // efeitos (moedinhas voando, textos de dano etc) — pool de sprites 3D
+    for(var i=fxSprites3d.length-1;i>=0;i--){
+        var par = fxSprites3d[i];
+        if(fx.indexOf(par.fx) === -1){ grupoCena3d.remove(par.obj); par.obj.material.dispose(); fxSprites3d.splice(i,1); }
+    }
+    fx.forEach(function(f){
+        var par = null;
+        for(var i=0;i<fxSprites3d.length;i++) if(fxSprites3d[i].fx === f){ par = fxSprites3d[i]; break; }
+        if(!par){
+            var obj = sprite3dTexto(f.t);
+            grupoCena3d.add(obj);
+            par = { obj:obj, fx:f };
+            fxSprites3d.push(par);
+        }
+        par.obj.position.set(px3(f.x), px3(CHAO_Y - f.y), 0.5);
+        par.obj.material.opacity = Math.max(0, Math.min(1, f.vida));
+    });
+
+    // câmera em terceira pessoa acompanhando a capivara (segue o "cam" de scroll que o jogo já calcula)
+    var alvoX = px3(pl.x);
+    var alvoY = Math.max(0.3, px3(CHAO_Y - pl.y)) ;
+    cam3d.position.x += (alvoX - cam3d.position.x) * 0.12;
+    cam3d.position.y = 2.6 + alvoY*0.3;
+    cam3d.position.z = 6.4;
+    cam3d.lookAt(alvoX + 2.2, 1.1 + alvoY*0.3, 0);
+    luzPortas3d.position.set(alvoX, 3, 2);
+    luzPortas3d.intensity = modo === 'hub' ? 0.4 : 0.15;
+
+    ren3d.render(cena3d, cam3d);
+}
+
+// ============ HUD (texto simples por cima, atualizado só poucas vezes por segundo) ============
+var hudAcum = 8; // desenha o HUD já na primeira vez
+function desenhaHud(){
+    ctx.clearRect(0,0,W,H);
     ctx.textAlign = 'left'; ctx.font = 'bold 24px Arial'; ctx.fillStyle = '#fff';
+    ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 4;
     ctx.fillText('🪙' + Math.floor(moedas).toLocaleString('pt-BR'), 14, 34);
     ctx.fillText(ESPADAS[eq].e + '💥' + ESPADAS[eq].d, 14, 64);
     if(modo === 'hub'){
@@ -818,8 +932,17 @@ function desenha(){
     if(modo === 'fase'){
         ctx.fillText('🚪' + fase.n, 14, 94);
     }
+    ctx.shadowBlur = 0;
+}
+// ============ DESENHO (chamado todo frame pelo loop) ============
+function desenha(){
+    if(!fase) return;
+    atualiza3d();
+    hudAcum++;
+    if(hudAcum >= 8){ hudAcum = 0; desenhaHud(); } // HUD só umas poucas vezes por segundo — não a 60fps
 }
 
+iniciaCena3d();
 iniciaHub(0);
 </script>
 <script src="/gamepad.js?v=358"></script>

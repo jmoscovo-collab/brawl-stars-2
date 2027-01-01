@@ -42,12 +42,26 @@ a.voltar { position:fixed; bottom:8px; left:12px; color:#a8cbe0; text-decoration
     background:rgba(255,255,255,0.14); border:3px solid rgba(255,255,255,0.4); display:none; touch-action:none; }
 #joyKnob { position:absolute; left:50%; top:50%; width:58px; height:58px; border-radius:50%; transform:translate(-50%,-50%);
     background:rgba(255,255,255,0.55); box-shadow:0 3px 8px rgba(0,0,0,0.4); pointer-events:none; }
+#hud3d { position:fixed; top:0; left:0; z-index:5; padding:10px 0 0 14px; pointer-events:none;
+    text-shadow:0 2px 6px rgba(0,0,0,0.85), 0 0 3px rgba(0,0,0,0.9); }
+#hud3d div { font-weight:bold; font-size:22px; color:#fff; margin-bottom:6px; }
+#hudBarras { display:flex; align-items:flex-end; gap:3px; height:36px; margin-top:2px; }
+#hudBarras .b { width:12px; background:rgba(255,255,255,0.25); border-radius:2px; }
+#hudCava { font-weight:900; font-size:26px; color:#ff5a3a; display:none; margin-top:4px; }
 </style>
 <script src="/cogucoins.js?v=847"></script>
 <script src="/letra.js"></script>
 </head>
 <body>
 <canvas id="cv"></canvas>
+<div id="hud3d">
+    <div id="hudMoedas">🪙 0</div>
+    <div id="hudFaltam">💰 faltam 0</div>
+    <div id="hudEquip">⛏️ 📡</div>
+    <div id="hudMochila">🎒 0/0</div>
+    <div id="hudBarras"><div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div><div class="b"></div></div>
+    <div id="hudCava">⛏️ CAVA AQUI!!!</div>
+</div>
 
 <div class="painel" id="disp" style="display:flex; z-index:40">
     <div class="cartao">
@@ -109,21 +123,23 @@ a.voltar { position:fixed; bottom:8px; left:12px; color:#a8cbe0; text-decoration
 
 <script src="/stats.js?v=496"></script>
 <script src="/avisos.js?v=7"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 if (window.initStats) initStats('tesouro');
 
 function lsGet(k,d){ try{ var v=localStorage.getItem('tesouro_'+k); return v===null?d:JSON.parse(v); }catch(e){ return d; } }
 function lsSet(k,v){ try{ localStorage.setItem('tesouro_'+k, JSON.stringify(v)); }catch(e){} }
 
-var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+var cv = document.getElementById('cv');
 var W, H;
 var ehCel = matchMedia('(pointer:coarse)').matches || ('ontouchstart' in window);
-var DPR = ehCel ? 1 : Math.min(devicePixelRatio||1, 1.5);
 function resize(){
     W = innerWidth; H = innerHeight;
-    cv.width = W*DPR; cv.height = H*DPR;
-    cv.style.width = W+'px'; cv.style.height = H+'px';
-    ctx.setTransform(DPR,0,0,DPR,0,0);
+    if(renderer){
+        renderer.setSize(W, H, false);
+        camera3d.aspect = W/H;
+        camera3d.updateProjectionMatrix();
+    }
 }
 addEventListener('resize', resize); resize();
 
@@ -552,226 +568,361 @@ function loop(agora){
     }
 
     desenha(agora, sinal, maisPerto);
+    atualizaHud3d(sinal);
     requestAnimationFrame(loop);
 }
 
-// ============ DESENHO ============
-function desenha(agora, sinal, maisPerto){
-    var I = ILHAS[ilhaAtual];
-    // água
-    ctx.fillStyle = I.agua; ctx.fillRect(0,0,W,H);
-    ctx.save();
-    ctx.translate(-camX, -camY);
-    // areia da ilha GIGANTE
-    ctx.fillStyle = I.areia;
-    ctx.beginPath();
-    var m = 40, rr = 80;
-    ctx.moveTo(m+rr, m);
-    ctx.arcTo(MW-m, m, MW-m, MH-m, rr); ctx.arcTo(MW-m, MH-m, m, MH-m, rr);
-    ctx.arcTo(m, MH-m, m, m, rr); ctx.arcTo(m, m, MW-m, m, rr);
-    ctx.closePath(); ctx.fill();
-    // pontinhos de areia (só os que aparecem na tela)
-    ctx.fillStyle = 'rgba(0,0,0,0.07)';
-    var gx0 = Math.floor(camX/140)*140, gy0 = Math.floor(camY/140)*140;
-    for(var gx=gx0; gx<camX+W+140; gx+=140){
-        for(var gy=gy0; gy<camY+H+140; gy+=140){
-            ctx.fillRect(gx + (gx*7+gy*13)%90, gy + (gx*11+gy*3)%90, 3, 3);
-        }
-    }
-    // árvores do Davi espalhadas pela ilha (pinheiro ou copuda, sorteado pelo lugar)
-    palmeiras.forEach(function(pm){
-        if(pm.x < camX-90 || pm.x > camX+W+90 || pm.y < camY-140 || pm.y > camY+H+60) return;
-        var img = ((Math.floor(pm.x) + Math.floor(pm.y)) % 2 === 0) ? imgPinheiro : imgArvore;
-        if(img.complete && img.naturalWidth > 0){
-            ctx.imageSmoothingEnabled = false;
-            var th = 110, tw = th * img.naturalWidth / img.naturalHeight;
-            ctx.fillStyle = 'rgba(0,0,0,0.15)';
-            ctx.beginPath(); ctx.ellipse(pm.x, pm.y+2, tw*0.35, 7, 0, 0, 7); ctx.fill();
-            ctx.drawImage(img, pm.x - tw/2, pm.y - th, tw, th);
-        } else {
-            palmeira(pm.x, pm.y);
-        }
-    });
-    // comerciantes — o velhinho pixelado de touca vermelha!
-    comerciantes.forEach(function(c){
-        if(c.x < camX-80 || c.x > camX+W+80 || c.y < camY-100 || c.y > camY+H+100) return;
-        desenhaComerciante(c.x, c.y, agora);
-        ctx.textAlign = 'center';
-        ctx.font = 'bold 14px Arial';
-        var lw = ctx.measureText('COMERCIANTE').width;
-        ctx.fillStyle = 'rgba(0,0,0,0.55)';
-        ctx.fillRect(c.x - lw/2 - 8, c.y - 112, lw + 16, 20);
-        ctx.fillStyle = '#ffd700';
-        ctx.fillText('COMERCIANTE', c.x, c.y - 97);
-        ctx.font = '20px Arial';
-        ctx.fillText('💰', c.x, c.y - 118 + Math.sin(agora/300)*4);
-    });
-    // buracos cavados
-    buracos.forEach(function(b){
-        ctx.fillStyle = 'rgba(90,60,30,0.55)';
-        ctx.beginPath(); ctx.ellipse(b.x, b.y, 16, 9, 0, 0, 7); ctx.fill();
-    });
-    // brilho dourado quando acha
-    if(brilhoAchado > 0){
-        ctx.fillStyle = 'rgba(255,215,0,' + brilhoAchado*0.25 + ')';
-        ctx.fillRect(0,0,W,H);
-    }
-    // jogador: o PERSONAGEM desenhado pelo Davi no Gemini — com animação de andar!
-    if(imgPersonagem.complete && imgPersonagem.naturalWidth > 0){
-        ctx.save();
-        ctx.translate(pl.x, pl.y);
-        // sombra
-        ctx.fillStyle = 'rgba(0,0,0,0.2)';
-        ctx.beginPath(); ctx.ellipse(0, 2, 20, 6, 0, 0, 7); ctx.fill();
-        if(pl.dir < 0) ctx.scale(-1,1);
-        var passo = pl.andando ? Math.sin(agora/90) : 0;
-        var pulo = pl.andando ? Math.abs(Math.sin(agora/90))*5 : 0; // quica ao andar
-        ctx.rotate(passo * 0.09); // balança pros lados como passinhos
-        if(pl.cavando > 0) ctx.rotate(Math.sin(pl.cavando*20)*0.35); // cavando com força!
-        ctx.imageSmoothingEnabled = false;
-        var h = 78, w = h * imgPersonagem.naturalWidth / imgPersonagem.naturalHeight;
-        ctx.drawImage(imgPersonagem, -w/2, -h - pulo, w, h);
-        if(pl.cavando > 0){ ctx.font = '26px Arial'; ctx.textAlign='center'; ctx.fillText('⛏️', 24, -18); }
-        ctx.restore();
-    } else {
-    // (desenho reserva enquanto a imagem carrega)
-    ctx.save();
-    // (dentro do mundo, a câmera já foi aplicada)
-    ctx.translate(pl.x, pl.y);
-    if(pl.dir < 0) ctx.scale(-1,1);
-    var cavAng = pl.cavando > 0 ? Math.sin(pl.cavando*20)*0.5 : 0;
-    // sombra
-    ctx.fillStyle = 'rgba(0,0,0,0.2)';
-    ctx.beginPath(); ctx.ellipse(0, 18, 18, 6, 0, 0, 7); ctx.fill();
-    // perninhas
-    ctx.fillStyle = '#3a5a8c';
-    ctx.fillRect(-9, 2, 7, 15); ctx.fillRect(3, 2, 7, 15);
-    // corpo
-    ctx.fillStyle = '#e05a3a';
-    ctx.beginPath(); ctx.ellipse(0, -8, 13, 13, 0, 0, 7); ctx.fill();
-    // cabeça
-    ctx.fillStyle = '#f0b088';
-    ctx.beginPath(); ctx.arc(0, -26, 10, 0, 7); ctx.fill();
-    // chapéu de explorador
-    ctx.fillStyle = '#c8a04a';
-    ctx.beginPath(); ctx.ellipse(0, -31, 15, 5, 0, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.arc(0, -33, 9, Math.PI, 0); ctx.fill();
-    // olho
-    ctx.fillStyle = '#222';
-    ctx.beginPath(); ctx.arc(5, -27, 1.8, 0, 7); ctx.fill();
-    // braço + detector (ou pá cavando)
-    ctx.save();
-    ctx.translate(9, -10);
-    ctx.rotate(0.5 + cavAng);
-    ctx.strokeStyle = '#f0b088'; ctx.lineWidth = 5; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(14, 8); ctx.stroke();
-    if(pl.cavando > 0){
-        ctx.font = '22px Arial'; ctx.fillText('⛏️', 22, 16);
-    } else {
-        // cabo do detector + disco
-        ctx.strokeStyle = '#888'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(14, 8); ctx.lineTo(30, 24); ctx.stroke();
-        ctx.fillStyle = sinal > 0.6 ? '#ff5a3a' : '#a0a8b0';
-        ctx.beginPath(); ctx.ellipse(33, 27, 9, 4.5, 0.7, 0, 7); ctx.fill();
-    }
-    ctx.restore();
-    ctx.restore();
-    }
-    ctx.restore(); // sai da câmera — HUD fica parado na tela
-
-    // ===== HUD =====
-    ctx.textAlign='left'; ctx.font='bold 22px Arial'; ctx.fillStyle='#fff';
-    ctx.fillText('🪙 ' + moedas.toLocaleString('pt-BR'), 14, 32);
+// ============ HUD (DOM, atualizado poucas vezes por segundo) ============
+var hudUltimo = 0;
+function atualizaHud3d(sinal){
+    var agora = performance.now();
+    if(agora - hudUltimo < 220) return; // no máx ~4-5x/s — nunca a 60fps
+    hudUltimo = agora;
+    document.getElementById('hudMoedas').textContent = '🪙 ' + moedas.toLocaleString('pt-BR');
     var faltam = tesouros.filter(function(t){ return !t.achado; }).length;
-    ctx.fillText('💰 faltam ' + faltam, 14, 60);
-    ctx.fillText(PAS[pa].ic + ' ' + DETECTORES[det].ic, 14, 88);
+    document.getElementById('hudFaltam').textContent = '💰 faltam ' + faltam;
+    document.getElementById('hudEquip').textContent = PAS[pa].ic + ' ' + DETECTORES[det].ic;
     var cheia = mochila.length >= capMochila();
-    ctx.fillStyle = cheia ? '#ff6666' : '#fff';
-    ctx.fillText(MOCHILAS[mochilaEq].ic + ' ' + mochila.length + '/' + capMochila() + (cheia ? ' CHEIA!' : ''), 14, 148);
-    ctx.fillStyle = '#fff';
-    // medidor do detector 📶
+    var elMoch = document.getElementById('hudMochila');
+    elMoch.textContent = MOCHILAS[mochilaEq].ic + ' ' + mochila.length + '/' + capMochila() + (cheia ? ' CHEIA!' : '');
+    elMoch.style.color = cheia ? '#ff6666' : '#fff';
     var barras = Math.ceil(sinal*5);
+    var bs = document.querySelectorAll('#hudBarras .b');
     for(var i=0;i<5;i++){
-        ctx.fillStyle = i < barras ? (sinal>0.7?'#ff5a3a':sinal>0.4?'#ffd24a':'#4dff88') : 'rgba(255,255,255,0.25)';
-        ctx.fillRect(14 + i*16, 118 - i*4, 12, 10 + i*4);
+        bs[i].style.height = (10 + i*7) + 'px';
+        bs[i].style.background = i < barras ? (sinal>0.7?'#ff5a3a':sinal>0.4?'#ffd24a':'#4dff88') : 'rgba(255,255,255,0.25)';
     }
-    if(sinal >= 0.92){
-        ctx.font='bold 26px Arial'; ctx.fillStyle='#ff5a3a';
-        ctx.fillText('⛏️ CAVA AQUI!!!', 100, 126);
-    }
+    document.getElementById('hudCava').style.display = sinal >= 0.92 ? 'block' : 'none';
 }
-function px(x, y, w, h, cor){ ctx.fillStyle = cor; ctx.fillRect(Math.round(x), Math.round(y), w, h); }
-var imgPersonagem = new Image();
-imgPersonagem.src = 'personagem.png';
-// árvores desenhadas pelo Davi no Gemini!
-var imgPinheiro = new Image(); imgPinheiro.src = 'pinheiro.png';
-var imgArvore = new Image(); imgArvore.src = 'arvore.png';
-// a imagem oficial do comerciante (feita pelo Davi com o Gemini!)
-var imgComerciante = new Image();
-imgComerciante.src = 'comerciante.png';
-function desenhaComerciante(cx, cy, agora){
-    if(imgComerciante.complete && imgComerciante.naturalWidth > 0){
-        ctx.fillStyle='rgba(0,0,0,0.2)';
-        ctx.beginPath(); ctx.ellipse(cx, cy+2, 24, 6, 0, 0, 7); ctx.fill();
-        ctx.imageSmoothingEnabled = false;
-        var h = 84, w = h * imgComerciante.naturalWidth / imgComerciante.naturalHeight;
-        ctx.drawImage(imgComerciante, cx - w/2, cy - h, w, h);
-        return;
-    }
-    // pixel-art: velhinho de touca vermelha, barba e avental (cada "pixel" = 3x3)
-    var u = 3, x = cx - 8*u, y = cy - 26*u; // origem no canto superior esquerdo
-    function P(gx, gy, gw, gh, cor){ px(x + gx*u, y + gy*u, gw*u, gh*u, cor); }
-    var CONTORNO='#2f241c', TOUCA='#7a3b34', PELE='#e8b48a', BARBA='#cfcfc9',
-        CAMISA='#7a5c40', AVENTAL='#b39a74', AVENTAL2='#a08a66', CINTO='#5a3a24',
-        BOLSA='#8a6844', CALCA='#6b5136', BOTA='#4e3826', FIVELA='#c8c0a8';
-    // sombra no chão
-    ctx.fillStyle='rgba(0,0,0,0.2)';
-    ctx.beginPath(); ctx.ellipse(cx, cy+2, 22, 6, 0, 0, 7); ctx.fill();
-    // ===== touca =====
-    P(5,0,6,1,CONTORNO); P(4,1,8,2,TOUCA); P(3,3,10,1,TOUCA); P(3,4,10,1,CONTORNO);
-    // ===== rosto =====
-    P(4,5,8,3,PELE);
-    P(6,6,1,1,CONTORNO); P(9,6,1,1,CONTORNO); // olhos
-    // ===== barba grisalha =====
-    P(4,8,8,3,BARBA); P(5,11,6,1,BARBA);
-    P(7,8,2,1,'#8a8a86'); // boca escondida na barba
-    // ===== corpo: camisa + avental =====
-    P(3,12,10,2,CAMISA);
-    P(5,12,6,1,AVENTAL2); // alça do avental
-    P(4,14,8,6,AVENTAL);
-    P(4,19,8,1,AVENTAL2);
-    // ===== braço esquerdo (na cintura) =====
-    P(2,13,2,4,CAMISA); P(2,17,2,1,PELE);
-    // ===== braço direito LEVANTADO acenando =====
-    var acena = Math.floor(agora/400)%2 === 0 ? 0 : 1;
-    P(12,12,2,2,CAMISA);
-    P(13,10-acena,2,2,PELE); // mãozinha acenando!
-    // ===== cinto com fivela e bolsinhas =====
-    P(4,16,8,1,CINTO); P(7,16,2,1,FIVELA);
-    P(3,17,2,2,BOLSA); P(11,17,2,2,BOLSA);
-    // ===== pernas =====
-    P(5,20,3,3,CALCA); P(9,20,3,3,CALCA);
-    // ===== botas =====
-    P(4,23,4,2,BOTA); P(9,23,4,2,BOTA);
-    P(4,25,4,1,CONTORNO); P(9,25,4,1,CONTORNO);
+
+// ============ DESENHO 3D (Three.js) ============
+// visão de cima meio inclinada, acompanhando o explorador — mundo/lógica 2D (x,y) vira (x,z) 3D, 1:1
+var renderer, scene3d, camera3d;
+var terrenoMesh, aguaMesh, grupoArvores = [], grupoComerciantes = [], grupoBuracos = [], jogadorGrupo;
+var jogadorBracoD, jogadorPicareta, jogadorCabeca, jogadorPerna1, jogadorPerna2, sombraJogador;
+var luzBrilho, particulasBrilho, solGrupo, nuvensGrupo = [];
+var camAtualX = pl.x, camAtualZ = pl.y, camAtualY = 260, camAlvoY = 260;
+var ilhaMontada3d = -1;
+var TESOURO_Y = 2; // altura visual dos brilhos de tesouro
+
+function txCanvas(desenha, n){
+    n = n || 128;
+    var c = document.createElement('canvas'); c.width = n; c.height = n;
+    var g = c.getContext('2d');
+    desenha(g, n);
+    var t = new THREE.CanvasTexture(c);
+    if(THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
+    return t;
 }
-function palmeira(x, y){
-    ctx.strokeStyle = '#8a5a2a'; ctx.lineWidth = 6; ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(x, y+18); ctx.quadraticCurveTo(x+6, y-4, x+2, y-18); ctx.stroke();
-    ctx.fillStyle = '#2f8a43';
-    for(var i=0;i<5;i++){
-        var a = -Math.PI/2 + (i-2)*0.55;
-        ctx.beginPath();
-        ctx.ellipse(x+2 + Math.cos(a)*14, y-18 + Math.sin(a)*8, 13, 5, a, 0, 7);
-        ctx.fill();
+function texturaAreia(corBase){
+    return txCanvas(function(g,n){
+        g.fillStyle = corBase; g.fillRect(0,0,n,n);
+        for(var i=0;i<900;i++){
+            var x = Math.random()*n, y = Math.random()*n;
+            g.fillStyle = 'rgba(0,0,0,' + (Math.random()*0.10) + ')';
+            g.fillRect(x, y, 2, 2);
+            g.fillStyle = 'rgba(255,255,255,' + (Math.random()*0.10) + ')';
+            g.fillRect(x+1, y+1, 1, 1);
+        }
+    });
+}
+// "cápsula" (cilindro + 2 tampas redondas) — THREE.CapsuleGeometry só existe em versões mais novas que a r128 usada no site
+function capsula(raio, altura, mat){
+    var g = new THREE.Group();
+    var corpo = new THREE.Mesh(new THREE.CylinderGeometry(raio, raio, Math.max(0.1, altura), 10), mat);
+    g.add(corpo);
+    var topo = new THREE.Mesh(new THREE.SphereGeometry(raio, 10, 8), mat);
+    topo.position.y = altura/2;
+    g.add(topo);
+    var baixo = new THREE.Mesh(new THREE.SphereGeometry(raio, 10, 8), mat);
+    baixo.position.y = -altura/2;
+    g.add(baixo);
+    return g;
+}
+function texturaAgua(corBase){
+    return txCanvas(function(g,n){
+        g.fillStyle = corBase; g.fillRect(0,0,n,n);
+        for(var i=0;i<10;i++){
+            g.strokeStyle = 'rgba(255,255,255,0.12)';
+            g.lineWidth = 2 + Math.random()*2;
+            g.beginPath();
+            var y = Math.random()*n;
+            g.moveTo(0,y); g.bezierCurveTo(n*0.3, y+10, n*0.7, y-10, n, y);
+            g.stroke();
+        }
+    }, 256);
+}
+function iniciaCena3d(){
+    scene3d = new THREE.Scene();
+    camera3d = new THREE.PerspectiveCamera(55, Math.max(1,W)/Math.max(1,H), 1, 4000);
+    renderer = new THREE.WebGLRenderer({ canvas:cv, antialias:true });
+    renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
+    renderer.setSize(W, H, false);
+    if(THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+
+    // luz: hemisférica (céu/chão) + direcional (sol)
+    scene3d.add(new THREE.HemisphereLight(0xbfe6ff, 0x6b5a3a, 0.75));
+    var luzSol = new THREE.DirectionalLight(0xfff2cc, 0.9);
+    luzSol.position.set(300, 420, 200);
+    scene3d.add(luzSol);
+    scene3d.add(new THREE.AmbientLight(0xffffff, 0.35));
+
+    // sol com auréola, fixo longe no céu
+    solGrupo = new THREE.Group();
+    var nucleo = new THREE.Mesh(new THREE.SphereGeometry(40, 12, 10), new THREE.MeshBasicMaterial({ color:0xffe066 }));
+    solGrupo.add(nucleo);
+    var halo = new THREE.Mesh(new THREE.SphereGeometry(62, 12, 10), new THREE.MeshBasicMaterial({ color:0xfff3b0, transparent:true, opacity:0.35 }));
+    solGrupo.add(halo);
+    solGrupo.position.set(900, 650, -700);
+    scene3d.add(solGrupo);
+
+    // nuvens simples (caixas achatadas) flutuando no céu
+    var matNuvem = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:0.9 });
+    for(var i=0;i<7;i++){
+        var g = new THREE.Group();
+        var partes = 3 + Math.floor(Math.random()*3);
+        for(var j=0;j<partes;j++){
+            var m = new THREE.Mesh(new THREE.BoxGeometry(60+Math.random()*50, 22+Math.random()*10, 50+Math.random()*40), matNuvem);
+            m.position.set((Math.random()-0.5)*90, (Math.random()-0.5)*10, (Math.random()-0.5)*60);
+            g.add(m);
+        }
+        g.position.set((Math.random()-0.5)*2600, 380+Math.random()*160, (Math.random()-0.5)*2000);
+        nuvensGrupo.push(g);
+        scene3d.add(g);
     }
-    ctx.fillStyle = '#7a4a1a';
-    ctx.beginPath(); ctx.arc(x+2, y-14, 3, 0, 7); ctx.fill();
-    ctx.beginPath(); ctx.arc(x+8, y-16, 3, 0, 7); ctx.fill();
+
+    // jogador: capivara exploradora simples (esfera/cápsula + chapéu)
+    jogadorGrupo = new THREE.Group();
+    var corPele = 0xb07a45;
+    var corPeleClara = 0xd9b07a;
+    var corpo = capsula(16, 20, new THREE.MeshStandardMaterial({ color:corPele, roughness:0.8 }));
+    corpo.position.y = 28;
+    jogadorGrupo.add(corpo);
+    jogadorCabeca = new THREE.Group();
+    jogadorCabeca.position.set(0, 50, 14);
+    var cabeca = new THREE.Mesh(new THREE.SphereGeometry(13, 10, 8), new THREE.MeshStandardMaterial({ color:corPeleClara, roughness:0.8 }));
+    jogadorCabeca.add(cabeca);
+    var focinho = new THREE.Mesh(new THREE.SphereGeometry(6, 8, 6), new THREE.MeshStandardMaterial({ color:corPeleClara, roughness:0.8 }));
+    focinho.position.set(0, -2, 11);
+    jogadorCabeca.add(focinho);
+    var nariz = new THREE.Mesh(new THREE.SphereGeometry(2.2, 6, 6), new THREE.MeshStandardMaterial({ color:0x2a1a12 }));
+    nariz.position.set(0, -2, 16.5);
+    jogadorCabeca.add(nariz);
+    // orelhinhas
+    [[-9,9,0],[9,9,0]].forEach(function(p){
+        var or = new THREE.Mesh(new THREE.SphereGeometry(3.2, 6, 6), new THREE.MeshStandardMaterial({ color:corPele }));
+        or.position.set(p[0],p[1],p[2]);
+        jogadorCabeca.add(or);
+    });
+    // chapéu de explorador
+    var abaChapeu = new THREE.Mesh(new THREE.CylinderGeometry(15, 15, 3, 14), new THREE.MeshStandardMaterial({ color:0xc8a04a }));
+    abaChapeu.position.set(0, 12, 0);
+    jogadorCabeca.add(abaChapeu);
+    var topoChapeu = new THREE.Mesh(new THREE.SphereGeometry(9, 10, 8, 0, Math.PI*2, 0, Math.PI/2), new THREE.MeshStandardMaterial({ color:0xc8a04a }));
+    topoChapeu.position.set(0, 13, 0);
+    jogadorCabeca.add(topoChapeu);
+    jogadorGrupo.add(jogadorCabeca);
+    // perninhas simples
+    function perna(x){
+        var pr = capsula(5, 8, new THREE.MeshStandardMaterial({ color:0x6b4a2a, roughness:0.9 }));
+        pr.position.set(x, 9, 0);
+        return pr;
+    }
+    jogadorPerna1 = perna(-8); jogadorPerna2 = perna(8);
+    jogadorGrupo.add(jogadorPerna1); jogadorGrupo.add(jogadorPerna2);
+    // braço direito com detector/pá
+    jogadorBracoD = new THREE.Group();
+    jogadorBracoD.position.set(14, 38, 4);
+    var braco = capsula(4, 14, new THREE.MeshStandardMaterial({ color:corPele, roughness:0.8 }));
+    braco.rotation.z = Math.PI/2.4;
+    braco.position.set(8, -2, 0);
+    jogadorBracoD.add(braco);
+    var disco = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 1.6, 12), new THREE.MeshStandardMaterial({ color:0xa0a8b0, metalness:0.4, roughness:0.4 }));
+    disco.rotation.x = Math.PI/2.1;
+    disco.position.set(18, -10, 6);
+    jogadorBracoD.add(disco);
+    jogadorGrupo.add(jogadorBracoD);
+    // sombra (disco escuro levemente abaixo do corpo)
+    sombraJogador = new THREE.Mesh(new THREE.CircleGeometry(18, 16), new THREE.MeshBasicMaterial({ color:0x000000, transparent:true, opacity:0.25 }));
+    sombraJogador.rotation.x = -Math.PI/2;
+    sombraJogador.position.y = 0.6;
+    jogadorGrupo.add(sombraJogador);
+    scene3d.add(jogadorGrupo);
+
+    // luz + partículas de brilho pro tesouro perto
+    luzBrilho = new THREE.PointLight(0xffd700, 0, 220, 2);
+    scene3d.add(luzBrilho);
+    var geoPart = new THREE.BufferGeometry();
+    var NPART = 24, posArr = new Float32Array(NPART*3);
+    for(var i=0;i<NPART;i++){
+        var a = (i/NPART)*Math.PI*2, r = 12 + Math.random()*10;
+        posArr[i*3] = Math.cos(a)*r; posArr[i*3+1] = Math.random()*20; posArr[i*3+2] = Math.sin(a)*r;
+    }
+    geoPart.setAttribute('position', new THREE.BufferAttribute(posArr, 3));
+    particulasBrilho = new THREE.Points(geoPart, new THREE.PointsMaterial({ color:0xffd700, size:5, transparent:true, opacity:0 }));
+    scene3d.add(particulasBrilho);
+
+    montaIlha3d();
+}
+
+function limpaGrupo3d(lista){
+    lista.forEach(function(o){ scene3d.remove(o); });
+    lista.length = 0;
+}
+// remonta o chão/água/árvores/comerciantes quando troca de ilha ou rodada
+function montaIlha3d(){
+    var I = ILHAS[ilhaAtual];
+    if(terrenoMesh){ scene3d.remove(terrenoMesh); terrenoMesh = null; }
+    if(aguaMesh){ scene3d.remove(aguaMesh); aguaMesh = null; }
+    limpaGrupo3d(grupoArvores);
+    limpaGrupo3d(grupoComerciantes);
+    limpaGrupo3d(grupoBuracos);
+
+    // água — plano grande ao redor, levemente abaixo da areia
+    var aguaTex = texturaAgua(I.agua);
+    aguaTex.wrapS = aguaTex.wrapT = THREE.RepeatWrapping;
+    aguaTex.repeat.set(20,20);
+    aguaMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(MW*4, MH*4),
+        new THREE.MeshStandardMaterial({ color:I.agua, map:aguaTex, transparent:true, opacity:0.88, roughness:0.35, metalness:0.15 })
+    );
+    aguaMesh.rotation.x = -Math.PI/2;
+    aguaMesh.position.y = -6;
+    scene3d.add(aguaMesh);
+
+    // areia/grama — um plano com textura procedural (cantos arredondados só visuais, fora disso é invisível embaixo d'água)
+    var areiaTex = texturaAreia(I.areia);
+    areiaTex.wrapS = areiaTex.wrapT = THREE.RepeatWrapping;
+    areiaTex.repeat.set(Math.max(2, Math.round(MW/260)), Math.max(2, Math.round(MH/260)));
+    terrenoMesh = new THREE.Mesh(
+        new THREE.PlaneGeometry(MW, MH, 1, 1),
+        new THREE.MeshStandardMaterial({ color:0xffffff, map:areiaTex, roughness:0.95, metalness:0.02 })
+    );
+    terrenoMesh.rotation.x = -Math.PI/2;
+    terrenoMesh.position.set(MW/2, 0, MH/2);
+    scene3d.add(terrenoMesh);
+
+    // árvores (pinheiro/copuda alternando pela posição, igual ao sorteio 2D original)
+    palmeiras.forEach(function(pm){
+        var grupo = new THREE.Group();
+        var pinheiro = ((Math.floor(pm.x) + Math.floor(pm.y)) % 2 === 0);
+        var tronco = new THREE.Mesh(new THREE.CylinderGeometry(3, 4, 30, 6), new THREE.MeshStandardMaterial({ color:0x8a5a2a, roughness:0.9 }));
+        tronco.position.y = 15;
+        grupo.add(tronco);
+        if(pinheiro){
+            for(var k=0;k<3;k++){
+                var cone = new THREE.Mesh(new THREE.ConeGeometry(16 - k*4, 20, 8), new THREE.MeshStandardMaterial({ color:0x2f6a43, roughness:0.85 }));
+                cone.position.y = 32 + k*14;
+                grupo.add(cone);
+            }
+        } else {
+            var copa = new THREE.Mesh(new THREE.SphereGeometry(20, 8, 7), new THREE.MeshStandardMaterial({ color:0x2f8a43, roughness:0.85 }));
+            copa.position.y = 42;
+            grupo.add(copa);
+        }
+        grupo.position.set(pm.x, 0, pm.y);
+        scene3d.add(grupo);
+        grupoArvores.push(grupo);
+    });
+
+    // comerciantes — velhinho simples (capsula + cabeça + touca)
+    comerciantes.forEach(function(c){
+        var grupo = new THREE.Group();
+        var corpo = capsula(13, 20, new THREE.MeshStandardMaterial({ color:0xb39a74, roughness:0.85 }));
+        corpo.position.y = 26;
+        grupo.add(corpo);
+        var cabeca = new THREE.Mesh(new THREE.SphereGeometry(10, 8, 7), new THREE.MeshStandardMaterial({ color:0xe8b48a, roughness:0.8 }));
+        cabeca.position.y = 48;
+        grupo.add(cabeca);
+        var touca = new THREE.Mesh(new THREE.ConeGeometry(10, 16, 8), new THREE.MeshStandardMaterial({ color:0x7a3b34, roughness:0.9 }));
+        touca.position.y = 58;
+        grupo.add(touca);
+        grupo.position.set(c.x, 0, c.y);
+        scene3d.add(grupo);
+        grupoComerciantes.push({ grupo:grupo, ref:c });
+    });
+
+    ilhaMontada3d = ilhaAtual;
+}
+
+function desenha(agora, sinal, maisPerto){
+    if(!renderer) return;
+    if(ilhaMontada3d !== ilhaAtual || montaIlha3d._rodadaPendente !== rodada){
+        montaIlha3d();
+        montaIlha3d._rodadaPendente = rodada;
+    }
+    // jogador: mapeia x,y 2D -> x,z 3D 1:1
+    jogadorGrupo.position.set(pl.x, 0, pl.y);
+    jogadorGrupo.rotation.y = pl.dir < 0 ? Math.PI : 0;
+    var passo = pl.andando ? Math.sin(agora/90) : 0;
+    var pulo = pl.andando ? Math.abs(Math.sin(agora/90))*5 : 0;
+    jogadorGrupo.position.y = pulo;
+    jogadorGrupo.rotation.z = passo*0.09;
+    if(jogadorPerna1 && jogadorPerna2){
+        jogadorPerna1.rotation.x = passo*0.6;
+        jogadorPerna2.rotation.x = -passo*0.6;
+    }
+    if(jogadorBracoD){
+        var cavAng = pl.cavando > 0 ? Math.sin(pl.cavando*20)*0.6 : 0;
+        jogadorBracoD.rotation.x = -0.3 + cavAng;
+    }
+    if(sombraJogador) sombraJogador.position.y = 0.6 - pulo;
+
+    // comerciantes seguem a posição lógica e acenam
+    grupoComerciantes.forEach(function(o){
+        o.grupo.position.set(o.ref.x, 0, o.ref.y);
+        o.grupo.rotation.y = Math.sin(agora/600)*0.15;
+    });
+    // nuvens deslizando bem devagar
+    nuvensGrupo.forEach(function(g){ g.position.x += 0.04; if(g.position.x > 1800) g.position.x = -1800; });
+
+    // buracos cavados: depressão escura no chão (reaproveita meshes pra não criar lixo)
+    while(grupoBuracos.length < buracos.length){
+        var disco = new THREE.Mesh(new THREE.CircleGeometry(17, 14), new THREE.MeshBasicMaterial({ color:0x2a1a0c, transparent:true, opacity:0.55 }));
+        disco.rotation.x = -Math.PI/2;
+        scene3d.add(disco);
+        grupoBuracos.push(disco);
+    }
+    while(grupoBuracos.length > buracos.length){
+        scene3d.remove(grupoBuracos.pop());
+    }
+    for(var i=0;i<buracos.length;i++){
+        grupoBuracos[i].position.set(buracos[i].x, 0.5, buracos[i].y);
+    }
+
+    // brilho/partículas no tesouro mais perto (só quando o detector já sente forte)
+    if(sinal > 0.5){
+        var alvoT = null, melhorD = 1e9;
+        tesouros.forEach(function(t){
+            if(t.achado) return;
+            var d = Math.hypot(t.x-pl.x, t.y-pl.y);
+            if(d < melhorD){ melhorD = d; alvoT = t; }
+        });
+        if(alvoT){
+            luzBrilho.position.set(alvoT.x, TESOURO_Y+10, alvoT.y);
+            luzBrilho.intensity = (sinal-0.5)*2 * 1.8;
+            particulasBrilho.position.set(alvoT.x, TESOURO_Y, alvoT.y);
+            particulasBrilho.material.opacity = (sinal-0.5)*2 * 0.85;
+            particulasBrilho.rotation.y = agora/600;
+        }
+    } else {
+        luzBrilho.intensity = 0;
+        particulasBrilho.material.opacity = 0;
+    }
+
+    // câmera: visão de cima meio inclinada, seguindo o explorador suavemente
+    camAtualX += (pl.x - camAtualX) * 0.08;
+    camAtualZ += (pl.y - camAtualZ) * 0.08;
+    camera3d.position.set(camAtualX - 10, 230, camAtualZ + 260);
+    camera3d.lookAt(camAtualX, 0, camAtualZ);
+
+    renderer.render(scene3d, camera3d);
 }
 
 ultimoT = performance.now();
+// rAF começa ANTES de montar o mundo 3D — se montar der algum problema, o jogo continua vivo
 requestAnimationFrame(loop);
+try { iniciaCena3d(); } catch(e) { if(window.console) console.error(e); }
 </script>
 <script src="/idiomas.js"></script>
 <script src="/telacheia.js"></script>
