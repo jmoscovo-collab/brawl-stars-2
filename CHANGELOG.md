@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v905 (2026-12-31)
+- 🍄 Trocar Cogu Coins por moedas dos jogos ficou 5x mais caro na lojinha de todos os jogos.
+
 ## v904 (2026-12-31)
 - 🛝 **Jogo novo: Cogu Tobogã!** Corrida em 3D num toboágua gigante com 10 corredores. Empurre os outros pra fora, encha o turbo com moedas e voe pela borda pra cair na pista de baixo (a mira verde mostra onde). 15 pistas em 5 mundos, 12 heróis, 8 boias e 4 melhorias.
 - 🎨 Rua Suja, Capy.io e Cogu Toca agora têm capa de desenho, igual aos outros jogos.
