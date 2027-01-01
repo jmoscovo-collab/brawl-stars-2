@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v919 (2026-12-31)
+- Pescaria Maluca 2 com visual 3D: barco, ondas e os 6 lugares redesenhados, do lago ao abismo
+- Cada peixe ganhou um desenho 3D na água, na luta e no álbum
+- O jogo em si é o mesmo: dinheiro, varas e peixes continuam iguais
+
 ## v918 (2026-12-31)
 - Sorte do Cogumelo agora é 3D: cogumelão pra clicar e máquina com números girando
 - Agora ninguém perde: se os números não combinam, a ficha volta pra você
