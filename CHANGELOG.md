@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v902 (2026-12-31)
+- 🎬 **5 vídeos novos** na página de vídeos: Corrida no Céu, Cogumelo Clicker, Ovo de Dragão e dois do site, cada um no tamanho normal e no do TikTok, com botão de baixar.
+
 ## v901 (2026-12-31)
 - 🔨🍄 **Cogu Toca todo novo em 3D!** Você segura um martelo de verdade e os cogumelos têm carinha, ficam tontos e veem estrelas.
 - 🗺️ 20 fases em 5 mundos (Horta, Praia, Neve, Cemitério Assombrado e Vulcão), cada um com o seu Rei Cogumelão.
