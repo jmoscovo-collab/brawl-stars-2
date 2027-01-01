@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v917 (2026-12-31)
+- Barbeiro Maluco agora é 3D: cabelo de verdade fio por fio, espelho, cadeira e clientes malucos
+- Mostra em porcentagem o quanto o corte está igual ao pedido
+- Novo Modo Livre: corte, pinte e invente o que quiser, sem tempo
+- As moedas e o melhor dia continuam iguais
+
 ## v916 (2026-12-31)
 - Pescaria Maluca 1 com visual novo: lago 3D com montanhas, píer, patinho e água que mexe
 - Cada peixe ganhou um desenho 3D só dele, na água, na luta e na mochila
