@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v934 (2027-01-01)
+- Cogumelo Parkour refeito em 3D: as 130 fases continuam, com floresta, deserto, neve, doce, noite, praia, lava e nuvens
+- 20 cogumelos em 3D pra comprar e o modo Hardcore fugindo da lava
+- Seus cogumelos, moedas, estrelas e fases continuam guardados
+
 ## v933 (2027-01-01)
 - Mini Jogos refeito em 3D: Memória, Jogo da Velha, Pedra Papel e Tesoura, Campo Minado e Genius
 - Dois jogos novos dentro dele: Ligue 4 e Acerte o Bicho
