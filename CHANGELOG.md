@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v908 (2026-12-31)
+- 🧟 Zombie Survival refeito do zero em 3D: 6 tipos de zumbi e chefão a cada 5 ondas.
+- 🪓 10 armas (5 novas: Martelão, Estilingue Atômico, Motosserra, Sabre de Luz e Canhão de Abóbora), Super Giro e poderes.
+- 🗺️ 6 mapas de cidade (Cidade Gelada e Cidade Tóxica são novos) e 5 melhorias.
+- 🤝 Jogar com amigos continua (até 4): quem cai volta na próxima onda.
+- 💾 Suas moedas e machados antigos continuam guardados.
+
 ## v907 (2026-12-31)
 - 🎨 Capas novas do Rua Suja (porco zumbi), Capy.io (capivara-cobra arco-íris) e Cogumelo Detetive.
 
