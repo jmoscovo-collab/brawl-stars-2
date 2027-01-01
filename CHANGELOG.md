@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v899 (2026-12-31)
+- 🔫🐷 **Rua Suja 3D todo novo!** Porcos mutantes, armas e cidade em 3D, com gosma verde no lugar de sangue.
+- 🗺️ Agora são 6 fases: Rua Suja, Esgoto Tóxico, Cidade em Chamas, Rua Gelada, Noite Assombrada e Base do Chefão, e o modo ONDAS sem fim.
+- 👾 5 tipos de mutante (policial, punk, tanque, mosca voadora e bomba) e o Porcão Chefe. Dá pra desviar dos tiros!
+- 🛒 Loja com melhorias, 8 skins de arma e a metralhadora. No celular tem controle na tela.
+
 ## v898 (2026-12-31)
 - 👆 **Fuga do Dino:** segure o contador de metros, o de moedas ou os botões do modo streamer e arraste pra deixar onde você quiser. O jogo para enquanto você arrasta e o lugar fica guardado.
 - 🔎 Os metros e as moedas ficaram bem maiores.
