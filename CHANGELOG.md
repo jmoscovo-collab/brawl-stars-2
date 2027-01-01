@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v918 (2026-12-31)
+- Sorte do Cogumelo agora é 3D: cogumelão pra clicar e máquina com números girando
+- Agora ninguém perde: se os números não combinam, a ficha volta pra você
+- Cogumelo dourado voando vale bônus
+- As moedas e melhorias continuam iguais
+
 ## v917 (2026-12-31)
 - Barbeiro Maluco agora é 3D: cabelo de verdade fio por fio, espelho, cadeira e clientes malucos
 - Mostra em porcentagem o quanto o corte está igual ao pedido
