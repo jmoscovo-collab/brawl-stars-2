@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v938 (2027-01-01)
+- Vídeo novo: conheça o site Cogumelo Games
+
 ## v937 (2027-01-01)
 - Vídeo novo: a roleta escolhe um jogo só e explica tudo sobre a Cuidar da Capivara
 
