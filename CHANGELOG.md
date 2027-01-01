@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v912 (2026-12-31)
+- 🥊 Luta de Capivara refeita em 3D: ringue, torcida de bichos e 10 arenas (praia, neve, vulcão, espaço...).
+- 🦫 34 bichos diferentes com luva de boxe: 14 pra jogar e 20 rivais.
+- ⭐ Novo: combo de 3 socos, defesa 🛡️, golpe ESPECIAL, chefão a cada 10 lutas e treino de força, vida e rapidez.
+- 👥 2 jogadores no computador. Moedas, bichos comprados e lutas vencidas continuam.
+
 ## v911 (2026-12-31)
 - 🪢 Cabo de Guerra refeito em 3D, com torcida, lama, praia, gelo e vulcão. Quem perde cai dentro!
 - 📱 Agora funciona no CELULAR: bata no botão que brilha (e 2 jogadores na mesma tela).
