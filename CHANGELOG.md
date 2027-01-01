@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v900 (2026-12-31)
+- 🦫🐍 **Capy.io todo em 3D!** As 130 skins agora são bichos de verdade, com cabeça em 3D e corpo colorido. Suas moedas, skins e recorde continuam guardados.
+- 🎮 3 modos: sem fim, 2 minutos e ÚLTIMA (a arena vai diminuindo e vence a última cobra).
+- 🗺️ 5 mapas: Jardim do Lago, Praia Dourada, Terra da Neve, Noite Neon e Ilha do Vulcão.
+- ⚡ Poderes: ímã, escudo, pontos em dobro, turbo de graça e bomba de comida. E uma loja de melhorias.
+
 ## v899 (2026-12-31)
 - 🔫🐷 **Rua Suja 3D todo novo!** Porcos mutantes, armas e cidade em 3D, com gosma verde no lugar de sangue.
 - 🗺️ Agora são 6 fases: Rua Suja, Esgoto Tóxico, Cidade em Chamas, Rua Gelada, Noite Assombrada e Base do Chefão, e o modo ONDAS sem fim.
