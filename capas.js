@@ -6,16 +6,16 @@
    Cenários: ceu noite mar espaco cidade deserto grama arena cozinha palco caverna roxo pista praia neve.
    Pra usar um desenho pronto (svg/jpg) em vez do gerado: coloque em FOTOS. */
 (function () {
-  var FOTOS = { 'cogumelo-detetive': '/fotos/cogumelo-detetive.svg?v=1' };   // capa detalhada do sumô, guardada: sumo: '/fotos/cogu-sumo.jpg?v=1'
+  var FOTOS = {};   // guardada: 'cogumelo-detetive': '/fotos/cogumelo-detetive.svg?v=1'   // capa detalhada do sumô, guardada: sumo: '/fotos/cogu-sumo.jpg?v=1'
   var CAPAS = {
     cogucoins: ['palco', 'cogu', ['moeda', 'presente', 'estrela']], comunidade: ['ceu', 'controle', ['tijolo', 'lampada', 'cogu']],
     brawl: ['arena', 'robo', ['explosao', 'estrela', 'cogu']], capivara: ['grama', 'capivara', ['moeda', 'arvore', 'estrela']],
     clicker: ['roxo', 'cogu', ['cursor', 'estrela', 'moeda']], corrida: ['pista', 'carro', ['quadriculada', 'trofeu', 'moeda']],
     space: ['cidade', 'carro:#2f7aff', ['semaforo', 'cone', 'moeda']], labirinto: ['noite', 'fantasma', ['chave', 'morcego', 'lanterna']],
     zombie: ['noite', 'zumbi', ['machado', 'lanterna', 'abobora']], parkour: ['ceu', 'cogu', ['tijolo', 'moeda', 'estrela']],
-    fps: ['cidade', 'blaster', ['alvo', 'explosao', 'tijolo']], ninja: ['noite', 'coguNinja', ['espada', 'shuriken', 'capivara']],
+    fps: ['roxo', 'porcoZumbi', ['blaster', 'explosao', 'alvo']], ninja: ['noite', 'coguNinja', ['espada', 'shuriken', 'capivara']],
     prisao: ['cidade', 'capivara', ['chave', 'grade', 'sirene']], demo3d: ['espaco', 'diamante', ['estrela', 'planeta', 'estrela']],
-    capyio: ['grama', 'capyCobra', ['maca', 'estrela', 'moeda']], dino: ['deserto', 'dino', ['cacto', 'vulcao', 'osso']],
+    capyio: ['ceu', 'capyArco', ['maca', 'coroa', 'capyCobra']], dino: ['deserto', 'dino', ['cacto', 'vulcao', 'osso']],
     furacao: ['ceu', 'furacao', ['casa', 'carro:#ffcc22', 'arvore']], desenha: ['palco', 'paleta', ['lapis', 'interrogacao', 'pincel']],
     estaciona: ['cidade', 'carro:#ff5a3a', ['placaP', 'cone', 'carro:#3ac46a']], quiz: ['roxo', 'interrogacao', ['lampada', 'certo', 'errado']],
     minijogos: ['roxo', 'dado', ['alvo', 'controle', 'estrela']], emojiquiz: ['roxo', 'carinha', ['interrogacao', 'estrela', 'lampada']],
@@ -64,6 +64,7 @@
     voador: ['ceu', 'coguVoador', ['nuvem', 'moeda', 'estrela']],
     turbobol: ['arena', 'carro:#2fa0ff', ['bolaFutebol', 'carro:#ff7a2f', 'gol']],
     parque: ['grama', 'capivara', ['castelo', 'balao', 'estrela']], horda: ['roxo', 'coguForte', ['espada', 'explosao', 'morcego']],
+    'cogumelo-detetive': ['noite', 'coguDetetive', ['pegada', 'lupa', 'carta']],
     toupeira: ['grama', 'coguToca', ['marreta', 'estrela', 'bomba']], toboga: ['praia', 'coguBoia', ['gota', 'moeda', 'trofeu']],
   };
   var CEN = { // [céu em cima, céu embaixo, chão, enfeite]
@@ -115,6 +116,33 @@
       el(g, -26, -20, 8, 6, '#fff8ea'); el(g, 2, -34, 10, 6, '#fff8ea'); el(g, 28, -18, 8, 6, '#fff8ea'); el(g, -6, -14, 5, 4, '#fff8ea');
       brilho(g, -22, -30, 10);
     },
+    capyArco: function (g) { // capivara-cobra arco-iris enrolada, olhando pra gente
+      var C = ['#ff4a5a', '#ff9a2a', '#ffe04a', '#5ae06a', '#3ac8ff', '#b06aff'], i, a;
+      for (i = 0; i < 4; i++) ci(g, 62 - i * 2, 2 + i * 13, 8 + i * 2.6, C[(i + 1) % 6]);
+      for (i = 0; i < 8; i++) { a = i / 7 * Math.PI; ci(g, Math.cos(a) * 50, 40 + Math.sin(a) * 16, 18, C[(i + 5) % 6]); }
+      ci(g, -38, 22, 18, C[1]); ci(g, -18, 14, 19, C[0]); ci(g, 0, 8, 20, C[5]);
+      ci(g, -25, -46, 10, '#96683f'); ci(g, 25, -46, 10, '#96683f'); el(g, 0, -22, 38, 31, '#b5835a'); el(g, 0, -8, 22, 15, '#d8ac80');
+      olho(g, -18, -30, 9.5); olho(g, 18, -30, 9.5); el(g, 0, -15, 8, 5, '#5a3620'); g.beginPath(); g.arc(0, -9, 9, .25, Math.PI - .25); g.stroke(); re(g, -5, 0, 10, 8, '#fff', 2);
+      ci(g, 0, -56, 11, '#ff9a2a'); el(g, 7, -67, 8, 4, '#4ab04a', -.5); brilho(g, -24, -40, 7);
+    },
+    porcoZumbi: function (g) { // porco zumbi da Rua Suja
+      re(g, -30, 16, 60, 38, '#7a5a3a', 10); re(g, -30, 30, 60, 9, '#3a2a3a', 2); re(g, -9, 28, 18, 13, '#ffd23a', 3);
+      re(g, -56, 10, 26, 17, '#8ac86a', 8); re(g, 30, 10, 26, 17, '#8ac86a', 8); ci(g, -55, 18, 10, '#a4e080'); ci(g, 55, 18, 10, '#a4e080');
+      po(g, [-38, -30, -44, -62, -14, -46], '#8ac86a'); po(g, [38, -30, 44, -62, 14, -46], '#8ac86a'); po(g, [-36, -38, -38, -54, -24, -46], '#ff9ab0'); po(g, [36, -38, 38, -54, 24, -46], '#ff9ab0');
+      el(g, 0, -18, 42, 36, '#8ac86a'); olho(g, -17, -28, 12); olho(g, 17, -28, 9);
+      li(g, -32, -44, -8, -38, K, 7); li(g, 30, -42, 9, -38, K, 7); el(g, 0, -8, 19, 13, '#a8e088'); el(g, -7, -8, 3.5, 5, K); el(g, 7, -8, 3.5, 5, K);
+      re(g, -20, 7, 40, 9, '#5a1a2a', 4); po(g, [-14, 16, -10, 4, -6, 16], '#fff'); po(g, [6, 16, 10, 4, 14, 16], '#fff');
+      li(g, 24, -14, 36, -6, '#4a7a3a', 4); li(g, 27, -5, 33, -15, '#4a7a3a', 4); brilho(g, -26, -42, 6);
+    },
+    coguDetetive: function (g) { // cogumelo de sobretudo com a lupa
+      po(g, [-24, 20, 24, 20, 34, 58, -34, 58], '#c89a5a'); po(g, [-10, 20, 10, 20, 0, 36], '#fff'); po(g, [-3, 24, 3, 24, 5, 40, 0, 46, -5, 40], '#e8322a'); li(g, 0, 46, 0, 58); ci(g, -9, 50, 2, '#5a3a1a'); ci(g, 9, 50, 2, '#5a3a1a');
+      re(g, -24, -22, 48, 46, '#f6ead0', 15); olho(g, -11, -2, 7.5); g.beginPath(); g.arc(2, 13, 7, .1, Math.PI - .5); g.stroke(); el(g, -19, 10, 5, 3, '#ffaaaa');
+      g.beginPath(); g.ellipse(0, -18, 50, 36, 0, Math.PI, 0); g.closePath(); pinta(g, '#e8322a'); el(g, -34, -26, 7, 5, '#fff8ea'); el(g, 35, -26, 7, 5, '#fff8ea');
+      re(g, -27, -66, 54, 30, '#8a6238', 12); re(g, -27, -48, 54, 10, '#2a2030', 2); el(g, 0, -36, 43, 8, '#8a6238');
+      li(g, 22, 34, 44, 24, K, 17); li(g, 22, 34, 44, 24, '#c89a5a', 9); li(g, 42, 26, 27, 10, K, 12); li(g, 42, 26, 27, 10, '#5a3a1a', 6);
+      ci(g, 14, -3, 19, '#bfe8ff'); olho(g, 14, -3, 12); g.save(); g.lineWidth = 10; ci(g, 14, -3, 19); g.strokeStyle = '#ffd23a'; g.lineWidth = 5; g.beginPath(); g.arc(14, -3, 19, 0, 7); g.stroke(); g.restore(); ci(g, 44, 27, 8, '#f6ead0');
+    },
+    pegada: function (g) { g.save(); g.rotate(-.3); [[-20, 22], [20, -14]].forEach(function (p) { el(g, p[0], p[1], 15, 21, '#ffe04a'); el(g, p[0], p[1] + 30, 11, 9, '#ffe04a'); }); g.restore(); },
     coguToca: function (g) { // cogumelo saindo da toca
       el(g, 0, 36, 58, 20, '#8a5a30'); el(g, 0, 33, 44, 13, '#2a1810');
       g.save(); g.beginPath(); g.rect(-80, -90, 160, 123); g.ellipse(0, 33, 44, 13, 0, 0, Math.PI); g.clip(); g.translate(0, -4); DES.cogu(g); g.restore();

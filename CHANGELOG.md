@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v907 (2026-12-31)
+- 🎨 Capas novas do Rua Suja (porco zumbi), Capy.io (capivara-cobra arco-íris) e Cogumelo Detetive.
+
 ## v906 (2026-12-31)
 - 🌍 **Capy.io agora é online!** Aperte JOGAR e caia direto na arena com outras pessoas.
 
