@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v947 (2027-01-01)
+- 🦫🚂 JOGO NOVO: Corrida da Capivara! Fuja do guarda jacaré e do cachorro dele num pátio de trens em 3D
+- Trens parados, trens que vêm na sua direção, rampas pra correr em cima dos vagões, barreiras, túneis e pontes
+- Trocar de trilho, pular, rolar e dar mortal; no celular é só deslizar o dedo
+- Prancha que salva de uma batida, jetpack, ímã, super tênis e pontos em dobro
+- 12 capivaras, 6 pranchas, missões que aumentam o multiplicador e céu que vira tarde e noite
+
 ## v946 (2027-01-01)
 - Fuga do Dino: o meteoro abre um buraco no chão; pule ou desvie, quem cai fica lá no fundo
 - Fuga do Dino: meteoro com desenho novo, rachado de lava e com fogo de verdade

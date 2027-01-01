@@ -66,6 +66,7 @@
     parque: ['grama', 'capivara', ['castelo', 'balao', 'estrela']], horda: ['roxo', 'coguForte', ['espada', 'explosao', 'morcego']],
     'cogumelo-detetive': ['noite', 'coguDetetive', ['pegada', 'lupa', 'carta']],
     toupeira: ['grama', 'coguToca', ['marreta', 'estrela', 'bomba']], toboga: ['praia', 'coguBoia', ['gota', 'moeda', 'trofeu']],
+    'corrida-capivara': ['cidade', 'capyTrem', ['moeda', 'estrela', 'moeda']],
   };
   var CEN = { // [céu em cima, céu embaixo, chão, enfeite]
     ceu: ['#3aa0ff', '#bfe6ff', '#4cc44c', 'nuvens'], noite: ['#0b0420', '#3a1a5a', '#1e1530', 'lua'],
@@ -143,6 +144,18 @@
       ci(g, 14, -3, 19, '#bfe8ff'); olho(g, 14, -3, 12); g.save(); g.lineWidth = 10; ci(g, 14, -3, 19); g.strokeStyle = '#ffd23a'; g.lineWidth = 5; g.beginPath(); g.arc(14, -3, 19, 0, 7); g.stroke(); g.restore(); ci(g, 44, 27, 8, '#f6ead0');
     },
     pegada: function (g) { g.save(); g.rotate(-.3); [[-20, 22], [20, -14]].forEach(function (p) { el(g, p[0], p[1], 15, 21, '#ffe04a'); el(g, p[0], p[1] + 30, 11, 9, '#ffe04a'); }); g.restore(); },
+    capyTrem: function (g) { // capivara correndo na frente do trem
+      li(g, -20, 62, -6, 34, '#8a94a8', 5); li(g, 70, 62, 46, 34, '#8a94a8', 5);
+      re(g, -22, -58, 84, 96, '#e8453a', 16); re(g, -22, 8, 84, 11, '#ffd23a', 2); re(g, -12, -38, 30, 32, '#8ad8f8', 5); re(g, 23, -38, 30, 32, '#8ad8f8', 5);
+      re(g, 2, -54, 36, 11, '#22283a', 4); ci(g, -9, 27, 7, '#fff2a0'); ci(g, 50, 27, 7, '#fff2a0'); brilho(g, -2, -28, 7); brilho(g, 33, -28, 7);
+      g.save(); g.translate(-26, 8);
+      li(g, -6, 30, -24, 44, K, 15); li(g, -6, 30, -24, 44, '#2f5fb8', 9); li(g, 6, 30, 20, 46, K, 15); li(g, 6, 30, 20, 46, '#2f5fb8', 9); el(g, -28, 47, 9, 5, '#fff'); el(g, 26, 48, 9, 5, '#fff');
+      re(g, -28, 4, 14, 26, '#ffb52a', 5); re(g, -17, 2, 34, 31, '#ff5a3a', 9); ci(g, 2, 17, 6, '#fff');
+      li(g, 14, 10, 32, -2, K, 13); li(g, 14, 10, 32, -2, '#b5835a', 7); li(g, -12, 12, -30, 20, K, 13); li(g, -12, 12, -30, 20, '#b5835a', 7);
+      ci(g, -22, -38, 7, '#96683f'); el(g, 0, -20, 28, 24, '#b5835a'); el(g, 14, -11, 17, 12, '#96683f'); el(g, 20, -16, 5, 3.5, '#3a2418'); re(g, 11, -3, 8, 7, '#fff', 2);
+      olho(g, -4, -24, 6.5); olho(g, 15, -26, 6.5); g.beginPath(); g.arc(-2, -33, 24, Math.PI, 0); g.closePath(); pinta(g, '#2f86e0'); re(g, -38, -37, 18, 6, '#1c5cb0', 3); brilho(g, -10, -46, 7);
+      g.restore();
+    },
     coguToca: function (g) { // cogumelo saindo da toca
       el(g, 0, 36, 58, 20, '#8a5a30'); el(g, 0, 33, 44, 13, '#2a1810');
       g.save(); g.beginPath(); g.rect(-80, -90, 160, 123); g.ellipse(0, 33, 44, 13, 0, 0, Math.PI); g.clip(); g.translate(0, -4); DES.cogu(g); g.restore();
