@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v946 (2027-01-01)
+- Fuga do Dino: o meteoro abre um buraco no chão; pule ou desvie, quem cai fica lá no fundo
+- Fuga do Dino: meteoro com desenho novo, rachado de lava e com fogo de verdade
+- Fuga do Dino: parte do T-Rex vermelho bem mais longa, com 3 ondas de filhotes, e as pedras ficam vermelhas antes de afundar
+- Fuga do Dino: botões de esquerda e direita certos na hora de desviar dos filhotes
+
 ## v945 (2027-01-01)
 - Fuga do Dino: o T-Rex vermelho fica sempre atrás e solta filhotes que correm atrás de você na lava; desvie pela faixa ou pule
 - Fuga do Dino: chuva de meteoros com rastro de fogo caindo na lava
