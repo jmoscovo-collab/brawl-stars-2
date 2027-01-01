@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v929 (2027-01-01)
+- Golf Maluco refeito em 3D: as 512 fases continuam, agora com canhão, vulcão, portal, ventilador, água e lava de verdade
+- 8 golfistas com taco e 12 bolas em 3D; aperte a lupa pra ver de perto
+- Suas estrelas, recordes, moedas e bolas continuam guardados
+
 ## v928 (2027-01-01)
 - Arrumado o botão 🍄 de trocar Cogu Coins pela moeda do jogo, que estava quebrado no Chute a Gol
 - O botão de troca agora apareceu em mais de 20 jogos que nunca tinham ele: Arena 2, Armas, Atravessa, Bolas, Clicker 2, Cogumelo Detetive, Entregador, Esporos (Espacial), Foguete, Horda, Invasão, Ovinhos, Parque, Piratas, Pizzaria, Rolagem dos Dados, SP City, Sumô e Tombo
