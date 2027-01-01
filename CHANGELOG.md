@@ -1,5 +1,13 @@
 # Changelog - Cogumelo Games (site)
 
+## v914 (2026-12-31)
+- 🌍 Adivinha o País virou 3D: um globo de verdade que gira, com 156 países pintados.
+- ✈️ Uma nave voa até o país da resposta: avião, balão, foguete, disco voador, cogumelo ou dragão.
+- 👆 Modos novos: No Mapa (que país acendeu?) e Ache no Globo (gire e toque no país).
+- 🏳️ Bandeiras desenhadas de verdade, que agora aparecem até no Windows.
+- 🌐 Online com amigos: agora o dono escolhe 10, 15 ou 20 perguntas, e ninguém espera quem saiu.
+- 📔 Álbum, moedas e recorde antigos continuam.
+
 ## v913 (2026-12-31)
 - 🌋 O Chão é Lava 3D refeito: lava brilhando, móveis bonitos e 5 salas (Sala de Estar, Quarto Rosa, Praia, Castelo e Nave Espacial).
 - 🛡️ Poderes novos: escudo que salva da lava e ❄️ gelo que para tudo de afundar.
