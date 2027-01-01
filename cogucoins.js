@@ -392,7 +392,9 @@
     salvando = true; ultimaAssinatura = a;
     var corpo = JSON.stringify({ acao: 'salvar', nome: c.nome, senhaHash: c.senhaHash, dados: d });
     try {
-      fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: corpo, keepalive: !!keepalive })
+      // devolve a promise: quem chamou (ex: a troca de Cogu Coins) pode esperar confirmar
+      // antes de recarregar a página, senão a página nova pode puxar a nuvem desatualizada
+      return fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: corpo, keepalive: !!keepalive })
         .then(function (r){
           salvando = false;
           if (r.status === 401){ try { localStorage.removeItem('cg_usuario'); localStorage.removeItem('cg_senhaHash'); } catch (e) {} return null; }

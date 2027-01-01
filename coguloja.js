@@ -181,7 +181,15 @@ window.cgCoguLoja = function (op) {
         'font-size:22px;font-weight:bold;color:#ffcc33;text-align:center'));
       fundo.appendChild(txt('Abrindo o jogo de novo pra você usar...',
         'font-size:13px;opacity:.8;text-align:center'));
-      setTimeout(function () { location.reload(); }, 1200);
+      // quem tem conta: espera a troca SUBIR pra nuvem antes de recarregar. Sem isso, a
+      // página nova podia puxar a nuvem de antes da troca e sumir com as moedas ganhas
+      // (trava de 3s pra nunca ficar preso esperando, se a internet estiver ruim)
+      var jaRecarregou = false;
+      function recarrega() { if (jaRecarregou) return; jaRecarregou = true; location.reload(); }
+      var p = window.cgNuvem && window.cgNuvem.salva(true);
+      if (p && p.then) p.then(function () { setTimeout(recarrega, 700); }).catch(function () { setTimeout(recarrega, 700); });
+      else setTimeout(recarrega, 1200);
+      setTimeout(recarrega, 3000);
     }
     function fecha() {
       var e = document.getElementById('cg-coguloja');

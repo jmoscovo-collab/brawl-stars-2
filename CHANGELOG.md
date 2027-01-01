@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v943 (2027-01-01)
+- Corrigido de vez o bug de trocar Cogu Coins: quem tem conta podia ver as moedas ganhas na troca sumirem quando a página recarregava sozinha logo em seguida, antes da troca terminar de subir pra nuvem
+
 ## v942 (2027-01-01)
 - Corrida no Céu: agora guarda seu melhor tempo em cada mapa, com aviso de NOVO RECORDE na chegada
 - Cogumelo Clicker 2: mostra sua sequência de vitórias em batalha e o recorde de vitórias seguidas
