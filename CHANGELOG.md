@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v926 (2027-01-01)
+- Cuidar da Capivara refeito em 3D: quarto, banheira, comida, médico e uma capivara que mexe a boca, os olhos e os braços
+- 4 brincadeiras em 3D pra ganhar moedas: basquete, corrida, futebol e pegar frutas
+- Roupas, chapéus, móveis e mercado em 3D; a capivara, o nome e as moedas de todo mundo continuam guardados
+
 ## v925 (2027-01-01)
 - Álbum de Figurinhas: abrir o pacote agora é uma cena 3D (embalagem brilhante que sacode e rasga de verdade, cartas viram com brilho holográfico nas raras)
 - Cidade Capivara ganhou um diorama 3D da cidade em cima do mapa, mostrando os prédios construídos em 3D
