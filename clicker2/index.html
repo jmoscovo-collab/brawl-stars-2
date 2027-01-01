@@ -230,7 +230,7 @@ function achaSkin(id) { return SKINS.filter(function (s) { return s.id === id; }
 function achaAura(id) { return AURAS.filter(function (s) { return s.id === id; })[0] || AURAS[0]; }
 
 // ---------------- save ----------------
-var S = { moedas:0, forca:1, fome:30, inv:{}, skins:['classico'], skin:'classico', auras:['nada'], aura:'nada', venceu:{}, vitorias:0, cliques:0, t:Date.now() };
+var S = { moedas:0, forca:1, fome:30, inv:{}, skins:['classico'], skin:'classico', auras:['nada'], aura:'nada', venceu:{}, vitorias:0, cliques:0, seq:0, seqRec:0, t:Date.now() };
 try { var sv = JSON.parse(localStorage.getItem('clicker2_save') || 'null'); if (sv && typeof sv.moedas === 'number') for (var k in sv) S[k] = sv[k]; } catch (e) {}
 // a fome continua subindo quando o jogo está fechado
 S.fome = Math.min(100, S.fome + Math.max(0, (Date.now() - (S.t || Date.now())) / 1000) / 1.5);
@@ -656,7 +656,7 @@ var danoAcum = 0;
 function htmlBatalha() {
     return '<h2>⚔️ Batalhas</h2>' +
         '<div class="item" onclick="procurarOnline()" style="margin-bottom:12px;background:linear-gradient(135deg,rgba(56,189,248,0.25),rgba(139,92,246,0.3));border-color:rgba(125,211,252,0.6)"><div class="ic">🌐</div><b>BATALHA ONLINE</b><div class="info">Lute contra outro jogador de verdade! Ganhou: 💰 100 + 6x a força dele · Perdeu: perde um pouco 😬<br>Vitórias online: <b style="color:#ffd36a">' + S.vitOnline + '</b></div><span class="preco">⚔️ Procurar oponente</span></div>' +
-        '<div class="dica">Seu cogumelo tem <b>' + fmt(S.forca) + ' 💪</b>. Ganhe e leve a recompensa! Se perder, perde moedas. Na luta, <b>toque rápido</b> pra bater mais forte!</div><div class="grade">' +
+        '<div class="dica">Seu cogumelo tem <b>' + fmt(S.forca) + ' 💪</b>. Ganhe e leve a recompensa! Se perder, perde moedas. Na luta, <b>toque rápido</b> pra bater mais forte!<br>🔥 Sequência atual: <b>' + S.seq + '</b> · Recorde: <b style="color:#ffd36a">' + S.seqRec + ' vitórias seguidas</b></div><div class="grade">' +
         INIMIGOS.map(function (n, i) {
             var ganhou = S.venceu[i], r = S.forca / n.forca, cor = r >= 1.3 ? '#86efac' : r >= 0.8 ? '#fde047' : '#fca5a5', dif = r >= 1.3 ? 'Fácil' : r >= 0.8 ? 'Parelho' : r >= 0.5 ? 'Difícil' : 'Muito forte!';
             return '<div class="item" onclick="lutar(' + i + ')"><canvas data-ini="' + i + '" width="168" height="168"></canvas><b>' + n.nome + (ganhou ? ' 🏆' : '') + '</b><div class="info">' + fmt(n.forca) + ' 💪 · <span style="color:' + cor + '">' + dif + '</span></div><span class="preco">💰 +' + fmt(premio(i)) + '</span><div class="info" style="margin-top:4px">perde ' + fmt(perda(i)) + ' se perder</div></div>';
@@ -751,10 +751,12 @@ function fimLuta(ganhou, wo) {
         if (ganhou) {
             if (wo) pr = Math.round(pr / 2);
             S.moedas += pr; S.vitorias++; S.vitOnline++; B.hpEle = 0;
+            S.seq++; var recNovo = S.seq > S.seqRec; if (recNovo) S.seqRec = S.seq;
             somVitoria(); faiscas(W / 2, H * 0.4, '#ffd36a', 40);
-            txt = '<div class="grande">🏆🌐</div><h3>VOCÊ GANHOU ONLINE!</h3><p>Derrotou o <b>' + B.n.nome + '</b>' + (wo ? ' (ele saiu da luta)' : '') + ' e ganhou <b style="color:#ffd36a">💰 ' + fmt(pr) + '</b></p>';
+            txt = '<div class="grande">🏆🌐</div><h3>VOCÊ GANHOU ONLINE!</h3><p>Derrotou o <b>' + B.n.nome + '</b>' + (wo ? ' (ele saiu da luta)' : '') + ' e ganhou <b style="color:#ffd36a">💰 ' + fmt(pr) + '</b>' + (recNovo ? '<br><b style="color:#ffd36a">🔥 NOVO RECORDE: ' + S.seqRec + ' vitórias seguidas!</b>' : '<br>🔥 ' + S.seq + ' seguidas · recorde ' + S.seqRec) + '</p>';
         } else {
             var pdo = Math.min(S.moedas, Math.round(pr * 0.25)); S.moedas -= pdo;
+            S.seq = 0;
             som(400, 120, 0.6, 'sawtooth', 0.07);
             txt = '<div class="grande">😵</div><h3>Você perdeu...</h3><p>O <b>' + B.n.nome + '</b> foi mais forte. Você perdeu <b style="color:#fca5a5">💰 ' + fmt(pdo) + '</b>.<br>Treine na 🏋️ academia e coma mais! 💪</p>';
         }
@@ -766,11 +768,13 @@ function fimLuta(ganhou, wo) {
         var r = premio(i), primeira = !S.venceu[i];
         if (primeira) r *= 2;
         S.moedas += r; S.vitorias++; S.venceu[i] = true;
+        S.seq++; var recNovo = S.seq > S.seqRec; if (recNovo) S.seqRec = S.seq;
         somVitoria(); faiscas(W / 2, H * 0.4, '#ffd36a', 40);
         if (window.CoguCoins) CoguCoins.ganha(3 + i);
-        txt = '<div class="grande">🏆</div><h3>VOCÊ GANHOU!</h3><p>Derrotou o ' + B.n.nome + ' e ganhou <b style="color:#ffd36a">💰 ' + fmt(r) + '</b>' + (primeira ? '<br>(dobrado na primeira vitória! 🎉)' : '') + '</p>';
+        txt = '<div class="grande">🏆</div><h3>VOCÊ GANHOU!</h3><p>Derrotou o ' + B.n.nome + ' e ganhou <b style="color:#ffd36a">💰 ' + fmt(r) + '</b>' + (primeira ? '<br>(dobrado na primeira vitória! 🎉)' : '') + (recNovo ? '<br><b style="color:#ffd36a">🔥 NOVO RECORDE: ' + S.seqRec + ' vitórias seguidas!</b>' : '<br>🔥 ' + S.seq + ' seguidas · recorde ' + S.seqRec) + '</p>';
     } else {
         var pd = Math.min(S.moedas, perda(i)); S.moedas -= pd;
+        S.seq = 0;
         som(400, 120, 0.6, 'sawtooth', 0.07);
         txt = '<div class="grande">😵</div><h3>Você perdeu...</h3><p>O ' + B.n.nome + ' foi mais forte. Você perdeu <b style="color:#fca5a5">💰 ' + fmt(pd) + '</b>.<br>Dê mais comida pro seu cogumelo ficar forte! 💪</p>';
     }

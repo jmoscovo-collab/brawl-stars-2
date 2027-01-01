@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v942 (2027-01-01)
+- Corrida no Céu: agora guarda seu melhor tempo em cada mapa, com aviso de NOVO RECORDE na chegada
+- Cogumelo Clicker 2: mostra sua sequência de vitórias em batalha e o recorde de vitórias seguidas
+
 ## v941 (2027-01-01)
 - Corrigido bug na Cuidar da Capivara: no celular não dava pra esfregar ela no banho (o menu transparente tava tampando o toque na tela)
 
