@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v906 (2026-12-31)
+- 🌍 **Capy.io agora é online!** Aperte JOGAR e caia direto na arena com outras pessoas.
+
 ## v905 (2026-12-31)
 - 🍄 Trocar Cogu Coins por moedas dos jogos ficou 5x mais caro na lojinha de todos os jogos.
 
