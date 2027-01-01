@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v949 (2027-01-01)
+- 🎨🚂 Corrida da Capivara com visual novo de desenho: cidade colorida, céu azul com nuvens fofas, sol, gramado, árvores e flores
+- Capivara menor e mais fofa: olhão, orelhinhas e bochecha rosa
+- Ficou mais leve pra rodar
+
 ## v948 (2027-01-01)
 - 🦫🚂 Corrida da Capivara REFEITA com gráficos realistas: fotos de verdade de pedra, tijolo, madeira e metal, céu de foto, luz e reflexos
 - Capivara nova com pelo, roupa de tecido, joelho e cotovelo que dobram; guarda e cachorro novos
