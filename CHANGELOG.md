@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v921 (2027-01-01)
+- Cogumelo Clicker: 3 tênis novos na loja (Quântico, do Infinito e Estelar Supremo), pra quem já tem os outros todos
+
 ## v920 (2027-01-01)
 - Cogumelo Clicker: tirada a skin de Halloween (abóbora/bruxa) do cogumelo, ele fica com a cara normal de novo
 - Fantasmas, morcegos, lua cheia e os bônus de clique de quem já comprou continuam valendo do mesmo jeito
