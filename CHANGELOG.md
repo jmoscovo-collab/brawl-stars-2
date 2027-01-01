@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v922 (2027-01-01)
+- Cogumelo Clicker: 3 evoluções novas depois de LENDÁRIO: MÍSTICO, DIVINO e ETERNO
+- 2 mundos novos pra desbloquear quando o clique fica gigante: Dimensão Mística e Céu Eterno
+
 ## v921 (2027-01-01)
 - Cogumelo Clicker: 3 tênis novos na loja (Quântico, do Infinito e Estelar Supremo), pra quem já tem os outros todos
 
