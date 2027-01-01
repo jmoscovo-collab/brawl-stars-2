@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v936 (2027-01-01)
+- Cavando Fundo refeito em 3D: cave um mundo de blocos, ache minérios, baús e desça até o Fundo do Mundo
+- Dinamite, elevador e loja em 3D
+- Suas moedas, picaretas e recorde continuam guardados
+
 ## v935 (2027-01-01)
 - Perguntas e Respostas refeito em 3D: pule na plataforma da resposta certa; quem erra cai no buraco
 - Três jeitos de jogar: contra 3 robôs, Sobrevivência com 3 vidas e contra um amigo

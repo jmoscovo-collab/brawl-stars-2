@@ -1,0 +1,1982 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="description" content="Cavando Fundo 3D — um mineiro humano cava um mundo de cubos! Ache carvão, ouro, diamante e o Cogumelo Lendário. WASD ou setas. Cogumelo Games.">
+<title>⛏️ Cavando Fundo 3D — Cogumelo Games</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    background:#08060f; font-family:Arial, sans-serif;
+    display:flex; flex-direction:column; align-items:center;
+    min-height:100vh; overflow:hidden; touch-action:none;
+}
+#hud {
+    color:#fff; padding:6px 8px; width:100%;
+    background:rgba(0,0,0,0.55); font-size:15px; font-weight:bold;
+    display:flex; justify-content:space-around; align-items:center; gap:6px; flex-wrap:wrap;
+    position:relative; z-index:12;
+}
+#moedasHud { color:#ffd700; }
+#profHud { color:#7fe0ff; }
+#vidaHud { color:#ff6b6b; }
+#energiaHud { color:#ffe066; }
+#mochilaHud { color:#b0ff9d; }
+canvas#c { display:block; background:#000; width:100vw; height:calc(100vh - 40px); }
+#msg {
+    position:fixed; top:30%; left:50%; transform:translate(-50%,-50%);
+    font-size:32px; font-weight:900; color:#fff; text-shadow:0 0 18px #000, 0 0 6px #000;
+    pointer-events:none; opacity:0; transition:opacity .2s; text-align:center; z-index:14; width:100%;
+}
+#camadaTxt {
+    position:fixed; bottom:6px; left:50%; transform:translateX(-50%);
+    color:rgba(255,255,255,0.75); font-size:14px; font-weight:bold; z-index:11;
+    text-shadow:0 0 8px #000; pointer-events:none; text-align:center;
+}
+#barraCavar {
+    position:fixed; top:52%; left:50%; transform:translateX(-50%);
+    width:150px; height:12px; background:rgba(0,0,0,0.6); border:2px solid #fff8;
+    border-radius:8px; display:none; z-index:13; overflow:hidden;
+}
+#barraCavarIn { height:100%; width:0%; background:linear-gradient(90deg,#ffd700,#ff8a00); }
+#mira {
+    position:fixed; top:50%; left:50%; transform:translate(-50%,-50%);
+    width:22px; height:22px; z-index:12; pointer-events:none; display:none;
+}
+#mira::before, #mira::after {
+    content:''; position:absolute; background:rgba(255,255,255,0.85);
+    box-shadow:0 0 4px #000;
+}
+#mira::before { left:50%; top:0; width:2px; height:22px; margin-left:-1px; }
+#mira::after  { top:50%; left:0; height:2px; width:22px; margin-top:-1px; }
+#flashDano {
+    position:fixed; inset:0; background:rgba(255,0,0,0.25); opacity:0;
+    pointer-events:none; z-index:13; transition:opacity .25s;
+}
+.painel {
+    position:fixed; top:0; left:0; width:100vw; height:100vh; height:100dvh;
+    background:rgba(6,4,16,0.97); z-index:20; display:none;
+    flex-direction:column; align-items:center; color:#fff; text-align:center; padding:14px;
+    overflow-y:auto; -webkit-overflow-scrolling:touch;
+}
+.painel h1 { font-size:30px; margin:6px 0;
+    background:linear-gradient(to right,#ffd700,#ff8a00,#00e5ff); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.painel .sub { color:#aab; margin:4px 0 10px; font-size:15px; max-width:540px; line-height:1.5; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(180px,1fr)); gap:10px; max-width:780px; width:100%; padding-bottom:16px; }
+.item { background:rgba(28,24,56,0.9); border:2px solid #3b3b66; border-radius:14px; padding:10px; color:#fff; }
+.item .inome { font-size:15px; font-weight:bold; margin:3px 0; }
+.item .idesc { font-size:12px; color:#99a; margin-bottom:4px; }
+.item button {
+    margin-top:5px; font-size:13px; font-weight:bold; padding:8px 14px; border:none; border-radius:10px; cursor:pointer;
+    background:linear-gradient(135deg,#ffd700,#ffaa00); color:#332200; width:100%;
+}
+.item button:disabled { opacity:0.4; }
+.item.maximo { border-color:#00ff88; }
+.livroItem { background:rgba(28,24,56,0.9); border:2px solid #3b3b66; border-radius:12px; padding:8px; font-size:13px; }
+.livroItem.achado { border-color:#ffd700; }
+.livroItem.segredo { color:#667; }
+.conq { background:rgba(28,24,56,0.9); border:2px solid #3b3b66; border-radius:12px; padding:8px; font-size:13px; }
+.conq.ok { border-color:#00ff88; color:#b6ffdc; }
+.teclas { background:rgba(20,18,44,0.9); border:2px solid #3b3b66; border-radius:14px;
+    padding:10px 14px; font-size:15px; line-height:1.7; max-width:420px; margin-bottom:10px; }
+.teclas b { color:#ffd700; }
+.fechar {
+    margin:12px 0 26px; font-size:17px; font-weight:bold; padding:12px 26px; border:none; border-radius:12px;
+    background:#3a3a5c; color:#fff; cursor:pointer;
+}
+.btnTopo {
+    font-size:13px; font-weight:bold; padding:6px 12px; border:none; border-radius:10px;
+    background:#3a3a5c; color:#fff; cursor:pointer;
+}
+.btnLoja { background:linear-gradient(135deg,#ffd700,#ffaa00); color:#332200; }
+.btnSubir { background:linear-gradient(135deg,#00e5ff,#0088ff); color:#04283a; }
+#controles { position:fixed; inset:0; z-index:15; display:none; pointer-events:none; }
+#joy {
+    position:absolute; left:16px; bottom:18px; width:132px; height:132px; border-radius:50%;
+    background:rgba(255,255,255,0.12); border:2px solid rgba(255,255,255,0.4); pointer-events:auto;
+}
+#joyBola {
+    position:absolute; left:41px; top:41px; width:50px; height:50px; border-radius:50%;
+    background:rgba(255,255,255,0.5); border:2px solid #fff;
+}
+#botoes { position:absolute; right:12px; bottom:16px; display:flex; flex-direction:column; gap:9px; align-items:flex-end; }
+#botoes div {
+    pointer-events:auto; user-select:none; -webkit-user-select:none;
+    background:rgba(255,255,255,0.18); border:2px solid rgba(255,255,255,0.5); color:#fff;
+    border-radius:16px; padding:12px 15px; font-size:16px; font-weight:bold; min-width:112px; text-align:center;
+}
+#botoes div.apertado { background:rgba(255,170,0,0.6); }
+a.voltar { position:fixed; bottom:6px; left:10px; color:#8a8aa0; text-decoration:none; z-index:40; font-size:13px; }
+@media (max-width:700px){
+    #hud { font-size:12px; padding:5px; }
+    canvas#c { height:calc(100vh - 36px); }
+    #msg { font-size:23px; }
+    .painel h1 { font-size:23px; }
+    .grid { grid-template-columns:repeat(auto-fill, minmax(140px,1fr)); gap:8px; }
+}
+</style>
+<script src="/cogucoins.js?v=847"></script>
+<script src="/letra.js"></script>
+</head>
+<body>
+<a class="voltar" href="/">← Cogumelo Games</a>
+
+<div id="hud">
+    <span id="moedasHud">🪙 0</span>
+    <span id="vidaHud">❤️❤️❤️</span>
+    <span id="energiaHud">🔋 100%</span>
+    <span id="mochilaHud">🎒 0/6</span>
+    <span id="profHud">📏 0m</span>
+    <button class="btnTopo btnSubir" id="btnElevador">🛗 SUBIR</button>
+    <button class="btnTopo btnLoja" id="btnLojaTopo" style="display:none">🛒 LOJA</button>
+    <button class="btnTopo" id="btnVisao">👁️ VISÃO</button>
+    <button class="btnTopo" id="btnMenuTopo">📋 MENU</button>
+</div>
+
+<canvas id="c"></canvas>
+<div id="msg"></div>
+<div id="camadaTxt"></div>
+<div id="barraCavar"><div id="barraCavarIn"></div></div>
+<div id="mira" style="display:none"></div>
+<div id="flashDano"></div>
+
+<div id="controles">
+    <div id="joy"><div id="joyBola"></div></div>
+    <div id="botoes">
+        <div id="btnCavar">⛏️ CAVAR</div>
+        <div id="btnBaixo" style="display:none">🔽 CAVAR PRA BAIXO</div><!-- escondido a pedido do Davi: a MIRA já cava pra baixo (olha pro chão e CAVAR) -->
+        <div id="btnPulo">⬆️ PULAR</div>
+    </div>
+</div>
+
+<div class="painel" id="menu" style="display:flex;">
+    <h1>⛏️ Cavando Fundo 3D</h1>
+    <div class="sub">🧑‍🔧 Você é um <b>mineiro humano</b> num mundo de cubos 3D! Cave os cubos pra baixo, ache minérios brilhantes, volte pra superfície pra vender e melhore o equipamento pra descer AINDA mais fundo! 🍄</div>
+    <div class="sub" id="recordeTxt">🏆 Recorde de profundidade: 0m</div>
+    <div class="teclas">
+        💻 <b>No computador (tanto faz WASD ou as setas!)</b><br>
+        <b>W</b> ou <b>↑</b> = andar pra frente<br>
+        <b>S</b> ou <b>↓</b> = andar pra trás<br>
+        <b>A</b> ou <b>←</b> = pro lado esquerdo<br>
+        <b>D</b> ou <b>→</b> = pro lado direito<br>
+        <b>ESPAÇO</b> = pular ⬆️<br>
+        <b>E</b> ou clique = cavar ⛏️ (segure!)<br>
+        <b>Shift</b> = cavar pra baixo 🔽<br>
+        arraste o mouse = olhar em volta 👀
+    </div>
+    <div class="teclas">
+        📱 <b>No celular</b><br>
+        joystick da esquerda = andar<br>
+        botões grandes = ⛏️ cavar, 🔽 cavar pra baixo, ⬆️ pular<br>
+        arraste o dedo na tela = olhar em volta 👀
+    </div>
+    <div style="display:flex; gap:10px; margin-bottom:10px; flex-wrap:wrap; justify-content:center;">
+        <button class="fechar" style="margin:0; background:linear-gradient(135deg,#00ff88,#00ccff); color:#08281a;" id="btnJogar">⛏️ CAVAR!</button>
+        <button class="fechar" style="margin:0; background:linear-gradient(135deg,#ffd700,#ffaa00); color:#332200;" id="btnLojaMenu" style="display:none">🛒 LOJA</button>
+        <button class="fechar" style="margin:0;" id="btnLivroMenu">📖 LIVRO</button>
+        <button class="fechar" style="margin:0;" id="btnConqMenu">🏅 CONQUISTAS</button>
+        <button class="fechar" style="margin:0; background:linear-gradient(135deg,#7fe0ff,#4a6cff); color:#04283a;" id="btnVisaoMenu">👁️ TROCAR A VISÃO</button>
+    </div>
+</div>
+
+<div class="painel" id="loja">
+    <h1>🛒 Loja do Mineiro</h1>
+    <div class="sub" id="lojaMoedas">🪙 0</div>
+    <div class="grid" id="lojaGrid"></div>
+    <button class="fechar" id="btnFechaLoja">✅ PRONTO, VOLTAR</button>
+</div>
+
+<div class="painel" id="livro">
+    <h1>📖 Livro do Minerador</h1>
+    <div class="sub" id="livroSub">Todo minério que você já achou fica anotado aqui!</div>
+    <div class="grid" id="livroGrid" style="grid-template-columns:repeat(auto-fill, minmax(150px,1fr));"></div>
+    <button class="fechar" id="btnFechaLivro">⬅️ VOLTAR</button>
+</div>
+
+<div class="painel" id="conquistas">
+    <h1>🏅 Conquistas</h1>
+    <div class="sub" id="conqSub"></div>
+    <div class="grid" id="conqGrid" style="grid-template-columns:repeat(auto-fill, minmax(180px,1fr));"></div>
+    <button class="fechar" id="btnFechaConq">⬅️ VOLTAR</button>
+</div>
+
+<div class="painel" id="semNet">
+    <h1>😕 Sem internet</h1>
+    <div class="sub">O jogo 3D não conseguiu carregar. Confere a internet e tenta de novo!</div>
+    <button class="fechar" onclick="location.reload()">🔄 TENTAR DE NOVO</button>
+</div>
+
+<script src="/stats.js?v=496"></script>
+<script src="/avisos.js?v=7"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+if (window.initStats) initStats('cavando');
+
+// ==================== CAVANDO FUNDO 3D ====================
+// Mundo de cubos (voxel) + mineiro humano. Save 100% compatível com a versão 2D.
+
+// ---------- SAVE SEGURO ----------
+function leSave(chave, padrao){
+    try {
+        const v = localStorage.getItem('cavando_' + chave);
+        if (v === null || v === undefined) return padrao;
+        return JSON.parse(v);
+    } catch(e) { return padrao; }
+}
+function gravaSave(chave, valor){
+    try { localStorage.setItem('cavando_' + chave, JSON.stringify(valor)); } catch(e){}
+}
+
+let moedas       = leSave('moedas', 0);
+let totalMoedas  = leSave('totalMoedas', 0);
+let recorde      = leSave('recorde', 0);
+let livro        = leSave('livro', {});
+let conqFeitas   = leSave('conquistas', []);
+let ultimoDia    = leSave('dia', '');
+let visao        = leSave('visao', 'terceira');
+if (visao !== 'primeira' && visao !== 'terceira') visao = 'terceira';
+let melhorias    = leSave('melhorias', { picareta:0, mochila:0, bota:0, lanterna:0 });
+if (typeof melhorias !== 'object' || melhorias === null) melhorias = { picareta:0, mochila:0, bota:0, lanterna:0 };
+['picareta','mochila','bota','lanterna'].forEach(k=>{
+    if (typeof melhorias[k] !== 'number' || melhorias[k] < 0) melhorias[k] = 0;
+    if (melhorias[k] > 8) melhorias[k] = 8;
+});
+if (typeof livro !== 'object' || livro === null) livro = {};
+if (!Array.isArray(conqFeitas)) conqFeitas = [];
+if (typeof moedas !== 'number') moedas = 0;
+if (typeof recorde !== 'number') recorde = 0;
+if (typeof totalMoedas !== 'number') totalMoedas = 0;
+
+function salvaTudo(){
+    gravaSave('moedas', moedas);
+    gravaSave('totalMoedas', totalMoedas);
+    gravaSave('recorde', recorde);
+    gravaSave('livro', livro);
+    gravaSave('conquistas', conqFeitas);
+    gravaSave('melhorias', melhorias);
+    gravaSave('dia', ultimoDia);
+    gravaSave('visao', visao);
+}
+
+// ---------- MELHORIAS ----------
+const TRILHAS = [
+    { id:'picareta', emoji:'⛏️', titulo:'Picareta', desc:'Cava mais rápido e quebra pedra mais dura',
+      nomes:['Picareta de Pau','Picareta de Pedra','Picareta de Cobre','Picareta de Ferro','Picareta de Prata','Picareta de Ouro','Picareta de Diamante','Picareta Turbo','Picareta Lendária'],
+      precos:[35,110,280,650,1500,3600,8500,20000] },
+    { id:'mochila', emoji:'🎒', titulo:'Mochila', desc:'Guarda mais minério antes de encher',
+      nomes:['Bolsinho','Mochila Pequena','Mochila Média','Mochila Grande','Mochilão','Mochila Mágica','Mochila Sem Fundo','Mochila Dimensional','Mochila Lendária'],
+      precos:[30,95,240,560,1300,3200,7500,17000] },
+    { id:'bota', emoji:'🔋', titulo:'Bota de Pilha', desc:'Aumenta a energia pra cavar mais tempo',
+      nomes:['Chinelo Furado','Tênis Velho','Tênis Bom','Bota de Couro','Bota Turbo','Bota com Mola','Bota Foguete','Bota Alada','Bota Lendária'],
+      precos:[40,120,300,700,1650,3900,9000,21000] },
+    { id:'lanterna', emoji:'🔦', titulo:'Lanterna', desc:'Ilumina mais longe lá no fundo escuro',
+      nomes:['Vela Tremida','Lanterna Fraca','Lanterna Boa','Farol de Mineiro','Farol Duplo','Capacete Brilhante','Sol de Bolso','Olho de Cristal','Lanterna Lendária'],
+      precos:[45,130,320,760,1800,4200,9800,23000] }
+];
+const PICARETA_FORCA = [1,2,3,4,5,6,7,8,9];
+const PICARETA_VEL   = [1.0,1.45,1.95,2.5,3.2,4.0,5.0,6.3,8.0];
+const MOCHILA_SLOTS  = [6,9,13,18,24,32,42,56,80];
+const ENERGIA_MAX    = [100,135,180,235,300,390,510,690,999];
+const PICARETA_COR   = [0x9e9e9e,0xbdbdbd,0xc1691f,0xcfd8dc,0xeceff1,0xffd700,0x7fe9ff,0xff8a65,0xff3ea5];
+// lanterna: alcance (em blocos) e abertura do facho
+const LUZ_DIST  = [9,11,13,15,18,21,25,29,34];
+const LUZ_ANG   = [0.42,0.46,0.50,0.55,0.60,0.66,0.72,0.80,0.90];
+
+const up = id => melhorias[id] || 0;
+const forcaPicareta = () => PICARETA_FORCA[up('picareta')];
+const velPicareta   = () => PICARETA_VEL[up('picareta')];
+const slotsMochila  = () => MOCHILA_SLOTS[up('mochila')];
+const energiaMax    = () => ENERGIA_MAX[up('bota')];
+const luzDist       = () => LUZ_DIST[up('lanterna')];
+const luzAng        = () => LUZ_ANG[up('lanterna')];
+
+// ---------- CAMADAS ----------
+const CAMADAS = [
+    { ate:50,    nome:'Terra Fofa',       cor:0x7b4a24, cor2:0x8f5a2c, fundo:0x3a2213, dur:1 },
+    { ate:150,   nome:'Pedra Cinza',      cor:0x7d7d85, cor2:0x8d8d96, fundo:0x26262c, dur:2 },
+    { ate:300,   nome:'Pedra Gelada',     cor:0x68798a, cor2:0x78899a, fundo:0x1c242e, dur:3 },
+    { ate:500,   nome:'Rocha Dourada',    cor:0x8a7a48, cor2:0x9c8b56, fundo:0x2a2413, dur:4 },
+    { ate:800,   nome:'Caverna das Joias',cor:0x6b4a7d, cor2:0x7d5890, fundo:0x241033, dur:5 },
+    { ate:1200,  nome:'Fundo Congelado',  cor:0x456a8c, cor2:0x537a9c, fundo:0x0d1a2b, dur:6 },
+    { ate:1800,  nome:'Obsidiana Negra',  cor:0x2f2937, cor2:0x3c3547, fundo:0x120f18, dur:7 },
+    { ate:999999,nome:'Fundo do Mundo',   cor:0x40182c, cor2:0x521f38, fundo:0x190510, dur:8 }
+];
+function camadaDe(prof){
+    for (let i=0;i<CAMADAS.length;i++) if (prof < CAMADAS[i].ate) return CAMADAS[i];
+    return CAMADAS[CAMADAS.length-1];
+}
+function indiceCamada(prof){
+    for (let i=0;i<CAMADAS.length;i++) if (prof < CAMADAS[i].ate) return i;
+    return CAMADAS.length-1;
+}
+
+// ---------- MINÉRIOS ----------
+const MINERIOS = [
+    { id:'carvao',    nome:'Carvão',            emoji:'🖤', cor:0x2b2b2b, brilho:'#555555', valor:5,    dur:2, de:20,   ate:400,    chance:0.048 },
+    { id:'cobre',     nome:'Cobre',             emoji:'🟠', cor:0xc1691f, brilho:'#ff9d4d', valor:10,   dur:2, de:45,   ate:400,    chance:0.038 },
+    { id:'ferro',     nome:'Ferro',             emoji:'⚙️', cor:0xb0a9a0, brilho:'#e8e2d8', valor:20,   dur:3, de:130,  ate:700,    chance:0.030 },
+    { id:'prata',     nome:'Prata',             emoji:'⚪', cor:0xd6dde4, brilho:'#ffffff', valor:40,   dur:3, de:160,  ate:900,    chance:0.022 },
+    { id:'ouro',      nome:'Ouro',              emoji:'🥇', cor:0xffcc22, brilho:'#fff6a8', valor:85,   dur:4, de:290,  ate:1200,   chance:0.017 },
+    { id:'rubi',      nome:'Rubi',              emoji:'❤️', cor:0xe01a3c, brilho:'#ff7a95', valor:170,  dur:5, de:480,  ate:1500,   chance:0.011 },
+    { id:'esmeralda', nome:'Esmeralda',         emoji:'💚', cor:0x12b76a, brilho:'#7dffc0', valor:230,  dur:5, de:500,  ate:1600,   chance:0.010 },
+    { id:'diamante',  nome:'Diamante',          emoji:'💎', cor:0x7fe9ff, brilho:'#e6feff', valor:500,  dur:6, de:790,  ate:2400,   chance:0.007 },
+    { id:'cristal',   nome:'Cristal Mágico',    emoji:'🔮', cor:0xb06cff, brilho:'#e6ccff', valor:1100, dur:7, de:1210, ate:999999, chance:0.005 },
+    { id:'estrela',   nome:'Poeira de Estrela', emoji:'✨', cor:0xffe66d, brilho:'#ffffff', valor:2200, dur:8, de:1600, ate:999999, chance:0.003 },
+    { id:'lendario',  nome:'Cogumelo Lendário', emoji:'🍄', cor:0xff3ea5, brilho:'#ffd9f0', valor:9000, dur:8, de:1800, ate:999999, chance:0.0012 }
+];
+const MINERIO_POR_ID = {};
+MINERIOS.forEach(m => { MINERIO_POR_ID[m.id] = m; });
+
+// ---------- CONQUISTAS ----------
+const CONQUISTAS = [
+    { id:'primeiro',  nome:'⛏️ Primeira Cavada',      dica:'Quebre o seu primeiro bloco' },
+    { id:'minerio1',  nome:'💰 Primeiro Minério',     dica:'Ache qualquer minério' },
+    { id:'m100',      nome:'📏 100 metros',           dica:'Desça até 100m' },
+    { id:'m500',      nome:'📏 500 metros',           dica:'Desça até 500m' },
+    { id:'m1000',     nome:'📏 1000 metros!',         dica:'Desça até 1000m' },
+    { id:'m1800',     nome:'🌑 Fundo do Mundo',       dica:'Desça até 1800m' },
+    { id:'diamante',  nome:'💎 Caçador de Diamante',  dica:'Ache o primeiro diamante' },
+    { id:'lendario',  nome:'🍄 O LENDÁRIO!',          dica:'Ache o Cogumelo Lendário' },
+    { id:'rico1k',    nome:'🪙 Mil moedas',           dica:'Junte 1.000 moedas no total' },
+    { id:'rico50k',   nome:'👑 Mineiro Rico',         dica:'Junte 50.000 moedas no total' },
+    { id:'cheia',     nome:'🎒 Mochila Estourando',   dica:'Encha a mochila até o topo' },
+    { id:'tudomax',   nome:'🏆 Equipamento Lendário', dica:'Deixe as 4 melhorias no máximo' },
+    { id:'livro',     nome:'📖 Livro Completo',       dica:'Ache todos os minérios' }
+];
+function ganhaConquista(id){
+    if (conqFeitas.includes(id)) return;
+    const c = CONQUISTAS.find(x=>x.id===id);
+    if (!c) return;
+    conqFeitas.push(id);
+    salvaTudo();
+    mostraMsg('🏅 CONQUISTA!\n' + c.nome, '#ffd700', 2200);
+    som(700,0.1); setTimeout(()=>som(950,0.18),110);
+}
+
+// ---------- SOM ----------
+let audio;
+function som(freq, dur, tipo='square', vol=0.1){
+    try {
+        audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+        const o = audio.createOscillator(), g = audio.createGain();
+        o.type = tipo; o.frequency.value = freq; g.gain.value = vol;
+        g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime + dur);
+        o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime + dur);
+    } catch(e){}
+}
+
+// ---------- MENSAGEM / HUD ----------
+const el = id => document.getElementById(id);
+let msgTimer = 0;
+function mostraMsg(txt, cor='#fff', tempo=1400){
+    const m = el('msg');
+    if (!m) return;
+    m.textContent = txt; m.style.color = cor; m.style.opacity = 1;
+    m.style.whiteSpace = 'pre-line';
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(()=>{ m.style.opacity = 0; }, tempo);
+}
+
+// ==================== MUNDO VOXEL ====================
+const MUNDO_W = 400;           // largura em x e em z (cubos) — mapa BEM MAIS LARGO pra explorar pros lados 🗺️
+const postos    = new Map();   // blocos que apareceram depois (pedra que caiu)
+const quebrados = new Set();   // blocos que o jogador cavou
+const ordemQuebra = [];        // pra podar memória se cavar MUITO
+const cache     = new Map();   // blocos gerados (pode ser descartado a qualquer hora)
+
+function chave(x,y,z){ return x + ',' + y + ',' + z; }
+
+function hash(x,y,z,s){
+    let h = Math.imul(x|0, 374761393) + Math.imul(y|0, 668265263) + Math.imul(z|0, 2246822519) + Math.imul(s|0, 362437) + 1013904223;
+    h = Math.imul(h ^ (h >>> 13), 1274126177);
+    return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+
+// bloco: 0 = ar, ou { tipo:'terra'|'pedra'|'lava'|'gas'|'minerio'|'borda', ore, dur }
+const BORDA = { tipo:'borda', ore:null, dur:999 };
+function geraBloco(x,y,z){
+    const prof = y;
+    const cam = camadaDe(prof);
+    const h1 = hash(x,y,z,1), h2 = hash(x,y,z,2), h3 = hash(x,y,z,3);
+    if (y >= 4 && h1 < 0.09) return 0;                      // caverninha vazia
+    if (prof >= 70) {
+        const chLava = 0.006 + Math.min(0.024, prof/50000);
+        const chGas  = prof >= 130 ? 0.005 + Math.min(0.018, prof/80000) : 0;
+        if (h2 < chLava) return { tipo:'lava', ore:null, dur:99 };
+        if (h2 < chLava + chGas) return { tipo:'gas', ore:null, dur:1 };
+    }
+    let acc = 0;
+    for (const m of MINERIOS) {
+        if (prof < m.de || prof > m.ate) continue;
+        acc += m.chance;
+        if (h3 < acc) return { tipo:'minerio', ore:m.id, dur:m.dur };
+    }
+    return { tipo: prof < 50 ? 'terra' : 'pedra', ore:null, dur:cam.dur };
+}
+function bloco(x,y,z){
+    if (x < 0 || x >= MUNDO_W || z < 0 || z >= MUNDO_W) return BORDA;
+    if (y < 0) return 0;
+    const k = chave(x,y,z);
+    if (postos.has(k)) return postos.get(k);
+    if (quebrados.has(k)) return 0;
+    let b = cache.get(k);
+    if (b === undefined) {
+        b = geraBloco(x,y,z);
+        if (cache.size > 90000) cache.clear();   // memória: joga o cache fora e regenera
+        cache.set(k, b);
+    }
+    return b;
+}
+function limpaBloco(x,y,z){
+    const k = chave(x,y,z);
+    postos.delete(k);
+    if (!quebrados.has(k)) { quebrados.add(k); ordemQuebra.push(k); }
+    if (ordemQuebra.length > 30000) { quebrados.delete(ordemQuebra.shift()); }
+    cache.delete(k);
+    mundoSujo = true;
+}
+function poeBloco(x,y,z,b){
+    const k = chave(x,y,z);
+    quebrados.delete(k);
+    postos.set(k, b);
+    mundoSujo = true;
+}
+const solido = b => b !== 0;
+
+// ==================== CENA THREE.JS ====================
+const canvas = el('c');
+let renderer, scene, camera, luzAmbiente, luzCeu, luzSol, lanterna, alvoLanterna, contorno, luzMineiro;
+let mundoSujo = true, ultimaCelula = '';
+
+const grupos = new Map();      // chave do material -> { mesh, mat, n }
+const MAXI = 1800;             // limite de cubos vivos por material
+let geoCubo, matriz;   // criados só quando o Three.js já carregou
+
+function corDaCamada(i, alt){
+    const c = CAMADAS[Math.max(0, Math.min(CAMADAS.length-1, i))];
+    return alt ? c.cor2 : c.cor;
+}
+// ---- texturas feitas na hora, dão o granulado de pedra de verdade ----
+const cacheTextura = new Map();
+function mexeCor(cor, f){
+    let r = (cor >> 16) & 255, g = (cor >> 8) & 255, b = cor & 255;
+    r = Math.max(0, Math.min(255, Math.round(r * f)));
+    g = Math.max(0, Math.min(255, Math.round(g * f)));
+    b = Math.max(0, Math.min(255, Math.round(b * f)));
+    return 'rgb(' + r + ',' + g + ',' + b + ')';
+}
+function texturaPedra(cor, pintas, grama){
+    const k = cor + ':' + (pintas || 0) + ':' + (grama ? 1 : 0);
+    if (cacheTextura.has(k)) return cacheTextura.get(k);
+    const N = 32;
+    const cv2 = document.createElement('canvas');
+    cv2.width = N; cv2.height = N;
+    const g2 = cv2.getContext('2d');
+    // granulado em "blobs" (manchas maiores) + ruído fino por cima, fica mais parecido com pedra de verdade
+    const manchas = [];
+    for (let i = 0; i < 9; i++) manchas.push({ x:Math.random()*N, y:Math.random()*N, r:3+Math.random()*5, f:0.78+Math.random()*0.5 });
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        let n = 0.84 + Math.random() * 0.30;                   // ruído fino
+        for (const mm of manchas) {
+            const d = Math.hypot(x-mm.x, y-mm.y);
+            if (d < mm.r) n *= (mm.f + (1-mm.f) * (d/mm.r));
+        }
+        const borda = (x===0||y===0||x===N-1||y===N-1) ? 0.55 : (x===1||y===1||x===N-2||y===N-2) ? 0.82 : 1;
+        g2.fillStyle = mexeCor(cor, n * borda);                // cantinho escuro = parece cubo de verdade
+        g2.fillRect(x, y, 1, 1);
+    }
+    // rachadurinhas escuras finas, tipo pedra de mina de verdade
+    g2.strokeStyle = mexeCor(cor, 0.45);
+    g2.lineWidth = 1;
+    for (let i = 0; i < 3; i++) {
+        g2.beginPath();
+        let cx = Math.random()*N, cy = Math.random()*N;
+        g2.moveTo(cx, cy);
+        const passos = 2 + Math.floor(Math.random()*2);
+        for (let s = 0; s < passos; s++) {
+            cx += (Math.random()-0.5) * 10; cy += (Math.random()-0.5) * 10;
+            g2.lineTo(cx, cy);
+        }
+        g2.stroke();
+    }
+    if (pintas) {                                              // veiazinhas do minério (brilhantes, cruzando o bloco)
+        for (let i = 0; i < 5; i++) {
+            g2.strokeStyle = mexeCor(pintas, 1.1 + Math.random()*0.4);
+            g2.lineWidth = 1 + Math.random()*1.5;
+            g2.beginPath();
+            let cx = Math.random()*N, cy = Math.random()*N;
+            g2.moveTo(cx, cy);
+            for (let s = 0; s < 3; s++) { cx += (Math.random()-0.5)*14; cy += (Math.random()-0.5)*14; g2.lineTo(cx, cy); }
+            g2.stroke();
+        }
+        for (let i = 0; i < 14; i++) {                         // pepitinhas
+            const x = 1 + Math.floor(Math.random() * (N-3)), y = 1 + Math.floor(Math.random() * (N-3));
+            g2.fillStyle = mexeCor(pintas, 0.9 + Math.random() * 0.5);
+            const s = 1 + Math.floor(Math.random()*2);
+            g2.fillRect(x, y, s, s);
+        }
+    }
+    if (grama) {                                                // topo verde tipo gramado, só na terra da superfície
+        g2.fillStyle = mexeCor(0x4caf50, 0.85);
+        g2.fillRect(0, 0, N, N*0.30);
+        for (let i = 0; i < 26; i++) {
+            const x = Math.random()*N, hgt = 2+Math.random()*4;
+            g2.strokeStyle = mexeCor(0x3d8b40, 0.8 + Math.random()*0.5);
+            g2.lineWidth = 1;
+            g2.beginPath(); g2.moveTo(x, N*0.30); g2.lineTo(x + (Math.random()-0.5)*2, N*0.30 - hgt); g2.stroke();
+        }
+    }
+    const t = new THREE.CanvasTexture(cv2);
+    t.magFilter = THREE.NearestFilter;
+    if (THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
+    cacheTextura.set(k, t);
+    return t;
+}
+function materialDe(tipoKey){
+    if (grupos.has(tipoKey)) return grupos.get(tipoKey);
+    let mat;
+    if (tipoKey === 'borda') {
+        mat = new THREE.MeshStandardMaterial({ color:0x15121c, map:texturaPedra(0x15121c), roughness:1, metalness:0 });
+    } else if (tipoKey === 'lava') {
+        mat = new THREE.MeshStandardMaterial({ color:0xff8a1e, map:texturaPedra(0xff6a00, 0xffe066), emissive:0xff4d00, emissiveIntensity:1.15, roughness:0.75, metalness:0 });
+    } else if (tipoKey === 'gas') {
+        mat = new THREE.MeshStandardMaterial({ color:0x8cff8c, transparent:true, opacity:0.42, emissive:0x2f7d2f, emissiveIntensity:0.5, roughness:0.5, metalness:0 });
+    } else if (tipoKey.indexOf('minerio:') === 0) {
+        const m = MINERIO_POR_ID[tipoKey.slice(8)];
+        const cm = m ? m.cor : 0xffffff;
+        mat = new THREE.MeshStandardMaterial({
+            color:0xbdbdbd, map:texturaPedra(0x8a8a92, cm),
+            emissive:cm, emissiveIntensity:0.55,
+            roughness:0.32, metalness:0.75                    // minério brilha tipo metal/pedra preciosa
+        });
+    } else {
+        const partes = tipoKey.split(':');
+        const idxCam = +partes[1];
+        const cr = corDaCamada(idxCam, partes[2] === '1');
+        const comGrama = idxCam === 0;                          // só a camada de cima (Terra Fofa) ganha topo gramado
+        mat = new THREE.MeshStandardMaterial({ color:0xffffff, map:texturaPedra(cr, 0, comGrama), roughness:0.95, metalness:0.05 });
+    }
+    const mesh = new THREE.InstancedMesh(geoCubo, mat, MAXI);
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    if (sombraLigada && tipoKey !== 'gas') { mesh.castShadow = true; mesh.receiveShadow = true; }
+    mesh.frustumCulled = false;
+    mesh.count = 0;
+    scene.add(mesh);
+    const g = { mesh:mesh, mat:mat, n:0 };
+    grupos.set(tipoKey, g);
+    return g;
+}
+function chaveMaterial(b, y){
+    if (b.tipo === 'borda')   return 'borda';
+    if (b.tipo === 'lava')    return 'lava';
+    if (b.tipo === 'gas')     return 'gas';
+    if (b.tipo === 'minerio') return 'minerio:' + b.ore;
+    return 'rocha:' + indiceCamada(y) + ':' + (((y + b.dur) & 1) ? '1' : '0');
+}
+
+// só desenha cubo que tem pelo menos um vizinho vazio (o resto ninguém vê)
+function exposto(x,y,z){
+    if (!solido(bloco(x, y-1, z))) return true;
+    if (!solido(bloco(x, y+1, z))) return true;
+    if (!solido(bloco(x-1, y, z))) return true;
+    if (!solido(bloco(x+1, y, z))) return true;
+    if (!solido(bloco(x, y, z-1))) return true;
+    if (!solido(bloco(x, y, z+1))) return true;
+    return false;
+}
+
+const RAIO_XZ = 9, RAIO_CIMA = 6, RAIO_BAIXO = 10;
+function montaMundo(){
+    grupos.forEach(g => { g.n = 0; });
+    const cx = Math.floor(p.x), cy = Math.max(0, Math.floor(-p.y)), cz = Math.floor(p.z);
+    for (let y = cy - RAIO_CIMA; y <= cy + RAIO_BAIXO; y++) {
+        if (y < 0) continue;
+        for (let x = cx - RAIO_XZ; x <= cx + RAIO_XZ; x++) {
+            for (let z = cz - RAIO_XZ; z <= cz + RAIO_XZ; z++) {
+                const b = bloco(x,y,z);
+                if (b === 0) continue;
+                if (b.tipo === 'borda') continue;   // parede do mundo desenhada só como caixa
+                if (!exposto(x,y,z)) continue;
+                const g = materialDe(chaveMaterial(b, y));
+                if (g.n >= MAXI) continue;
+                matriz.makeTranslation(x + 0.5, -(y + 0.5), z + 0.5);
+                g.mesh.setMatrixAt(g.n, matriz);
+                g.n++;
+            }
+        }
+    }
+    grupos.forEach(g => {
+        g.mesh.count = g.n;
+        g.mesh.instanceMatrix.needsUpdate = true;
+    });
+    mundoSujo = false;
+}
+
+// ==================== ESTADO DO JOGADOR ====================
+const VIDA_MAX = 5;
+const PW = 0.62, PH = 1.7;    // largura e altura do mineiro (em cubos)
+// p.y = altura dos PÉS no mundo 3D (0 = superfície, negativo = fundo)
+const p = { x:6.5, y:0, z:6.5, vx:0, vz:0, vy:0, chao:false, yaw:0 };
+let vida = VIDA_MAX, energia = 100, mochila = [], jogando = false;
+let tGlobal = 0, invuln = 0, cansado = 0, ultimoDano = -9;
+let alvo = null, prog = 0, avisoFraca = 0, passo = 0, martelada = 0;
+let morcegos = [], pedrasCaindo = [], nuvensGas = [];
+let elevProximo = 0;
+const teclas = {};
+const btn = { cavar:false, baixo:false, pulo:false };
+const joy = { x:0, z:0, ativo:false };
+let camYaw = 0, camPitch = 0;
+
+const profundidade = () => Math.max(0, Math.floor(-p.y));
+
+function atualizaHud(){
+    if (el('moedasHud'))  el('moedasHud').textContent  = '🪙 ' + moedas;
+    if (el('vidaHud'))    el('vidaHud').textContent    = '❤️'.repeat(Math.max(0,vida)) + '🖤'.repeat(Math.max(0, VIDA_MAX - vida));
+    if (el('energiaHud')) el('energiaHud').textContent = '🔋 ' + Math.round(Math.max(0, energia) / energiaMax() * 100) + '%';
+    if (el('mochilaHud')) el('mochilaHud').textContent = '🎒 ' + mochila.length + '/' + slotsMochila();
+    if (el('profHud'))    el('profHud').textContent    = '📏 ' + profundidade() + 'm';
+}
+
+// ==================== O MINEIRO HUMANO ====================
+let boneco, pernaE, pernaD, bracoE, bracoD, picaretaCabeca, picaretaCabo, lanternaVidro;
+let bracoFPS, picaretaFPS;   // o braço com a picareta que aparece na sua frente
+const metaisPicareta = [];   // todas as partes de metal, pra pintar da cor do nível
+const PELE = 0xffd9b3;
+
+function caixa(w,h,d, cor, x,y,z, pai){
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d),
+        new THREE.MeshStandardMaterial({ color:cor, roughness:0.78, metalness:0.06 }));
+    m.castShadow = sombraLigada;
+    m.position.set(x,y,z);
+    pai.add(m);
+    return m;
+}
+// ---- picareta 3D de verdade: cabo de madeira roliço, anel de couro e cabeça de metal com bico ----
+function criaPicareta(escala){
+    const g = new THREE.Group();
+    const madeira = new THREE.MeshStandardMaterial({ color:0x7a5230, roughness:0.9, metalness:0.03 });
+    const couro   = new THREE.MeshStandardMaterial({ color:0x3b2415, roughness:0.85, metalness:0.05 });
+    const metal   = new THREE.MeshStandardMaterial({ color:0xb9bcc2, roughness:0.28, metalness:0.95 });
+
+    // cabo roliço (mais fino em cima, mais grosso embaixo)
+    const cabo = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.042, 0.78, 10), madeira);
+    cabo.position.y = -0.30;
+    g.add(cabo);
+    // pomo embaixo do cabo
+    const pomo = new THREE.Mesh(new THREE.CylinderGeometry(0.050, 0.040, 0.06, 10), couro);
+    pomo.position.y = -0.68;
+    g.add(pomo);
+    // enrolado de couro onde a mão pega
+    const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 0.20, 10), couro);
+    grip.position.y = -0.20;
+    g.add(grip);
+    // luva de metal que segura a cabeça
+    const luva = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.09, 10), metal);
+    luva.position.y = 0.055;
+    g.add(luva);
+    // bico comprido de um lado
+    const bico = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.055, 0.30, 6), metal);
+    bico.rotation.z = Math.PI / 2;
+    bico.position.set(0.17, 0.075, 0);
+    g.add(bico);
+    // pá curtinha do outro lado
+    const pa = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.085, 0.075), metal);
+    pa.position.set(-0.13, 0.075, 0);
+    g.add(pa);
+    const paPonta = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.11, 0.085), metal);
+    paPonta.position.set(-0.245, 0.075, 0);
+    g.add(paPonta);
+
+    [cabo, pomo, grip, luva, bico, pa, paPonta].forEach(m => { m.castShadow = sombraLigada; });
+    metaisPicareta.push(luva, bico, pa, paPonta);
+    g.scale.setScalar(escala || 1);
+    return g;
+}
+function criaMineiro(){
+    boneco = new THREE.Group();
+
+    // pernas (com pivô no quadril, pra balançar)
+    pernaE = new THREE.Group(); pernaE.position.set(-0.15, 0.72, 0);
+    pernaD = new THREE.Group(); pernaD.position.set( 0.15, 0.72, 0);
+    caixa(0.22, 0.72, 0.22, 0x2f3a5c, 0, -0.36, 0, pernaE);
+    caixa(0.22, 0.72, 0.22, 0x2f3a5c, 0, -0.36, 0, pernaD);
+    caixa(0.26, 0.12, 0.32, 0x4a2f16, 0, -0.70, 0.04, pernaE);   // botas
+    caixa(0.26, 0.12, 0.32, 0x4a2f16, 0, -0.70, 0.04, pernaD);
+    boneco.add(pernaE); boneco.add(pernaD);
+
+    // corpo: macacão azul com alça e cinto
+    caixa(0.56, 0.62, 0.32, 0x2f5fa8, 0, 1.03, 0, boneco);
+    caixa(0.58, 0.08, 0.34, 0x1b3a6b, 0, 0.78, 0, boneco);       // cinto
+    caixa(0.12, 0.30, 0.34, 0xffcc44, -0.16, 1.24, 0, boneco);   // alças
+    caixa(0.12, 0.30, 0.34, 0xffcc44,  0.16, 1.24, 0, boneco);
+    caixa(0.30, 0.28, 0.16, 0x6b4a2a, 0, 1.06, -0.24, boneco);   // mochila nas costas
+
+    // braços (pivô no ombro)
+    bracoE = new THREE.Group(); bracoE.position.set(-0.37, 1.30, 0);
+    bracoD = new THREE.Group(); bracoD.position.set( 0.37, 1.30, 0);
+    caixa(0.18, 0.56, 0.18, 0x2f5fa8, 0, -0.28, 0, bracoE);
+    caixa(0.18, 0.56, 0.18, 0x2f5fa8, 0, -0.28, 0, bracoD);
+    caixa(0.19, 0.14, 0.19, PELE, 0, -0.62, 0, bracoE);          // mãos
+    caixa(0.19, 0.14, 0.19, PELE, 0, -0.62, 0, bracoD);
+    boneco.add(bracoE); boneco.add(bracoD);
+
+    // picareta na mão direita
+    const pic = criaPicareta(1.15);
+    pic.position.set(0.03, -0.64, 0.07);
+    pic.rotation.set(-0.95, 0, -0.30);   // levantada, pronta pra martelar
+    bracoD.add(pic);
+
+    // cabeça com rosto
+    const cab = new THREE.Group();
+    cab.position.set(0, 1.55, 0);
+    caixa(0.44, 0.44, 0.42, PELE, 0, 0, 0, cab);
+    caixa(0.09, 0.09, 0.03, 0x222222, -0.11, 0.05, 0.22, cab);   // olhos
+    caixa(0.09, 0.09, 0.03, 0x222222,  0.11, 0.05, 0.22, cab);
+    caixa(0.06, 0.04, 0.03, 0xffffff, -0.11, 0.07, 0.235, cab);  // brilhinho do olho
+    caixa(0.06, 0.04, 0.03, 0xffffff,  0.11, 0.07, 0.235, cab);
+    caixa(0.18, 0.05, 0.03, 0x8a3b2f, 0, -0.13, 0.22, cab);      // boca
+    caixa(0.30, 0.06, 0.05, 0x5a3a20, 0, 0.02, -0.22, cab);      // cabelinho atrás
+    // capacete amarelo + lanterna
+    caixa(0.50, 0.20, 0.48, 0xffd400, 0, 0.28, 0, cab);
+    caixa(0.62, 0.06, 0.60, 0xffc000, 0, 0.17, 0.02, cab);
+    lanternaVidro = new THREE.Mesh(
+        new THREE.BoxGeometry(0.16, 0.16, 0.10),
+        new THREE.MeshBasicMaterial({ color:0xfff3a0 })
+    );
+    lanternaVidro.position.set(0, 0.24, 0.26);
+    cab.add(lanternaVidro);
+    boneco.add(cab);
+
+    scene.add(boneco);
+}
+// o braço + picareta que você vê na sua frente (fica pendurado na câmera)
+function criaBracoFPS(){
+    bracoFPS = new THREE.Group();
+    caixa(0.17, 0.46, 0.17, 0x2f5fa8, 0, -0.20, 0, bracoFPS);   // manga do macacão
+    caixa(0.19, 0.15, 0.19, PELE, 0, -0.45, 0.02, bracoFPS);     // mão
+    const pic = criaPicareta(1.35);
+    pic.position.set(-0.02, -0.46, 0.02);
+    pic.rotation.set(-0.55, -0.35, -0.55);   // cabo cruzando a tela, cabeça de metal pra cima e pra esquerda
+    bracoFPS.add(pic);
+    bracoFPS.position.set(0.42, -0.40, -0.78);
+    bracoFPS.rotation.set(-0.30, -0.20, 0.22);
+    camera.add(bracoFPS);
+}
+function atualizaPicareta(){
+    const c = PICARETA_COR[up('picareta')] || 0x9e9e9e;
+    const gm = 1 + up('picareta') * 0.05;
+    metaisPicareta.forEach(m => {
+        if (m && m.material && m.material.color) m.material.color.setHex(c);
+        if (m && m.scale) m.scale.setScalar(gm);      // picareta melhor = cabeça maior
+    });
+    const g = 1 + up('picareta') * 0.06;
+    if (picaretaCabeca) { picaretaCabeca.material.color.setHex(c); picaretaCabeca.scale.set(g,g,g); }
+    if (picaretaFPS)    { picaretaFPS.material.color.setHex(c);    picaretaFPS.scale.set(g,g,g); }
+}
+
+// ==================== CENA / LUZES / LOJINHA ====================
+const sombraLigada = !('ontouchstart' in window);   // sombra de verdade só no computador
+let lojinha, sol, maxPixelRatio = Math.min(1.5, window.devicePixelRatio || 1);
+
+function criaLojinha(){
+    // BARRAQUINHA de feira com o Zé dos Upgrades atrás do balcão!
+    lojinha = new THREE.Group();
+    caixa(3.2, 1.0, 1.2, 0x8d5a2b, 0, 0.5, 0.9, lojinha);         // balcão
+    caixa(3.4, 0.12, 1.4, 0xc99a5b, 0, 1.06, 0.9, lojinha);
+    caixa(0.16, 3.0, 0.16, 0x6d4c41, -1.6, 1.5, 1.45, lojinha);   // postes
+    caixa(0.16, 3.0, 0.16, 0x6d4c41,  1.6, 1.5, 1.45, lojinha);
+    caixa(0.16, 3.0, 0.16, 0x6d4c41, -1.6, 1.5, -0.6, lojinha);
+    caixa(0.16, 3.0, 0.16, 0x6d4c41,  1.6, 1.5, -0.6, lojinha);
+    for (let i = 0; i < 6; i++)                                   // toldo listrado
+        caixa(0.62, 0.12, 2.5, i % 2 ? 0xffffff : 0xe53935, -1.55 + i*0.62, 3.05, 0.45, lojinha);
+    caixa(0.5, 0.35, 0.1, 0xffd700, 0, 2.5, 1.5, lojinha);        // plaquinha
+    // Zé dos Upgrades (vendedor de blocos)
+    caixa(0.7, 0.8, 0.4, 0x2e7d32, 0, 1.5, 0.15, lojinha);        // camisa
+    caixa(0.5, 0.5, 0.42, 0xd7a06a, 0, 2.15, 0.15, lojinha);      // cabeça
+    caixa(0.55, 0.16, 0.46, 0x5d4037, 0, 2.44, 0.15, lojinha);    // cabelo
+    caixa(0.56, 0.14, 0.5, 0xc62828, 0, 2.36, 0.22, lojinha);     // boné
+    caixa(0.08, 0.1, 0.05, 0x111111, -0.12, 2.18, 0.37, lojinha); // olhos
+    caixa(0.08, 0.1, 0.05, 0x111111,  0.12, 2.18, 0.37, lojinha);
+    caixa(0.2, 0.06, 0.05, 0x8d4030, 0, 2.02, 0.37, lojinha);     // sorriso
+    caixa(0.18, 0.55, 0.18, 0xd7a06a, -0.45, 1.35, 0.35, lojinha);// braços apoiados
+    caixa(0.18, 0.55, 0.18, 0xd7a06a,  0.45, 1.35, 0.35, lojinha);
+    // picareta exposta em cima do balcão
+    caixa(0.7, 0.08, 0.08, 0x8d5a2b, -0.8, 1.16, 1.1, lojinha);
+    caixa(0.3, 0.12, 0.12, 0x9ea7b8, -0.5, 1.2, 1.1, lojinha);
+    // arvorezinhas e moitas decorando a entrada da mina (dá vida à superfície, tudo estático e barato)
+    const arvores = [[-4.2,0,2.6],[4.6,0,-2.2],[-3.4,0,-3.4],[5.8,0,3.2],[-6.2,0,-0.8]];
+    arvores.forEach(([ax,ay,az])=>{
+        caixa(0.26, 1.5, 0.26, 0x6d4c30, ax, 0.75, az, lojinha);
+        caixa(1.3, 1.0, 1.3, 0x3d8b40, ax, 1.75, az, lojinha);
+        caixa(0.9, 0.7, 0.9, 0x4caf50, ax, 2.35, az, lojinha);
+    });
+    const moitas = [[2.4,0,2.8],[-2.6,0,3.0],[3.6,0,-3.6],[-4.8,0,1.4]];
+    moitas.forEach(([mx,my,mz])=>{
+        caixa(0.7, 0.45, 0.7, 0x4caf50, mx, 0.22, mz, lojinha);
+    });
+    lojinha.position.set(11.5, 0, 6.5);
+    scene.add(lojinha);
+}
+function criaSol(){
+    sol = new THREE.Group();
+    const nucleo = new THREE.Mesh(new THREE.SphereGeometry(6, 12, 10),
+        new THREE.MeshBasicMaterial({ color:0xffe066, fog:false }));
+    sol.add(nucleo);
+    const brilho = new THREE.Mesh(new THREE.SphereGeometry(9, 12, 10),              // auréola suave em volta do sol
+        new THREE.MeshBasicMaterial({ color:0xfff3b0, fog:false, transparent:true, opacity:0.35 }));
+    sol.add(brilho);
+    sol.position.set(60, 55, -70);
+    scene.add(sol);
+}
+// nuvens baixinhas de caixas (poucos blocos, nada de instancing: elas nunca mudam) — só aparecem perto da superfície
+let nuvens;
+function criaNuvens(){
+    nuvens = new THREE.Group();
+    const matNuvem = new THREE.MeshBasicMaterial({ color:0xffffff, fog:true, transparent:true, opacity:0.92 });
+    for (let i = 0; i < 9; i++) {
+        const g = new THREE.Group();
+        const partes = 3 + Math.floor(Math.random()*3);
+        for (let j = 0; j < partes; j++) {
+            const w = 3 + Math.random()*3, h = 1.1 + Math.random()*0.6, d = 2.5 + Math.random()*2.5;
+            const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), matNuvem);
+            m.position.set((Math.random()-0.5)*5, (Math.random()-0.5)*0.6, (Math.random()-0.5)*3);
+            g.add(m);
+        }
+        const ang = (i / 9) * Math.PI * 2 + Math.random()*0.4;
+        const raio = 45 + Math.random()*55;
+        g.position.set(Math.cos(ang)*raio, 16 + Math.random()*10, Math.sin(ang)*raio);
+        g.userData.vel = 0.15 + Math.random()*0.25;
+        nuvens.add(g);
+    }
+    scene.add(nuvens);
+}
+
+function iniciaCena(){
+    geoCubo = new THREE.BoxGeometry(1,1,1);
+    matriz  = new THREE.Matrix4();
+    corTmp   = new THREE.Color();
+    corFundo = new THREE.Color();
+    renderer = new THREE.WebGLRenderer({ canvas:canvas, antialias:sombraLigada });
+    renderer.setPixelRatio(maxPixelRatio);
+    // cores e luz do jeito certo: deixa tudo com cara de foto em vez de desenho chapado
+    if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
+    if (THREE.ACESFilmicToneMapping) {
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.15;
+    }
+    if (sombraLigada) {
+        renderer.shadowMap.enabled = true;
+        // sombra simples e leve (PCFSoft pesava no PC)
+    }
+    scene = new THREE.Scene();
+    scene.fog = new THREE.Fog(0x87ceeb, 12, 34);
+    scene.background = new THREE.Color(0x87ceeb);
+
+    camera = new THREE.PerspectiveCamera(66, 1, 0.05, 220);
+    camera.position.set(6.5, 4, 1);
+
+    luzAmbiente = new THREE.AmbientLight(0xffffff, 0.85);
+    scene.add(luzAmbiente);
+    // luzinha em volta do mineiro pra você SEMPRE ver ele, mesmo no escuro do fundo
+    luzMineiro = new THREE.PointLight(0xffe9b0, 0, 7, 1.4);
+    scene.add(luzMineiro);
+    // luz do céu: azulado em cima, cor de terra embaixo — some quando você desce
+    luzCeu = new THREE.HemisphereLight(0x9fd4ff, 0x6b4a2a, 0.55);
+    scene.add(luzCeu);
+    luzSol = new THREE.DirectionalLight(0xfff2cc, 1.15);
+    luzSol.position.set(14, 26, 10);
+    if (sombraLigada) {
+        luzSol.castShadow = true;
+        luzSol.shadow.mapSize.set(1024, 1024);
+        const sc = luzSol.shadow.camera;
+        sc.near = 1; sc.far = 70;
+        sc.left = -16; sc.right = 16; sc.top = 16; sc.bottom = -16;
+        luzSol.shadow.bias = -0.0006;
+        luzSol.shadow.normalBias = 0.03;
+    }
+    scene.add(luzSol);
+    scene.add(luzSol.target);
+
+    // lanterna do capacete
+    lanterna = new THREE.SpotLight(0xfff0c0, 1.5, luzDist(), luzAng(), 0.45, 1.1);
+    alvoLanterna = new THREE.Object3D();
+    scene.add(alvoLanterna);
+    lanterna.target = alvoLanterna;
+    scene.add(lanterna);
+
+    // contorno do cubo que vai quebrar (a "mira")
+    contorno = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(1.03,1.03,1.03)),
+        new THREE.LineBasicMaterial({ color:0xffffff })
+    );
+    contorno.visible = false;
+    scene.add(contorno);
+
+    criaMineiro();          // 3ª pessoa: o mineiro humano que você vê na tela 🧑‍🔧
+    scene.add(camera);      // a câmera entra na cena pro braço da 1ª pessoa aparecer
+    criaBracoFPS();         // 1ª pessoa: o braço com a picareta na frente da tela
+    atualizaPicareta();
+    criaLojinha();
+    criaSol();
+    criaNuvens();
+    redimensiona();
+}
+
+function redimensiona(){
+    if (!renderer || !camera) return;
+    const w = Math.max(1, window.innerWidth);
+    const h = Math.max(1, window.innerHeight - (el('hud') ? el('hud').offsetHeight : 40));
+    renderer.setPixelRatio(maxPixelRatio);
+    renderer.setSize(w, h, false);
+    canvas.style.width = w + 'px';
+    canvas.style.height = h + 'px';
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+}
+window.addEventListener('resize', redimensiona);
+window.addEventListener('orientationchange', ()=> setTimeout(redimensiona, 250));
+
+// ==================== COLISÃO ====================
+// tem cubo firme logo embaixo do pé? (cubo na altura do peito NÃO conta — era isso que fazia o mineiro "voar")
+function temChaoEmbaixo(){
+    const gy = Math.floor(-(p.y - 0.06));
+    if (gy < 0) return false;
+    for (let gx = Math.floor(p.x - PW/2); gx <= Math.floor(p.x + PW/2); gx++)
+        for (let gz = Math.floor(p.z - PW/2); gz <= Math.floor(p.z + PW/2); gz++)
+            if (solido(bloco(gx, gy, gz))) return true;
+    return false;
+}
+function ocupado(x, y, z){
+    const x0 = Math.floor(x - PW/2), x1 = Math.floor(x + PW/2);
+    const z0 = Math.floor(z - PW/2), z1 = Math.floor(z + PW/2);
+    const y0 = Math.floor(-(y + PH)), y1 = Math.floor(-y - 0.0001);
+    for (let gy = y0; gy <= y1; gy++) {
+        if (gy < 0) continue;
+        for (let gx = x0; gx <= x1; gx++)
+            for (let gz = z0; gz <= z1; gz++)
+                if (solido(bloco(gx, gy, gz))) return true;
+    }
+    return false;
+}
+
+// ==================== SUPERFÍCIE / VENDER ====================
+// acha um pedacinho de chão firme na superfície, do LADO do buraco que você cavou
+// (bug clássico: reaparecer sempre no mesmo x,z de sempre cai de novo no buraco que você mesmo fez!)
+function achaChaoSeguro(baseX, baseZ){
+    for (let r = 0; r <= 40; r++){
+        for (let dx = -r; dx <= r; dx++){
+            for (let dz = -r; dz <= r; dz++){
+                if (Math.max(Math.abs(dx), Math.abs(dz)) !== r) continue;   // só o anel de fora, de perto pra longe
+                const gx = Math.floor(baseX) + dx, gz = Math.floor(baseZ) + dz;
+                if (gx < 1 || gx >= MUNDO_W - 1 || gz < 1 || gz >= MUNDO_W - 1) continue;
+                const b = bloco(gx, 0, gz);
+                if (b === 0 || b.tipo === 'lava' || b.tipo === 'gas') continue;   // precisa ser chão firme e seguro
+                if (bloco(gx, 1, gz) !== 0) continue;                             // e ter ar em cima, senão o mineiro fica preso
+                return { x: gx + 0.5, z: gz + 0.5 };
+            }
+        }
+    }
+    // não achou nada num raio de 40 (mundo todo cavado ali perto)? garante um chão de emergência
+    const gx = Math.floor(baseX), gz = Math.floor(baseZ);
+    poeBloco(gx, 0, gz, { tipo:'terra', ore:null, dur:1 });
+    return { x: gx + 0.5, z: gz + 0.5 };
+}
+function vaiPraSuperficie(){
+    const seguro = achaChaoSeguro(p.x, p.z);
+    p.x = seguro.x; p.z = seguro.z; p.y = 0.05;
+    p.vx = 0; p.vz = 0; p.vy = 0;
+    alvo = null; prog = 0;
+    limpaBichos();
+    vida = VIDA_MAX;
+    energia = energiaMax();
+    vendeTudo();
+    mundoSujo = true;
+    atualizaHud();
+}
+function vendeTudo(){
+    if (!mochila.length) return;
+    let total = 0;
+    mochila.forEach(id => { const m = MINERIO_POR_ID[id]; if (m) total += m.valor; });
+    moedas += total; totalMoedas += total;
+    const qtd = mochila.length;
+    mochila = [];
+    if (totalMoedas >= 1000)  ganhaConquista('rico1k');
+    if (totalMoedas >= 50000) ganhaConquista('rico50k');
+    salvaTudo(); atualizaHud();
+    mostraMsg('💰 Vendeu ' + qtd + ' minério' + (qtd>1?'s':'') + '!\n+🪙 ' + total, '#ffd700', 2000);
+    som(600,0.09); setTimeout(()=>som(800,0.09),90); setTimeout(()=>som(1000,0.16),180);
+}
+
+// ==================== DANO / MORTE ====================
+function levaDano(qtd, texto){
+    if (invuln > 0 || !jogando) return;
+    vida -= qtd; invuln = 1.1; ultimoDano = tGlobal;
+    som(160, 0.3, 'sawtooth');
+    const f = el('flashDano');
+    if (f) { f.style.opacity = 1; setTimeout(()=>{ f.style.opacity = 0; }, 120); }
+    atualizaHud();
+    if (vida <= 0) return morre();
+    mostraMsg(texto || 'AI! 💥', '#ff6666', 900);
+}
+function morre(){
+    const perdidos = Math.floor(mochila.length / 2);
+    for (let i=0;i<perdidos;i++) mochila.pop();
+    som(120,0.5,'sawtooth'); setTimeout(()=>som(90,0.5,'sawtooth'),160);
+    mostraMsg('😵 VOCÊ APAGOU!\nPerdeu metade do minério...\nMas o equipamento é seu pra sempre! 💪', '#ff8866', 2800);
+    vaiPraSuperficie();
+}
+function voltaCansado(){
+    mostraMsg('🔋 Acabou a energia!\nVoltou cansado pra superfície 😴', '#ffe066', 2400);
+    som(300,0.25,'triangle'); setTimeout(()=>som(200,0.35,'triangle'),200);
+    vaiPraSuperficie();
+}
+
+// ==================== ELEVADOR ====================
+const ELEV_ESPERA = 25, ELEV_PRECO = 40;
+function usaElevador(){
+    if (!jogando) { comecaJogo(); return; }
+    if (profundidade() <= 0) { mostraMsg('Você já está na superfície! ☀️', '#7fe0ff', 1200); return; }
+    if (tGlobal < elevProximo) {
+        const falta = Math.ceil(elevProximo - tGlobal);
+        if (moedas >= ELEV_PRECO) {
+            moedas -= ELEV_PRECO; salvaTudo();
+            mostraMsg('🛗 Elevador expresso! -🪙 ' + ELEV_PRECO, '#00e5ff', 1500);
+        } else {
+            mostraMsg('🛗 Elevador cansado!\nEspere ' + falta + 's ou tenha 🪙 ' + ELEV_PRECO, '#ff9966', 1800);
+            return;
+        }
+    } else {
+        mostraMsg('🛗 Subindo...', '#00e5ff', 1200);
+    }
+    elevProximo = tGlobal + ELEV_ESPERA;
+    som(400,0.12); setTimeout(()=>som(600,0.12),100); setTimeout(()=>som(800,0.2),200);
+    vaiPraSuperficie();
+}
+
+// ==================== FAÍSCAS E POEIRA (partículas simples) ====================
+const faiscaPool = [];
+function faisca(x,y,z,cor){
+    let f = faiscaPool.find(o => !o.mesh.visible);
+    if (!f) {
+        if (faiscaPool.length >= 34) return;
+        const m = new THREE.Mesh(new THREE.BoxGeometry(0.12,0.12,0.12),
+            new THREE.MeshBasicMaterial({ color:cor }));
+        scene.add(m);
+        f = { mesh:m, vida:0, vx:0, vy:0, vz:0 };
+        faiscaPool.push(f);
+    }
+    f.mesh.material.color.setHex(cor);
+    f.mesh.position.set(x,y,z);
+    f.mesh.visible = true;
+    f.vida = 0.55;
+    f.vx = (Math.random()-0.5)*3.2; f.vy = 1.6 + Math.random()*2; f.vz = (Math.random()-0.5)*3.2;
+}
+function atualizaFaiscas(dt){
+    for (const f of faiscaPool) {
+        if (!f.mesh.visible) continue;
+        f.vida -= dt;
+        if (f.vida <= 0) { f.mesh.visible = false; continue; }
+        f.vy -= 11 * dt;
+        f.mesh.position.x += f.vx * dt;
+        f.mesh.position.y += f.vy * dt;
+        f.mesh.position.z += f.vz * dt;
+    }
+}
+// nuvenzinha de poeira cinza quando o bloco quebra (some flutuando devagar, dá volume ao impacto)
+const poeiraPool = [];
+function poeira(x,y,z,cor){
+    let f = poeiraPool.find(o => !o.mesh.visible);
+    if (!f) {
+        if (poeiraPool.length >= 22) return;
+        const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 5, 4),
+            new THREE.MeshBasicMaterial({ color:cor, transparent:true, opacity:0.55, fog:true }));
+        scene.add(m);
+        f = { mesh:m, vida:0, vx:0, vy:0, vz:0, escala:1 };
+        poeiraPool.push(f);
+    }
+    f.mesh.material.color.setHex(cor);
+    f.mesh.material.opacity = 0.5;
+    f.mesh.position.set(x,y,z);
+    f.mesh.scale.setScalar(0.4 + Math.random()*0.3);
+    f.mesh.visible = true;
+    f.vida = 0.9 + Math.random()*0.3;
+    f.vx = (Math.random()-0.5)*0.9; f.vy = 0.5 + Math.random()*0.6; f.vz = (Math.random()-0.5)*0.9;
+}
+function atualizaPoeira(dt){
+    for (const f of poeiraPool) {
+        if (!f.mesh.visible) continue;
+        f.vida -= dt;
+        if (f.vida <= 0) { f.mesh.visible = false; continue; }
+        f.vy -= 2.2 * dt;
+        f.mesh.position.x += f.vx * dt;
+        f.mesh.position.y += f.vy * dt;
+        f.mesh.position.z += f.vz * dt;
+        f.mesh.scale.multiplyScalar(1 + dt*0.5);           // cresce um pouco, como poeira se espalhando
+        f.mesh.material.opacity = Math.max(0, f.vida) * 0.5;
+    }
+}
+
+// ==================== CAVAR ====================
+function frenteX(){ return Math.sin(p.yaw); }
+function frenteZ(){ return Math.cos(p.yaw); }
+
+// celular: o CAVAR quebra SO o bloco que a MIRA da tela aponta (raio do olho)
+const EH_CEL = 'ontouchstart' in window;
+function alvoNaMira(){
+    const cosP = Math.cos(camPitch);
+    const dx = Math.sin(camYaw) * cosP, dy = Math.sin(camPitch), dz = Math.cos(camYaw) * cosP;
+    const ox = p.x, oy = p.y + 1.55, oz = p.z;
+    for (let t = 0.35; t <= 3.6; t += 0.12) {
+        const wx = ox + dx*t, wy = oy + dy*t, wz = oz + dz*t;
+        const gx = Math.floor(wx), gy = Math.floor(-wy), gz = Math.floor(wz);
+        if (gy < 0) continue;
+        if (solido(bloco(gx,gy,gz))) return { x:gx, y:gy, z:gz };
+    }
+    return null;
+}
+
+// o cubo que está bem embaixo do pé — se o do centro já virou buraco,
+// pega o vizinho que ainda segura o mineiro (senão ele fica preso na beirada)
+function alvoAbaixo(){
+    const gy = Math.floor(-p.y);
+    if (gy < 0) return null;
+    const cx = Math.floor(p.x), cz = Math.floor(p.z);
+    if (solido(bloco(cx,gy,cz))) return { x:cx, y:gy, z:cz };
+    for (let gx = Math.floor(p.x - PW/2); gx <= Math.floor(p.x + PW/2); gx++)
+        for (let gz = Math.floor(p.z - PW/2); gz <= Math.floor(p.z + PW/2); gz++)
+            if (solido(bloco(gx,gy,gz))) return { x:gx, y:gy, z:gz };
+    return null;
+}
+function achaAlvo(querFrente, querBaixo){
+    if (querFrente && camPitch < -0.6) {    // olhando pro chão = cava o chão
+        const ab = alvoAbaixo();
+        if (ab) return ab;
+    }
+    if (querBaixo) {
+        const ab = alvoAbaixo();
+        if (ab) return ab;
+    }
+    if (querFrente) {
+        const fx = p.x + frenteX() * 0.72, fz = p.z + frenteZ() * 0.72;
+        const gx = Math.floor(fx), gz = Math.floor(fz);
+        for (const alt of [1.05, 0.4, 1.6]) {
+            const gy = Math.floor(-(p.y + alt));
+            if (gy < 0) continue;
+            if (solido(bloco(gx,gy,gz))) return { x:gx, y:gy, z:gz };
+        }
+        // se não achou nada na frente, cava embaixo (ajuda a criança a descer)
+        const ab = alvoAbaixo();
+        if (ab) return ab;
+    }
+    return null;
+}
+
+function quebra(x,y,z){
+    const b = bloco(x,y,z);
+    if (!b || b === 0) return;
+    limpaBloco(x,y,z);
+    ganhaConquista('primeiro');
+    som(240 + Math.random()*80, 0.06, 'triangle', 0.07);
+    const cf = b.tipo === 'minerio' ? ((MINERIO_POR_ID[b.ore]||{}).cor || 0xffffff) : camadaDe(y).cor2;
+    for (let i=0;i<6;i++) faisca(x+0.5, -(y+0.5), z+0.5, cf);
+    const cPoeira = b.tipo === 'minerio' ? cf : camadaDe(y).cor;
+    for (let i=0;i<4;i++) poeira(x+0.5, -(y+0.5), z+0.5, cPoeira);
+
+    if (b.tipo === 'gas') {
+        criaGas(x+0.5, -(y+0.5), z+0.5);
+        mostraMsg('💨 GÁS! Sai de perto!', '#aaff88', 1200);
+        return;
+    }
+    if (b.tipo === 'minerio') {
+        const m = MINERIO_POR_ID[b.ore];
+        if (!m) return;
+        if (mochila.length >= slotsMochila()) {
+            ganhaConquista('cheia');
+            mostraMsg('🎒 MOCHILA CHEIA!\nVolte e venda! 🛗', '#ff9966', 1600);
+        } else {
+            mochila.push(m.id);
+            livro[m.id] = (livro[m.id] || 0) + 1;
+            ganhaConquista('minerio1');
+            if (m.id === 'diamante') ganhaConquista('diamante');
+            if (m.id === 'lendario') {
+                ganhaConquista('lendario');
+                mostraMsg('🍄✨ COGUMELO LENDÁRIO!!!\nO tesouro mais raro do mundo!', '#ff3ea5', 3200);
+            } else {
+                mostraMsg(m.emoji + ' ' + m.nome + '! 🪙 ' + m.valor, m.brilho, 1100);
+            }
+            if (MINERIOS.every(x2 => livro[x2.id] > 0)) ganhaConquista('livro');
+            if (mochila.length >= slotsMochila()) ganhaConquista('cheia');
+            salvaTudo();
+            som(760,0.09); setTimeout(()=>som(1000,0.12),80);
+        }
+        atualizaHud();
+    }
+    // desabamento: o cubo de cima às vezes desaba na sua cabeça
+    const acima = bloco(x, y-1, z);
+    if (solido(acima) && acima.tipo !== 'borda' && y > 30 && pedrasCaindo.length < 5) {
+        const chance = Math.min(0.28, 0.05 + y/9000);
+        if (Math.random() < chance) {
+            limpaBloco(x, y-1, z);
+            criaPedra(x, y-1, z, camadaDe(y).cor2);
+        }
+    }
+}
+
+// ==================== PERIGOS EM 3D ====================
+function criaGas(x,y,z){
+    if (nuvensGas.length >= 4) return;
+    const m = new THREE.Mesh(new THREE.SphereGeometry(0.6, 10, 8),
+        new THREE.MeshBasicMaterial({ color:0x9cff9c, transparent:true, opacity:0.4 }));
+    m.position.set(x,y,z);
+    scene.add(m);
+    nuvensGas.push({ mesh:m, vida:4, raio:0.7 });
+}
+function criaPedra(gx,gy,gz,cor){
+    const m = new THREE.Mesh(new THREE.BoxGeometry(0.94,0.94,0.94),
+        new THREE.MeshLambertMaterial({ color:cor }));
+    m.position.set(gx+0.5, -(gy+0.5), gz+0.5);
+    scene.add(m);
+    pedrasCaindo.push({ mesh:m, gx:gx, gz:gz, d:gy, vd:0 });
+}
+function criaMorcego(){
+    const prof = profundidade();
+    if (prof < 150 || morcegos.length >= 3) return;
+    const cx = Math.floor(p.x), cy = Math.floor(-p.y), cz = Math.floor(p.z);
+    for (let t=0;t<24;t++){
+        const gx = cx + Math.floor((Math.random()-0.5)*14);
+        const gz = cz + Math.floor((Math.random()-0.5)*14);
+        const gy = cy + Math.floor((Math.random()-0.5)*8);
+        if (gx < 0 || gx >= MUNDO_W || gz < 0 || gz >= MUNDO_W || gy < 3) continue;
+        const dd = Math.hypot(gx-cx, gy-cy, gz-cz);
+        if (dd < 4 || dd > 12) continue;
+        if (bloco(gx,gy,gz) !== 0) continue;
+        const g = new THREE.Group();
+        caixa(0.3,0.26,0.3, 0x3a2145, 0,0,0, g);
+        const asaE = caixa(0.42,0.05,0.26, 0x4a2c5a, -0.34,0.02,0, g);
+        const asaD = caixa(0.42,0.05,0.26, 0x4a2c5a,  0.34,0.02,0, g);
+        caixa(0.07,0.07,0.04, 0xff5252, -0.08,0.05,0.16, g);
+        caixa(0.07,0.07,0.04, 0xff5252,  0.08,0.05,0.16, g);
+        g.position.set(gx+0.5, -(gy+0.5), gz+0.5);
+        scene.add(g);
+        morcegos.push({ g:g, asaE:asaE, asaD:asaD, fase:Math.random()*7 });
+        return;
+    }
+}
+function limpaBichos(){
+    morcegos.forEach(m => scene.remove(m.g));
+    pedrasCaindo.forEach(o => scene.remove(o.mesh));
+    nuvensGas.forEach(o => scene.remove(o.mesh));
+    morcegos = []; pedrasCaindo = []; nuvensGas = [];
+}
+function pontoSolido(x,y,z){
+    return solido(bloco(Math.floor(x), Math.floor(-y), Math.floor(z)));
+}
+
+// ==================== LAVA ESCORRENDO (espalhamento lateral célula-a-célula) ====================
+let proxLava = 0;
+function espalhaLava(dt){
+    proxLava -= dt;
+    if (proxLava > 0) return;
+    proxLava = 1.2 + Math.random() * 0.5;
+    if (profundidade() < 60) return;   // lava só a partir da camada de pedra
+    const cx = Math.floor(p.x), cy = Math.max(0, Math.floor(-p.y)), cz = Math.floor(p.z);
+    const R = 5;
+    let espalhou = 0;
+    for (let y = Math.max(0, cy - R); y <= cy + R && espalhou < 4; y++){
+        for (let x = cx - R; x <= cx + R && espalhou < 4; x++){
+            for (let z = cz - R; z <= cz + R && espalhou < 4; z++){
+                const b = bloco(x, y, z);
+                if (!b || b.tipo !== 'lava') continue;
+                if (Math.random() > 0.12) continue;    // escorre devagar, não instantâneo
+                const dirs = [[1,0],[-1,0],[0,1],[0,-1]];
+                dirs.sort(()=>Math.random()-0.5);
+                for (const [dx,dz] of dirs){
+                    const nx = x + dx, nz = z + dz;
+                    if (nx < 1 || nx >= MUNDO_W - 1 || nz < 1 || nz >= MUNDO_W - 1) continue;
+                    if (bloco(nx, y, nz) !== 0) continue;      // só escorre pro lado que estiver vazio (ar)
+                    poeBloco(nx, y, nz, { tipo:'lava', ore:null, dur:99 });
+                    espalhou++;
+                    break;
+                }
+            }
+        }
+    }
+}
+
+// ==================== LÓGICA PRINCIPAL ====================
+let proxMorcego = 0;
+
+function atualiza(dt){
+    if (!jogando) return;
+
+    const kFrente = teclas['KeyW'] || teclas['ArrowUp'];
+    const kTras   = teclas['KeyS'] || teclas['ArrowDown'];
+    const kEsq    = teclas['KeyA'] || teclas['ArrowLeft'];
+    const kDir    = teclas['KeyD'] || teclas['ArrowRight'];
+    const pulo    = teclas['Space'] || btn.pulo;
+    const cavaBaixo  = teclas['ShiftLeft'] || teclas['ShiftRight'] || btn.baixo;
+    const cavaFrente = teclas['KeyE'] || teclas['Enter'] || mouseCavando || btn.cavar;
+
+    let mv = (kFrente ? 1 : 0) - (kTras ? 1 : 0);
+    let sv = (kDir ? 1 : 0) - (kEsq ? 1 : 0);
+    if (joy.ativo) { mv += -joy.z; sv += joy.x; }
+    const tam = Math.hypot(mv, sv);
+    if (tam > 1) { mv /= tam; sv /= tam; }
+
+    // direções em volta da câmera (frente é pra onde a câmera olha)
+    const fx = Math.sin(camYaw),  fz = Math.cos(camYaw);
+    const rx = -Math.cos(camYaw), rz = Math.sin(camYaw);
+    let dx = fx*mv + rx*sv, dz = fz*mv + rz*sv;
+    const andando = Math.hypot(dx,dz) > 0.05;
+    andandoAgora = andando;
+
+    p.yaw = camYaw;                 // primeira pessoa: você olha pra onde vai
+    if (andando) passo += dt * 9;
+
+    // ---- movimento com colisão ----
+    const VEL = 3.6;
+    const nx = p.x + dx * VEL * dt;
+    if (!ocupado(nx, p.y, p.z)) p.x = nx;
+    const nz = p.z + dz * VEL * dt;
+    if (!ocupado(p.x, p.y, nz)) p.z = nz;
+
+    if (p.chao && pulo) { p.vy = 7.4; p.chao = false; som(420,0.07,'triangle',0.06); }
+    p.vy = Math.max(-26, p.vy - 24 * dt);
+    const ny = p.y + p.vy * dt;
+    if (!ocupado(p.x, ny, p.z)) {
+        p.y = ny;
+        p.chao = false;
+    } else if (p.vy <= 0) {
+        p.y = -Math.floor(-ny);
+        p.vy = 0; p.chao = true;
+    } else {
+        const gyTeto = Math.floor(-(ny + PH));
+        p.y = -(gyTeto + 1) - PH - 0.001;
+        p.vy = 0;
+    }
+    if (p.y > 8) { p.y = 8; p.vy = 0; }
+    p.chao = temChaoEmbaixo();
+    // cavou o chão debaixo do pé? escorrega pro buraco em vez de ficar preso na beirada
+    if (p.chao) {
+        const gyPe = Math.floor(-p.y);
+        if (gyPe >= 0 && !solido(bloco(Math.floor(p.x), gyPe, Math.floor(p.z)))) {
+            const mx = Math.floor(p.x) + 0.5, mz = Math.floor(p.z) + 0.5;
+            const px2 = p.x + Math.sign(mx - p.x) * Math.min(Math.abs(mx - p.x), 2.4 * dt);
+            const pz2 = p.z + Math.sign(mz - p.z) * Math.min(Math.abs(mz - p.z), 2.4 * dt);
+            if (!ocupado(px2, p.y, p.z)) p.x = px2;
+            if (!ocupado(p.x, p.y, pz2)) p.z = pz2;
+        }
+    }
+    p.x = Math.max(0.4, Math.min(MUNDO_W - 0.4, p.x));
+    p.z = Math.max(0.4, Math.min(MUNDO_W - 0.4, p.z));
+
+    // ---- cavar ----
+    const novo = (EH_CEL && cavaFrente && !cavaBaixo)
+        ? (alvoNaMira() || achaAlvo(true, false))
+        : achaAlvo(cavaFrente, cavaBaixo);
+    if (!novo || !alvo || novo.x !== alvo.x || novo.y !== alvo.y || novo.z !== alvo.z) prog = 0;
+    alvo = novo;
+    if (alvo) {
+        const b = bloco(alvo.x, alvo.y, alvo.z);
+        if (b && b.tipo === 'borda') {
+            if (avisoFraca <= 0) { mostraMsg('🧱 A parede do mundo é dura demais!', '#ffcc66', 1200); avisoFraca = 2; }
+            prog = 0;
+        } else if (b && b.tipo === 'lava') {
+            if (avisoFraca <= 0) { mostraMsg('🔥 Não dá pra cavar LAVA!', '#ff8844', 1200); avisoFraca = 2; }
+            prog = 0;
+        } else if (b && b.dur > forcaPicareta()) {
+            if (avisoFraca <= 0) { mostraMsg('⛏️ Picareta fraca pra essa pedra!\nMelhore na loja 🛒', '#ffcc66', 1600); avisoFraca = 2.5; }
+            prog = 0;
+        } else if (b) {
+            prog += dt * velPicareta() / (b.dur * 0.5);
+            energia -= dt * 3.5;
+            martelada += dt * 13;
+            if (prog >= 1) { quebra(alvo.x, alvo.y, alvo.z); prog = 0; alvo = null; }
+        }
+    }
+    avisoFraca -= dt;
+
+    // ---- energia ----
+    if (profundidade() > 0) energia -= dt * 0.9;
+    if (energia <= 0 && cansado <= 0) { cansado = 1; energia = 0; voltaCansado(); return; }
+    cansado -= dt;
+
+    // ---- recorde e conquistas ----
+    const prof = profundidade();
+    if (prof > recorde) {
+        recorde = prof;
+        if (recorde % 50 === 0) mostraMsg('🏆 NOVO RECORDE: ' + recorde + 'm!', '#7fe0ff', 1400);
+        salvaTudo();
+    }
+    if (prof >= 100)  ganhaConquista('m100');
+    if (prof >= 500)  ganhaConquista('m500');
+    if (prof >= 1000) ganhaConquista('m1000');
+    if (prof >= 1800) ganhaConquista('m1800');
+    if (prof <= 0 && mochila.length > 0) vendeTudo();
+
+    // ---- lava escorrendo pros lados + dano por contato ----
+    espalhaLava(dt);
+    invuln -= dt;
+    for (const alt of [0.2, 0.9, 1.5]) {
+        const b = bloco(Math.floor(p.x), Math.floor(-(p.y + alt)), Math.floor(p.z));
+        if (b !== 0 && b.tipo === 'lava') levaDano(1, '🔥 QUEIMOU! Cuidado com a lava!');
+    }
+
+    // ---- gás ----
+    for (let i=nuvensGas.length-1;i>=0;i--) {
+        const g = nuvensGas[i];
+        g.vida -= dt;
+        g.raio = Math.min(1.5, g.raio + dt*0.35);
+        g.mesh.scale.setScalar(g.raio / 0.6);
+        if (g.vida <= 0) { scene.remove(g.mesh); nuvensGas.splice(i,1); continue; }
+        const d = Math.hypot(g.mesh.position.x - p.x, g.mesh.position.y - (p.y+0.9), g.mesh.position.z - p.z);
+        if (d < g.raio + 0.4) levaDano(1, '💨 O gás te tonteou!');
+    }
+
+    // ---- pedras desabando ----
+    for (let i=pedrasCaindo.length-1;i>=0;i--) {
+        const pe = pedrasCaindo[i];
+        pe.vd = Math.min(18, pe.vd + 26 * dt);
+        pe.d += pe.vd * dt;
+        pe.mesh.position.y = -(pe.d + 0.5);
+        const dist = Math.hypot(pe.mesh.position.x - p.x, pe.mesh.position.z - p.z);
+        if (dist < 0.8 && Math.abs(pe.mesh.position.y - (p.y + 1.2)) < 1.1) {
+            levaDano(1, '🪨 Pedra na cabeça!');
+            scene.remove(pe.mesh); pedrasCaindo.splice(i,1); continue;
+        }
+        let gy = Math.floor(pe.d);
+        if (solido(bloco(pe.gx, gy, pe.gz))) gy -= 1;
+        if (gy >= 0 && solido(bloco(pe.gx, gy+1, pe.gz))) {
+            poeBloco(pe.gx, gy, pe.gz, { tipo:'pedra', ore:null, dur:Math.max(1, camadaDe(gy).dur - 1) });
+            scene.remove(pe.mesh); pedrasCaindo.splice(i,1);
+            som(180,0.1,'triangle',0.06);
+            continue;
+        }
+        if (pe.d > profundidade() + 40) { scene.remove(pe.mesh); pedrasCaindo.splice(i,1); }
+    }
+
+    // ---- morcegos ----
+    proxMorcego -= dt;
+    if (proxMorcego <= 0) { criaMorcego(); proxMorcego = 4 + Math.random()*4; }
+    for (let i=morcegos.length-1;i>=0;i--) {
+        const mo = morcegos[i];
+        mo.fase += dt*11;
+        const bx = mo.g.position.x, by = mo.g.position.y, bz = mo.g.position.z;
+        const ax = p.x - bx, ay = (p.y + 1.1) - by, az = p.z - bz;
+        const d = Math.hypot(ax,ay,az) || 1;
+        if (d > 26) { scene.remove(mo.g); morcegos.splice(i,1); continue; }
+        const vel = 2.2 + Math.min(2.2, profundidade()/500);
+        mo.g.position.x += (ax/d) * vel * dt;
+        mo.g.position.y += (ay/d) * vel * dt + Math.sin(mo.fase) * 0.9 * dt;
+        mo.g.position.z += (az/d) * vel * dt;
+        mo.g.rotation.y = Math.atan2(ax, az);
+        const asa = Math.sin(mo.fase) * 0.8;
+        mo.asaE.rotation.z = -asa; mo.asaD.rotation.z = asa;
+        if (d < 0.8) levaDano(1, '🦇 Morcego! Corre!');
+    }
+
+    atualizaFaiscas(dt);
+    atualizaPoeira(dt);
+    if (MINERIOS.every(x => livro[x.id] > 0)) ganhaConquista('livro');
+    atualizaHud();
+}
+
+// ==================== ANIMAÇÃO, LUZ E CÂMERA ====================
+const COR_CEU = 0x87ceeb;
+let corTmp, corFundo;
+let mouseCavando = false;
+let andandoAgora = false;
+let apertado = false;   // true quando o buraco é estreito demais pra 3ª pessoa
+
+// 3ª pessoa: você VÊ o mineiro humano andando, e ele martela quando cava
+function animaBoneco(dt){
+    const pri = (visao === 'primeira') || apertado;
+    if (bracoFPS) bracoFPS.visible = pri;          // 1ª pessoa: só o braço com a picareta
+    if (!boneco) return;
+    if (pri) { boneco.visible = false; return; }   // 1ª pessoa: o corpo nunca aparece
+    boneco.visible = !(invuln > 0 && Math.sin(tGlobal * 28) > 0);   // pisca quando toma dano
+    boneco.position.set(p.x, p.y, p.z);
+    boneco.rotation.y = p.yaw;
+
+    // pernas e braços balançando ao andar
+    const balanco = (andandoAgora && p.chao) ? Math.sin(passo) * 0.7 : 0;
+    if (pernaE) pernaE.rotation.x =  balanco;
+    if (pernaD) pernaD.rotation.x = -balanco;
+    if (bracoE) bracoE.rotation.x = -balanco * 0.6;
+
+    // braço da picareta: martelada de verdade enquanto cava
+    const cavando = !!(alvo && prog > 0);
+    if (bracoD) {
+        bracoD.rotation.x = cavando
+            ? (-1.15 - Math.abs(Math.sin(martelada)) * 0.95)
+            : (balanco * 0.6);
+    }
+}
+
+function atualizaLuzes(){
+    const prof = profundidade();
+    const cam = camadaDe(prof);
+    const escuro = Math.min(1, Math.max(0, (prof - 4) / 40));
+
+    if (luzAmbiente) luzAmbiente.intensity = 0.92 - 0.72 * escuro;
+    if (luzMineiro) {
+        luzMineiro.position.set(p.x, p.y + 1.5, p.z);
+        luzMineiro.intensity = 0.35 + 1.15 * escuro;   // no fundo ela fica forte
+    }
+    if (luzSol) {
+        luzSol.intensity = 1.15 * (1 - escuro);
+        luzSol.position.set(p.x + 14, p.y + 26, p.z + 10);
+        luzSol.target.position.set(p.x, p.y, p.z);
+        if (sombraLigada) luzSol.castShadow = escuro < 0.7;   // no fundo escuro não precisa
+    }
+    if (luzCeu) luzCeu.intensity = 0.55 * (1 - escuro) + 0.05;
+    if (sol) { sol.visible = escuro < 0.85; sol.position.set(p.x + 60, 55, p.z - 70); }
+    if (nuvens) {
+        nuvens.visible = escuro < 0.85;
+        if (nuvens.visible) nuvens.children.forEach(nv => {
+            nv.position.x += nv.userData.vel * 0.016;       // deriva bem devagar, só decoração
+            const rx = nv.position.x - p.x, rz = nv.position.z - p.z;
+            if (Math.hypot(rx, rz) > 140) { nv.position.x = p.x - rx; nv.position.z = p.z - rz; }
+        });
+    }
+    if (lojinha) lojinha.visible = prof < 40;
+    // perto da barraquinha? abre os upgrades do Zé (1x, fecha e só reabre se afastar)
+    if (lojinha && lojinha.visible && jogando) {
+        const dLoja = Math.hypot(p.x - lojinha.position.x, p.z - lojinha.position.z);
+        if (dLoja < 3.2 && !window._lojaAberta) { window._lojaAberta = true; abreLoja(); }
+        else if (dLoja > 4.5) window._lojaAberta = false;
+    }
+
+    corFundo.setHex(COR_CEU).lerp(corTmp.setHex(cam.fundo), escuro);
+    if (scene.background) scene.background.copy(corFundo);
+    if (scene.fog) {
+        scene.fog.color.copy(corFundo);
+        scene.fog.near = 6;
+        scene.fog.far  = escuro > 0.4 ? (luzDist() + 6) : 46;
+    }
+
+    if (lanterna) {
+        const fpx = Math.sin(p.yaw), fpz = Math.cos(p.yaw);
+        lanterna.position.set(p.x + fpx*0.18, p.y + 1.6, p.z + fpz*0.18);
+        const alc = luzDist();
+        alvoLanterna.position.set(
+            p.x + fpx*alc,
+            p.y + 1.6 + Math.tan(camPitch) * alc,
+            p.z + fpz*alc
+        );
+        lanterna.distance = luzDist() + 3;
+        lanterna.angle = luzAng();
+        const forca = 0.55 + 0.75 * Math.max(0.3, energia / energiaMax());
+        lanterna.intensity = escuro > 0.05 ? forca * 1.5 : forca * 0.6;
+    }
+
+    // minério pulsando: brilho suave tipo "gema viva", ajuda a achar ele no escuro
+    const pulso = 0.5 + 0.5 * Math.sin(tGlobal * 2.4);
+    grupos.forEach((g, k) => {
+        if (k.indexOf('minerio:') === 0) g.mat.emissiveIntensity = 0.42 + pulso * 0.38;
+    });
+}
+
+function atualizaCamera(dt){
+    if (visao === 'primeira') return cameraPrimeiraPessoa(dt);
+    // 3ª pessoa: a câmera fica ATRÁS e um pouco acima do mineiro, pra você ver ele todo
+    const olhoY = p.y + 1.15;
+    const fx = Math.sin(camYaw), fz = Math.cos(camYaw);
+    const alturaPitch = -Math.tan(camPitch);
+    let dist = 0;
+
+    // vai andando de pouquinho em pouquinho pra trás e para no primeiro pedaço de pedra
+    // (checar só o ponto final não serve: no meio do caminho pode ter parede)
+    for (let d = 0.4; d <= 4.6; d += 0.2) {
+        const cx = p.x - fx * d, cz = p.z - fz * d;
+        const cy = olhoY + 1.1 + alturaPitch * d * 0.6;
+        if (pontoSolido(cx, cy, cz)) break;
+        dist = d;
+    }
+
+    // buraco apertado demais: a câmera entra nos olhos do mineiro (senão só dava close no capacete)
+    if (dist < 1.6) { apertado = true; return cameraPrimeiraPessoa(dt); }
+    apertado = false;
+
+    let alvoX, alvoY, alvoZ;
+    if (dist >= 2.0) {
+        // tem espaço: câmera atrás e um pouco acima 🙂
+        alvoX = p.x - fx * dist;
+        alvoZ = p.z - fz * dist;
+        alvoY = olhoY + 1.1 + alturaPitch * dist * 0.6;
+    } else {
+        // buraco estreito: a câmera sobe pelo poço que você acabou de cavar
+        // (assim você continua vendo o mineiro de cima, sem ficar dentro da pedra)
+        // sobe pelo poço de pouquinho em pouquinho, até onde ainda for buraco
+        let alt = 1.4;
+        for (let a = 1.4; a <= 3.4; a += 0.2) {
+            if (pontoSolido(p.x, p.y + a, p.z)) break;
+            alt = a;
+        }
+        alvoX = p.x - fx * 0.35;
+        alvoZ = p.z - fz * 0.35;
+        alvoY = p.y + alt;
+    }
+
+    // segue com suavidade (nada de câmera dura)
+    const suave = Math.min(1, dt * 9);
+    camera.position.x += (alvoX - camera.position.x) * suave;
+    camera.position.y += (alvoY - camera.position.y) * suave;
+    camera.position.z += (alvoZ - camera.position.z) * suave;
+    // olha pro corpo do mineiro (no poço estreito ele fica bem no meio da tela)
+    camera.lookAt(p.x, p.y + (dist >= 2.0 ? 1.4 : 0.85), p.z);
+}
+
+// 1ª pessoa: a câmera é o olho do mineiro, dentro do capacete
+function cameraPrimeiraPessoa(dt){
+    const olhoY = p.y + 1.55;
+    const bal = (andandoAgora && p.chao) ? Math.sin(passo * 2) * 0.03 : 0;
+    camera.position.set(p.x, olhoY + bal, p.z);
+    const fx = Math.sin(camYaw), fz = Math.cos(camYaw), alc = 6;
+    camera.lookAt(p.x + fx*alc, olhoY + bal + Math.tan(camPitch)*alc, p.z + fz*alc);
+    if (bracoFPS) {
+        const cavando = !!(alvo && prog > 0);
+        bracoFPS.rotation.x = cavando ? (-0.35 - Math.abs(Math.sin(martelada)) * 0.9) : -0.35;
+        bracoFPS.position.y = -0.34 + ((andandoAgora && p.chao) ? Math.sin(passo) * 0.025 : 0);
+    }
+}
+function atualizaMira(){
+    const barra = el('barraCavar'), dentro = el('barraCavarIn');
+    if (!jogando) { alvo = null; prog = 0; }
+    if (alvo && contorno) {
+        contorno.visible = true;
+        contorno.position.set(alvo.x + 0.5, -(alvo.y + 0.5), alvo.z + 0.5);
+        const pisca = 0.6 + 0.4 * Math.sin(tGlobal * 8);
+        contorno.material.color.setRGB(1, 1, pisca);
+    } else if (contorno) {
+        contorno.visible = false;
+    }
+    if (barra && dentro) {
+        if (alvo && prog > 0.02) {
+            barra.style.display = 'block';
+            dentro.style.width = Math.min(100, prog * 100) + '%';
+        } else {
+            barra.style.display = 'none';
+        }
+    }
+    const mira = el('mira');
+    // a cruzinha serve na 1ª pessoa; na 3ª quem marca o cubo é o contorno branco
+    if (mira) mira.style.display = (jogando && (visao === 'primeira' || apertado || EH_CEL)) ? 'block' : 'none';
+    const ct = el('camadaTxt');
+    if (ct) ct.textContent = camadaDe(profundidade()).nome + ' · ' + profundidade() + 'm · 🏆 ' + recorde + 'm';
+}
+
+// ==================== LOOP (nunca morre!) ====================
+let ultimoT = 0, proxMonta = 0;
+function loop(agora){
+    try {
+        const dt = Math.min(0.05, ultimoT ? (agora - ultimoT)/1000 : 0.016);
+        ultimoT = agora;
+        tGlobal += dt;
+        atualiza(dt);
+        const cel = Math.floor(p.x) + ',' + Math.floor(-p.y) + ',' + Math.floor(p.z);
+        if ((mundoSujo || cel !== ultimaCelula) && tGlobal >= proxMonta) {
+            ultimaCelula = cel; proxMonta = tGlobal + 0.08; montaMundo();
+        }
+        animaBoneco(dt);
+        atualizaLuzes();
+        atualizaCamera(dt);
+        atualizaMira();
+        renderer.render(scene, camera);
+    } catch(e) {
+        if (window.console) console.error(e);
+    }
+    requestAnimationFrame(loop);
+}
+
+// ==================== PAINÉIS ====================
+function escondeTodos(){
+    ['menu','loja','livro','conquistas','semNet'].forEach(id=>{
+        const e = el(id);
+        if (e) e.style.display = 'none';
+    });
+}
+function abreMenu(){
+    jogando = false;
+    escondeTodos();
+    const m = el('menu');
+    if (m) m.style.display = 'flex';
+    const rt = el('recordeTxt');
+    if (rt) rt.textContent = '🏆 Recorde de profundidade: ' + recorde + 'm  ·  🪙 ' + moedas;
+}
+function comecaJogo(){
+    escondeTodos();
+    jogando = true;
+    atualizaHud();
+    if (profundidade() <= 0) mostraMsg('⛏️ Cave pra baixo! 🔽', '#fff', 1600);
+}
+function abreLoja(){
+    jogando = false;
+    escondeTodos();
+    const painel = el('loja');
+    if (painel) painel.style.display = 'flex';
+    const mo = el('lojaMoedas');
+    if (mo) mo.textContent = '🪙 ' + moedas;
+    const grid = el('lojaGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    TRILHAS.forEach(tr=>{
+        const nivel = up(tr.id);
+        const maxNivel = tr.nomes.length - 1;
+        const d = document.createElement('div');
+        d.className = 'item' + (nivel >= maxNivel ? ' maximo' : '');
+        const t = document.createElement('div');
+        t.className = 'inome';
+        t.textContent = tr.emoji + ' ' + tr.nomes[nivel];
+        d.appendChild(t);
+        const ds = document.createElement('div');
+        ds.className = 'idesc';
+        ds.textContent = tr.desc + ' (nível ' + (nivel+1) + '/' + (maxNivel+1) + ')';
+        d.appendChild(ds);
+        const b = document.createElement('button');
+        if (nivel >= maxNivel) {
+            b.textContent = '👑 NO MÁXIMO!';
+            b.disabled = true;
+        } else {
+            const preco = tr.precos[nivel];
+            b.textContent = '🪙 ' + preco + ' → ' + tr.nomes[nivel+1];
+            b.disabled = moedas < preco;
+            b.onclick = ()=>{
+                if (moedas < preco) return;
+                moedas -= preco;
+                melhorias[tr.id] = nivel + 1;
+                if (tr.id === 'bota') energia = energiaMax();
+                if (tr.id === 'picareta') atualizaPicareta();
+                salvaTudo(); atualizaHud();
+                som(620,0.09); setTimeout(()=>som(880,0.16),90);
+                if (TRILHAS.every(x => up(x.id) >= x.nomes.length-1)) ganhaConquista('tudomax');
+                abreLoja();
+            };
+        }
+        d.appendChild(b);
+        grid.appendChild(d);
+    });
+}
+function abreLivro(){
+    jogando = false;
+    escondeTodos();
+    const painel = el('livro');
+    if (painel) painel.style.display = 'flex';
+    const achados = MINERIOS.filter(m => livro[m.id] > 0).length;
+    const sub = el('livroSub');
+    if (sub) sub.textContent = 'Você já achou ' + achados + ' de ' + MINERIOS.length + ' minérios!';
+    const grid = el('livroGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    MINERIOS.forEach(m=>{
+        const qtd = livro[m.id] || 0;
+        const d = document.createElement('div');
+        d.className = 'livroItem ' + (qtd > 0 ? 'achado' : 'segredo');
+        if (qtd > 0) {
+            d.innerHTML = '<div style="font-size:26px">' + m.emoji + '</div><b>' + m.nome + '</b><br>🪙 ' + m.valor +
+                          '<br>achou ' + qtd + 'x<br><span style="color:#889">a partir de ' + m.de + 'm</span>';
+        } else {
+            d.innerHTML = '<div style="font-size:26px">❓</div><b>???</b><br><span style="color:#667">Ainda não achado<br>procure fundo!</span>';
+        }
+        grid.appendChild(d);
+    });
+}
+function abreConquistas(){
+    jogando = false;
+    escondeTodos();
+    const painel = el('conquistas');
+    if (painel) painel.style.display = 'flex';
+    const sub = el('conqSub');
+    if (sub) sub.textContent = conqFeitas.length + ' de ' + CONQUISTAS.length + ' conquistas · 🏆 recorde ' + recorde + 'm · 🪙 ' + totalMoedas + ' no total';
+    const grid = el('conqGrid');
+    if (!grid) return;
+    grid.innerHTML = '';
+    CONQUISTAS.forEach(c=>{
+        const ok = conqFeitas.includes(c.id);
+        const d = document.createElement('div');
+        d.className = 'conq' + (ok ? ' ok' : '');
+        d.innerHTML = '<b>' + (ok ? '✅ ' : '🔒 ') + c.nome + '</b><br>' + c.dica;
+        grid.appendChild(d);
+    });
+}
+
+// ==================== PRESENTE DIÁRIO ====================
+function presenteDoDia(){
+    const hoje = new Date().toISOString().slice(0,10);
+    if (ultimoDia === hoje) return;
+    ultimoDia = hoje;
+    const bonus = 60 + Math.min(500, recorde);
+    moedas += bonus; totalMoedas += bonus;
+    salvaTudo();
+    setTimeout(()=> mostraMsg('🎁 PRESENTE DO DIA!\n+🪙 ' + bonus, '#ffd700', 2600), 700);
+}
+
+// ==================== CONTROLES ====================
+const TECLAS_JOGO = ['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','KeyW','KeyA','KeyS','KeyD','KeyE','ShiftLeft','ShiftRight'];
+addEventListener('keydown', e=>{
+    teclas[e.code] = true;
+    if (TECLAS_JOGO.indexOf(e.code) >= 0) e.preventDefault();
+});
+addEventListener('keyup', e=>{ teclas[e.code] = false; });
+addEventListener('blur', ()=>{
+    for (const k in teclas) teclas[k] = false;
+    mouseCavando = false; btn.cavar = false; btn.baixo = false; btn.pulo = false;
+    joy.ativo = false; joy.x = 0; joy.z = 0;
+});
+
+// --- mouse: arrastar gira a câmera, clicar cava ---
+let arrastando = false, ultimoMX = 0, ultimoMY = 0;
+canvas.addEventListener('mousedown', e=>{
+    arrastando = true; ultimoMX = e.clientX; ultimoMY = e.clientY;
+    mouseCavando = true;
+});
+addEventListener('mouseup', ()=>{ arrastando = false; mouseCavando = false; });
+addEventListener('mousemove', e=>{
+    if (!arrastando) return;
+    const dx = e.clientX - ultimoMX;
+    ultimoMX = e.clientX;
+    const dy = e.clientY - ultimoMY;
+    ultimoMY = e.clientY;
+    if (Math.abs(dx) > 1 || Math.abs(dy) > 1) mouseCavando = false;   // se arrastou, é pra olhar
+    camYaw -= dx * 0.011;
+    camPitch = Math.max(-1.5, Math.min(1.5, camPitch - dy * 0.009));
+});
+
+// --- toque: um dedo na tela (fora dos controles) gira a câmera ---
+let toqueCam = null;
+canvas.addEventListener('touchstart', e=>{
+    const t = e.changedTouches[0];
+    toqueCam = { id:t.identifier, x:t.clientX, y:t.clientY };
+}, {passive:true});
+canvas.addEventListener('touchmove', e=>{
+    if (!toqueCam) return;
+    for (let i=0;i<e.changedTouches.length;i++){
+        const t = e.changedTouches[i];
+        if (t.identifier !== toqueCam.id) continue;
+        camYaw -= (t.clientX - toqueCam.x) * 0.013;
+        camPitch = Math.max(-1.5, Math.min(1.5, camPitch - (t.clientY - toqueCam.y) * 0.010));
+        toqueCam.x = t.clientX; toqueCam.y = t.clientY;
+    }
+}, {passive:true});
+canvas.addEventListener('touchend', ()=>{ toqueCam = null; }, {passive:true});
+
+// --- joystick ---
+const joyEl = el('joy'), joyBola = el('joyBola');
+let joyId = null;
+function moveJoy(cx, cy){
+    if (!joyEl || !joyBola) return;
+    const r = joyEl.getBoundingClientRect();
+    let dx = (cx - (r.left + r.width/2)) / (r.width/2);
+    let dy = (cy - (r.top + r.height/2)) / (r.height/2);
+    const t = Math.hypot(dx,dy);
+    if (t > 1) { dx /= t; dy /= t; }
+    joy.x = dx; joy.z = dy; joy.ativo = t > 0.18;
+    joyBola.style.left = (41 + dx*38) + 'px';
+    joyBola.style.top  = (41 + dy*38) + 'px';
+}
+function soltaJoy(){
+    joy.x = 0; joy.z = 0; joy.ativo = false;
+    joyId = null;
+    if (joyBola) { joyBola.style.left = '41px'; joyBola.style.top = '41px'; }
+}
+if (joyEl) {
+    joyEl.addEventListener('touchstart', e=>{
+        e.preventDefault();
+        const t = e.changedTouches[0];
+        joyId = t.identifier;
+        moveJoy(t.clientX, t.clientY);
+    }, {passive:false});
+    joyEl.addEventListener('touchmove', e=>{
+        e.preventDefault();
+        for (let i=0;i<e.changedTouches.length;i++){
+            const t = e.changedTouches[i];
+            if (t.identifier === joyId) moveJoy(t.clientX, t.clientY);
+        }
+    }, {passive:false});
+    joyEl.addEventListener('touchend', e=>{ e.preventDefault(); soltaJoy(); }, {passive:false});
+    joyEl.addEventListener('touchcancel', ()=> soltaJoy());
+}
+
+function ligaBtn(id, prop){
+    const e = el(id);
+    if (!e) return;
+    const on  = ev=>{ ev.preventDefault(); btn[prop] = true;  e.classList.add('apertado'); };
+    const off = ev=>{ if (ev && ev.preventDefault) ev.preventDefault(); btn[prop] = false; e.classList.remove('apertado'); };
+    e.addEventListener('touchstart', on, {passive:false});
+    e.addEventListener('touchend', off, {passive:false});
+    e.addEventListener('touchcancel', off, {passive:false});
+    e.addEventListener('mousedown', on);
+    e.addEventListener('mouseup', off);
+    e.addEventListener('mouseleave', off);
+}
+ligaBtn('btnCavar','cavar');
+ligaBtn('btnBaixo','baixo');
+ligaBtn('btnPulo','pulo');
+
+function nomeVisao(){ return visao === 'primeira' ? '👁️ 1ª PESSOA' : '🧍 3ª PESSOA'; }
+function trocaVisao(){
+    visao = (visao === 'primeira') ? 'terceira' : 'primeira';
+    salvaTudo();
+    const b = el('btnVisao');
+    if (b) b.textContent = nomeVisao();
+    mostraMsg(visao === 'primeira'
+        ? '👁️ PRIMEIRA PESSOA!\nVocê vê pelos olhos do mineiro'
+        : '🧍 TERCEIRA PESSOA!\nVocê vê o mineiro de costas', '#7fe0ff', 1800);
+    som(600, 0.09); setTimeout(()=>som(820, 0.12), 90);
+}
+function ligaClique(id, fn){
+    const e = el(id);
+    if (e) e.addEventListener('click', fn);
+}
+ligaClique('btnJogar', comecaJogo);
+ligaClique('btnLojaMenu', abreLoja);
+ligaClique('btnLivroMenu', abreLivro);
+ligaClique('btnConqMenu', abreConquistas);
+ligaClique('btnLojaTopo', abreLoja);
+ligaClique('btnMenuTopo', abreMenu);
+ligaClique('btnVisao', trocaVisao);
+ligaClique('btnVisaoMenu', trocaVisao);
+ligaClique('btnElevador', usaElevador);
+ligaClique('btnFechaLoja', comecaJogo);
+ligaClique('btnFechaLivro', abreMenu);
+ligaClique('btnFechaConq', abreMenu);
+
+// ==================== START ====================
+function comeca(){
+    if (typeof THREE === 'undefined') {
+        escondeTodos();
+        const s = el('semNet');
+        if (s) s.style.display = 'flex';
+        return;
+    }
+    iniciaCena();
+    if ('ontouchstart' in window) {
+        const ctl = el('controles');
+        if (ctl) ctl.style.display = 'block';
+    }
+    const bv = el('btnVisao');
+    if (bv) bv.textContent = nomeVisao();
+    vaiPraSuperficie();
+    jogando = false;
+    presenteDoDia();
+    atualizaHud();
+    abreMenu();
+    // o loop começa ANTES de montar o mundo: se montar der problema, o jogo continua vivo
+    // (o próprio loop remonta o mundo no primeiro quadro, porque mundoSujo começa true)
+    requestAnimationFrame(loop);
+    try { montaMundo(); } catch(e) { if (window.console) console.error(e); }
+}
+comeca();
+</script>
+<script src="/mascote.js"></script>
+<script src="/gamepad.js?v=358"></script>
+<script src="/idiomas.js"></script>
+<script src="/telacheia.js"></script>
+<script src="/coguloja.js"></script>
+<script>
+// trocar Cogu Coins pela moeda desse jogo
+window.cgCoguLoja({ chave:'cavando_moedas', campo:null, nome:'moedas', emoji:'🪙', taxa:40 });
+</script>
+</body>
+</html>
