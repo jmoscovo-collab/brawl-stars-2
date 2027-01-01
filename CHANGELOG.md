@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v945 (2027-01-01)
+- Fuga do Dino: o T-Rex vermelho fica sempre atrás e solta filhotes que correm atrás de você na lava; desvie pela faixa ou pule
+- Fuga do Dino: chuva de meteoros com rastro de fogo caindo na lava
+- Fuga do Dino: os meteoros do jogo agora caem do céu de verdade, sem ficar flutuando
+
 ## v944 (2027-01-01)
 - Parkour do Cogumelo: 8 fases novas e bem difíceis no final do jogo (28 fases no total!)
 
