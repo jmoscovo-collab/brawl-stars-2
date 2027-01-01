@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v913 (2026-12-31)
+- 🌋 O Chão é Lava 3D refeito: lava brilhando, móveis bonitos e 5 salas (Sala de Estar, Quarto Rosa, Praia, Castelo e Nave Espacial).
+- 🛡️ Poderes novos: escudo que salva da lava e ❄️ gelo que para tudo de afundar.
+- 🧍 8 heróis pra comprar com as estrelas que você pega jogando.
+- 🌐 Online melhor: quem queima fica assistindo, e a partida não acaba mais quando o dono da sala sai.
+- 🏆 Recordes e Top 5 antigos continuam.
+
 ## v912 (2026-12-31)
 - 🥊 Luta de Capivara refeita em 3D: ringue, torcida de bichos e 10 arenas (praia, neve, vulcão, espaço...).
 - 🦫 34 bichos diferentes com luva de boxe: 14 pra jogar e 20 rivais.
