@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v920 (2027-01-01)
+- Cogumelo Clicker: tirada a skin de Halloween (abóbora/bruxa) do cogumelo, ele fica com a cara normal de novo
+- Fantasmas, morcegos, lua cheia e os bônus de clique de quem já comprou continuam valendo do mesmo jeito
+
 ## v919 (2026-12-31)
 - Pescaria Maluca 2 com visual 3D: barco, ondas e os 6 lugares redesenhados, do lago ao abismo
 - Cada peixe ganhou um desenho 3D na água, na luta e no álbum
