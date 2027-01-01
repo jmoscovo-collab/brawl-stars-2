@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v927 (2027-01-01)
+- Cogu Basquete 3D ganhou arena nova: céu estrelado, holofotes de palco girando e um telão 3D mostrando o placar e o tempo acima da quadra
+- Quando a bola pega fogo (3 cestas seguidas) agora explode um confete colorido!
+
 ## v926 (2027-01-01)
 - Cuidar da Capivara refeito em 3D: quarto, banheira, comida, médico e uma capivara que mexe a boca, os olhos e os braços
 - 4 brincadeiras em 3D pra ganhar moedas: basquete, corrida, futebol e pegar frutas
