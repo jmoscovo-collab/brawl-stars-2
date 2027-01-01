@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v901 (2026-12-31)
+- 🔨🍄 **Cogu Toca todo novo em 3D!** Você segura um martelo de verdade e os cogumelos têm carinha, ficam tontos e veem estrelas.
+- 🗺️ 20 fases em 5 mundos (Horta, Praia, Neve, Cemitério Assombrado e Vulcão), cada um com o seu Rei Cogumelão.
+- ⛑️ Novidades: cogumelo de capacete, cogumelo rapidinho, presentes com poderes e a capivara amiga (nessa não pode bater!).
+- 🐔 8 martelos pra comprar com moedas do jogo, até Frango de Borracha! Os modos antigos, recordes e skins continuam.
+
 ## v900 (2026-12-31)
 - 🦫🐍 **Capy.io todo em 3D!** As 130 skins agora são bichos de verdade, com cabeça em 3D e corpo colorido. Suas moedas, skins e recorde continuam guardados.
 - 🎮 3 modos: sem fim, 2 minutos e ÚLTIMA (a arena vai diminuindo e vence a última cobra).
