@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v911 (2026-12-31)
+- 🪢 Cabo de Guerra refeito em 3D, com torcida, lama, praia, gelo e vulcão. Quem perde cai dentro!
+- 📱 Agora funciona no CELULAR: bata no botão que brilha (e 2 jogadores na mesma tela).
+- 🏆 Campeonato novo com 20 rivais até o Gorila da Corda, e ⚡ Super Puxão.
+- 🧍 8 times pra comprar com moedas do jogo. Times online, top do Gorila e vitórias seguidas continuam.
+
 ## v910 (2026-12-31)
 - ⚽ Super Chute 3D refeito: estádio com torcida, força e altura no chute, e dá pra virar a bola no ar.
 - 🚀 Trampolins, anéis turbo, balões, moedas no caminho, vaquinhas que fazem a bola pular e pedras pra desviar.
