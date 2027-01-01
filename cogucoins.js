@@ -400,7 +400,10 @@
           if (j && j.forcar){   // o servidor mandou valores que vencem os do aparelho (presente do admin)
             Object.keys(j.forcar).forEach(function (k){ if (entra(k)) set(k, String(j.forcar[k])); });
             ultimaAssinatura = assina(snapshot());
-            try { location.reload(); } catch (e) {}
+            // trava: sem isso, se o servidor continuar mandando o mesmo "forcar" (ex: a cada salvamento
+            // de 15 em 15s), a página entra num loop de recarregar sozinha sem parar
+            var gfo = 'cg_recarregou_forcar_' + assina(j.forcar);
+            try { if (!sessionStorage.getItem(gfo)){ sessionStorage.setItem(gfo, '1'); location.reload(); } } catch (e) {}
           }
         })
         .catch(function (){ salvando = false; ultimaAssinatura = null; });
