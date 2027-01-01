@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v941 (2027-01-01)
+- Corrigido bug na Cuidar da Capivara: no celular não dava pra esfregar ela no banho (o menu transparente tava tampando o toque na tela)
+
 ## v940 (2027-01-01)
 - Corrigido de vez o bug da página recarregando sozinha (o conserto de antes não resolvia tudo)
 
