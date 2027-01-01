@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v933 (2027-01-01)
+- Mini Jogos refeito em 3D: Memória, Jogo da Velha, Pedra Papel e Tesoura, Campo Minado e Genius
+- Dois jogos novos dentro dele: Ligue 4 e Acerte o Bicho
+- Suas moedas e recordes continuam guardados
+
 ## v932 (2027-01-01)
 - Furacão.io refeito em 3D: uma cidade inteira pra engolir, de postinho até prédio e estádio
 - Seu furacão tem carinha e cresce; os prédios se abaixam pra você nunca sumir atrás deles
