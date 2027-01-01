@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v903 (2026-12-31)
+- 🎉 **Rua Suja 3D, Capy.io e Cogu Toca voltaram pra página inicial!** Agora todo mundo pode achar e jogar, com capas novas em 3D.
+
 ## v902 (2026-12-31)
 - 🎬 **5 vídeos novos** na página de vídeos: Corrida no Céu, Cogumelo Clicker, Ovo de Dragão e dois do site, cada um no tamanho normal e no do TikTok, com botão de baixar.
 
