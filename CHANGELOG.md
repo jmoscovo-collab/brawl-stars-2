@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v910 (2026-12-31)
+- ⚽ Super Chute 3D refeito: estádio com torcida, força e altura no chute, e dá pra virar a bola no ar.
+- 🚀 Trampolins, anéis turbo, balões, moedas no caminho, vaquinhas que fazem a bola pular e pedras pra desviar.
+- 🦶 Chute no Ar (melhoria nova), 8 jogadores, 10 bolas e 12 metas de distância com prêmio.
+- 💾 Moedas, recorde e melhorias antigas continuam.
+
 ## v909 (2026-12-31)
 - 🪓 Zombie Survival: os machados agora têm lâmina de machado de verdade.
 - 🎳 Boliche do Cogumelo refeito em 3D: pinos que caem e batem uns nos outros, contra 3 robôs ou 2 jogadores.
