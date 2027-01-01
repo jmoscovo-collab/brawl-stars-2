@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v928 (2027-01-01)
+- Arrumado o botão 🍄 de trocar Cogu Coins pela moeda do jogo, que estava quebrado no Chute a Gol
+- O botão de troca agora apareceu em mais de 20 jogos que nunca tinham ele: Arena 2, Armas, Atravessa, Bolas, Clicker 2, Cogumelo Detetive, Entregador, Esporos (Espacial), Foguete, Horda, Invasão, Ovinhos, Parque, Piratas, Pizzaria, Rolagem dos Dados, SP City, Sumô e Tombo
+
 ## v927 (2027-01-01)
 - Cogu Basquete 3D ganhou arena nova: céu estrelado, holofotes de palco girando e um telão 3D mostrando o placar e o tempo acima da quadra
 - Quando a bola pega fogo (3 cestas seguidas) agora explode um confete colorido!
