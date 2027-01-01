@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v924 (2027-01-01)
+- Estacionamento Maluco refeito em 3D com 60 fases em 6 lugares: mercado, praia, neve, cidade à noite, vulcão e Lua
+- Ganhe até 3 estrelas por fase, desvie dos carros andando e cuidado com o gelo que escorrega
+- 13 carros em 3D na loja; suas moedas, carros e fases continuam guardados
+
 ## v923 (2027-01-01)
 - Pizzaria Maluca agora é 3D: pizza, massa e ingredientes ganharam relevo de verdade, com forno de chamas animadas
 - Labirinto Assombrado com clima mais pesado: teias de aranha, névoa rasteira, vigas no teto, tochas com suporte de ferro e pedestais nas chaves
