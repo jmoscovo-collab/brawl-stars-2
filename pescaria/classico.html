@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="description" content="Pescaria Maluca — pesque mais de 1.800 peixes, venda pro comprador e compre varas melhores! Cogumelo Games.">
+<title>🎣 Pescaria Maluca — Cogumelo Games</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+    background:#0a0a2a; font-family:Arial, sans-serif;
+    display:flex; flex-direction:column; align-items:center;
+    min-height:100vh; overflow:hidden; touch-action:manipulation;
+}
+#hud {
+    color:#fff; padding:8px; width:100%; max-width:900px;
+    background:rgba(0,0,0,0.4); font-size:16px; font-weight:bold;
+    display:flex; justify-content:space-around; align-items:center; gap:6px;
+}
+#dinheiroHud { color:#ffd700; }
+canvas { background:#000; border-radius:10px; max-width:100vw; max-height:calc(100vh - 60px); cursor:pointer; }
+#msg {
+    position:fixed; top:34%; left:50%; transform:translate(-50%,-50%);
+    font-size:38px; font-weight:900; color:#fff; text-shadow:0 0 20px #000;
+    pointer-events:none; opacity:0; transition:opacity .2s; text-align:center; z-index:10; width:100%;
+}
+.painel {
+    position:fixed; top:0; left:0; width:100vw; height:100vh; height:100dvh;
+    background:rgba(0,0,20,0.97); z-index:20; display:none;
+    flex-direction:column; align-items:center; color:#fff; text-align:center; padding:16px;
+    overflow-y:auto; -webkit-overflow-scrolling:touch; overscroll-behavior:contain;
+}
+.painel h1 { font-size:30px; margin:8px 0;
+    background:linear-gradient(to right,#00ccff,#00ff88); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+.painel .sub { color:#aaa; margin:4px 0 12px; font-size:15px; max-width:480px; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(200px,1fr)); gap:12px; max-width:760px; width:100%; padding-bottom:20px; }
+.item {
+    background:rgba(30,30,70,0.85); border:2px solid #444; border-radius:14px;
+    padding:12px; color:#fff; text-align:center;
+}
+.item .icone { font-size:38px; }
+.item .inome { font-size:16px; font-weight:bold; margin:4px 0; }
+.item .idesc { font-size:12px; color:#9ad; min-height:30px; }
+.item button {
+    margin-top:8px; font-size:14px; font-weight:bold; padding:8px 18px; border:none; border-radius:10px; cursor:pointer;
+    background:linear-gradient(135deg,#ffd700,#ffaa00); color:#332200;
+}
+.item button.equipar { background:linear-gradient(135deg,#00ff88,#00ccff); color:#08281a; }
+.item button.equipado { background:#333; color:#00ff88; border:1px solid #00ff88; }
+.item button:disabled { opacity:0.4; cursor:not-allowed; }
+.item.equipadoBorda { border-color:#00ff88; box-shadow:0 0 12px rgba(0,255,136,0.3); }
+.fechar {
+    margin:14px 0 30px; font-size:18px; font-weight:bold; padding:12px 34px; border:none; border-radius:12px;
+    background:#445; color:#fff; cursor:pointer;
+}
+.r-comum { color:#bbb; } .b-comum { border-color:#888; }
+.r-raro { color:#44aaff; } .b-raro { border-color:#44aaff; }
+.r-epico { color:#bb66ff; } .b-epico { border-color:#bb66ff; }
+.r-mistico { color:#2bff9f; text-shadow:0 0 8px rgba(43,255,159,0.7); } .b-mistico { border-color:#2bff9f; box-shadow:0 0 14px rgba(43,255,159,0.45); }
+.r-lendario { color:#ffd700; } .b-lendario { border-color:#ffd700; box-shadow:0 0 12px rgba(255,215,0,0.3); }
+.r-ultra { color:#ff55cc; } .b-ultra { border-color:#ff55cc; box-shadow:0 0 18px rgba(255,85,204,0.6); }
+.r-secreto { color:#00ffee; text-shadow:0 0 10px #00ffee; } .b-secreto { border-color:#00ffee; box-shadow:0 0 26px rgba(0,255,238,0.9), 0 0 50px rgba(0,255,238,0.4); }
+.r-item { color:#ffaa44; } .b-item { border-color:#ffaa44; }
+.r-exclusivo { color:#ff0044; text-shadow:0 0 14px #ff0044, 0 0 30px #ff88aa; }
+.r-halloween { color:#ff7518; text-shadow:0 0 14px #ff7518, 0 0 30px #8a2be2; }
+.b-halloween { border-color:#ff7518; box-shadow:0 0 30px rgba(255,117,24,0.95), 0 0 70px rgba(138,43,226,0.6); }
+.b-exclusivo { border-color:#ff0044; box-shadow:0 0 30px rgba(255,0,68,0.9), 0 0 70px rgba(255,0,68,0.5); }
+#botoes {
+    position:fixed; bottom:12px; left:50%; transform:translateX(-50%); z-index:15;
+    display:flex; gap:10px;
+}
+#botoes button {
+    font-size:16px; font-weight:bold; padding:12px 20px; border:none; border-radius:14px; cursor:pointer;
+    background:rgba(20,20,60,0.9); color:#fff; border:2px solid #446;
+}
+#botoes button:hover { border-color:#00ff88; }
+#pescarBtn {
+    background:linear-gradient(135deg,#00cc66,#00ff88) !important; color:#04220f !important;
+    font-size:20px !important; padding:14px 34px !important; border:none !important;
+}
+#cartaPeixe {
+    position:fixed; top:50%; left:50%; transform:translate(-50%,-50%) scale(0); z-index:30;
+    background:rgba(10,10,40,0.97); border:3px solid #888; border-radius:22px;
+    padding:26px 40px; color:#fff; text-align:center; transition:transform .25s;
+}
+#cartaPeixe.mostra { transform:translate(-50%,-50%) scale(1); }
+#cartaPeixe .pemoji { font-size:70px; }
+#cartaPeixe .pnome { font-size:24px; font-weight:bold; margin:6px 0; }
+#cartaPeixe .prar { font-size:15px; font-weight:bold; letter-spacing:2px; }
+#cartaPeixe .pval { font-size:17px; color:#ffd700; margin-top:6px; }
+a.voltar { position:fixed; top:8px; left:10px; color:#888; text-decoration:none; z-index:40; font-size:14px; }
+/* ===== CELULAR ===== */
+@media (max-width: 700px) {
+    #hud { font-size:13px; padding:6px 4px; }
+    canvas { max-height:calc(100vh - 118px); border-radius:6px; }
+    #botoes { bottom:8px; gap:6px; width:100%; justify-content:center; padding:0 6px; }
+    #botoes button { font-size:13px; padding:10px 10px; border-radius:12px; flex:1; max-width:110px; }
+    #pescarBtn { font-size:16px !important; padding:12px 14px !important; max-width:150px !important; }
+    #cartaPeixe { padding:18px 24px; width:86vw; }
+    #cartaPeixe .pemoji { font-size:52px; }
+    #cartaPeixe .pnome { font-size:19px; }
+    .grid { grid-template-columns:repeat(2, 1fr); gap:8px; }
+    .item .icone { font-size:30px; }
+    .item .inome { font-size:14px; }
+    .item .idesc { font-size:11px; }
+    .painel h1 { font-size:24px; }
+    #msg { font-size:26px; }
+    .fechar { font-size:15px; padding:10px 22px; margin:8px 0 16px; }
+}
+</style>
+<script src="/cogucoins.js?v=847"></script>
+<script src="/letra.js"></script>
+</head>
+<body>
+<a class="voltar" href="/">← Cogumelo Games</a>
+<div id="hud">
+    <span id="dinheiroHud">💰 0</span>
+    <span id="varaHud">🎣 Graveto</span>
+    <span id="peixesHud">🐟 0 peixes</span>
+</div>
+<canvas id="c" width="900" height="560"></canvas>
+<div id="msg"></div>
+
+<div id="botoes">
+    <button id="pescarBtn" onclick="pescar()">🎣 LANÇAR</button>
+    <button onclick="abrePainel('inventario')">🧺 Peixes</button>
+    <button onclick="abrePainel('indice')">📖 Índice</button>
+    <button onclick="abrePainel('comprador')">🧔 Vender</button>
+    <button onclick="abrePainel('loja')">🛒 Varas</button>
+</div>
+
+<div class="painel" id="inventario">
+    <h1>🧺 Meus Peixes</h1>
+    <div class="sub">Leve pro comprador pra ganhar dinheiro! 💰</div>
+    <div class="grid" id="listaPeixes"></div>
+    <button class="fechar" onclick="fechaPaineis()">✖ FECHAR</button>
+</div>
+
+<div class="painel" id="comprador">
+    <h1>🧔 Seu Zé, o Comprador de Peixes</h1>
+    <div class="sub" id="falaZe">"Traga seus peixes, eu pago bem!"</div>
+    <div class="grid" id="listaVenda"></div>
+    <button class="fechar" style="background:linear-gradient(135deg,#ffd700,#ffaa00); color:#332200;" onclick="vendeTudo()">💰 VENDER TUDO</button>
+    <button class="fechar" onclick="fechaPaineis()">✖ FECHAR</button>
+</div>
+
+<div class="painel" id="indice">
+    <h1>📖 Livro do Pescador</h1>
+    <div class="sub" id="indiceProgresso"></div>
+    <div style="display:flex; gap:10px; align-items:center; margin-bottom:12px;">
+        <button class="fechar" style="margin:0; padding:8px 18px;" onclick="mudaPagina(-1)">◀</button>
+        <span id="indiceTitulo" style="font-size:20px; font-weight:bold; min-width:200px;"></span>
+        <button class="fechar" style="margin:0; padding:8px 18px;" onclick="mudaPagina(1)">▶</button>
+    </div>
+    <div class="grid" id="listaIndice"></div>
+    <button class="fechar" onclick="fechaPaineis()">✖ FECHAR</button>
+</div>
+
+<div class="painel" id="loja">
+    <h1>🛒 Loja de Varas</h1>
+    <div class="sub">Varas melhores fisgam mais fácil e dão mais SORTE de peixe raro!</div>
+    <div class="grid" id="listaVaras"></div>
+    <button class="fechar" onclick="fechaPaineis()">✖ FECHAR</button>
+</div>
+
+<div id="cartaPeixe"></div>
+
+<div class="painel" id="dispositivo" style="display:flex; justify-content:center; z-index:50;">
+    <h1>🎣 Pescaria Maluca</h1>
+    <div class="sub">Onde você está jogando?</div>
+    <div style="display:flex; gap:16px; margin-top:10px;">
+        <button class="fechar" style="background:linear-gradient(135deg,#00ff88,#00ccff); color:#08281a; font-size:22px;" onclick="escolheDisp('pc')">💻 COMPUTADOR</button>
+        <button class="fechar" style="background:linear-gradient(135deg,#ffd700,#ffaa00); color:#332200; font-size:22px;" onclick="escolheDisp('celular')">📱 CELULAR</button>
+    </div>
+    <div class="sub" style="margin-top:14px;">💻 Computador: <b>BARRA DE ESPAÇO</b> ou mouse<br>📱 Celular: <b>toque na tela</b></div>
+</div>
+
+<script src="/stats.js?v=496"></script>
+<script src="/avisos.js?v=7"></script>
+<script>
+if (window.initStats) initStats('pescaria');
+
+function fmtD(v){
+    v = Math.round(v);
+    if(v >= 1e12) return (v/1e12).toLocaleString('pt-BR',{maximumFractionDigits:2}) + ' TRILHÃO';
+    if(v >= 1e9)  return (v/1e9).toLocaleString('pt-BR',{maximumFractionDigits:2}) + ' BI';
+    if(v >= 1e6)  return (v/1e6).toLocaleString('pt-BR',{maximumFractionDigits:2}) + ' MI';
+    return v.toLocaleString('pt-BR');
+}
+// ============ PEIXES (7 raridades) ============
+// comum ~41.2% | raro 30% | epico 15% | mistico 8% | lendario 4.99% | secreto 0.8% | ultra 0.01%
+const RARIDADES = {
+    comum:    { nome:'COMUM',    chance:41.2,  valor:[9,24],     cor:'#bbb' },
+    raro:     { nome:'RARO',     chance:30,    valor:[45,105],   cor:'#44aaff' },
+    epico:    { nome:'ÉPICO',    chance:15,    valor:[240,450],  cor:'#bb66ff' },
+    mistico:  { nome:'MÍSTICO',  chance:8,     valor:[700,1300], cor:'#2bff9f' },
+    lendario: { nome:'LENDÁRIO', chance:4.99,  valor:[1500,2700], cor:'#ffd700' },
+    secreto:  { nome:'SECRETO',  chance:0.8,   valor:[8000,20000], cor:'#00ffee' },
+    ultra:    { nome:'ULTRA',    chance:0.01,  valor:[75000,150000], cor:'#ff55cc' },
+    exclusivo:{ nome:'EXCLUSIVO', chance:0,    valor:[300000,600000], cor:'#ff0044' },
+    halloween:{ nome:'HALLOWEEN', chance:0,   valor:[1000000000000,1000000000000], cor:'#ff7518' },
+    item:     { nome:'TESOURO',  chance:0,     valor:[0,0],         cor:'#ffaa44' }
+};
+const PEIXES = {
+    comum:    [['Lambari','🐟'],['Sardinha','🐟'],['Tilápia','🐠'],['Bagre','🐟'],['Carpa','🐟'],
+               ['Piaba','🐟'],['Cascudo','🐟'],['Traíra','🐟'],['Acará','🐠'],['Manjuba','🐟'],
+               ['Peixe-Gato','🐱'],['Corvina','🐟'],['Piau','🐟'],['Jundiá','🐟'],['Saguiru','🐟'],
+               ['Lambari Fujão','💨'],['Sardinha Dorminhoca','😴'],['Peixe Bocejo','🥱'],['Tilápia Tímida','😳'],['Bagre Bagunceiro','🤪'],
+               ['Peixe Soneca','💤'],['Carpa Capivara','🦫'],['Peixe Meia-Boca','😐'],['Piaba Pirralha','👶'],['Peixe Resfriado','🤧'],
+               ['Cascudo Cascão','🧽'],['Peixe Chiclete','🍬'],['Sardinha de Lata','🥫'],['Peixe Pão-Duro','🍞'],['Traíra Trapalhona','🤡'],
+               ['Peixe Bocudo','😮'],['Acará Atrasado','⏰'],['Peixe Xereta','👀'],['Manjuba Manhosa','😪'],['Peixe Perna-de-Pau','🦵'],
+               ['Peixe Espirro','🤧'],['Lambari Levado','😜'],['Peixe Tanajura','🐜'],['Bagre Barbudo','🧔'],['Peixe Mole','🍮'],
+               ['Peixe Café-com-Leite','☕'],['Sardinha Salgada','🧂'],['Peixe Pijama','🩳'],['Carpa Comilona','🍔'],['Peixe Zé Ninguém','🫥']],
+    raro:     [['Dourado','🐠'],['Tucunaré','🐠'],['Pintado','🐟'],['Robalo','🐠'],
+               ['Pacu','🐟'],['Matrinxã','🐠'],['Curimba','🐟'],['Piraputanga','🐠'],['Truta','🐟'],
+               ['Salmão','🍣'],['Enguia','🪱'],['Baiacu','🐡'],['Peixe-Palhaço','🤡'],['Piranha','🦷'],
+               ['Dourado Vaidoso','💅'],['Tucunaré Turbinado','🚀'],['Peixe Foguete','🎆'],['Robalo Roqueiro','🎸'],['Peixe Detetive','🔍'],
+               ['Truta Trapaceira','🃏'],['Peixe Malabarista','🤹'],['Pacu Paraquedista','🪂'],['Peixe Bombeiro','🚒'],['Enguia Elétrica','🔌'],
+               ['Peixe Carteiro','📬'],['Baiacu Balão','🎈'],['Peixe Skatista','🛹'],['Piranha Dentuça','😬'],['Peixe Cozinheiro','👨‍🍳'],
+               ['Salmão Saltador','🤸'],['Peixe Pintor','🎨'],['Curimba Cantora','🎤'],['Peixe Motoqueiro','🏍️'],['Pintado Pichador','🖌️'],
+               ['Peixe Jardineiro','🌻'],['Matrinxã Marrenta','😤'],['Peixe Goleiro','🧤'],['Piraputanga Popstar','⭐'],['Peixe Encanador','🔧'],
+               ['Truta Tagarela','🗣️'],['Peixe Surfista','🏄'],['Robalo Risonho','😂'],['Peixe Fofoqueiro','🤫'],['Dourado Dançarino','🕺']],
+    epico:    [['Peixe-Espada','🗡️'],['Arraia Elétrica','⚡'],['Polvo Gigante','🐙'],['Peixe-Lua','🌙'],
+               ['Pirarucu','🐊'],['Peixe-Serra','🪚'],['Atum Gigante','🐟'],['Espadarte','⚔️'],['Peixe-Leão','🦁'],
+               ['Moreia','🐍'],['Peixe-Pedra','🪨'],['Barracuda','💨'],['Anchova Real','👑'],['Caranguejo Rei','🦀'],
+               ['Peixe Ciclone','🌀'],['Arraia Sombria','🌑'],['Polvo Mágico','🎩'],['Peixe Meteoro','☄️'],['Lula Colossal','🦑'],
+               ['Peixe Gladiador','🛡️'],['Tartaruga Blindada','🐢'],['Peixe Vampiro','🧛'],['Enguia Tempestade','🌩️'],['Peixe Robô','🤖'],
+               ['Caranguejo Samurai','⚔️'],['Peixe Gelado','🧊'],['Arraia Fantasminha','👻'],['Peixe Labareda','🔥'],['Polvo Oito Espadas','🗡️'],
+               ['Peixe Cavaleiro','🏇'],['Moreia Misteriosa','❓'],['Peixe Furacão','🌪️'],['Atum Atômico','☢️'],['Peixe Cristal','🔷'],
+               ['Barracuda Bandida','🏴‍☠️'],['Peixe Mago','🧙'],['Espadarte Espião','🕵️'],['Peixe Trovejante','⛈️'],['Lagosta Imperial','🦞'],
+               ['Peixe Titânio','🔩'],['Arraia Radiante','🌟'],['Peixe Vulcânico','🌋'],['Polvo Pistoleiro','🔫'],['Peixe Sombra','🌚']],
+    lendario: [['Tubarão-Martelo','🦈'],['Peixe Dragão','🐉'],['Baleia Dourada','🐋'],
+               ['Peixe Fantasma','👻'],['Kraken Bebê','🦑'],['Peixe Sereia','🧜'],['Peixe de Ouro','✨'],
+               ['Celacanto','🦕'],['Peixe Vulcão','🌋'],['Peixe Ninja','🥷'],['Tartaruga Ancestral','🐢'],
+               ['Peixe Trovão','⚡'],['Anjo-do-Mar','😇'],
+               ['Fênix das Águas','🐦‍🔥'],['Peixe Imperador','👑'],['Leviatã Júnior','🐉'],['Peixe Meia-Noite','🌃'],['Baleia de Cristal','🐋'],
+               ['Peixe Feiticeiro','🪄'],['Tubarão Dourado','🦈'],['Peixe Estrela Cadente','🌠'],['Serpente das Profundezas','🐍'],['Peixe Aurora','🌅'],
+               ['Kraken Adolescente','🦑'],['Peixe Relâmpago Real','⚡'],['Golfinho de Prata','🐬'],['Peixe Guardião','🛡️'],['Hidra Aquática','🐲'],
+               ['Peixe Eclipse','🌒'],['Tartaruga de Diamante','💎'],['Peixe Alquimista','⚗️'],['Cavalo-Marinho Rei','🐴'],['Peixe Supernova','💥'],
+               ['Medusa Ancestral','🪼'],['Peixe Coração de Fogo','❤️‍🔥'],['Narval Encantado','🦄'],['Peixe do Destino','🔮'],['Orca Espectral','🐳'],
+               ['Peixe Samurai Lendário','🥋'],['Sereia do Abismo','🧜‍♀️'],['Peixe Galáctico','🌌'],['Dragão-Marinho Ancião','🐉'],['Peixe Coroa de Gelo','❄️']],
+    mistico:  [['Peixe Esmeralda','💚'],['Espírito do Lago','🌫️'],['Peixe Duende','🧝'],['Carpa Encantada','✨'],['Peixe Trevo','🍀'],
+               ['Salamandra Aquática','🦎'],['Peixe Oráculo','🔮'],['Jacaré Místico','🐊'],['Peixe Vagalume','🪲'],['Boto Encantado','🐬'],
+               ['Peixe Xamã','🪶'],['Iara Peixinha','🧜'],['Peixe Floresta','🌲'],['Curupira do Rio','👣'],['Peixe Poção','🧪'],
+               ['Saci Aquático','🌀'],['Peixe Lua Verde','🌙'],['Tartaruga Sábia','🐢'],['Peixe Névoa','☁️'],['Grilo do Mar','🦗'],
+               ['Peixe Amuleto','🧿'],['Fada dos Rios','🧚'],['Peixe Bambu','🎋'],['Lobisomem Marinho','🐺'],['Peixe Jade','🟢'],
+               ['Mandrágora Aquática','🌱'],['Peixe Cristal Verde','💎'],['Coruja do Lago','🦉'],['Peixe Ritual','🕯️'],['Gnomo Pescador','🍄']],
+    ultra:    [['Tubarão','🦈'],['Golfinho','🐬'],['Peixe Lanterna','🔦'],['Baleia Azul','🐋'],['Orca Sombria','🖤'],['Narval Encantado','🦄'],['Lula Colossal','🦑'],['Peixe-Boi Real','🦭']],
+    exclusivo:[['O COGUMELO DOURADO','🍄'],['CAPIVARA SEREIA','🦫'],['PEIXE INFINITO','♾️']],
+    halloween:[['PEIXE 9','🎃'],['Peixe Abóbora','🎃'],['Peixe Fantasma','👻'],['Peixe Caveira','💀'],['Peixe Vampiro','🧛'],['Peixe Bruxa','🧙'],['Peixe Zumbi','🧟'],['Peixe Morcego','🦇'],['Peixe Aranha','🕷️']],
+    secreto:  [['Peixe Dourado Real','👑'],['Serpente do Lago','🐲'],['PEIXE COGUMELO','🍄'],
+               ['Peixe Arco-Íris Secreto','🌈'],['Guardião de Atlântida','🏛️'],['Peixe Pirâmide','🔺'],['Olho do Oceano','👁️'],['Peixe Tesouro Vivo','💰'],
+               ['Rei dos Abismos','🫅'],['Peixe Constelação','✨'],['Sombra de Netuno','🔱'],['Peixe Enigma','❓'],['Cometa dos Mares','☄️']]
+};
+
+// ============ +300 PEIXES em cada raridade (Secreto e Ultra continuam raríssimos, sem peixe novo) ============
+// cada peixe novo tem um código curtinho (#co12) pro save não ficar gigante
+const GERA_PEIXES = {
+    comum: [[['Lambari','🐟'],['Sardinha','🐟'],['Tilápia','🐠'],['Bagre','🐟'],['Carpa','🐟'],['Piaba','🐟'],['Cascudo','🐟'],['Traíra','🐟'],['Acará','🐠'],['Manjuba','🐟'],
+             ['Corvina','🐟'],['Piau','🐟'],['Jundiá','🐟'],['Peixinho','🐟'],['Barrigudinho','🐠'],['Mandi','🐟'],['Tambica','🐟'],['Guaru','🐠'],['Sarapó','🐟'],['Pacuzinho','🐠']],
+            [['do Brejo','🌾'],['da Lagoa','💧'],['de Bolinha','⚪'],['de Pijama','🩳'],['do Riacho','🏞️'],['da Poça','💦'],['de Chapéu','🎩'],['de Óculos','👓'],['do Barranco','🪨'],
+             ['da Represa','🚧'],['de Botas','👢'],['do Açude','🌊'],['da Ponte','🌉'],['de Gravata','👔'],['do Quintal','🏡'],['da Chuva','🌧️'],['de Meia','🧦'],['do Sítio','🐓']]],
+    raro:  [[['Dourado','🐠'],['Tucunaré','🐠'],['Pintado','🐟'],['Robalo','🐠'],['Pacu','🐟'],['Matrinxã','🐠'],['Curimba','🐟'],['Truta','🐟'],['Salmão','🍣'],['Enguia','🪱'],
+             ['Baiacu','🐡'],['Piranha','🦷'],['Peixe-Palhaço','🤡'],['Peixe-Cirurgião','🩺'],['Peixe-Anjo','😇'],['Garoupa','🐟'],['Badejo','🐠'],['Pargo','🐟'],['Tainha','🐟'],['Cioba','🐠']],
+            [['Neon','💡'],['das Ondas','🌊'],['Turbo','🚀'],['do Coral','🪸'],['Cantor','🎤'],['de Prata','🥈'],['Relâmpago','⚡'],['Ninja','🥷'],['do Farol','🗼'],
+             ['Pirata','🏴‍☠️'],['Astronauta','👨‍🚀'],['Skatista','🛹'],['Gamer','🎮'],['Mágico','🎩'],['DJ','🎧'],['Detetive','🔍'],['Bombeiro','🚒'],['Super','🦸']]],
+    epico: [[['Barracuda','💨'],['Moreia','🐍'],['Arraia','🐟'],['Polvo','🐙'],['Lula','🦑'],['Espadarte','⚔️'],['Peixe-Espada','🗡️'],['Peixe-Leão','🦁'],['Pirarucu','🐊'],['Atum','🐟'],
+             ['Peixe-Serra','🪚'],['Caranguejo','🦀'],['Lagosta','🦞'],['Tartaruga','🐢'],['Peixe-Lua','🌙'],['Marlim','🐟'],['Cação','🦈'],['Peixe-Voador','🪽'],['Tubarão-Tigre','🐯'],['Peixe-Pedra','🪨']],
+            [['Tempestade','🌩️'],['Gladiador','🛡️'],['Trovão','⚡'],['Samurai','⚔️'],['Cristal','🔷'],['Vulcão','🌋'],['Sombra','🌑'],['Ciclone','🌀'],['Meteoro','☄️'],
+             ['Robô','🤖'],['Viking','🪓'],['Titã','🗿'],['Cavaleiro','🏇'],['Furacão','🌪️'],['Laser','🔴'],['Ômega','💠'],['Dinamite','🧨'],['Blindado','🔩']]],
+    mistico: [[['Peixe','🐟'],['Carpa','🎏'],['Boto','🐬'],['Salamandra','🦎'],['Tartaruga','🐢'],['Enguia','🪱'],['Cavalo-Marinho','🐴'],['Medusa','🪼'],['Sapo','🐸'],['Axolote','🦎'],
+             ['Caramujo','🐌'],['Peixe-Fada','🧚'],['Peixe-Duende','🧝'],['Raia','🐟'],['Siri','🦀'],['Jacaré','🐊'],['Lontra','🦦'],['Peixe-Coruja','🦉'],['Peixe-Gnomo','🍄'],['Peixe-Bruxo','🧙']],
+            [['da Floresta','🌲'],['do Luar','🌙'],['Esmeralda','💚'],['de Jade','🟢'],['da Névoa','🌫️'],['do Arco-Íris','🌈'],['das Fadas','🧚'],['do Feitiço','🪄'],['da Poção','🧪'],
+             ['Xamã','🪶'],['Oráculo','🔮'],['da Aurora','🌅'],['do Orvalho','💧'],['Amuleto','🧿'],['do Trevo','🍀'],['das Estrelas','✨'],['do Pântano','🐸'],['Rúnico','🗿']]],
+    lendario: [[['Dragão-Marinho','🐉'],['Kraken','🦑'],['Leviatã','🐋'],['Serpente','🐍'],['Fênix','🐦‍🔥'],['Baleia','🐳'],['Hidra','🐲'],['Narval','🦄'],['Orca','🐳'],['Tubarão','🦈'],
+             ['Megalodonte','🦈'],['Quimera','🦁'],['Tritão','🔱'],['Sereia','🧜'],['Basilisco','🐍'],['Titã-do-Mar','🗿'],['Golfinho','🐬'],['Cavalo-Marinho','🐴'],['Grifo-do-Mar','🦅'],['Peixe-Rei','👑']],
+            [['Imperial','👑'],['Ancião','🧓'],['Real','💍'],['Dourado','✨'],['de Diamante','💎'],['do Trovão','⚡'],['Celestial','🌠'],['do Sol','☀️'],['da Eternidade','♾️'],
+             ['Supremo','🏆'],['de Platina','🥈'],['do Abismo','🕳️'],['Galáctico','🌌'],['do Destino','🔮'],['Infinito','♾️'],['Sagrado','😇'],['Primordial','🌋'],['Cósmico','💫']]]
+};
+(function(){
+    const usados = new Set(); Object.values(PEIXES).forEach(l=>l.forEach(p=>usados.add(p[0])));
+    for(const rar in GERA_PEIXES){
+        const [bases, comps] = GERA_PEIXES[rar]; let n = 0;
+        for(let c=0; c<comps.length && n<300; c++) for(let b=0; b<bases.length && n<300; b++){
+            const nome = bases[b][0] + ' ' + comps[c][0];
+            if(usados.has(nome)) continue;
+            usados.add(nome);
+            PEIXES[rar].push([nome, (n%2 ? bases[b][1] : comps[c][1]), '#' + rar.slice(0,2) + n]);
+            n++;
+        }
+    }
+})();
+const chaveIdx = p => p.cod || p.nome;   // chave do peixe no Livro
+
+// ============ TESOUROS (chance rara de fisgar um item em vez de peixe!) ============
+// peso = chance relativa (itens valiosos são MUITO difíceis)
+const TESOUROS = [
+    { nome:'Bota Velha',        emoji:'👢', valor:1,     peso:20 },
+    { nome:'Lata Enferrujada',  emoji:'🥫', valor:2,     peso:14 },
+    { nome:'Garrafa',           emoji:'🍾', valor:2,     peso:12 },
+    { nome:'Óculos Perdido',    emoji:'👓', valor:5,     peso:9 },
+    { nome:'Boné Molhado',      emoji:'🧢', valor:4,     peso:9 },
+    { nome:'Chinelo Furado',    emoji:'🩴', valor:1,     peso:8 },
+    { nome:'Guarda-Chuva Quebrado', emoji:'☂️', valor:3, peso:6 },
+    { nome:'Pato de Borracha',  emoji:'🦆', valor:8,     peso:5 },
+    { nome:'Celular Afundado',  emoji:'📱', valor:15,    peso:4 },
+    { nome:'Óculos de Sol Estiloso', emoji:'🕶️', valor:25, peso:3 },
+    { nome:'Camisa de Cobre',   emoji:'👕', valor:15,    peso:16 },
+    { nome:'Moeda Antiga',      emoji:'🪙', valor:40,    peso:10 },
+    { nome:'Anel de Ouro',      emoji:'💍', valor:200,   peso:6 },
+    { nome:'Relógio de Ouro',   emoji:'⌚', valor:500,  peso:3 },
+    { nome:'Baú do Pirata',     emoji:'🧰', valor:1500,  peso:1.5 },
+    { nome:'Coroa de Diamante', emoji:'👑', valor:5000, peso:0.5 },
+    { nome:'Âncora Antiga',        emoji:'⚓', valor:60,    peso:8 },
+    { nome:'Garrafa com Mensagem', emoji:'📜', valor:80,    peso:7 },
+    { nome:'Violão Afundado',      emoji:'🎸', valor:150,   peso:5 },
+    { nome:'Dente de Megalodonte', emoji:'🦷', valor:800,   peso:2 },
+    { nome:'Mapa do Tesouro',      emoji:'🗺️', valor:3000,  peso:0.8 },
+    // === MELHORES QUE O DIAMANTE (cada vez mais raros!) ===
+    { nome:'Espada de Rei',        emoji:'⚔️', valor:7000,   peso:0.4 },
+    { nome:'Cálice Sagrado',       emoji:'🏆', valor:9000,   peso:0.33 },
+    { nome:'Colar de Esmeralda',   emoji:'📿', valor:12000,   peso:0.27 },
+    { nome:'Vaso Milenar',         emoji:'🏺', valor:15000,   peso:0.22 },
+    { nome:'Máscara de Faraó',     emoji:'🎭', valor:20000,  peso:0.18 },
+    { nome:'Pérola Gigante',       emoji:'🦪', valor:26000,  peso:0.14 },
+    { nome:'Cetro Real',           emoji:'🪄', valor:33000,  peso:0.11 },
+    { nome:'Estátua Antiga',       emoji:'🗿', valor:42000,  peso:0.09 },
+    { nome:'Ovo de Dragão',        emoji:'🥚', valor:55000,  peso:0.07 },
+    { nome:'Meteorito',            emoji:'💫', valor:70000,  peso:0.055 },
+    { nome:'Lâmpada Mágica',       emoji:'🪔', valor:90000,  peso:0.04 },
+    { nome:'Tesouro Pirata Gigante',emoji:'💰', valor:120000, peso:0.03 },
+    { nome:'Coroa do Rei dos Mares',emoji:'🔱', valor:160000,peso:0.02 },
+    { nome:'Relíquia de Atlântida',emoji:'🏛️', valor:250000, peso:0.01 },
+    { nome:'DIAMANTE CÓSMICO',     emoji:'💠', valor:500000, peso:0.004 }
+];
+const CHANCE_TESOURO = 0.08; // 8% da fisgada ser um tesouro
+
+// ============ VARAS (336!) ============
+// janela = tempo pra fisgar | sorte = chance de raridades altas | forca = quanto cada clique enche a barra na briga
+const VARAS_DEF = [
+    ['graveto','Graveto','🥢',0,'Um graveto com barbante. Funciona... às vezes.'],
+    ['bambu','Vara de Bambu','🎋',40,'Clássica! Mais tempo pra fisgar.'],
+    ['fibra','Vara de Fibra','🎣',200,'Profissional de verdade.'],
+    ['ouro','Vara de Ouro','✨',1000,'Brilhante! Os peixes ficam curiosos.'],
+    ['diamante','Vara de Diamante','💎',4000,'Os peixes ADORAM ela.'],
+    ['mistica','Vara Mística','🔮',20000,'O Peixe Rei te espera!'],
+    ['eletrica','Vara Elétrica','⚡',30000,'Choque! O peixe cansa mais rápido.'],
+    ['gelo','Vara de Gelo','❄️',40000,'Congela a preguiça dos peixes.'],
+    ['lava','Vara de Lava','🌋',60000,'Quente demais pra escapar!'],
+    ['ninja','Vara Ninja','🥷',80000,'Fisgada silenciosa e mortal.'],
+    ['pirata','Vara Pirata','🏴‍☠️',120000,'Yarr! Tesouro do fundo do mar.'],
+    ['robo','Vara Robô','🤖',160000,'Puxa sozinha (quase).'],
+    ['fantasma','Vara Fantasma','👻',200000,'O peixe nem vê o anzol.'],
+    ['cristal','Vara de Cristal','🔷',260000,'Pura e poderosa.'],
+    ['arcoiris','Vara Arco-Íris','🌈',320000,'Sorte colorida!'],
+    ['trovao','Vara do Trovão','🌩️',400000,'BRUM! Peixes tremem.'],
+    ['dragao','Vara do Dragão','🐉',480000,'Forjada com fogo de dragão.'],
+    ['capivara','Vara Capivara','🦫',600000,'A mais relaxada. E forte!'],
+    ['cogumelo','Vara Cogumelo','🍄',720000,'O poder do Cogumelo Games!'],
+    ['solar','Vara Solar','☀️',880000,'Energia do sol.'],
+    ['lunar','Vara Lunar','🌙',1000000,'Pesca melhor à noite (sempre).'],
+    ['tsunami','Vara Tsunami','🌊',1200000,'Domina as ondas.'],
+    ['atlante','Vara Atlante','🔱',1400000,'Tridente de Atlântida.'],
+    ['espacial','Vara Espacial','🚀',1600000,'Pesca em gravidade zero.'],
+    ['meteoro','Vara Meteoro','☄️',1800000,'Caiu do céu direto na loja.'],
+    ['galaxia','Vara Galáxia','🌌',2000000,'Estrelas no anzol.'],
+    ['titanio','Vara de Titânio','🔩',2200000,'Indestrutível.'],
+    ['vulcanica','Vara Vulcânica','🔥',2400000,'Erupção de sorte!'],
+    ['real','Vara Real','👑',2600000,'Digna de um rei.'],
+    ['sombria','Vara Sombria','🌑',2800000,'Os peixes têm medo dela.'],
+    ['angelical','Vara Angelical','😇',3000000,'Abençoada.'],
+    ['infinita','Vara Infinita','♾️',3200000,'Nunca quebra. Nunca erra. Quase.'],
+    ['mestre','Vara do Mestre','🥋',3400000,'Só os melhores pescadores.'],
+    ['cosmica','Vara Cósmica','💫',3600000,'Feita de poeira de estrela.'],
+    ['divina','Vara Divina','✨',3800000,'Os deuses pescam com ela.'],
+    ['suprema','Vara SUPREMA','🏆',4000000,'A ÚLTIMA. A MELHOR. A LENDA.']
+];
+// ============ +300 VARAS depois da Suprema (cada uma um pouquinho melhor e mais cara) ============
+const N_VARAS_ORIG = VARAS_DEF.length;
+(function(){
+    const TEMAS = [['Rubi','❤️'],['Safira','💙'],['Esmeralda','💚'],['Ametista','💜'],['Topázio','💛'],['Tubarão','🦈'],['Polvo','🐙'],['Baleia','🐳'],['Coral','🪸'],['Pérola','🦪'],
+                   ['Neve','☃️'],['Fogo','🔥'],['Vento','🌬️'],['Raio','⚡'],['Terra','🌍'],['Estrela','⭐'],['Cometa','☄️'],['Planeta','🪐'],['Nebulosa','🌌'],['Buraco Negro','🕳️'],
+                   ['Pirata','🏴‍☠️'],['Samurai','⚔️'],['Viking','🪓'],['Mago','🧙'],['Robô','🤖'],['Alien','👽'],['Capivara','🦫'],['Cogumelo','🍄'],['Dragão','🐉'],['Unicórnio','🦄']];
+    const NIVEIS = ['Nova','Turbo','Mega','Ultra','Hiper','Neon','Brilhante','Lendária','Cósmica','MÁXIMA'];
+    let j = 0;
+    NIVEIS.forEach((nv,ni)=>TEMAS.forEach(([tm,ic])=>{
+        j++;
+        const bruto = 4000000 * Math.pow(1.02, j);
+        const mag = Math.pow(10, Math.floor(Math.log10(bruto)) - 1);
+        VARAS_DEF.push(['v'+j, 'Vara '+tm+' '+nv, ic, Math.round(bruto/mag)*mag, `Nível ${N_VARAS_ORIG+j}! ${['Mais sorte','Puxa mais forte','Brilha no escuro','Os peixes fazem fila','Nem o Kraken escapa'][j%5]}.`]);
+    }));
+})();
+const VARAS = VARAS_DEF.map(([id,nome,icone,preco,desc],i)=>{
+    const j = Math.max(0, i-(N_VARAS_ORIG-1));    // 0 até a Suprema, depois cresce devagar
+    const k = Math.min(i, N_VARAS_ORIG-1);
+    return { id, nome, icone, preco, desc,
+        janela: 0.55 + k*0.045 + j*0.005,       // mais tempo pra fisgar
+        sorte: 1 + k*0.55 + j*0.08,             // ~20x na Suprema, ~44x na última
+        forca: 1 + k*0.12 + j*0.02 };           // cada clique enche mais a barra
+});
+
+// ============ SAVE ============
+let dinheiro = parseInt(localStorage.getItem('pescaria_dinheiro')||'0');
+let inventario = JSON.parse(localStorage.getItem('pescaria_inventario')||'[]');
+let varasCompradas = JSON.parse(localStorage.getItem('pescaria_varas')||'["graveto"]');
+let varaEq = localStorage.getItem('pescaria_varaEq')||'graveto';
+let totalPescados = parseInt(localStorage.getItem('pescaria_total')||'0');
+let indiceCapturados = new Set(JSON.parse(localStorage.getItem('pescaria_indice')||'[]'));
+function salva(){
+    localStorage.setItem('pescaria_dinheiro', dinheiro);
+    localStorage.setItem('pescaria_inventario', JSON.stringify(inventario));
+    localStorage.setItem('pescaria_varas', JSON.stringify(varasCompradas));
+    localStorage.setItem('pescaria_varaEq', varaEq);
+    localStorage.setItem('pescaria_total', totalPescados);
+    localStorage.setItem('pescaria_indice', JSON.stringify([...indiceCapturados]));
+}
+function varaAtual(){ return VARAS.find(v=>v.id===varaEq) || VARAS[0]; }
+
+// ============ SORTEIO ============
+function sorteiaRaridade(){
+    // MODO EXCLUSIVO da promoção: durante 1 minuto, TODO peixe é exclusivo!
+    if(promoExclusivoAte && Date.now() < promoExclusivoAte) return 'exclusivo';
+    const s = varaAtual().sorte;
+    // EXCLUSIVO: tão raro que nem aparece no Livro — só com uma das 5 MELHORES varas!
+    const idxVara = VARAS.findIndex(v=>v.id===varaEq);
+    if(idxVara >= N_VARAS_ORIG-5 && Math.random() < 0.0005) return 'exclusivo';
+    // sorte multiplica as chances das raridades altas; comum absorve o resto
+    const pesos = {
+        ultra: RARIDADES.ultra.chance * s,
+        secreto: RARIDADES.secreto.chance * s,
+        lendario: RARIDADES.lendario.chance * s,
+        mistico: RARIDADES.mistico.chance * Math.min(s,2.5),
+        epico: RARIDADES.epico.chance * Math.min(s,2),
+        raro: RARIDADES.raro.chance * Math.min(s,1.5)
+    };
+    pesos.comum = Math.max(5, 100 - pesos.ultra - pesos.secreto - pesos.lendario - pesos.mistico - pesos.epico - pesos.raro);
+    let r = Math.random() * (pesos.ultra + pesos.secreto + pesos.lendario + pesos.mistico + pesos.epico + pesos.raro + pesos.comum);
+    for (const k of ['ultra','secreto','lendario','mistico','epico','raro','comum']){
+        if (r < pesos[k]) return k;
+        r -= pesos[k];
+    }
+    return 'comum';
+}
+function sorteiaTesouro(){
+    const total = TESOUROS.reduce((s,t)=>s+t.peso,0);
+    let r = Math.random()*total;
+    for(const t of TESOUROS){
+        if(r < t.peso) return { nome:t.nome, emoji:t.emoji, rar:'item', valor:t.valor };
+        r -= t.peso;
+    }
+    return { nome:TESOUROS[0].nome, emoji:TESOUROS[0].emoji, rar:'item', valor:TESOUROS[0].valor };
+}
+function sorteiaPeixe(){
+    if(Math.random() < CHANCE_TESOURO) return sorteiaTesouro();
+    const rar = sorteiaRaridade();
+    const [nome, emoji, cod] = PEIXES[rar][Math.floor(Math.random()*PEIXES[rar].length)];
+    const [vMin, vMax] = RARIDADES[rar].valor;
+    const valor = vMin + Math.floor(Math.random()*(vMax-vMin+1));
+    return cod ? { nome, emoji, rar, valor, cod } : { nome, emoji, rar, valor };
+}
+
+// ============ JOGO / CENA ============
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const W = cv.width, H = cv.height;
+// estados: parado | esperando (linha na água) | fisgada (clique agora!) | puxando (briga!)
+let estado = 'parado';
+let fisgadaTimeout = null, mordidaTimeout = null, lutaTimeout = null;
+// briga: cliques pra encher a barra — quanto mais raro, mais cliques!
+const CLIQUES_POR_RARIDADE = { halloween:90, exclusivo:70,  comum:8, raro:14, epico:22, mistico:27, lendario:32, secreto:38, ultra:45, item:10 };
+const TEMPO_LUTA = 10000; // 10 segundos pro peixe escapar (1.5x no celular)
+// no celular, mais tempo pra fisgar e pra brigar (toque é mais difícil que mouse)
+function bonusCelular(){ return disp==='celular' ? 1.5 : 1; }
+let luta = null; // { peixe, progresso, precisa, fim }
+let boiaY = 0, tremor = 0;
+let audio;
+
+function som(freq, dur, tipo='square', vol=0.15){
+    try{
+        audio = audio || new (window.AudioContext||window.webkitAudioContext)();
+        const o=audio.createOscillator(), g=audio.createGain();
+        o.type=tipo; o.frequency.value=freq; g.gain.value=vol;
+        g.gain.exponentialRampToValueAtTime(0.001, audio.currentTime+dur);
+        o.connect(g); g.connect(audio.destination); o.start(); o.stop(audio.currentTime+dur);
+    }catch(e){}
+}
+function mostraMsg(txt, cor='#fff', tempo=1400){
+    const m=document.getElementById('msg');
+    m.textContent=txt; m.style.color=cor; m.style.opacity=1;
+    setTimeout(()=>m.style.opacity=0, tempo);
+}
+function atualizaHud(){
+    document.getElementById('dinheiroHud').textContent = `💰 ${fmtD(dinheiro)}`;
+    document.getElementById('varaHud').textContent = `${varaAtual().icone} ${varaAtual().nome}`;
+    document.getElementById('peixesHud').textContent = `🐟 ${inventario.length} peixes`;
+}
+
+function pescar(){
+    if(estado==='parado'){
+        estado='esperando';
+        document.getElementById('pescarBtn').textContent='⏳ Esperando...';
+        som(300,0.15);
+        // peixe morde entre 1.5s e 5s
+        mordidaTimeout = setTimeout(()=>{
+            estado='fisgada'; tremor=1;
+            document.getElementById('pescarBtn').textContent='❗ PUXA!!!';
+            som(800,0.15); setTimeout(()=>som(1000,0.15),120);
+            // janela pra fisgar depende da vara
+            fisgadaTimeout = setTimeout(()=>{
+                if(estado==='fisgada'){
+                    estado='parado'; tremor=0;
+                    document.getElementById('pescarBtn').textContent='🎣 LANÇAR';
+                    mostraMsg('Escapou... 🐟💨','#ff8888');
+                    som(150,0.4,'sawtooth');
+                }
+            }, varaAtual().janela*1000*bonusCelular());
+        }, 1500+Math.random()*3500);
+    } else if(estado==='fisgada'){
+        clearTimeout(fisgadaTimeout);
+        // FISGOU! Começa a BRIGA — o peixe é segredo até você vencer!
+        const peixe = sorteiaPeixe();
+        const tempoLuta = TEMPO_LUTA * bonusCelular();
+        luta = {
+            peixe,
+            progresso: 0,
+            precisa: CLIQUES_POR_RARIDADE[peixe.rar],
+            fim: Date.now() + tempoLuta
+        };
+        estado='puxando'; tremor=1;
+        document.getElementById('pescarBtn').textContent='💪 CLICA CLICA CLICA!';
+        som(500,0.1);
+        lutaTimeout = setTimeout(()=>{
+            if(estado==='puxando'){
+                estado='parado'; tremor=0; luta=null;
+                document.getElementById('pescarBtn').textContent='🎣 LANÇAR';
+                mostraMsg('O peixe ESCAPOU! 🐟💨','#ff8888');
+                som(150,0.5,'sawtooth');
+            }
+        }, tempoLuta);
+    } else if(estado==='puxando'){
+        // cada clique enche a barra (varas melhores enchem mais!)
+        luta.progresso += varaAtual().forca;
+        som(350+luta.progresso*15, 0.05, 'square', 0.08);
+        if(luta.progresso >= luta.precisa){
+            clearTimeout(lutaTimeout);
+            const p = luta.peixe;
+            estado='parado'; tremor=0; luta=null;
+            document.getElementById('pescarBtn').textContent='🎣 LANÇAR';
+            pegouPeixe(p);
+        }
+    } else if(estado==='esperando'){
+        // puxou cedo demais!
+        clearTimeout(mordidaTimeout);
+        estado='parado';
+        document.getElementById('pescarBtn').textContent='🎣 LANÇAR';
+        mostraMsg('Cedo demais! Espere o ❗','#ffaa00');
+        som(200,0.2,'sawtooth');
+    }
+}
+// ============ DISPOSITIVO ============
+let disp = localStorage.getItem('pescaria_disp')||'';
+function escolheDisp(d){
+    disp = d; localStorage.setItem('pescaria_disp', d);
+    document.getElementById('dispositivo').style.display='none';
+    mostraMsg(d==='pc' ? '💻 ESPAÇO ou mouse pra pescar!' : '📱 Toca na tela pra pescar!', '#00ccff', 1800);
+}
+if(disp) document.getElementById('dispositivo').style.display='none';
+
+// celular: toque na tela | computador: mouse ou BARRA DE ESPAÇO
+cv.addEventListener('mousedown', pescar);           // qualquer botão do mouse pesca!
+cv.addEventListener('contextmenu', e=>e.preventDefault()); // botão direito não abre menu
+cv.addEventListener('touchend', e=>{ e.preventDefault(); pescar(); });
+document.addEventListener('keydown', e=>{
+    if(e.code==='Space'){ e.preventDefault(); pescar(); }
+});
+
+function pegouPeixe(p){
+    inventario.push(p);
+    const novoNoIndice = !indiceCapturados.has(chaveIdx(p));
+    indiceCapturados.add(chaveIdx(p));
+    if(novoNoIndice) setTimeout(()=>mostraMsg('📖 NOVO no Índice!','#00ccff',1300), 2400);
+    totalPescados++;
+    salva(); atualizaHud();
+    const r = RARIDADES[p.rar];
+    const carta = document.getElementById('cartaPeixe');
+    carta.className = '';
+    carta.style.borderColor = r.cor;
+    carta.innerHTML = `
+        <div class="pemoji">${p.emoji}</div>
+        <div class="pnome">${p.nome}</div>
+        <div class="prar" style="color:${r.cor}">★ ${r.nome} ★</div>
+        <div class="pval">vale 💰 ${fmtD(p.valor)}</div>`;
+    carta.classList.add('mostra');
+    setTimeout(()=>carta.classList.remove('mostra'), p.rar==='secreto'?6500:(p.rar==='ultra'?5000:2200));
+    if(p.rar==='halloween'){
+        mostraMsg('🎃🎃 PEIXE DE HALLOWEEN!!! VALE 1 TRILHÃO 🎃🎃','#ff7518',6000);
+        for(let i=0;i<14;i++) setTimeout(()=>som(260+i*90,0.2),i*120);
+        soltaConfete(300); setTimeout(()=>soltaConfete(300),900); setTimeout(()=>soltaConfete(300),1800);
+    }
+    else if(p.rar==='exclusivo'){
+        mostraMsg('❗❗ EXCLUSIVO!!! NEM O LIVRO CONHECE ESSE PEIXE ❗❗','#ff0044',6000);
+        for(let i=0;i<12;i++) setTimeout(()=>som(400+i*130,0.18),i*130);
+        soltaConfete(250); setTimeout(()=>soltaConfete(250),800); setTimeout(()=>soltaConfete(250),1600);
+    }
+    else if(p.rar==='item'){
+        if(p.valor>=500){ mostraMsg('TESOURO VALIOSO! 💎','#ffaa44',2000); som(600,0.1); setTimeout(()=>som(900,0.25),120); soltaConfete(40); }
+        else { mostraMsg(p.valor>10?'Achou um tesouro! 🪙':'Eca... 🤢','#ffaa44'); som(300,0.2); }
+    }
+    else if(p.rar==='comum'){ som(400,0.15); }
+    else if(p.rar==='raro'){ som(500,0.1); setTimeout(()=>som(700,0.2),100); }
+    else if(p.rar==='epico'){ som(500,0.1); setTimeout(()=>som(700,0.1),100); setTimeout(()=>som(900,0.25),200); soltaConfete(20); }
+    else if(p.rar==='mistico'){ mostraMsg('MÍSTICO! 🍀','#2bff9f',2000); som(550,0.1); setTimeout(()=>som(750,0.1),110); setTimeout(()=>som(950,0.3),220); soltaConfete(40); }
+    else if(p.rar==='lendario'){ mostraMsg('LENDÁRIO!!! 🌟','#ffd700',2000); som(600,0.1); setTimeout(()=>som(800,0.1),120); setTimeout(()=>som(1000,0.1),240); setTimeout(()=>som(1200,0.4),360); soltaConfete(60); }
+    else if(p.rar==='ultra'){ mostraMsg('⭐ ULTRA!!! O PEIXE REI!!! ⭐','#ff55cc',4000); for(let i=0;i<5;i++) setTimeout(()=>som(600+i*200,0.2),i*150); soltaConfete(150); }
+    else if(p.rar==='secreto'){
+        // 🌟 SECRETO — o mais raro de todos! Festa máxima!
+        carta.classList.add('b-secreto');
+        mostraMsg('🌟 SECRETO!!!','#00ffee',6000);
+        for(let i=0;i<8;i++) setTimeout(()=>som(500+i*180,0.25,'square',0.2),i*130);
+        setTimeout(()=>som(2000,0.8,'sine',0.25),1100);
+        soltaConfete(300);
+        setTimeout(()=>soltaConfete(200),800);
+        setTimeout(()=>soltaConfete(200),1600);
+    }
+}
+
+// ============ PAINÉIS ============
+function abrePainel(id){
+    fechaPaineis();
+    document.getElementById(id).style.display='flex';
+    if(id==='inventario') montaInventario();
+    if(id==='comprador') montaComprador();
+    if(id==='loja') montaLoja();
+    if(id==='indice') montaIndice();
+}
+function fechaPaineis(){
+    ['inventario','comprador','loja','indice'].forEach(i=>document.getElementById(i).style.display='none');
+}
+
+// ============ LIVRO DE ÍNDICE (uma página por raridade) ============
+const PAGINAS = [
+    { chave:'comum',    titulo:'⚪ Página 1 — COMUNS' },
+    { chave:'raro',     titulo:'🔵 Página 2 — RAROS' },
+    { chave:'epico',    titulo:'🟣 Página 3 — ÉPICOS' },
+    { chave:'mistico',  titulo:'🟢 Página 4 — MÍSTICOS' },
+    { chave:'lendario', titulo:'🟡 Página 5 — LENDÁRIOS' },
+    { chave:'secreto',  titulo:'💠 Página 6 — SECRETOS' },
+    { chave:'ultra',    titulo:'🌸 Página 7 — ULTRA' },
+    { chave:'tesouros', titulo:'🧰 Página 8 — TESOUROS' },
+    { chave:'halloween', titulo:'🎃 Página 9 — HALLOWEEN' }
+];
+let paginaAtual = 0;
+function mudaPagina(d){
+    paginaAtual = (paginaAtual + d + PAGINAS.length) % PAGINAS.length;
+    montaIndice();
+    som(500,0.06);
+}
+function entradasDaPagina(chave){
+    if(chave==='tesouros') return TESOUROS.map(t=>({nome:t.nome, emoji:t.emoji, rar:'item'}));
+    return PEIXES[chave].map(([nome,emoji,cod])=>({nome, emoji, rar:chave, cod}));
+}
+function montaIndice(){
+    const pg = PAGINAS[paginaAtual];
+    document.getElementById('indiceTitulo').textContent = pg.titulo;
+    const entradas = entradasDaPagina(pg.chave);
+    const pegos = entradas.filter(e=>indiceCapturados.has(chaveIdx(e))).length;
+    // progresso total do livro
+    let total=0, totalPegos=0;
+    PAGINAS.forEach(p=>{
+        const es = entradasDaPagina(p.chave);
+        total += es.length;
+        totalPegos += es.filter(e=>indiceCapturados.has(chaveIdx(e))).length;
+    });
+    document.getElementById('indiceProgresso').textContent =
+        `Nesta página: ${pegos}/${entradas.length} — Livro completo: ${totalPegos}/${total}` +
+        (totalPegos===total ? ' 🏆 COMPLETOU TUDO!!!' : '');
+    document.getElementById('listaIndice').innerHTML = entradas.map(e=>{
+        const tem = indiceCapturados.has(chaveIdx(e));
+        if(tem) return `<div class="item b-${e.rar}">
+            <div class="icone">${e.emoji}</div>
+            <div class="inome">${e.nome}</div>
+            <div class="idesc r-${e.rar}">✅ Capturado!</div></div>`;
+        return `<div class="item" style="opacity:0.55">
+            <div class="icone" style="filter:grayscale(1) brightness(0.4)">${e.emoji}</div>
+            <div class="inome">???</div>
+            <div class="idesc">Ainda não pescou...</div></div>`;
+    }).join('');
+}
+function cartaHtml(p, extra=''){
+    const r = RARIDADES[p.rar];
+    return `<div class="item b-${p.rar}">
+        <div class="icone">${p.emoji}</div>
+        <div class="inome">${p.nome}</div>
+        <div class="idesc r-${p.rar}">★ ${r.nome} ★<br>vale 💰 ${p.valor}</div>${extra}</div>`;
+}
+function montaInventario(){
+    const el = document.getElementById('listaPeixes');
+    el.innerHTML = inventario.length ? inventario.map(p=>cartaHtml(p)).join('') :
+        '<div class="item"><div class="icone">🕸️</div><div class="inome">Vazio!</div><div class="idesc">Vai pescar, preguiçoso! 😄</div></div>';
+}
+function montaComprador(){
+    const el = document.getElementById('listaVenda');
+    el.innerHTML = inventario.length ? inventario.map((p,i)=>cartaHtml(p,
+        `<button onclick="vendePeixe(${i})">VENDER 💰 ${p.valor}</button>`)).join('') :
+        '<div class="item"><div class="icone">🤷</div><div class="inome">Nada pra vender</div><div class="idesc">Pesca uns peixes primeiro!</div></div>';
+    document.getElementById('falaZe').textContent = inventario.length ?
+        `"Hmm, ${inventario.length} peixe(s)! Pago 💰 ${inventario.reduce((s,p)=>s+p.valor,0)} por tudo!"` :
+        '"Cadê os peixes?? Volta quando pescar algo!"';
+}
+function vendePeixe(i){
+    const p = inventario.splice(i,1)[0];
+    dinheiro += p.valor;
+    salva(); atualizaHud(); montaComprador();
+    som(700,0.1); setTimeout(()=>som(900,0.15),80);
+}
+function vendeTudo(){
+    if(!inventario.length) return;
+    const total = inventario.reduce((s,p)=>s+p.valor,0);
+    dinheiro += total; inventario = [];
+    salva(); atualizaHud(); montaComprador();
+    mostraMsg(`+💰 ${fmtD(total)}!`,'#ffd700');
+    som(600,0.1); setTimeout(()=>som(800,0.1),100); setTimeout(()=>som(1000,0.2),200);
+}
+function montaLoja(){
+    const el = document.getElementById('listaVaras');
+    el.innerHTML = VARAS.map(v=>{
+        const tem = varasCompradas.includes(v.id);
+        const eq = varaEq===v.id;
+        let btn;
+        if(eq) btn = `<button class="equipado" disabled>✅ EQUIPADA</button>`;
+        else if(tem) btn = `<button class="equipar" onclick="equipaVara('${v.id}')">EQUIPAR</button>`;
+        else btn = `<button onclick="compraVara('${v.id}')" ${dinheiro<v.preco?'disabled':''}>💰 ${fmtD(v.preco)}</button>`;
+        return `<div class="item ${eq?'equipadoBorda':''}">
+            <div class="icone">${v.icone}</div>
+            <div class="inome">${v.nome}</div>
+            <div class="idesc">${v.desc}</div>${btn}</div>`;
+    }).join('');
+}
+function compraVara(id){
+    const v = VARAS.find(x=>x.id===id);
+    if(dinheiro<v.preco) return;
+    dinheiro-=v.preco; varasCompradas.push(id); varaEq=id;
+    salva(); atualizaHud(); montaLoja();
+    som(600,0.1); setTimeout(()=>som(900,0.2),100);
+}
+function equipaVara(id){ varaEq=id; salva(); atualizaHud(); montaLoja(); som(700,0.1); }
+
+// ============ CONFETE ============
+let confetes=[];
+function soltaConfete(n){
+    for(let i=0;i<n;i++) confetes.push({
+        x:Math.random()*W, y:-10-Math.random()*80,
+        vy:2+Math.random()*3, vx:(Math.random()-0.5)*2,
+        cor:`hsl(${Math.random()*360},90%,60%)`, tam:4+Math.random()*6
+    });
+}
+
+// ============ DESENHO ============
+let t=0;
+// 🎃 HALLOWEEN (até 02/11): noite com lua e morcegos, abóbora no píer e pescador de chapéu de bruxa
+const HALLOWEEN = Date.now() < new Date(2026, 10, 3).getTime();
+function desenha(){
+    t+=0.016;
+    // céu com sol e nuvens
+    const g=ctx.createLinearGradient(0,0,0,H*0.55);
+    if(HALLOWEEN){ g.addColorStop(0,'#12051f'); g.addColorStop(1,'#5a2050'); }
+    else { g.addColorStop(0,'#7ec8f0'); g.addColorStop(1,'#c8e8f8'); }
+    ctx.fillStyle=g; ctx.fillRect(0,0,W,H*0.55);
+    if(HALLOWEEN){
+        // 🎃 noite de Halloween: estrelas, lua cheia laranja e morcegos
+        ctx.fillStyle='#fff';
+        for(let i=0;i<30;i++){ ctx.globalAlpha = Math.sin(t*2+i)>0.3?0.9:0.3; ctx.fillRect((i*137+50)%W, (i*61+15)%(H*0.4), 2, 2); }
+        ctx.globalAlpha=1;
+        ctx.save(); ctx.shadowColor='#ffb347'; ctx.shadowBlur=40; ctx.fillStyle='#ffcf6b';
+        ctx.beginPath(); ctx.arc(780,80,42,0,7); ctx.fill(); ctx.restore();
+        ctx.fillStyle='#0a0410';
+        for(let i=0;i<4;i++){
+            const bx=((t*40*(1+i*0.3)+i*260)%(W+80))-40, by=60+i*35+Math.sin(t*3+i)*10, asa=Math.sin(t*18+i)*6;
+            ctx.beginPath(); ctx.moveTo(bx,by);
+            ctx.quadraticCurveTo(bx-8,by-6-asa,bx-16,by-2+asa); ctx.quadraticCurveTo(bx-9,by+1,bx-4,by+4);
+            ctx.lineTo(bx,by+2); ctx.lineTo(bx+4,by+4);
+            ctx.quadraticCurveTo(bx+9,by+1,bx+16,by-2+asa); ctx.quadraticCurveTo(bx+8,by-6-asa,bx,by); ctx.fill();
+        }
+    } else {
+    ctx.fillStyle='#ffdd44'; ctx.beginPath(); ctx.arc(780,80,42,0,7); ctx.fill();
+    ctx.fillStyle='rgba(255,255,255,0.85)';
+    for(let i=0;i<3;i++){
+        const nx = ((t*12 + i*320) % (W+180)) - 90;
+        ctx.beginPath();
+        ctx.arc(nx,70+i*38,24,0,7); ctx.arc(nx+26,62+i*38,30,0,7); ctx.arc(nx+56,72+i*38,22,0,7);
+        ctx.fill();
+    }
+    }
+    // montanhas
+    ctx.fillStyle=HALLOWEEN?'#24122e':'#4a7a5a';
+    ctx.beginPath(); ctx.moveTo(0,H*0.55); ctx.lineTo(160,180); ctx.lineTo(340,H*0.55); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(240,H*0.55); ctx.lineTo(460,150); ctx.lineTo(660,H*0.55); ctx.fill();
+    // água
+    const ag=ctx.createLinearGradient(0,H*0.55,0,H);
+    ag.addColorStop(0,HALLOWEEN?'#1e2e5a':'#2a6a9a'); ag.addColorStop(1,HALLOWEEN?'#0a1028':'#123a5a');
+    ctx.fillStyle=ag; ctx.fillRect(0,H*0.55,W,H*0.45);
+    // ondinhas
+    ctx.strokeStyle='rgba(255,255,255,0.2)'; ctx.lineWidth=2;
+    for(let i=0;i<5;i++){
+        ctx.beginPath();
+        for(let x=0;x<=W;x+=20){
+            const y = H*0.6 + i*45 + Math.sin(x*0.02 + t*2 + i)*4;
+            x===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+    }
+    // píer
+    ctx.fillStyle='#7a5230'; ctx.fillRect(0,H*0.62,220,18);
+    ctx.fillRect(30,H*0.62+18,14,60); ctx.fillRect(150,H*0.62+18,14,60);
+    ctx.fillStyle='#8a6240'; for(let x=0;x<220;x+=28) ctx.fillRect(x,H*0.62,24,18);
+    if(HALLOWEEN){
+        // abóbora com cara brilhando no píer
+        const ax=50, ay=H*0.62;
+        ctx.fillStyle='#ff7a00'; ctx.beginPath(); ctx.ellipse(ax,ay-12,16,12,0,0,7); ctx.fill();
+        ctx.strokeStyle='#c45200'; ctx.lineWidth=1.5; ctx.beginPath(); ctx.ellipse(ax,ay-12,6,12,0,0,7); ctx.stroke();
+        ctx.fillStyle='#3f7d2a'; ctx.fillRect(ax-2,ay-29,4,6);
+        ctx.fillStyle='rgba(255,230,90,'+(0.75+Math.sin(t*8)*0.2)+')';
+        ctx.beginPath(); ctx.moveTo(ax-10,ay-13); ctx.lineTo(ax-4,ay-13); ctx.lineTo(ax-7,ay-19); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(ax+4,ay-13); ctx.lineTo(ax+10,ay-13); ctx.lineTo(ax+7,ay-19); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(ax-10,ay-9); ctx.quadraticCurveTo(ax,ay-2,ax+10,ay-9); ctx.quadraticCurveTo(ax,ay-5,ax-10,ay-9); ctx.fill();
+    }
+    // pescador
+    ctx.save(); ctx.translate(150, H*0.62);
+    ctx.fillStyle='#3a5a8a'; ctx.fillRect(-14,-46,28,34);              // corpo
+    ctx.fillStyle='#ffcc99'; ctx.beginPath(); ctx.arc(0,-56,12,0,7); ctx.fill(); // cabeça
+    if(HALLOWEEN){
+        // 🧙 chapéu de bruxa
+        ctx.fillStyle='#3a1060';
+        ctx.beginPath(); ctx.ellipse(0,-64,18,4,0,0,7); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(-10,-65); ctx.lineTo(10,-65); ctx.lineTo(6,-82); ctx.quadraticCurveTo(10,-90,17,-89); ctx.quadraticCurveTo(4,-94,1,-81); ctx.closePath(); ctx.fill();
+        ctx.fillStyle='#ff9a1a'; ctx.fillRect(-9.5,-70,19,3);
+    } else {
+    ctx.fillStyle='#cc4444'; ctx.beginPath(); ctx.arc(0,-62,12,Math.PI,0); ctx.fill(); ctx.fillRect(-16,-62,32,4); // chapéu
+    }
+    ctx.fillStyle='#222'; ctx.fillRect(-12,-12,10,14); ctx.fillRect(2,-12,10,14); // pernas
+    // vara
+    ctx.strokeStyle = varaEq==='ouro'?'#ffd700':varaEq==='diamante'?'#88ffff':varaEq==='mistica'?'#cc66ff':'#8a5a2a';
+    ctx.lineWidth=4; ctx.lineCap='round';
+    const tremX = tremor ? Math.sin(t*40)*3 : 0;
+    ctx.beginPath(); ctx.moveTo(8,-40); ctx.lineTo(95+tremX,-95); ctx.stroke();
+    // linha
+    ctx.strokeStyle='rgba(255,255,255,0.7)'; ctx.lineWidth=1.5;
+    boiaY = estado==='parado' ? -60 : H*0.68 - H*0.62 + (tremor? Math.sin(t*35)*6 : Math.sin(t*3)*3);
+    if(estado!=='parado'){
+        ctx.beginPath(); ctx.moveTo(95+tremX,-95); ctx.lineTo(300, boiaY); ctx.stroke();
+        // boia
+        ctx.fillStyle = tremor ? '#ff3333' : '#ff6644';
+        ctx.beginPath(); ctx.arc(300, boiaY, tremor?9:7, 0, 7); ctx.fill();
+        ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(300, boiaY-3, 3, 0, 7); ctx.fill();
+        if(tremor){
+            ctx.font='bold 34px Arial'; ctx.fillStyle='#ff2222';
+            ctx.fillText('❗', 288, boiaY-20 - Math.sin(t*20)*5);
+        }
+    }
+    ctx.restore();
+    // peixinhos passeando na água
+    for(let i=0;i<4;i++){
+        const fx = ((t*30*(1+i*0.3) + i*250) % (W+80)) - 40;
+        const fy = H*0.75 + i*30 + Math.sin(t*2+i)*8;
+        ctx.font='20px Arial';
+        ctx.fillText(i%2?'🐟':'🐠', fx, fy);
+    }
+    // BRIGA com o peixe: barra de progresso + tempo + peixe misterioso
+    if(estado==='puxando' && luta){
+        const restante = Math.max(0, (luta.fim - Date.now())/1000);
+        const pct = Math.min(1, luta.progresso/luta.precisa);
+        // caixa
+        ctx.fillStyle='rgba(0,0,20,0.85)';
+        ctx.beginPath(); ctx.roundRect(W/2-220, 30, 440, 110, 16); ctx.fill();
+        ctx.font='bold 22px Arial'; ctx.textAlign='center';
+        ctx.fillStyle='#fff';
+        ctx.fillText('❓ Peixe misterioso na linha! CLICA!!! 💪', W/2, 62);
+        // barra de puxar
+        ctx.fillStyle='#222'; ctx.beginPath(); ctx.roundRect(W/2-190, 76, 380, 26, 13); ctx.fill();
+        const bg = ctx.createLinearGradient(W/2-190,0,W/2+190,0);
+        bg.addColorStop(0,'#00cc66'); bg.addColorStop(1,'#00ff88');
+        ctx.fillStyle=bg;
+        if(pct>0){ ctx.beginPath(); ctx.roundRect(W/2-190, 76, 380*pct, 26, 13); ctx.fill(); }
+        // tempo restante (fica vermelho no fim!)
+        ctx.font='bold 16px Arial';
+        ctx.fillStyle = restante < 3 ? '#ff4444' : '#ffd700';
+        ctx.fillText(`⏱️ ${restante.toFixed(1)}s pro peixe escapar!`, W/2, 126);
+        ctx.textAlign='start';
+    }
+
+    // confetes
+    confetes.forEach(c=>{ c.y+=c.vy; c.x+=c.vx; ctx.fillStyle=c.cor; ctx.fillRect(c.x,c.y,c.tam,c.tam); });
+    confetes = confetes.filter(c=>c.y<H+20);
+
+    requestAnimationFrame(desenha);
+}
+// 🎁 presente secreto do desenvolvedor (funciona UMA vez por aparelho)
+if(new URLSearchParams(location.search).get('presente')==='davi' && !localStorage.getItem('pescaria_presente1')){
+    localStorage.setItem('pescaria_presente1','sim');
+    dinheiro += 50000;
+    const secreto = PEIXES.secreto[Math.floor(Math.random()*PEIXES.secreto.length)];
+    const p = { nome: secreto[0], emoji: secreto[1], rar:'secreto', valor: 8000+Math.floor(Math.random()*12001) };
+    inventario.push(p);
+    indiceCapturados.add(p.nome);
+    salva();
+    setTimeout(()=>{ mostraMsg(`🎁 PRESENTE! +💰50.000 e um ${p.nome} ${p.emoji}!`,'#00ffee',4000); soltaConfete(150); }, 600);
+}
+// 🎁 presente 2: vara Meteoro (1 uso por aparelho)
+if(new URLSearchParams(location.search).get('presente')==='meteoro' && !localStorage.getItem('pescaria_presente2')){
+    localStorage.setItem('pescaria_presente2','sim');
+    if(!varasCompradas.includes('meteoro')) varasCompradas.push('meteoro');
+    varaEq='meteoro';
+    salva();
+    setTimeout(()=>{ mostraMsg('🎁 VARA METEORO equipada! ☄️','#ffaa44',3500); soltaConfete(100); }, 600);
+}
+// 🎉 PROMOÇÃO: as 2 PRIMEIRAS pessoas que entrarem ganham 50.000! (contador global)
+if(!localStorage.getItem('pescaria_promo50k')){
+    localStorage.setItem('pescaria_promo50k','tentou');
+    fetch('https://api.counterapi.dev/v1/cogumelogames-br/promo50k/up')
+        .then(r=>r.json())
+        .then(d=>{
+            if(d.count && d.count <= 2){
+                dinheiro += 50000; salva(); atualizaHud();
+                mostraMsg(`🎉 PARABÉNS! Você foi a ${d.count}ª pessoa a entrar e ganhou 💰 50.000!!!`,'#ffd700',5000);
+                soltaConfete(200);
+            }
+        }).catch(()=>{});
+}
+// 🎁 PROMOÇÃO 2: as 3 PRÓXIMAS pessoas ganham 1 peixe ULTRA + 1 EXCLUSIVO! (contador global)
+if(!localStorage.getItem('pescaria_promopeixes')){
+    localStorage.setItem('pescaria_promopeixes','tentou');
+    fetch('https://api.counterapi.dev/v1/cogumelogames-br/promopeixes/up')
+        .then(r=>r.json())
+        .then(d=>{
+            if(d.count && d.count <= 3){
+                const u = PEIXES.ultra[Math.floor(Math.random()*PEIXES.ultra.length)];
+                const e = PEIXES.exclusivo[Math.floor(Math.random()*PEIXES.exclusivo.length)];
+                const [uMin,uMax] = RARIDADES.ultra.valor;
+                const [eMin,eMax] = RARIDADES.exclusivo.valor;
+                const pu = { nome:u[0], emoji:u[1], rar:'ultra', valor: uMin+Math.floor(Math.random()*(uMax-uMin+1)) };
+                const pe = { nome:e[0], emoji:e[1], rar:'exclusivo', valor: eMin+Math.floor(Math.random()*(eMax-eMin+1)) };
+                inventario.push(pu, pe);
+                indiceCapturados.add(pu.nome); indiceCapturados.add(pe.nome);
+                salva(); atualizaHud();
+                setTimeout(()=>{
+                    mostraMsg(`🎁 Você foi a ${d.count}ª pessoa! Ganhou ${pu.nome} ${pu.emoji} (ULTRA) + ${pe.nome} ${pe.emoji} (EXCLUSIVO)!!!`,'#00ffee',6000);
+                    soltaConfete(250);
+                }, 700);
+            }
+        }).catch(()=>{});
+}
+// 🎁 SEGREDO DO DEV: ?exclusivo=davi liga o MODO EXCLUSIVO — 1 minuto onde TODO peixe é EXCLUSIVO! (1x por aparelho)
+var promoExclusivoAte = 0; // var de propósito: sorteiaRaridade usa antes do bloco rodar
+if(new URLSearchParams(location.search).get('exclusivo') === 'davi' && !localStorage.getItem('pescaria_exclusivodavi2')){
+    localStorage.setItem('pescaria_exclusivodavi2','usado');
+    if(!varasCompradas.includes('suprema')) varasCompradas.push('suprema');
+    varaEq='suprema'; salva(); atualizaHud();
+    promoExclusivoAte = Date.now() + 180000;
+    mostraMsg('❗❗ 🏆 VARA SUPREMA equipada + MODO EXCLUSIVO: por 3 MINUTOS todo peixe é EXCLUSIVO!!! PESCA AGORA!!! ❗❗','#ff0044',8000);
+    soltaConfete(300);
+    const fimPromo = setInterval(()=>{
+        const resta = Math.ceil((promoExclusivoAte - Date.now())/1000);
+        if(resta <= 0){ clearInterval(fimPromo); mostraMsg('⏰ O MODO EXCLUSIVO acabou!','#ff8888',4000); }
+        else if(resta === 120 || resta === 60 || resta === 30 || resta === 10) mostraMsg(`⏰ MODO EXCLUSIVO: só mais ${resta} segundos!!!`,'#ff0044',3000);
+    }, 1000);
+}
+// 🎁 SEGREDO DO DEV 2: ?peixes=davi dá 100 peixes EXCLUSIVOS de 100 milhões cada (10 BILHÕES no total, 1x por aparelho)
+// (a versão antiga dava 10.000 peixes e ESTOURAVA o save — nunca mais dar presente gigante em quantidade!)
+if(new URLSearchParams(location.search).get('peixes') === 'davi' && !localStorage.getItem('pescaria_100davi')){
+    localStorage.setItem('pescaria_100davi','usado');
+    for(let i=0;i<100;i++){
+        const e = PEIXES.exclusivo[Math.floor(Math.random()*PEIXES.exclusivo.length)];
+        inventario.push({ nome:e[0], emoji:e[1], rar:'exclusivo', valor:100000000 });
+    }
+    PEIXES.exclusivo.forEach(e=>indiceCapturados.add(e[0]));
+    salva(); atualizaHud();
+    setTimeout(()=>{
+        mostraMsg('❗❗ 🐟 100 PEIXES EXCLUSIVOS de 100 MILHÕES cada!!! Total: 💰 10 BILHÕES!!! ❗❗','#ff0044',9000);
+        soltaConfete(400);
+    }, 500);
+}
+// 🎁 PROMOÇÃO 3: as 3 PRÓXIMAS pessoas ganham a VARA SUPREMA! (contador global)
+if(!localStorage.getItem('pescaria_promovara')){
+    fetch('https://api.counterapi.dev/v1/cogumelogames-br/promovara/up')
+        .then(r=>r.json())
+        .then(d=>{
+            localStorage.setItem('pescaria_promovara','tentou');
+            if(d.count && d.count <= 3){
+                if(!varasCompradas.includes('suprema')) varasCompradas.push('suprema');
+                varaEq='suprema';
+                salva(); atualizaHud();
+                setTimeout(()=>{
+                    mostraMsg(`🎁 Você foi a ${d.count}ª pessoa e ganhou a 🏆 VARA SUPREMA!!!`,'#ffd700',5000);
+                    soltaConfete(200);
+                }, 1400);
+            }
+        }).catch(()=>{});
+}
+atualizaHud();
+desenha();
+</script>
+<script src="/mascote.js"></script>
+<script src="/gamepad.js?v=358"></script>
+<script>
+// 🎮 Modo PS5: já escolhe sozinho (botões de tela) e pula a pergunta
+try {
+    if (localStorage.getItem('cg_ps5') === '1') {
+        setTimeout(function(){ try { escolheDisp('pc'); } catch(e){} }, 80);
+    }
+} catch(e) {}
+</script>
+<script src="/idiomas.js"></script>
+<script src="/telacheia.js"></script>
+<script src="/coguloja.js"></script>
+<script>
+// trocar Cogu Coins pela moeda desse jogo
+window.cgCoguLoja({ chave:'pescaria_dinheiro', campo:null, nome:'dinheiro', emoji:'💰', taxa:60 });
+</script>
+</body>
+</html>

@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v916 (2026-12-31)
+- Pescaria Maluca 1 com visual novo: lago 3D com montanhas, píer, patinho e água que mexe
+- Cada peixe ganhou um desenho 3D só dele, na água, na luta e na mochila
+- O jogo em si é o mesmo: preços, varas, peixes e o que você já pescou continuam iguais
+
 ## v915 (2026-12-31)
 - 🚨 Polícia vs Ladrão agora é 3D! As mesmas 250 casas, com sala, mansão, janelas, lasers e canos de verdade
 - 👮 Modo novo: SER A POLÍCIA! Corra atrás do ladrão, pule as caixas e bananas, passe embaixo do varal e use o apito
