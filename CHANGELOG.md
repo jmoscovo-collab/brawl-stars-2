@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v930 (2027-01-01)
+- Labirinto Assombrado refeito em 3D com 20 labirintos: ache as 3 chaves e fuja pela porta
+- Fantasmas e monstros novos, machado, lanterna, armários com surpresa e mapa que vai aparecendo
+- Tem controle pra celular, loja de machados e lanternas, e estrelas em cada fase
+
 ## v929 (2027-01-01)
 - Golf Maluco refeito em 3D: as 512 fases continuam, agora com canhão, vulcão, portal, ventilador, água e lava de verdade
 - 8 golfistas com taco e 12 bolas em 3D; aperte a lupa pra ver de perto

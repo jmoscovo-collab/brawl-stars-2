@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Labirinto Assombrado 👻</title>
+<style>
+  body { margin: 0; overflow: hidden; background: #000; font-family: Arial, sans-serif; }
+  #info {
+    position: absolute; top: 10px; left: 10px; color: #fff;
+    background: rgba(0,0,0,0.6); padding: 10px 14px; border-radius: 8px;
+    font-size: 14px; z-index: 10; pointer-events: none;
+  }
+  #stamina {
+    position: absolute; top: 10px; right: 10px; width: 180px; height: 18px;
+    background: rgba(0,0,0,0.6); border: 2px solid #fff; border-radius: 9px; z-index: 10;
+  }
+  #stamina-fill {
+    height: 100%; width: 100%; background: linear-gradient(90deg, #4af, #4f4);
+    border-radius: 6px; transition: width 0.1s;
+  }
+  #crosshair {
+    position: absolute; top: 50%; left: 50%; width: 6px; height: 6px;
+    background: #fff; border-radius: 50%; transform: translate(-50%, -50%);
+    z-index: 10; opacity: 0.7;
+  }
+  #blocker {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.85);
+    display: flex; align-items: center; justify-content: center; z-index: 100;
+    color: #fff; text-align: center; cursor: pointer;
+  }
+  #device-screen {
+    position: absolute; inset: 0; background: #000;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    z-index: 300; color: #fff;
+  }
+  #device-screen h1 { font-size: 42px; margin: 0 0 10px; color: #f44; text-shadow: 0 0 20px #f00;}
+  #device-screen p { font-size: 18px; margin: 0 0 30px;}
+  .device-options { display: flex; gap: 30px; }
+  .device-btn {
+    background: #222; border: 3px solid #555; border-radius: 16px;
+    padding: 30px 40px; cursor: pointer; transition: all 0.2s;
+    text-align: center;
+  }
+  .device-btn:hover { background: #333; border-color: #f44; transform: scale(1.05); }
+  .device-btn .icon { font-size: 64px; }
+  .device-btn .label { font-size: 18px; font-weight: bold; margin-top: 10px;}
+  #touch-controls {
+    position: absolute; inset: 0; pointer-events: none; z-index: 50;
+    display: none;
+  }
+  body.mobile-mode #touch-controls { display: block; }
+  #joystick {
+    position: absolute; bottom: 30px; left: 30px; width: 140px; height: 140px;
+    background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3);
+    border-radius: 50%; pointer-events: auto;
+  }
+  #joystick-knob {
+    position: absolute; top: 50%; left: 50%; width: 60px; height: 60px;
+    margin: -30px 0 0 -30px;
+    background: rgba(255,255,255,0.4); border-radius: 50%;
+  }
+  .touch-btn {
+    position: absolute; pointer-events: auto;
+    background: rgba(255,80,80,0.5); border: 2px solid #fff;
+    color: #fff; font-size: 24px; font-weight: bold;
+    border-radius: 50%; width: 80px; height: 80px;
+    display: flex; align-items: center; justify-content: center;
+    user-select: none; -webkit-user-select: none;
+  }
+  #btn-attack { bottom: 110px; right: 30px; width: 100px; height: 100px; font-size: 40px; }
+  #btn-lantern { bottom: 30px; right: 50px; background: rgba(255,200,80,0.5); }
+  #look-area {
+    position: absolute; top: 0; right: 0; width: 60%; height: 70%;
+    pointer-events: auto;
+  }
+  #blocker h1 { font-size: 48px; margin: 0 0 12px; color: #f44; text-shadow: 0 0 20px #f00;}
+  #blocker p { font-size: 18px; max-width: 500px; line-height: 1.6;}
+  .key { background: #333; padding: 2px 8px; border-radius: 4px; border: 1px solid #555; }
+  #gameover {
+    position: absolute; inset: 0; background: rgba(80,0,0,0.9);
+    display: none; align-items: center; justify-content: center; z-index: 200;
+    color: #fff; text-align: center; flex-direction: column;
+  }
+  #gameover h1 { font-size: 64px; color: #fff; text-shadow: 0 0 30px #f00; }
+  #gameover button {
+    padding: 12px 30px; font-size: 20px; background: #f44; color: #fff;
+    border: none; border-radius: 8px; cursor: pointer; margin-top: 20px;
+  }
+  #win { display: none; }
+  #win h1 { color: #4f4; text-shadow: 0 0 30px #0f0; }
+
+  /* ===== barras de vida e fome ===== */
+  #bars {
+    position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%);
+    width: 300px; z-index: 10; pointer-events: none;
+  }
+  .bar-wrap {
+    height: 20px; background: rgba(0,0,0,0.6); border: 2px solid #fff;
+    border-radius: 10px; margin-top: 6px; position: relative; overflow: hidden;
+  }
+  .bar-fill { height: 100%; transition: width 0.2s; border-radius: 7px; }
+  #hp-fill { background: linear-gradient(90deg, #a00, #f44); width: 100%; }
+  #food-fill { background: linear-gradient(90deg, #a60, #fa0); width: 100%; }
+  .bar-label {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    color: #fff; font-size: 12px; font-weight: bold; text-shadow: 0 1px 2px #000;
+  }
+  body.mobile-mode #bars { bottom: auto; top: 40px; width: 220px; }
+
+  /* ===== jumpscare ===== */
+  #jumpscare {
+    position: absolute; inset: 0; background: #000; z-index: 400;
+    display: none; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  #jumpscare.show { display: flex; animation: js-flash 0.15s infinite; }
+  #jumpscare-face {
+    font-size: 45vmin; line-height: 1; filter: drop-shadow(0 0 40px #f00);
+    animation: js-shake 0.06s infinite;
+  }
+  @keyframes js-flash { 0%,100% { background:#000; } 50% { background:#300; } }
+  @keyframes js-shake {
+    0% { transform: translate(0,0) scale(1); }
+    25% { transform: translate(-12px,8px) scale(1.15) rotate(-4deg); }
+    50% { transform: translate(10px,-10px) scale(1.3) rotate(3deg); }
+    75% { transform: translate(-8px,-6px) scale(1.2) rotate(-2deg); }
+    100% { transform: translate(9px,7px) scale(1.1) rotate(4deg); }
+  }
+
+  /* ===== sangue na tela ===== */
+  #blood-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 60; overflow: hidden; }
+  .blood-splat {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, rgba(170,10,10,0.85) 0%, rgba(120,5,5,0.6) 40%, rgba(90,0,0,0) 70%);
+    animation: splat-fade 2.5s forwards;
+  }
+  @keyframes splat-fade {
+    0% { opacity: 0; transform: scale(0.3); }
+    10% { opacity: 1; transform: scale(1.1); }
+    20% { transform: scale(1); }
+    100% { opacity: 0; transform: scale(1) translateY(40px); }
+  }
+  #damage-vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 55; opacity: 0;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(160,0,0,0.7) 100%);
+    transition: opacity 0.3s;
+  }
+  /* vinheta escura permanente, só pra dar clima (CSS puro, sem custo de render 3D) */
+  #mood-vignette {
+    position: absolute; inset: 0; pointer-events: none; z-index: 54;
+    background: radial-gradient(ellipse at center, rgba(0,0,0,0) 50%, rgba(0,0,0,0.55) 100%);
+  }
+
+  /* ===== aviso deitar o celular ===== */
+  #rotate-screen {
+    position: absolute; inset: 0; background: #000; z-index: 350;
+    display: none; flex-direction: column; align-items: center; justify-content: center;
+    color: #fff; text-align: center;
+  }
+  #rotate-screen .phone {
+    font-size: 90px; display: inline-block;
+    animation: rotate-phone 1.6s ease-in-out infinite;
+  }
+  @keyframes rotate-phone {
+    0%, 20% { transform: rotate(0deg); }
+    60%, 85% { transform: rotate(90deg); }
+    100% { transform: rotate(90deg); }
+  }
+  #rotate-screen h2 { color: #f44; text-shadow: 0 0 15px #f00; font-size: 26px; margin: 20px 10px 6px; }
+  #rotate-screen p { font-size: 16px; margin: 0 20px; color: #ccc; }
+
+  /* botão interagir mobile */
+  #btn-interact { bottom: 210px; right: 40px; background: rgba(80,180,255,0.5); display: none; }
+  body.mobile-mode #btn-interact.avail { display: flex; }
+
+  /* dica de interação PC */
+  #interact-hint {
+    position: absolute; bottom: 90px; left: 50%; transform: translateX(-50%);
+    color: #ff4; background: rgba(0,0,0,0.7); padding: 8px 16px; border-radius: 8px;
+    font-size: 16px; z-index: 10; display: none; pointer-events: none;
+  }
+</style>
+<script src="/cogucoins.js?v=847"></script>
+<script src="/letra.js"></script>
+</head>
+<body>
+<a href="/" style="position:fixed; top:8px; left:10px; z-index:99999; text-decoration:none; color:#fff; font-size:14px; font-weight:bold; background:rgba(10,10,30,0.75); border:1px solid #556; border-radius:12px; padding:6px 12px;">🏠 Início</a>
+
+<div id="device-screen">
+  <h1>👻 LABIRINTO ASSOMBRADO</h1>
+  <p>Como você está jogando?</p>
+  <div class="device-options">
+    <div class="device-btn" id="btn-pc">
+      <div class="icon">🖥️</div>
+      <div class="label">COMPUTADOR</div>
+    </div>
+    <div class="device-btn" id="btn-mobile">
+      <div class="icon">📱</div>
+      <div class="label">CELULAR</div>
+    </div>
+  </div>
+</div>
+
+<div id="touch-controls">
+  <div id="joystick"><div id="joystick-knob"></div></div>
+  <div id="look-area"></div>
+  <div class="touch-btn" id="btn-attack">🪓</div>
+  <div class="touch-btn" id="btn-lantern">🔦</div>
+  <div class="touch-btn" id="btn-interact">✋</div>
+</div>
+
+<div id="rotate-screen">
+  <span class="phone">📱</span>
+  <h2>DEITA O CELULAR!</h2>
+  <p>Vira o celular de lado (paisagem)<br>pra ficar melhor o jogo 👻</p>
+</div>
+
+<div id="jumpscare"><div id="jumpscare-face">👹</div></div>
+<div id="blood-overlay"></div>
+<div id="damage-vignette"></div>
+<div id="mood-vignette"></div>
+<div id="interact-hint">✋ Aperte <b>E</b> pra abrir o armário</div>
+
+<div id="bars">
+  <div class="bar-wrap"><div class="bar-fill" id="hp-fill"></div><div class="bar-label">❤️ VIDA</div></div>
+  <div class="bar-wrap"><div class="bar-fill" id="food-fill"></div><div class="bar-label">🍗 COMIDA</div></div>
+</div>
+
+<div id="info">
+  👻 Fantasmas: <span id="ghost-count">5</span> |
+  🪓 <span id="axe-status">ESPAÇO p/ atacar</span> |
+  🔑 Chaves: <span id="keys">0</span>/3 |
+  ❤️ Vida: <span id="hp">100</span> |
+  👹 Monstros: <span id="monster-count">3</span> |
+  🔦 <span id="lantern-status" style="color:#888">DESLIGADA</span> (F)
+</div>
+<div id="stamina"><div id="stamina-fill"></div></div>
+<div id="crosshair"></div>
+
+<div id="blocker">
+  <div>
+    <h1>👻 LABIRINTO ASSOMBRADO 👻</h1>
+    <p>
+      Encontre as <b>3 chaves douradas</b> 🔑 espalhadas no labirinto e fuja antes que os fantasmas te peguem!<br><br>
+      <span class="key">W A S D</span> mover &nbsp;
+      <span class="key">SHIFT</span> correr &nbsp;
+      <span class="key">MOUSE</span> olhar &nbsp;
+      <span class="key">F</span> lanterna &nbsp;
+      <span class="key">ESPAÇO</span> atacar c/ machado 🪓 &nbsp;
+      <span class="key">E</span> abrir armário 🚪<br><br>
+      🍗 Fique de olho na <b>fome</b>: procure comida nos <b>armários</b>... mas cuidado com o que mora dentro deles! 👹<br><br>
+      <b style="color:#ff4">CLIQUE PARA COMEÇAR</b>
+    </p>
+  </div>
+</div>
+
+<div id="gameover">
+  <h1 id="end-title">💀 VOCÊ FOI PEGO 💀</h1>
+  <p id="end-msg" style="font-size:20px"></p>
+  <button onclick="location.reload()">JOGAR DE NOVO</button>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { PointerLockControls } from 'three/addons/controls/PointerLockControls.js';
+
+// ===== Setup =====
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x050308);
+scene.fog = new THREE.FogExp2(0x050308, 0.09);
+
+const camera = new THREE.PerspectiveCamera(75, innerWidth/innerHeight, 0.1, 100);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(innerWidth, innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFShadowMap;
+document.body.appendChild(renderer.domElement);
+
+// Controles
+let isMobile = false;
+const controls = new PointerLockControls(camera, document.body);
+const blocker = document.getElementById('blocker');
+const deviceScreen = document.getElementById('device-screen');
+
+// Wrapper p/ controls.isLocked funcionar em mobile
+let mobileLocked = false;
+const origIsLocked = Object.getOwnPropertyDescriptor(PointerLockControls.prototype, 'isLocked');
+Object.defineProperty(controls, 'isLocked', {
+  get() { return isMobile ? mobileLocked : !!document.pointerLockElement; }
+});
+
+document.getElementById('btn-pc').onclick = () => {
+  deviceScreen.style.display = 'none';
+  blocker.style.display = 'flex';
+};
+document.getElementById('btn-mobile').onclick = () => {
+  isMobile = true;
+  document.body.classList.add('mobile-mode');
+  deviceScreen.style.display = 'none';
+  blocker.style.display = 'none';
+  mobileLocked = true;
+  startAudio();
+  // tela cheia se possível
+  if (document.documentElement.requestFullscreen) {
+    document.documentElement.requestFullscreen().catch(()=>{});
+  }
+  // pede pra deitar o celular
+  if (screen.orientation && screen.orientation.lock) {
+    screen.orientation.lock('landscape').catch(()=>{});
+  }
+  checkOrientation();
+};
+
+// ===== aviso "deita o celular" =====
+const rotateScreen = document.getElementById('rotate-screen');
+function checkOrientation() {
+  if (!isMobile) { rotateScreen.style.display = 'none'; return; }
+  const portrait = innerHeight > innerWidth;
+  rotateScreen.style.display = portrait ? 'flex' : 'none';
+  mobileLocked = !portrait; // pausa o jogo enquanto está em pé
+}
+addEventListener('resize', checkOrientation);
+addEventListener('orientationchange', () => setTimeout(checkOrientation, 300));
+
+blocker.addEventListener('click', () => { if (!isMobile) controls.lock(); });
+controls.addEventListener('lock', () => blocker.style.display = 'none');
+controls.addEventListener('unlock', () => {
+  if (!gameOver && !isMobile) blocker.style.display = 'flex';
+});
+scene.add(controls.getObject());
+
+// ===== TOUCH CONTROLS (mobile) =====
+const joyState = { dx: 0, dy: 0, active: false };
+const joystick = document.getElementById('joystick');
+const knob = document.getElementById('joystick-knob');
+let joyTouchId = null;
+joystick.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const t = e.changedTouches[0]; joyTouchId = t.identifier; joyState.active = true;
+});
+addEventListener('touchmove', e => {
+  for (const t of e.changedTouches) {
+    if (t.identifier === joyTouchId) {
+      const r = joystick.getBoundingClientRect();
+      const cx = r.left + r.width/2, cy = r.top + r.height/2;
+      let dx = t.clientX - cx, dy = t.clientY - cy;
+      const max = 50;
+      const len = Math.hypot(dx,dy);
+      if (len > max) { dx = dx/len*max; dy = dy/len*max; }
+      joyState.dx = dx/max; joyState.dy = dy/max;
+      knob.style.transform = `translate(${dx}px, ${dy}px)`;
+    }
+  }
+}, {passive:false});
+addEventListener('touchend', e => {
+  for (const t of e.changedTouches) {
+    if (t.identifier === joyTouchId) {
+      joyTouchId = null; joyState.active = false; joyState.dx = joyState.dy = 0;
+      knob.style.transform = 'translate(-50%,-50%)';
+      knob.style.transform = '';
+    }
+  }
+});
+
+// look (arraste na área direita pra olhar)
+const lookArea = document.getElementById('look-area');
+let lookTouchId = null, lookLastX = 0, lookLastY = 0;
+lookArea.addEventListener('touchstart', e => {
+  e.preventDefault();
+  const t = e.changedTouches[0];
+  lookTouchId = t.identifier; lookLastX = t.clientX; lookLastY = t.clientY;
+});
+lookArea.addEventListener('touchmove', e => {
+  e.preventDefault();
+  for (const t of e.changedTouches) {
+    if (t.identifier === lookTouchId) {
+      const dx = t.clientX - lookLastX, dy = t.clientY - lookLastY;
+      lookLastX = t.clientX; lookLastY = t.clientY;
+      // gira a câmera
+      const euler = new THREE.Euler(0,0,0,'YXZ');
+      euler.setFromQuaternion(camera.quaternion);
+      euler.y -= dx * 0.005;
+      euler.x -= dy * 0.005;
+      euler.x = Math.max(-Math.PI/2+0.1, Math.min(Math.PI/2-0.1, euler.x));
+      camera.quaternion.setFromEuler(euler);
+    }
+  }
+}, {passive:false});
+lookArea.addEventListener('touchend', e => {
+  for (const t of e.changedTouches) if (t.identifier === lookTouchId) lookTouchId = null;
+});
+
+document.getElementById('btn-attack').addEventListener('touchstart', e => {
+  e.preventDefault(); swingAxe();
+});
+document.getElementById('btn-lantern').addEventListener('touchstart', e => {
+  e.preventDefault(); toggleLantern();
+});
+
+// ===== Labirinto =====
+// 1 = parede, 0 = corredor
+const MAZE = [
+  "1111111111111111111",
+  "1000100000100001001",
+  "1011101110101110101",
+  "1000001010100000101",
+  "1110111011101110101",
+  "1000100000001010001",
+  "1011101111101011101",
+  "1010000000100000001",
+  "1010111110101111101",
+  "1010100000100000101",
+  "1010101111111110101",
+  "1000100010000010101",
+  "1110111010111010101",
+  "1000000010001010001",
+  "1011111111101011101",
+  "1000000000001000001",
+  "1111111111111111111",
+];
+const MAZE_W = MAZE[0].length;
+const MAZE_H = MAZE.length;
+const CELL = 4;
+
+const wallGeo = new THREE.BoxGeometry(CELL, CELL, CELL);
+const wallMat = new THREE.MeshStandardMaterial({
+  color: 0x6a5a4a, roughness: 1.0,
+});
+// textura tijolo úmido manchado de sangue
+const tex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const ctx = c.getContext('2d');
+  // base
+  ctx.fillStyle = '#4a3a2a'; ctx.fillRect(0,0,256,256);
+  // tijolos
+  for (let y=0; y<256; y+=32) {
+    const off = (y/32)%2 ? 32 : 0;
+    for (let x=-32; x<256; x+=64) {
+      const r = 60+Math.random()*30, g = 45+Math.random()*25, b = 35+Math.random()*20;
+      ctx.fillStyle = `rgb(${r|0},${g|0},${b|0})`;
+      ctx.fillRect(x+off+1, y+1, 62, 30);
+      // mancha
+      if (Math.random() < 0.15) {
+        ctx.fillStyle = `rgba(20,5,5,${0.3+Math.random()*0.4})`;
+        ctx.beginPath();
+        ctx.arc(x+off+30, y+15, 8+Math.random()*12, 0, Math.PI*2);
+        ctx.fill();
+      }
+    }
+  }
+  // mofo/manchas escuras
+  for (let i=0;i<80;i++){
+    ctx.fillStyle = `rgba(0,0,0,${Math.random()*0.5})`;
+    ctx.beginPath();
+    ctx.arc(Math.random()*256, Math.random()*256, 3+Math.random()*8, 0, Math.PI*2);
+    ctx.fill();
+  }
+  // sangue escorrendo
+  for (let i=0;i<6;i++){
+    const x = Math.random()*256;
+    ctx.fillStyle = 'rgba(80,5,5,0.6)';
+    ctx.fillRect(x, 0, 2+Math.random()*3, 30+Math.random()*100);
+  }
+  // ruído
+  for (let i=0;i<2000;i++){
+    ctx.fillStyle = `rgba(0,0,0,${Math.random()*0.3})`;
+    ctx.fillRect(Math.random()*256, Math.random()*256, 1, 1);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+})();
+wallMat.map = tex;
+// textura chão de pedra ensanguentado
+const floorTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#1a1410'; ctx.fillRect(0,0,256,256);
+  for (let i=0; i<60; i++) {
+    const x=Math.random()*256, y=Math.random()*256, r=10+Math.random()*30;
+    ctx.fillStyle = `rgba(${20+Math.random()*30},${15+Math.random()*20},${10+Math.random()*15},0.7)`;
+    ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill();
+  }
+  // poças de sangue
+  for (let i=0; i<4; i++) {
+    ctx.fillStyle = `rgba(${60+Math.random()*40},5,5,0.7)`;
+    ctx.beginPath();
+    ctx.ellipse(Math.random()*256, Math.random()*256, 15+Math.random()*20, 10+Math.random()*15, Math.random()*Math.PI, 0, Math.PI*2);
+    ctx.fill();
+  }
+  for (let i=0;i<3000;i++){
+    ctx.fillStyle = `rgba(0,0,0,${Math.random()*0.4})`;
+    ctx.fillRect(Math.random()*256, Math.random()*256, 1, 1);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.repeat.set(8, 8);
+  return t;
+})();
+
+const walls = []; // pra colisão
+const openCells = [];
+for (let z=0; z<MAZE_H; z++) {
+  for (let x=0; x<MAZE_W; x++) {
+    if (MAZE[z][x] === '1') {
+      const m = new THREE.Mesh(wallGeo, wallMat);
+      m.position.set(x*CELL, CELL/2, z*CELL);
+      m.castShadow = m.receiveShadow = true;
+      scene.add(m);
+      walls.push(new THREE.Box3().setFromObject(m));
+    } else {
+      openCells.push({x, z});
+    }
+  }
+}
+
+// chão
+const floorGeo = new THREE.PlaneGeometry(MAZE_W*CELL, MAZE_H*CELL);
+const floorMat = new THREE.MeshStandardMaterial({ color: 0x2a1a14, roughness: 1, map: floorTex });
+const floor = new THREE.Mesh(floorGeo, floorMat);
+floor.rotation.x = -Math.PI/2;
+floor.position.set((MAZE_W-1)*CELL/2, 0, (MAZE_H-1)*CELL/2);
+floor.receiveShadow = true;
+scene.add(floor);
+
+// teto
+const ceil = new THREE.Mesh(floorGeo, new THREE.MeshStandardMaterial({color:0x05050a, roughness:1}));
+ceil.rotation.x = Math.PI/2;
+ceil.position.set((MAZE_W-1)*CELL/2, CELL, (MAZE_H-1)*CELL/2);
+scene.add(ceil);
+
+// vigas de madeira velha no teto (corredores), só detalhe visual — geometria/material reaproveitados
+const beamGeo = new THREE.BoxGeometry(CELL*0.92, 0.12, 0.2);
+const beamMat = new THREE.MeshStandardMaterial({color: 0x2a1a10, roughness: 1});
+for (let z=0; z<MAZE_H; z++) {
+  for (let x=0; x<MAZE_W; x++) {
+    if (MAZE[z][x] === '0' && (x+z*3) % 5 === 0) {
+      const b = new THREE.Mesh(beamGeo, beamMat);
+      b.position.set(x*CELL, CELL-0.1, z*CELL);
+      b.rotation.y = (x%2===0) ? 0 : Math.PI/2;
+      scene.add(b);
+    }
+  }
+}
+
+// luz ambiente fraquinha + hemisfério frio (barato: 1 luz só, dá contraste teto/chão sem custar nada)
+scene.add(new THREE.AmbientLight(0x221511, 0.1));
+scene.add(new THREE.HemisphereLight(0x332244, 0x100800, 0.25));
+
+// ===== TEIAS DE ARANHA nos cantos (planos com textura, sem luz nem sombra — baratíssimo) =====
+const cobwebTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,128,128);
+  ctx.strokeStyle = 'rgba(220,220,220,0.55)';
+  ctx.lineWidth = 1.2;
+  const cx = 4, cy = 4;
+  for (let a=0; a<8; a++) {
+    const ang = a/8*Math.PI*2;
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+Math.cos(ang)*170, cy+Math.sin(ang)*170);
+    ctx.stroke();
+  }
+  for (let r=14; r<120; r+=16) {
+    ctx.beginPath();
+    for (let a=0; a<=8; a++) {
+      const ang = a/8*Math.PI*2;
+      const rr = r + Math.sin(a*2)*3;
+      const px = cx+Math.cos(ang)*rr, py = cy+Math.sin(ang)*rr;
+      if (a===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+  }
+  return new THREE.CanvasTexture(c);
+})();
+const cobwebMat = new THREE.MeshBasicMaterial({map: cobwebTex, transparent: true, depthWrite: false, side: THREE.DoubleSide});
+const cobwebGeo = new THREE.PlaneGeometry(1.1, 1.1);
+{
+  const spots = [];
+  for (let i=0; i<14; i++) spots.push(openCells[Math.floor(Math.random()*openCells.length)]);
+  spots.forEach((c, i) => {
+    const w = new THREE.Mesh(cobwebGeo, cobwebMat);
+    const corner = i % 4;
+    const ox = (corner===0||corner===1) ? 1.7 : -1.7;
+    const oz = (corner===0||corner===2) ? 1.7 : -1.7;
+    w.position.set(c.x*CELL+ox, CELL-0.5, c.z*CELL+oz);
+    w.rotation.set(Math.PI/2 - 0.3, 0, Math.random()*Math.PI);
+    scene.add(w);
+  });
+}
+
+// ===== NÉVOA baixa rasteira (partículas, 1 único draw call, bem leve) =====
+const mistCount = 90;
+const mistGeo = new THREE.BufferGeometry();
+const mistPos = new Float32Array(mistCount*3);
+for (let i=0; i<mistCount; i++) {
+  const c = openCells[Math.floor(Math.random()*openCells.length)];
+  mistPos[i*3]   = c.x*CELL + (Math.random()-0.5)*CELL;
+  mistPos[i*3+1] = 0.15 + Math.random()*0.4;
+  mistPos[i*3+2] = c.z*CELL + (Math.random()-0.5)*CELL;
+}
+mistGeo.setAttribute('position', new THREE.BufferAttribute(mistPos, 3));
+const mistTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 64;
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient(32,32,0,32,32,32);
+  g.addColorStop(0, 'rgba(200,200,210,0.5)');
+  g.addColorStop(1, 'rgba(200,200,210,0)');
+  ctx.fillStyle = g; ctx.fillRect(0,0,64,64);
+  return new THREE.CanvasTexture(c);
+})();
+const mistMat = new THREE.PointsMaterial({
+  map: mistTex, size: 2.4, transparent: true, opacity: 0.35,
+  depthWrite: false, sizeAttenuation: true, color: 0xaaaabb,
+});
+const mist = new THREE.Points(mistGeo, mistMat);
+scene.add(mist);
+
+// ===== TOCHAS nas paredes (tremulando) =====
+const torches = [];
+const sconceMat = new THREE.MeshStandardMaterial({color: 0x2a2a2a, metalness: 0.7, roughness: 0.5});
+const sconceGeo = new THREE.CylinderGeometry(0.05, 0.07, 0.5, 6);
+const flameGeo = new THREE.ConeGeometry(0.13, 0.4, 8);
+for (let i=0; i<8; i++) {
+  const c = openCells[Math.floor(Math.random()*openCells.length)];
+  const t = new THREE.PointLight(0xff7722, 1.5, 8, 2);
+  t.position.set(c.x*CELL, 2.5, c.z*CELL);
+  scene.add(t);
+  // suporte de ferro preso na parede
+  const sconce = new THREE.Mesh(sconceGeo, sconceMat);
+  sconce.position.set(t.position.x, t.position.y - 0.35, t.position.z);
+  sconce.rotation.z = Math.PI/2 * (Math.random()<0.5?1:-1) * 0.15;
+  scene.add(sconce);
+  // chama visível (formato de chama, aponta pra cima)
+  const flame = new THREE.Mesh(
+    flameGeo,
+    new THREE.MeshBasicMaterial({color: 0xffaa33})
+  );
+  flame.position.copy(t.position);
+  flame.position.y += 0.1;
+  scene.add(flame);
+  torches.push({light: t, flame, baseInt: 1.5});
+}
+
+// ===== ÁUDIO ambiente assustador =====
+let audioCtx = null;
+function startAudio() {
+  if (audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  // drone grave
+  const o1 = audioCtx.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = 55;
+  const g1 = audioCtx.createGain(); g1.gain.value = 0.04;
+  const f1 = audioCtx.createBiquadFilter(); f1.type = 'lowpass'; f1.frequency.value = 200;
+  o1.connect(f1); f1.connect(g1); g1.connect(audioCtx.destination); o1.start();
+  // vento
+  const noiseBuf = audioCtx.createBuffer(1, audioCtx.sampleRate*2, audioCtx.sampleRate);
+  const data = noiseBuf.getChannelData(0);
+  for (let i=0; i<data.length; i++) data[i] = (Math.random()*2-1) * 0.3;
+  const noise = audioCtx.createBufferSource(); noise.buffer = noiseBuf; noise.loop = true;
+  const nf = audioCtx.createBiquadFilter(); nf.type = 'bandpass'; nf.frequency.value = 400; nf.Q.value = 0.8;
+  const ng = audioCtx.createGain(); ng.gain.value = 0.08;
+  noise.connect(nf); nf.connect(ng); ng.connect(audioCtx.destination); noise.start();
+  // gemidos aleatórios
+  setInterval(() => {
+    if (!audioCtx || gameOver) return;
+    const o = audioCtx.createOscillator(); o.type = 'sine';
+    const f = 80 + Math.random()*60;
+    o.frequency.setValueAtTime(f, audioCtx.currentTime);
+    o.frequency.linearRampToValueAtTime(f*0.6, audioCtx.currentTime + 1.5);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0, audioCtx.currentTime);
+    g.gain.linearRampToValueAtTime(0.12, audioCtx.currentTime + 0.3);
+    g.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 1.5);
+    o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 1.5);
+  }, 4000 + Math.random()*3000);
+}
+function playHit() {
+  if (!audioCtx) return;
+  const o = audioCtx.createOscillator(); o.type = 'square'; o.frequency.value = 120;
+  const g = audioCtx.createGain(); g.gain.value = 0.2;
+  g.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.15);
+  o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + 0.15);
+}
+controls.addEventListener('lock', startAudio);
+
+// grito de jumpscare — ruído + guincho agudo, curto e ALTO
+function playScream() {
+  if (!audioCtx) return;
+  const t0 = audioCtx.currentTime;
+  // guincho descendente
+  const o = audioCtx.createOscillator(); o.type = 'sawtooth';
+  o.frequency.setValueAtTime(900, t0);
+  o.frequency.exponentialRampToValueAtTime(180, t0 + 0.7);
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(0.5, t0);
+  g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.8);
+  o.connect(g); g.connect(audioCtx.destination); o.start(t0); o.stop(t0 + 0.8);
+  // rajada de ruído
+  const buf = audioCtx.createBuffer(1, audioCtx.sampleRate * 0.6, audioCtx.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i=0; i<d.length; i++) d[i] = (Math.random()*2-1) * (1 - i/d.length);
+  const n = audioCtx.createBufferSource(); n.buffer = buf;
+  const ng = audioCtx.createGain(); ng.gain.value = 0.4;
+  const nf = audioCtx.createBiquadFilter(); nf.type = 'highpass'; nf.frequency.value = 300;
+  n.connect(nf); nf.connect(ng); ng.connect(audioCtx.destination); n.start(t0);
+  // batida grave (susto no peito)
+  const o2 = audioCtx.createOscillator(); o2.type = 'sine';
+  o2.frequency.setValueAtTime(60, t0);
+  o2.frequency.exponentialRampToValueAtTime(30, t0 + 0.4);
+  const g2 = audioCtx.createGain();
+  g2.gain.setValueAtTime(0.6, t0);
+  g2.gain.exponentialRampToValueAtTime(0.001, t0 + 0.5);
+  o2.connect(g2); g2.connect(audioCtx.destination); o2.start(t0); o2.stop(t0 + 0.5);
+}
+// som de comer (nham nham)
+function playEat() {
+  if (!audioCtx) return;
+  const t0 = audioCtx.currentTime;
+  for (let i=0; i<3; i++) {
+    const o = audioCtx.createOscillator(); o.type = 'triangle';
+    o.frequency.setValueAtTime(300 + i*80, t0 + i*0.12);
+    const g = audioCtx.createGain();
+    g.gain.setValueAtTime(0, t0 + i*0.12);
+    g.gain.linearRampToValueAtTime(0.15, t0 + i*0.12 + 0.03);
+    g.gain.linearRampToValueAtTime(0, t0 + i*0.12 + 0.1);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(t0 + i*0.12); o.stop(t0 + i*0.12 + 0.12);
+  }
+}
+// rangido de porta de armário
+function playCreak() {
+  if (!audioCtx) return;
+  const t0 = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(); o.type = 'sawtooth';
+  o.frequency.setValueAtTime(120, t0);
+  o.frequency.linearRampToValueAtTime(200, t0 + 0.5);
+  const g = audioCtx.createGain(); g.gain.value = 0.06;
+  g.gain.linearRampToValueAtTime(0, t0 + 0.6);
+  const f = audioCtx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 500; f.Q.value = 8;
+  o.connect(f); f.connect(g); g.connect(audioCtx.destination); o.start(t0); o.stop(t0 + 0.6);
+}
+
+// ===== JUMPSCARE =====
+const jumpscareEl = document.getElementById('jumpscare');
+const jumpscareFace = document.getElementById('jumpscare-face');
+let jumpscareActive = false;
+function jumpscare(face, after) {
+  if (jumpscareActive) { if (after) after(); return; }
+  jumpscareActive = true;
+  startAudio();
+  jumpscareFace.textContent = face;
+  jumpscareEl.classList.add('show');
+  playScream();
+  if (navigator.vibrate) { try { navigator.vibrate([70, 40, 70, 40, 120]); } catch(e) {} }
+  setTimeout(() => {
+    jumpscareEl.classList.remove('show');
+    jumpscareActive = false;
+    if (after) after();
+  }, 900);
+}
+
+// ===== SANGUE na tela =====
+const bloodOverlay = document.getElementById('blood-overlay');
+const damageVignette = document.getElementById('damage-vignette');
+let vignetteTimer = 0;
+function bloodSplash(big) {
+  const n = big ? 8 : 3;
+  for (let i=0; i<n; i++) {
+    const s = document.createElement('div');
+    s.className = 'blood-splat';
+    const size = (big ? 120 : 60) + Math.random()*120;
+    s.style.width = s.style.height = size + 'px';
+    s.style.left = (Math.random()*100) + '%';
+    s.style.top = (Math.random()*100) + '%';
+    bloodOverlay.appendChild(s);
+    setTimeout(() => s.remove(), 2600);
+  }
+  damageVignette.style.opacity = '1';
+  vignetteTimer = 0.6;
+}
+
+// lanterna do jogador (começa DESLIGADA)
+let lanternOn = false;
+const flashlight = new THREE.SpotLight(0xffffee, 0, 40, Math.PI/3.5, 0.5, 1.0);
+flashlight.castShadow = true;
+flashlight.shadow.mapSize.width = 1024;
+flashlight.shadow.mapSize.height = 1024;
+camera.add(flashlight);
+camera.add(flashlight.target);
+flashlight.target.position.set(0,0,-1);
+scene.add(camera);
+
+// ===== MACHADO (4 tiers: Pedra → Ferro → Ouro → Diamante) =====
+const axeLevels = [
+  {name: 'Pedra',     blade: 0x9a9a9a, emissive: 0x000000, glow: 0, dmg: 1, range: 2.8},
+  {name: 'Ferro',     blade: 0xd9dde2, emissive: 0x000000, glow: 0, dmg: 2, range: 3.1},
+  {name: 'Ouro',      blade: 0xffcc33, emissive: 0x774f00, glow: 0.5, dmg: 3, range: 3.4},
+  {name: 'Diamante',  blade: 0x9be8ff, emissive: 0x2a6d88, glow: 0.8, dmg: 5, range: 3.8},
+];
+// monta um modelo 3D completo de machado (cabo de madeira c/ veios + couro + lâmina metálica)
+function buildAxeModel(tier) {
+  const t = axeLevels[tier];
+  const group = new THREE.Group();
+  // cabo de madeira
+  const handleMat = new THREE.MeshStandardMaterial({color: 0x7a4a22, roughness: 0.85});
+  const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.05, 0.9, 10), handleMat);
+  group.add(handle);
+  // veios de madeira (anéis mais escuros)
+  const grainMat = new THREE.MeshStandardMaterial({color: 0x4f2f14, roughness: 0.95});
+  for (let i = 0; i < 5; i++) {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.05, 0.006, 6, 12), grainMat);
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = -0.35 + i * 0.17;
+    group.add(ring);
+  }
+  // empunhadura de couro
+  const grip = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.056, 0.06, 0.26, 10),
+    new THREE.MeshStandardMaterial({color: 0x231108, roughness: 0.95})
+  );
+  grip.position.y = -0.3;
+  group.add(grip);
+  // braçadeira metálica (liga cabo à lâmina)
+  const ferrule = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.06, 0.058, 0.09, 10),
+    new THREE.MeshStandardMaterial({color: 0x888888, metalness: 0.8, roughness: 0.35})
+  );
+  ferrule.position.y = 0.42;
+  group.add(ferrule);
+  // lâmina — formato de machado (curva), metálica e brilhante
+  const shape = new THREE.Shape();
+  shape.moveTo(0, -0.06);
+  shape.quadraticCurveTo(0.5, 0.02, 0.6, 0.32);
+  shape.quadraticCurveTo(0.5, 0.55, 0.24, 0.5);
+  shape.quadraticCurveTo(0.05, 0.44, 0, 0.24);
+  shape.lineTo(0, -0.06);
+  const bladeGeo = new THREE.ExtrudeGeometry(shape, {depth: 0.05, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 3});
+  bladeGeo.translate(0, 0, -0.025);
+  const bladeMat = new THREE.MeshStandardMaterial({
+    color: t.blade, metalness: 0.92, roughness: 0.15,
+    emissive: t.emissive, emissiveIntensity: t.glow,
+  });
+  const blade = new THREE.Mesh(bladeGeo, bladeMat);
+  blade.position.set(0.02, 0.4, 0);
+  blade.rotation.y = Math.PI / 2;
+  group.add(blade);
+  group.userData.bladeMat = bladeMat;
+  return group;
+}
+let axeLevel = 0;
+let axeModel = buildAxeModel(axeLevel);
+axeModel.position.set(0.45, -0.4, -0.7);
+axeModel.rotation.set(0.2, -0.3, -0.3);
+camera.add(axeModel);
+let axeSwing = 0;
+function equipAxe(tier) {
+  if (tier <= axeLevel) return;
+  axeLevel = tier;
+  camera.remove(axeModel);
+  axeModel = buildAxeModel(axeLevel);
+  axeModel.position.set(0.45, -0.4, -0.7);
+  axeModel.rotation.set(0.2, -0.3, -0.3);
+  camera.add(axeModel);
+  document.getElementById('axe-status').textContent = 'Machado de ' + axeLevels[axeLevel].name.toUpperCase() + ' — ESPAÇO p/ atacar';
+  showToast('🪓 Machado de ' + axeLevels[axeLevel].name + '! Mais dano e alcance!');
+}
+function swingAxe() {
+  if (!controls.isLocked || gameOver || axeSwing > 0) return;
+  axeSwing = 1;
+  playHit();
+  const stats = axeLevels[axeLevel];
+  const pp = controls.getObject().position;
+  const dir = new THREE.Vector3();
+  camera.getWorldDirection(dir);
+  ghosts.forEach(g => {
+    if (g.dead) return;
+    const toG = new THREE.Vector3().subVectors(g.mesh.position, pp);
+    const dist = toG.length();
+    if (dist < stats.range) {
+      toG.normalize();
+      if (toG.dot(dir) > 0.45) {
+        g.mesh.userData.hp -= stats.dmg;
+        g.hitFlash = 0.3;
+        if (g.mesh.userData.hp <= 0) {
+          g.dead = true;
+          spawnFloorBlood(g.mesh.position.x, g.mesh.position.z);
+        }
+      }
+    }
+  });
+  monsters.forEach(m => {
+    if (m.dead) return;
+    const toM = new THREE.Vector3().subVectors(m.mesh.position, pp);
+    const dist = toM.length();
+    if (dist < stats.range) {
+      toM.normalize();
+      if (toM.dot(dir) > 0.45) {
+        m.mesh.userData.hp -= stats.dmg;
+        m.hitFlash = 0.3;
+        spawnFloorBlood(m.mesh.position.x, m.mesh.position.z);
+        if (m.mesh.userData.hp <= 0) {
+          m.dead = true;
+          spawnFloorBlood(m.mesh.position.x, m.mesh.position.z);
+          spawnFloorBlood(m.mesh.position.x + 0.8, m.mesh.position.z + 0.5);
+          scene.remove(m.mesh);
+          const alive = monsters.filter(x => !x.dead).length;
+          document.getElementById('monster-count').textContent = alive;
+        }
+      }
+    }
+  });
+}
+
+// posição inicial — primeira célula vazia
+const start = openCells[0];
+controls.getObject().position.set(start.x*CELL, 1.6, start.z*CELL);
+
+// ===== Chaves =====
+const keyGeo = new THREE.TorusGeometry(0.3, 0.1, 8, 16);
+const keyMat = new THREE.MeshStandardMaterial({
+  color: 0xffcc00, emissive: 0xffaa00, emissiveIntensity: 0.8, metalness: 0.8, roughness: 0.2
+});
+const keys = [];
+const keyPositions = [
+  openCells[Math.floor(openCells.length*0.3)],
+  openCells[Math.floor(openCells.length*0.6)],
+  openCells[openCells.length-2],
+];
+const pedestalGeo = new THREE.CylinderGeometry(0.28, 0.34, 0.9, 10);
+const pedestalMat = new THREE.MeshStandardMaterial({color: 0x3a3a3a, roughness: 0.9});
+keyPositions.forEach(c => {
+  const k = new THREE.Mesh(keyGeo, keyMat);
+  k.position.set(c.x*CELL, 1.2, c.z*CELL);
+  k.castShadow = true;
+  scene.add(k);
+  // pedestal de pedra embaixo da chave (só visual)
+  const pedestal = new THREE.Mesh(pedestalGeo, pedestalMat);
+  pedestal.position.set(c.x*CELL, 0.45, c.z*CELL);
+  pedestal.receiveShadow = true;
+  scene.add(pedestal);
+  // luzinha amarela em cada chave
+  const l = new THREE.PointLight(0xffaa00, 1.5, 6);
+  l.position.copy(k.position);
+  scene.add(l);
+  keys.push({mesh: k, light: l, taken: false});
+});
+
+// ===== Fantasmas =====
+const ghosts = [];
+const NUM_GHOSTS = 10;
+function makeGhost() {
+  const g = new THREE.Group();
+  // manto fantasmagórico — várias camadas transparentes
+  const cloakMat = new THREE.MeshStandardMaterial({
+    color: 0xeeeeff, transparent: true, opacity: 0.45,
+    emissive: 0x223344, emissiveIntensity: 0.2,
+    side: THREE.DoubleSide, depthWrite: false,
+  });
+  // corpo principal — manto esfarrapado (cone irregular)
+  const bodyGeo = new THREE.ConeGeometry(0.9, 2.2, 24, 6, true);
+  // distorce vertices pra dar look esfarrapado
+  const pos = bodyGeo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const y = pos.getY(i);
+    if (y < -0.5) {
+      pos.setX(i, pos.getX(i) * (1 + Math.sin(i*2.3)*0.25));
+      pos.setZ(i, pos.getZ(i) * (1 + Math.cos(i*1.7)*0.25));
+      pos.setY(i, y + Math.sin(i*3.1)*0.2);
+    }
+  }
+  bodyGeo.computeVertexNormals();
+  const body = new THREE.Mesh(bodyGeo, cloakMat);
+  body.position.y = 1.0;
+  body.rotation.x = Math.PI;
+  g.add(body);
+  // camada externa fantasmagórica
+  const outer = new THREE.Mesh(bodyGeo.clone(), cloakMat.clone());
+  outer.material.opacity = 0.2;
+  outer.scale.set(1.2, 1.05, 1.2);
+  outer.position.y = 1.0; outer.rotation.x = Math.PI;
+  g.add(outer);
+  // cabeça oca/embaçada
+  const headMat = new THREE.MeshStandardMaterial({
+    color: 0xddddee, transparent: true, opacity: 0.55,
+    emissive: 0x334455, emissiveIntensity: 0.3, depthWrite: false,
+  });
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.55, 20, 20), headMat);
+  head.position.y = 1.85;
+  head.scale.y = 1.15;
+  g.add(head);
+  // olhos vazios brilhantes (vermelhos = realista assustador)
+  const eyeMat = new THREE.MeshBasicMaterial({color: 0xff2222});
+  const eyeGeo = new THREE.SphereGeometry(0.1, 8, 8);
+  const eyeL = new THREE.Mesh(eyeGeo, eyeMat); eyeL.position.set(-0.18, 1.9, 0.45); g.add(eyeL);
+  const eyeR = new THREE.Mesh(eyeGeo, eyeMat); eyeR.position.set(0.18, 1.9, 0.45); g.add(eyeR);
+  // boca aberta gritando
+  const mouthMat = new THREE.MeshBasicMaterial({color: 0x110000});
+  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 12), mouthMat);
+  mouth.position.set(0, 1.6, 0.48); mouth.scale.set(0.7, 1.2, 0.5);
+  g.add(mouth);
+  // luz vermelha fraquinha (olhos brilham na neblina)
+  const gl = new THREE.PointLight(0xff3333, 0.5, 3);
+  gl.position.y = 1.9;
+  g.add(gl);
+  // hp
+  g.userData.hp = 2;
+  return g;
+}
+const NUM_GHOSTS_TOTAL = 10;
+for (let i=0; i<NUM_GHOSTS_TOTAL; i++) {
+  const c = openCells[Math.floor(Math.random()*openCells.length)];
+  const g = makeGhost();
+  g.position.set(c.x*CELL, 0, c.z*CELL);
+  scene.add(g);
+  ghosts.push({mesh: g, speed: 1.5 + Math.random()*0.8, phase: Math.random()*Math.PI*2});
+}
+
+// ===== SANGUE 3D no chão (quando fantasma/monstro morre) =====
+const bloodDecalTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = 'rgba(140,10,10,0.9)';
+  ctx.beginPath(); ctx.ellipse(64, 64, 40, 30, 0, 0, Math.PI*2); ctx.fill();
+  for (let i=0; i<10; i++) {
+    ctx.beginPath();
+    ctx.arc(64 + (Math.random()-0.5)*90, 64 + (Math.random()-0.5)*90, 4+Math.random()*10, 0, Math.PI*2);
+    ctx.fill();
+  }
+  return new THREE.CanvasTexture(c);
+})();
+function spawnFloorBlood(x, z) {
+  const m = new THREE.Mesh(
+    new THREE.PlaneGeometry(1.5 + Math.random(), 1.5 + Math.random()),
+    new THREE.MeshBasicMaterial({map: bloodDecalTex, transparent: true, opacity: 0.85, depthWrite: false})
+  );
+  m.rotation.x = -Math.PI/2;
+  m.rotation.z = Math.random()*Math.PI*2;
+  m.position.set(x, 0.02 + Math.random()*0.02, z);
+  scene.add(m);
+}
+
+// ===== MONSTROS (rondam o labirinto — mais fortes que fantasmas) =====
+function makeMonster() {
+  const g = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({color: 0x5a1010, roughness: 0.8, emissive: 0x220000, emissiveIntensity: 0.4});
+  // corpo troncudo
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.3, 0.7), skinMat);
+  body.position.y = 1.0; g.add(body);
+  // cabeça grande
+  const head = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.7, 0.7), skinMat);
+  head.position.y = 2.0; g.add(head);
+  // olhos amarelos brilhantes
+  const eyeMat = new THREE.MeshBasicMaterial({color: 0xffee00});
+  const eL = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), eyeMat); eL.position.set(-0.2, 2.1, 0.36); g.add(eL);
+  const eR = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 8), eyeMat); eR.position.set(0.2, 2.1, 0.36); g.add(eR);
+  // boca com dentes (cartunesco)
+  const mouth = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.18, 0.05), new THREE.MeshBasicMaterial({color: 0x000000}));
+  mouth.position.set(0, 1.85, 0.36); g.add(mouth);
+  for (let i=0; i<4; i++) {
+    const tooth = new THREE.Mesh(new THREE.ConeGeometry(0.04, 0.1, 4), new THREE.MeshBasicMaterial({color: 0xffffff}));
+    tooth.position.set(-0.18 + i*0.12, 1.9, 0.38); tooth.rotation.x = Math.PI; g.add(tooth);
+  }
+  // braços
+  const armL = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.0, 0.25), skinMat); armL.position.set(-0.75, 1.1, 0); g.add(armL);
+  const armR = armL.clone(); armR.position.x = 0.75; g.add(armR);
+  // pernas
+  const legL = new THREE.Mesh(new THREE.BoxGeometry(0.3, 0.7, 0.3), skinMat); legL.position.set(-0.3, 0.35, 0); g.add(legL);
+  const legR = legL.clone(); legR.position.x = 0.3; g.add(legR);
+  // brilho vermelho (sem PointLight — luz dinâmica derruba o FPS; emissive já dá o brilho)
+  skinMat.emissiveIntensity = 0.9;
+  g.userData.hp = 4;
+  return g;
+}
+const monsters = [];
+const NUM_MONSTERS = 3;
+for (let i=0; i<NUM_MONSTERS; i++) {
+  const c = openCells[Math.floor(openCells.length * (0.4 + 0.2*i))];
+  const m = makeMonster();
+  m.position.set(c.x*CELL, 0, c.z*CELL);
+  scene.add(m);
+  monsters.push({
+    mesh: m, speed: 2.2, dead: false, hitFlash: 0,
+    // ronda: alvo aleatório; persegue se vir o jogador de perto
+    target: null, chasing: false, jumpscared: false,
+  });
+}
+function randomOpenCell() { return openCells[Math.floor(Math.random()*openCells.length)]; }
+
+// ===== MACHADOS MELHORES espalhados pelo mapa (upgrade: Ferro → Ouro → Diamante) =====
+const axePickups = [];
+[1, 2, 3].forEach((tier, i) => {
+  const c = openCells[Math.floor(openCells.length * (0.18 + i * 0.3))];
+  const model = buildAxeModel(tier);
+  model.scale.setScalar(0.65);
+  model.rotation.z = Math.PI / 2.3;
+  model.position.set(c.x*CELL, 1.1, c.z*CELL);
+  scene.add(model);
+  const l = new THREE.PointLight(axeLevels[tier].blade, 1.3, 5);
+  l.position.copy(model.position);
+  scene.add(l);
+  axePickups.push({mesh: model, light: l, tier, taken: false});
+});
+
+// ===== ARMÁRIOS =====
+const cabinets = [];
+const NUM_CABINETS = 10;
+const cabinetMat = new THREE.MeshStandardMaterial({color: 0x3a2515, roughness: 0.9});
+const cabinetDoorMat = new THREE.MeshStandardMaterial({color: 0x4a3020, roughness: 0.85});
+{
+  const used = new Set();
+  let tries = 0;
+  while (cabinets.length < NUM_CABINETS && tries < 300) {
+    tries++;
+    const c = openCells[Math.floor(Math.random()*openCells.length)];
+    const key = c.x + ',' + c.z;
+    if (used.has(key) || (c.x === start.x && c.z === start.z)) continue;
+    used.add(key);
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(1.2, 2.4, 0.7), cabinetMat);
+    body.position.y = 1.2; g.add(body);
+    const door = new THREE.Mesh(new THREE.BoxGeometry(1.0, 2.1, 0.08), cabinetDoorMat);
+    door.position.set(0, 1.2, 0.38); g.add(door);
+    const knob = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshStandardMaterial({color: 0xccaa33, metalness: 0.8}));
+    knob.position.set(0.35, 1.2, 0.45); g.add(knob);
+    // encosta na borda da célula (aleatório)
+    const off = 1.4;
+    const side = Math.floor(Math.random()*4);
+    const ox = side === 0 ? off : side === 1 ? -off : 0;
+    const oz = side === 2 ? off : side === 3 ? -off : 0;
+    g.position.set(c.x*CELL + ox, 0, c.z*CELL + oz);
+    g.rotation.y = Math.random()*Math.PI*2;
+    scene.add(g);
+    cabinets.push({mesh: g, door, opened: false});
+  }
+}
+// sorteia o conteúdo na hora de abrir
+function openCabinet(cab) {
+  if (cab.opened) return;
+  cab.opened = true;
+  playCreak();
+  // porta abre (gira)
+  cab.door.position.x = -0.5;
+  cab.door.rotation.y = -1.8;
+  const roll = Math.random();
+  if (roll < 0.40) {
+    // COMIDA
+    food = Math.min(100, food + 40);
+    hp = Math.min(100, hp + 5);
+    playEat();
+    showToast('🍗 Achou comida! Nham nham!');
+  } else if (roll < 0.55) {
+    // remédio: cura vida
+    hp = Math.min(100, hp + 25);
+    playEat();
+    showToast('💊 Achou remédio! +25 de vida');
+  } else if (roll < 0.80) {
+    // nada
+    showToast('🕸️ Vazio... só teia de aranha.');
+  } else {
+    // JUMPSCARE!
+    const faces = ['👹','💀','🕷️','🧟','👺'];
+    jumpscare(faces[Math.floor(Math.random()*faces.length)]);
+    bloodSplash(false);
+    hp = Math.max(1, hp - 10); // assusta e machuca um pouco, mas não mata
+    showToast('😱 TINHA ALGO NO ARMÁRIO!');
+  }
+  updateHud();
+}
+// aviso rápido na tela
+let toastUntil = 0;
+function showToast(msg) {
+  const hint = document.getElementById('interact-hint');
+  hint.innerHTML = msg;
+  hint.style.display = 'block';
+  toastUntil = performance.now() + 2200;
+}
+let nearCabinet = null;
+
+// ===== Movimento =====
+const keysDown = {};
+function toggleLantern() {
+  lanternOn = !lanternOn;
+  flashlight.intensity = lanternOn ? 30 : 0;
+  document.getElementById('lantern-status').textContent = lanternOn ? 'LIGADA' : 'DESLIGADA';
+  document.getElementById('lantern-status').style.color = lanternOn ? '#ff4' : '#888';
+}
+addEventListener('keydown', e => {
+  keysDown[e.code] = true;
+  if (e.code === 'Space') { e.preventDefault(); swingAxe(); }
+  if (e.code === 'KeyF') toggleLantern();
+  if (e.code === 'KeyE' && nearCabinet && controls.isLocked && !gameOver) openCabinet(nearCabinet);
+});
+document.getElementById('btn-interact').addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (nearCabinet && !gameOver) openCabinet(nearCabinet);
+});
+addEventListener('keyup', e => keysDown[e.code] = false);
+
+let velocity = new THREE.Vector3();
+let stamina = 100;
+let hp = 100;
+let food = 100; // fome: desce com o tempo
+let keysCollected = 0;
+let gameOver = false;
+
+const hpFill = document.getElementById('hp-fill');
+const foodFill = document.getElementById('food-fill');
+function updateHud() {
+  document.getElementById('hp').textContent = Math.max(0, Math.round(hp));
+  hpFill.style.width = Math.max(0, hp) + '%';
+  foodFill.style.width = Math.max(0, food) + '%';
+}
+
+const PLAYER_RADIUS = 0.4;
+
+function tryMove(dx, dz) {
+  const obj = controls.getObject();
+  const oldX = obj.position.x;
+  const oldZ = obj.position.z;
+  obj.position.x += dx;
+  // checa colisão X
+  const pBox = new THREE.Box3(
+    new THREE.Vector3(obj.position.x-PLAYER_RADIUS, 0, obj.position.z-PLAYER_RADIUS),
+    new THREE.Vector3(obj.position.x+PLAYER_RADIUS, 2, obj.position.z+PLAYER_RADIUS),
+  );
+  for (const w of walls) if (pBox.intersectsBox(w)) { obj.position.x = oldX; break; }
+
+  obj.position.z += dz;
+  const pBox2 = new THREE.Box3(
+    new THREE.Vector3(obj.position.x-PLAYER_RADIUS, 0, obj.position.z-PLAYER_RADIUS),
+    new THREE.Vector3(obj.position.x+PLAYER_RADIUS, 2, obj.position.z+PLAYER_RADIUS),
+  );
+  for (const w of walls) if (pBox2.intersectsBox(w)) { obj.position.z = oldZ; break; }
+}
+
+// ===== HUD =====
+const hudGhosts = document.getElementById('ghost-count');
+const hudKeys = document.getElementById('keys');
+const hudHp = document.getElementById('hp');
+const staminaFill = document.getElementById('stamina-fill');
+
+function endGame(won, msg) {
+  if (gameOver) return;
+  gameOver = true;
+  controls.unlock();
+  document.getElementById('blocker').style.display = 'none';
+  const go = document.getElementById('gameover');
+  go.style.display = 'flex';
+  if (won) {
+    document.getElementById('end-title').textContent = '🎉 VOCÊ ESCAPOU! 🎉';
+    document.getElementById('end-title').style.color = '#4f4';
+    document.getElementById('end-msg').textContent = 'Você pegou as 3 chaves e sobreviveu!';
+  } else {
+    document.getElementById('end-msg').textContent = msg || 'Os fantasmas te alcançaram...';
+  }
+}
+
+// ===== Susto surpresa (ambiente, leve, sem sangue) =====
+let ambientScareTimer = 0;
+let nextAmbientScare = 18 + Math.random()*22;
+const ambientFaces = ['👻','😱'];
+
+// ===== Loop =====
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.1);
+
+  if (controls.isLocked && !gameOver) {
+    // movimento
+    const running = keysDown['ShiftLeft'] && stamina > 0;
+    const speed = running ? 6 : 3.2;
+    velocity.set(0,0,0);
+    if (keysDown['KeyW']) velocity.z -= 1;
+    if (keysDown['KeyS']) velocity.z += 1;
+    if (keysDown['KeyA']) velocity.x -= 1;
+    if (keysDown['KeyD']) velocity.x += 1;
+    if (isMobile && joyState.active) {
+      velocity.x = joyState.dx;
+      velocity.z = joyState.dy;
+    }
+    velocity.normalize().multiplyScalar(speed * dt);
+
+    if (velocity.lengthSq() > 0) {
+      // aplica direção da câmera
+      const dir = new THREE.Vector3();
+      camera.getWorldDirection(dir); dir.y = 0; dir.normalize();
+      const right = new THREE.Vector3().crossVectors(dir, new THREE.Vector3(0,1,0));
+      const move = new THREE.Vector3()
+        .addScaledVector(dir, -velocity.z)
+        .addScaledVector(right, velocity.x);
+      tryMove(move.x, move.z);
+    }
+
+    // stamina
+    if (running && velocity.lengthSq() > 0) stamina = Math.max(0, stamina - 30*dt);
+    else stamina = Math.min(100, stamina + 15*dt);
+    staminaFill.style.width = stamina + '%';
+
+    // ===== FOME =====
+    food = Math.max(0, food - 1.1*dt); // ~90s pra zerar
+    if (food <= 0) {
+      hp -= 3*dt; // fome zerada corrói a vida
+      if (hp <= 0) { hp = 0; jumpscare('💀', () => endGame(false, 'Você morreu de fome...')); }
+    }
+    updateHud();
+
+    // susto surpresa aleatório, leve — some rápido, não machuca
+    ambientScareTimer += dt;
+    if (ambientScareTimer > nextAmbientScare && !jumpscareActive) {
+      ambientScareTimer = 0;
+      nextAmbientScare = 25 + Math.random()*35;
+      jumpscare(ambientFaces[Math.floor(Math.random()*ambientFaces.length)]);
+    }
+
+    // vinheta de dano some aos poucos
+    if (vignetteTimer > 0) {
+      vignetteTimer -= dt;
+      if (vignetteTimer <= 0) damageVignette.style.opacity = '0';
+    }
+
+    // ===== ARMÁRIOS: proximidade =====
+    nearCabinet = null;
+    for (const cab of cabinets) {
+      if (!cab.opened && cab.mesh.position.distanceTo(controls.getObject().position) < 2.2) {
+        nearCabinet = cab; break;
+      }
+    }
+    const hint = document.getElementById('interact-hint');
+    const btnInteract = document.getElementById('btn-interact');
+    const toastAtiva = performance.now() < toastUntil;
+    if (nearCabinet) {
+      if (!toastAtiva) {
+        hint.innerHTML = isMobile ? '✋ Toque no botão pra abrir o armário' : '✋ Aperte <b>E</b> pra abrir o armário';
+        hint.style.display = 'block';
+      }
+      btnInteract.classList.add('avail');
+    } else {
+      btnInteract.classList.remove('avail');
+      if (!toastAtiva) hint.style.display = 'none';
+    }
+
+    // chaves
+    const pp = controls.getObject().position;
+    keys.forEach(k => {
+      if (!k.taken) {
+        k.mesh.rotation.y += dt * 2;
+        k.mesh.position.y = 1.2 + Math.sin(clock.elapsedTime*2)*0.15;
+        if (k.mesh.position.distanceTo(pp) < 1.2) {
+          k.taken = true;
+          scene.remove(k.mesh); scene.remove(k.light);
+          keysCollected++;
+          hudKeys.textContent = keysCollected;
+          if (keysCollected >= 3) endGame(true);
+        }
+      }
+    });
+
+    // machados-upgrade espalhados no chão
+    axePickups.forEach(p => {
+      if (p.taken) return;
+      p.mesh.rotation.y += dt * 1.6;
+      p.mesh.position.y = 1.1 + Math.sin(clock.elapsedTime*2 + p.tier)*0.15;
+      p.light.position.copy(p.mesh.position);
+      if (p.mesh.position.distanceTo(pp) < 1.3) {
+        p.taken = true;
+        scene.remove(p.mesh); scene.remove(p.light);
+        equipAxe(p.tier);
+      }
+    });
+
+    // tochas tremulam
+    torches.forEach(t => {
+      t.light.intensity = t.baseInt + Math.sin(clock.elapsedTime*15 + t.flame.position.x)*0.4 + (Math.random()-0.5)*0.3;
+      t.flame.scale.set(0.85 + Math.random()*0.25, 0.9 + Math.random()*0.4, 0.85 + Math.random()*0.25);
+    });
+
+    // névoa rasteira sobe e desce devagar (1 objeto só, bem barato — sem girar pra não "varrer" o mapa)
+    mist.position.y = Math.sin(clock.elapsedTime * 0.3) * 0.05;
+
+    // animação machado
+    if (axeSwing > 0) {
+      axeSwing -= dt * 4;
+      const t = Math.sin((1-axeSwing) * Math.PI);
+      axeModel.rotation.x = 0.2 - t * 1.4;
+      axeModel.rotation.z = -0.3 - t * 0.4;
+      if (axeSwing <= 0) { axeSwing = 0; axeModel.rotation.set(0.2, -0.3, -0.3); }
+    }
+
+    // fantasmas perseguem
+    ghosts.forEach(g => {
+      if (g.dead) {
+        if (g.mesh.parent) {
+          g.mesh.scale.multiplyScalar(0.92);
+          g.mesh.position.y += dt * 2;
+          if (g.mesh.scale.x < 0.05) {
+            scene.remove(g.mesh);
+            g.mesh.parent = null;
+            const alive = ghosts.filter(x => !x.dead).length;
+            document.getElementById('ghost-count').textContent = alive;
+          }
+        }
+        return;
+      }
+      if (g.hitFlash > 0) {
+        g.hitFlash -= dt;
+        g.mesh.children.forEach(c => { if (c.material && c.material.emissive) c.material.emissiveIntensity = 1.5; });
+      } else {
+        g.mesh.children.forEach(c => { if (c.material && c.material.emissive && c.material.emissive.r < 0.3) c.material.emissiveIntensity = 0.3; });
+      }
+      const gp = g.mesh.position;
+      const toPlayer = new THREE.Vector3().subVectors(pp, gp);
+      toPlayer.y = 0;
+      const dist = toPlayer.length();
+      if (dist > 0.1) {
+        toPlayer.normalize();
+        // movimento simples — atravessa parede um pouco mas é ok pro Davi
+        // tenta evitar parede com tryMove-like
+        const step = g.speed * dt;
+        const newX = gp.x + toPlayer.x * step;
+        const newZ = gp.z + toPlayer.z * step;
+        // checa parede grosseiro
+        const cellX = Math.round(newX/CELL);
+        const cellZ = Math.round(newZ/CELL);
+        if (MAZE[cellZ] && MAZE[cellZ][cellX] === '0') {
+          gp.x = newX; gp.z = newZ;
+        } else {
+          // tenta só X
+          const cx2 = Math.round(newX/CELL); const cz2 = Math.round(gp.z/CELL);
+          if (MAZE[cz2] && MAZE[cz2][cx2] === '0') gp.x = newX;
+          else {
+            const cx3 = Math.round(gp.x/CELL); const cz3 = Math.round(newZ/CELL);
+            if (MAZE[cz3] && MAZE[cz3][cx3] === '0') gp.z = newZ;
+          }
+        }
+        // flutuação
+        g.mesh.position.y = Math.sin(clock.elapsedTime*2 + g.phase) * 0.15;
+        // olha pro jogador
+        g.mesh.lookAt(pp.x, g.mesh.position.y + 1, pp.z);
+      }
+      // dano
+      if (dist < 1.2) {
+        hp -= 8 * dt;
+        if (g.bloodCd === undefined || g.bloodCd <= 0) { bloodSplash(false); g.bloodCd = 0.8; }
+        updateHud();
+        if (hp <= 0) {
+          hp = 0;
+          jumpscare('👻', () => endGame(false));
+        }
+      }
+      if (g.bloodCd > 0) g.bloodCd -= dt;
+    });
+
+    // ===== MONSTROS rondam e perseguem =====
+    monsters.forEach(m => {
+      if (m.dead) return;
+      if (m.hitFlash > 0) m.hitFlash -= dt;
+      if (m.bloodCd > 0) m.bloodCd -= dt;
+      const mp = m.mesh.position;
+      const toPlayer = new THREE.Vector3().subVectors(pp, mp);
+      toPlayer.y = 0;
+      const distP = toPlayer.length();
+      m.chasing = distP < 9; // te viu!
+      let dirV;
+      if (m.chasing) {
+        dirV = toPlayer.normalize();
+      } else {
+        // ronda: anda até um ponto aleatório do labirinto
+        if (!m.target || Math.hypot(m.target.x*CELL - mp.x, m.target.z*CELL - mp.z) < 1.5) {
+          m.target = randomOpenCell();
+        }
+        dirV = new THREE.Vector3(m.target.x*CELL - mp.x, 0, m.target.z*CELL - mp.z).normalize();
+      }
+      const step = (m.chasing ? m.speed * 1.3 : m.speed * 0.6) * dt;
+      const newX = mp.x + dirV.x * step;
+      const newZ = mp.z + dirV.z * step;
+      const cellX = Math.round(newX/CELL), cellZ = Math.round(newZ/CELL);
+      if (MAZE[cellZ] && MAZE[cellZ][cellX] === '0') {
+        mp.x = newX; mp.z = newZ;
+      } else {
+        const cx2 = Math.round(newX/CELL), cz2 = Math.round(mp.z/CELL);
+        if (MAZE[cz2] && MAZE[cz2][cx2] === '0') mp.x = newX;
+        else {
+          const cx3 = Math.round(mp.x/CELL), cz3 = Math.round(newZ/CELL);
+          if (MAZE[cz3] && MAZE[cz3][cx3] === '0') mp.z = newZ;
+          else m.target = randomOpenCell(); // travou, muda de alvo
+        }
+      }
+      // balanço de caminhada
+      m.mesh.position.y = Math.abs(Math.sin(clock.elapsedTime*6)) * 0.1;
+      m.mesh.lookAt(m.chasing ? pp.x : mp.x + dirV.x, m.mesh.position.y + 1, m.chasing ? pp.z : mp.z + dirV.z);
+      // te pegou! jumpscare + dano forte
+      if (distP < 1.4) {
+        if (!m.jumpscared) {
+          m.jumpscared = true;
+          jumpscare('👹');
+          setTimeout(() => { m.jumpscared = false; }, 3000);
+        }
+        hp -= 25 * dt;
+        if (m.bloodCd === undefined || m.bloodCd <= 0) { bloodSplash(true); m.bloodCd = 0.6; }
+        updateHud();
+        if (hp <= 0) {
+          hp = 0;
+          jumpscare('👹', () => endGame(false, 'O monstro te devorou...'));
+        }
+      }
+    });
+  }
+
+  renderer.render(scene, camera);
+}
+animate();
+
+addEventListener('resize', () => {
+  camera.aspect = innerWidth/innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+<script src="/avisos.js?v=7"></script>
+<script src="/mascote.js"></script>
+<script src="/gamepad.js?v=358"></script>
+<script src="/idiomas.js"></script>
+<script src="/telacheia.js"></script>
+</body>
+</html>
