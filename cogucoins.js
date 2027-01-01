@@ -378,7 +378,10 @@
     tirar.forEach(function (k){ try { localStorage.removeItem(k); } catch (e) {} });
     Object.keys(dados || {}).forEach(function (k){ if (entra(k)) set(k, dados[k]); });
   }
-  function assina(d){ var s = JSON.stringify(d), h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return s.length + ':' + h; }
+  // chaves em ordem fixa (ordenada): sem isso, "local" (ordem do localStorage) e "nuvem" (ordem do JSON
+  // do servidor) davam assinaturas diferentes mesmo com os MESMOS dados, e o site recarregava sozinho
+  // toda vez que abria um jogo, achando que a nuvem tinha mudado quando não tinha
+  function assina(d){ var chaves = Object.keys(d || {}).sort(), s = JSON.stringify(d || {}, chaves), h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return s.length + ':' + h; }
 
   var ultimaAssinatura = null, salvando = false;
   function salva(forca, keepalive){

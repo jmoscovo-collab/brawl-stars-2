@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v940 (2027-01-01)
+- Corrigido de vez o bug da página recarregando sozinha (o conserto de antes não resolvia tudo)
+
 ## v939 (2027-01-01)
 - Corrigido bug que fazia a página recarregar sozinha várias vezes seguidas ao abrir o site ou qualquer jogo
 
