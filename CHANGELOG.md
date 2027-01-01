@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v915 (2026-12-31)
+- 🚨 Polícia vs Ladrão agora é 3D! As mesmas 250 casas, com sala, mansão, janelas, lasers e canos de verdade
+- 👮 Modo novo: SER A POLÍCIA! Corra atrás do ladrão, pule as caixas e bananas, passe embaixo do varal e use o apito
+- 🚩 Bandeiras no meio da casa: se te pegarem, continua dali
+- 🍪 3 biscoitos escondidos em cada casa
+- 📱 Botões novos pro celular. Moedas, roupas, poderes e casas que você já tinha continuam
+
 ## v914 (2026-12-31)
 - 🌍 Adivinha o País virou 3D: um globo de verdade que gira, com 156 países pintados.
 - ✈️ Uma nave voa até o país da resposta: avião, balão, foguete, disco voador, cogumelo ou dragão.
