@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v932 (2027-01-01)
+- Furacão.io refeito em 3D: uma cidade inteira pra engolir, de postinho até prédio e estádio
+- Seu furacão tem carinha e cresce; os prédios se abaixam pra você nunca sumir atrás deles
+- Online com outras pessoas ou partida de 2 minutos; suas moedas e furacões continuam guardados
+
 ## v931 (2027-01-01)
 - Desenha e Adivinha refeito em 3D: agora dá pra jogar com robôs que desenham e adivinham
 - Escolha 1 de 3 palavras, use pincel arco-íris, neon, balde, formas e carimbos
