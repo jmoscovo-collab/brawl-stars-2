@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v935 (2027-01-01)
+- Perguntas e Respostas refeito em 3D: pule na plataforma da resposta certa; quem erra cai no buraco
+- Três jeitos de jogar: contra 3 robôs, Sobrevivência com 3 vidas e contra um amigo
+- São 477 perguntas, 8 heróis e duas ajudas (50/50 e mais tempo)
+
 ## v934 (2027-01-01)
 - Cogumelo Parkour refeito em 3D: as 130 fases continuam, com floresta, deserto, neve, doce, noite, praia, lava e nuvens
 - 20 cogumelos em 3D pra comprar e o modo Hardcore fugindo da lava
