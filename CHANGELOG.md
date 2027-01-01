@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v948 (2027-01-01)
+- 🦫🚂 Corrida da Capivara REFEITA com gráficos realistas: fotos de verdade de pedra, tijolo, madeira e metal, céu de foto, luz e reflexos
+- Capivara nova com pelo, roupa de tecido, joelho e cotovelo que dobram; guarda e cachorro novos
+- Muito mais trens, rampas e corrida em cima dos vagões; câmera mais perto e começo mais fácil
+- Novidades: mola que te joga pra cima dos trens e letras C-A-P-I-V-A-R-A que valem 1000 moedas
+- Fotos de uso livre (CC0) do Poly Haven
+
 ## v947 (2027-01-01)
 - 🦫🚂 JOGO NOVO: Corrida da Capivara! Fuja do guarda jacaré e do cachorro dele num pátio de trens em 3D
 - Trens parados, trens que vêm na sua direção, rampas pra correr em cima dos vagões, barreiras, túneis e pontes
