@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v978 (2027-01-02)
+- Fuga do Dino: agora você voa SENTADO em cima do pterodáctilo, bem mais fácil de controlar
+- Fuga do Dino: quando o pássaro cai, ele desce girando de bico e a pessoa se encolhe e sai rodando no ar
+- Fuga do Dino: o item de voar ficou um pouquinho mais raro
+
 ## v977 (2027-01-02)
 - Fuga do Dino: agora às vezes aparece uma CAVERNA bem escura, com estalactites que caem e morcegos
 - Fuga do Dino: raptor, pterodáctilo, tricerátops e pranchas com desenho novo, e a prancha desliza e deixa rastro de luz
