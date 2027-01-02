@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v981 (2027-01-02)
+- Fuga do Dino: quando você renasce, volta no MESMO lugar e na mesma faixa em que morreu (na caverna e na lava também)
+- Fuga do Dino: pilotando o pássaro, se bater no chão ou em alguma coisa, já era! Aparece o aviso SOBE! (antes o chão era pouso)
+- Fuga do Dino: quando o pássaro cansa, você desce agarrado nele e sempre sobrevive
+- Fuga do Dino: as argolas ficaram um pouco mais altas, longe dos obstáculos
+
 ## v980 (2027-01-02)
 - Fuga do Dino: agora dá pra pilotar o pássaro lá pra baixo até encostar no chão
 - Fuga do Dino: se você voar baixo e bater em alguma coisa, morre que nem correndo; mas pousar no chão limpo é de boa
