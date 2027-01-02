@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v967 (2027-01-02)
+- Fuga do Dino: tela de renascer mais simples e calma, sem raios girando
+
 ## v966 (2027-01-02)
 - Fuga do Dino: tela de renascer nova: o herói nasce de novo de dentro do ovo, com raios de luz, distância, moedas e a barra do recorde (mesmo preço de antes)
 
