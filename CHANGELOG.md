@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v995 (2027-01-02)
+- Zombie Survival: bateu, espirrou! Os zumbis soltam gosma verde, que mancha o chão da arena até o fim da partida
+- Zombie Survival: cabeça, braços e pernas dos zumbis se soltam quando você acerta
+- Zombie Survival: no controle, o analógico direito vira a tela, ❌ pula e ⭕ ataca
+
 ## v994 (2027-01-02)
 - Zombie Survival: gráficos realistas! Cidade, carros, zumbis, sobrevivente, armas e comidas refeitos
 - Zombie Survival: 6 mapas com céu, luz, brasas no ar, neve, poças e postes acesos à noite
