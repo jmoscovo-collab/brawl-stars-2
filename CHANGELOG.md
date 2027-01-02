@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v953 (2027-01-01)
+- 🌴 Corrida da Capivara com os gráficos da Fuga do Dino: selva, montanhas na neblina, sol com raios e chão de terra
+- 🗺️ 5 mapas que trocam no túnel: Selva, Praia, Deserto, Gelo e Noite
+- 🦕 Dinos pescoçudos lá no horizonte e vilas de cabaninhas do lado dos trilhos
+- 🔧 Consertado: o botão "Começar de novo" da pausa agora funciona, e o jogo trava menos
+
 ## v952 (2027-01-01)
 - 🚫🪙 Corrida da Capivara: MODO NO COIN! Pegou uma moeda, acabou. Vale o tempo que você aguentar
 - 😎 Burlas que valem pontos: Quininha, 🌈 Arco-íris e 🔥 3 Fileiras (explicadas nos Ajustes)
