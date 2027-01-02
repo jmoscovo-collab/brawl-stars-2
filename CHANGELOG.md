@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v965 (2027-01-02)
+- Fuga do Dino: agora você pilota o pássaro livremente pelo céu e passa nas argolas amarelas (+25 moedas cada)
+- Fuga do Dino: quando o pássaro cansa ele desce girando, quebra o chão e explode atrás de você
+- Fuga do Dino: recordes do mundo com abas CORRIDA e MODO NO COIN, os 10 primeiros e quantos jogadores tem
+
 ## v964 (2027-01-02)
 - Cogu City ultra realista: céu de foto com nuvens, sol com sombra nítida, pôr do sol e noite com estrelas, postes e janelas acesas
 - Cogu City: 15 carros e o helicóptero refeitos com lataria curva, vidro, faróis e rodas de verdade; a cidade reflete na pintura
