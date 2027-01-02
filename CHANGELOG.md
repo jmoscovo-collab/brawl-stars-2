@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v972 (2027-01-02)
+- Fuga do Dino: ficou muito mais leve e liso (o que está longe é desenhado mais simples e o que está fora da tela nem é desenhado)
+- Fuga do Dino: plantas e pedras com cores um pouquinho diferentes uma da outra
+
 ## v971 (2027-01-02)
 - Fuga do Dino: tela do fim da corrida nova, com seu herói, os metros bem grandes, a barra do recorde e o botão DE NOVO grandão
 
