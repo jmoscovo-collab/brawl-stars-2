@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v961 (2027-01-01)
+- Jogo novo: Cogu City (`/cogu-city/`), cidade aberta em 3D: 36 quarteirões, trânsito, pedestres, polícia com estrelas, 20 missões e depois trabalhos sem fim, 9 veículos (com helicóptero), 10 personagens, 25 cogumelos de ouro, dia e noite, mapa na tela. Dá pra virar a tela sem mouse (Z/X, 2 dedos, botões).
+
 ## v960 (2027-01-01)
 - 🏀 Cogu Basquete TODO NOVO em 3D! Agora é 1 contra 1 de verdade: drible, enterre, roube a bola e dê toco
 - 🆚 10 rivais em 6 quadras (rua, praia, neve, vulcão, arena e espaço) até chegar no COGU JORDAN
