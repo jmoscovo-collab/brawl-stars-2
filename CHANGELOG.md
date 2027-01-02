@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v973 (2027-01-02)
+- Fuga do Dino realista (modo Realista): céu de verdade em cada mundo, com nuvens, montanhas, sol e lua que iluminam tudo
+- Fuga do Dino: cores de cinema, brilho nas luzes e materiais que refletem o céu; o vulcão agora solta fogo e lava no fundo
+- Fuga do Dino: se o aparelho ficar lento, o jogo abaixa a qualidade sozinho; o modo Leve continua igual
+
 ## v972 (2027-01-02)
 - Fuga do Dino: ficou muito mais leve e liso (o que está longe é desenhado mais simples e o que está fora da tela nem é desenhado)
 - Fuga do Dino: plantas e pedras com cores um pouquinho diferentes uma da outra
