@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v980 (2027-01-02)
+- Fuga do Dino: agora dá pra pilotar o pássaro lá pra baixo até encostar no chão
+- Fuga do Dino: se você voar baixo e bater em alguma coisa, morre que nem correndo; mas pousar no chão limpo é de boa
+- Fuga do Dino: quando o tempo de voo acaba, você sempre sobrevive e continua correndo normal
+
 ## v979 (2027-01-02)
 - Jogo novo: DRAGÃO VOADOR 🐉🔥 em 3D realista! Voe montado num dragão, solte fogo e passe nas argolas
 - 5 mundos (Vale Verde, Deserto, Gelo, Vulcão e Ilhas da Noite), 20 missões e 5 chefões
