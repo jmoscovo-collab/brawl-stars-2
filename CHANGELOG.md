@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v988 (2027-01-02)
+- Fuga do Dino: o rolamento voltou a ser o de antes
+
 ## v987 (2027-01-02)
 - Vídeo novo: Fuga do Dino com gráfico realista
 
