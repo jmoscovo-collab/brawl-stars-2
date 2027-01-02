@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v968 (2027-01-02)
+- Fuga do Dino: não dá mais pra passar direto de um lado pro outro: sempre para no meio primeiro
+
 ## v967 (2027-01-02)
 - Fuga do Dino: tela de renascer mais simples e calma, sem raios girando
 
