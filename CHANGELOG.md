@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v971 (2027-01-02)
+- Fuga do Dino: tela do fim da corrida nova, com seu herói, os metros bem grandes, a barra do recorde e o botão DE NOVO grandão
+
 ## v970 (2027-01-02)
 - Jogo novo: COGU ESGRIMA! 🤺 Luta de espada em 3D com ataque, defesa e golpe relâmpago
 - 20 lutas em 5 arenas (academia, castelo, coliseu, navio pirata e ginásio olímpico), com 5 chefes
