@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v975 (2027-01-02)
+- Fuga do Dino: ficou bem mais fácil achar o poder de voar, e ele tem uma luz em cima pra ver de longe
+- Fuga do Dino: ataque do T-Rex mais fácil: ele avisa por mais tempo e morde menos vezes
+
 ## v974 (2027-01-02)
 - Fuga do Dino realista: textura de verdade no chão de cada mundo, pedra rachada, madeira com fibra e escama nos dinos
 - Fuga do Dino: em Ajustes > Gráficos agora dá pra escolher Realista, Normal (igual era antes) ou Leve
