@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v950 (2027-01-01)
+- 🪙 Corrida da Capivara: moedas maiores e mais espaçadas (cada uma vale 3) e sem moedas na escada dos vagões
+- 🚫🪙 NO COIN: agora dá pra correr sem pegar nenhuma! O jogo mostra quantos metros você fez e guarda seu recorde
+- 🐛 Bugs arrumados: travadinhas no meio da corrida, trem da partida velha aparecendo na nova, moeda escondida dentro de trem, batida injusta encostando de lado no trem e coisas surgindo do nada lá longe
+
 ## v949 (2027-01-01)
 - 🎨🚂 Corrida da Capivara com visual novo de desenho: cidade colorida, céu azul com nuvens fofas, sol, gramado, árvores e flores
 - Capivara menor e mais fofa: olhão, orelhinhas e bochecha rosa
