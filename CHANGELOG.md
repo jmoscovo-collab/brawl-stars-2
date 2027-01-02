@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v984 (2027-01-02)
+- Fuga do Dino: os pescoçudos do fundo agora são uma família de braquiossauros realistas, de corpo inteiro, andando e mexendo o pescoço e o rabo
+- Fuga do Dino: montanhas do fundo com pedra, vales e neve, e uma floresta no horizonte
+
 ## v983 (2027-01-02)
 - Fuga do Dino: o dino dormindo ficou realista! Placas nas costas, chifres, olho fechado e o rabo de verdade vira a rampa (a meia bola saiu)
 - Fuga do Dino: o dobro de trens andando, e às vezes vêm dois trens juntos (sempre sobra uma faixa pra escapar)
