@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v979 (2027-01-02)
+- Jogo novo: DRAGÃO VOADOR 🐉🔥 em 3D realista! Voe montado num dragão, solte fogo e passe nas argolas
+- 5 mundos (Vale Verde, Deserto, Gelo, Vulcão e Ilhas da Noite), 20 missões e 5 chefões
+- Modo sobrevivência com top do mundo, voo livre com 50 ovos escondidos, 8 dragões, 8 cavaleiros e treino
+
 ## v978 (2027-01-02)
 - Fuga do Dino: agora você voa SENTADO em cima do pterodáctilo, bem mais fácil de controlar
 - Fuga do Dino: quando o pássaro cai, ele desce girando de bico e a pessoa se encolhe e sai rodando no ar
