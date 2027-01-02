@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v960 (2027-01-01)
+- 🏀 Cogu Basquete TODO NOVO em 3D! Agora é 1 contra 1 de verdade: drible, enterre, roube a bola e dê toco
+- 🆚 10 rivais em 6 quadras (rua, praia, neve, vulcão, arena e espaço) até chegar no COGU JORDAN
+- 🎯 Desafio de 3 com TOP DO MUNDO, 10 jogadores, 8 bolas e melhorias. O basquete antigo continua nos Ajustes
+
 ## v959 (2027-01-01)
 - 🏰 Jogo novo em 3D: Mansão Tycoon! Construa sua casa de luxo com piscina, cinema, quarto gamer, 2º andar e coroa gigante
 - 🚗 8 carros que dá pra dirigir de verdade (até carro foguete), helicóptero que voa, rampas e corrida valendo dinheiro
