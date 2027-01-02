@@ -1,5 +1,13 @@
 # Changelog - Cogumelo Games (site)
 
+## v963 (2027-01-02)
+- Fuga do Dino: MODO NO COIN, só vale o tempo; encostou em moeda, o cronômetro para; recorde do mundo separado
+- Fuga do Dino: meteoros caem nas plataformas do T-Rex furioso e espatifam; fuja pra plataforma do lado
+- Fuga do Dino: música de tensão só quando o T-Rex fica furioso; sem música de fundo no resto da corrida
+- Fuga do Dino: sons novos de vento ao trocar de faixa, pular e rolar
+- Fuga do Dino: pulo sem mortal e rolada mais curta
+- Fuga do Dino: saiu a moeda em dobro do mapa (quem comprou a melhoria recebeu as moedas de volta)
+
 ## v962 (2027-01-01)
 - 💖 Jogo novo em 3D: Passarela Fashion! Escolha roupa, cabelo, sapato e maquiagem, desfile e ganhe a coroa
 - 👗 16 roupas, 12 penteados, 12 temas, salão todo rosa, jurados, rivais e pódio
