@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v976 (2027-01-02)
+- Fuga do Dino realista: plantas com folha de verdade que balançam no vento, muito mais grama, pedras irregulares, cristais e vulcõezinhos
+- Fuga do Dino realista: rio com ondas, espuma e reflexo, lava com rachaduras de fogo e borrão de velocidade
+- Fuga do Dino: painel da partida novo, com barrinha até o seu recorde e poderes em círculo
+
 ## v975 (2027-01-02)
 - Fuga do Dino: ficou bem mais fácil achar o poder de voar, e ele tem uma luz em cima pra ver de longe
 - Fuga do Dino: ataque do T-Rex mais fácil: ele avisa por mais tempo e morde menos vezes
