@@ -38,7 +38,7 @@ a.voltar { position:fixed; bottom:10px; left:0; right:0; text-align:center; colo
     <h1>⚡ CAPY DASH ⚡</h1>
     <div class="sub">A capivara corre SOZINHA — você só PULA!<br>
         🖱️ Clique, toque ou ESPAÇO = pular (segure pra pular sem parar)<br>
-        Espinho = 💥 e recomeça NA HORA. Serra no alto? NÃO pule! ⚙️<br>🌀 Entrou no portal? Você vira NAVE: cada clique troca de lado (chão ↔ teto)!</div>
+        Espinho = 💥 e recomeça NA HORA. Serra no alto? NÃO pule! ⚙️<br>🟡 Trampolim te joga alto! Na argola, clique de novo no ar. 🔥 Não pise na lava!<br>🌀 Entrou no portal? Você vira NAVE: cada clique troca de lado (chão ↔ teto)!</div>
     <button onclick="jogar()">▶ JOGAR</button>
     <div class="rec" id="recMenu"></div>
 </div>
@@ -246,7 +246,25 @@ function serra(x){ obst.push({ t:'serra', x:x }); }
 function serraChao(x){ obst.push({ t:'serrac', x:x }); }
 function espinhoEmCima(x, base){ obst.push({ t:'spike', x:x, n:1, b:base }); }   // espinho em cima de plataforma
 function espinhoTeto(x, n){ obst.push({ t:'spiket', x:x, n:n }); }                 // só no trecho da nave
+// ---- obstáculos novos ----
+function lava(x0, w){ obst.push({ t:'lava', x:x0+w/2, w:w }); }                     // poça de lava: não pise!
+function mola(x){ obst.push({ t:'mola', x:x }); }                                    // trampolim: joga bem alto sozinho
+function anel(x, h){ obst.push({ t:'anel', x:x, h:h }); }                            // argola: clique no ar pra pular de novo
+function plat(x0, w, h){ obst.push({ t:'plat', x:x0+w/2, w:w, h:h }); }              // plataforma voadora (só segura por cima)
+function caranguejo(x){ obst.push({ t:'caran', x:x }); }                             // vem andando pra cima de você
+function surpresa(x){ obst.push({ t:'spike', x:x, n:1, sobe:1 }); }                  // espinho que sai do chão
 var PADROES = [
+    [0,   9999, function(x){ var w = vel*0.25; lava(x,w); return w; }],                                          // lava
+    [0,   9999, function(x){ var w = vel*0.2; lava(x,w); serra(x+w+190); return w+250; }],                       // lava e serra
+    [0,   9999, function(x){ var n = Math.max(2, Math.floor((vel*0.767-150)/34)); mola(x); espinho(x+75,n); return 75+n*34; }],   // trampolim por cima dos espinhos
+    [0,   9999, function(x){ var w = vel*0.767-110; mola(x); lava(x+45,w); return 45+w; }],                      // trampolim por cima da lava
+    [0,   9999, function(x){ var w = vel*0.92-130; lava(x,w); anel(x+vel*0.34-20,70); return w; }],              // argola no meio da lava
+    [0,   9999, function(x){ var p = vel*0.42, e = vel*0.62; lava(x,e*2+p*0.9); plat(x+vel*0.2,p,58); plat(x+vel*0.2+e,p,58); return e*2+p*0.9; }],  // 2 plataformas na lava
+    [330, 9999, function(x){ var p = vel*0.42, e = vel*0.6; lava(x,e*3+p*0.9); plat(x+vel*0.2,p,50); plat(x+vel*0.2+e,p,92); plat(x+vel*0.2+e*2,p,50); return e*3+p*0.9; }],  // sobe e desce
+    [0,   9999, function(x){ caranguejo(x+60); return 90; }],                                                     // caranguejo
+    [300, 9999, function(x){ caranguejo(x+60); caranguejo(x+60+vel*0.95); return 90+vel*0.95; }],                 // 2 caranguejos
+    [0,   9999, function(x){ surpresa(x); return 60; }],                                                          // espinho-surpresa
+    [0,   9999, function(x){ surpresa(x); surpresa(x+vel*0.85); return 60+vel*0.85; }],                           // 2 surpresas
     [0,   9999, function(x){ espinho(x,1); return 60; }],                                  // espinho solitário
     [320, 9999, function(x){ espinho(x,2); return 100; }],                                 // 2 espinhos juntos
     [440, 9999, function(x){ espinho(x,3); return 140; }],                                 // 3 espinhos (só rápido)
@@ -303,7 +321,7 @@ function geraPadrao(){
     var ok = [];
     for(var i=0;i<PADROES.length;i++) if(vel >= PADROES[i][0] && vel <= PADROES[i][1]) ok.push(PADROES[i]);
     var larg = ok[Math.floor(Math.random()*ok.length)][2](proxX);
-    proxX += larg + 200 + Math.random()*220 + vel*0.25;   // mais obstáculos: espaço menor entre um e outro
+    proxX += larg + 180 + Math.random()*170 + vel*0.24;   // mais obstáculos: espaço menor entre um e outro
 }
 
 // ============ MORTE ============
@@ -355,6 +373,11 @@ function passo(dt){
         som(500, 0.08, 'square', 0.05);
         addPoeira(PX, CHAO-2, 8);   // rajada de poeira ao decolar
     }
+    // trampolim joga pra cima; argola: clicou no ar perto dela, pula de novo
+    obst.forEach(function(o){
+        if(o.t === 'mola' && Math.abs(o.x - PX) < TAM/2 + 12 && pl.y > CHAO - 26 && pl.vy >= 0){ pl.vy = -920; pl.chao = false; o.ap = 1; som(300, 0.18, 'square', 0.07); som(700, 0.2, 'sine', 0.07); addPoeira(PX, CHAO-2, 10); }
+        if(o.t === 'anel' && clique && !pl.chao && !o.ap && Math.abs(o.x - PX) < 74 && Math.abs(CHAO - o.h - (pl.y - TAM/2)) < 85){ pl.vy = -PULO; o.ap = 1; som(900, 0.15, 'sine', 0.1); }
+    });
     pl.vy += 2400*dt;
     pl.y += pl.vy*dt;
     if(!pl.chao) pl.rot += 5.6*dt; // gira no ar!
@@ -363,6 +386,7 @@ function passo(dt){
     var apoio = CHAO;
     // blocos servem de chão
     obst.forEach(function(o){
+        if(o.t === 'plat' && PX + TAM/2 > o.x - o.w/2 && PX - TAM/2 < o.x + o.w/2){ var tp = CHAO - o.h; if(pl.vy >= 0 && pl.y >= tp && pl.y - pl.vy*dt <= tp + 8) apoio = Math.min(apoio, tp); }
         if(o.t !== 'bloco') return;
         var ox = o.x;
         if(PX + TAM/2 > ox - o.w/2 + 6 && PX - TAM/2 < ox + o.w/2 - 6){
@@ -382,13 +406,14 @@ function passo(dt){
     // move obstáculos
     for(var i=obst.length-1;i>=0;i--){
         var ob = obst[i], antes = ob.x;
-        ob.x -= vel*dt;
+        ob.x -= (ob.t === 'caran' && ob.x < W + 60 ? vel + 60 : vel)*dt;
+        if(ob.sobe) ob.up = Math.min(1, Math.max(0, (PX + vel*0.95 - ob.x)/(vel*0.18)));   // sai do chão quase 1 segundo antes de chegar
         // passou pelo portal: vira nave (para=1) ou volta a ser cubo (para=0)
         if(ob.t === 'portal' && antes > PX && ob.x <= PX){
             pl.nave = !!ob.para; pl.lado = 0; pl.vy = 0; pl.rot = 0; pl.chao = false;
             som(ob.para ? 880 : 440, 0.25, 'sine', 0.12);
         }
-        if(ob.x + (ob.t === 'teto' ? ob.w : 0) < -200) obst.splice(i,1);
+        if(ob.x + (ob.t === 'teto' ? ob.w : (ob.w || 0)/2) < -200) obst.splice(i,1);
     }
     proxX -= vel*dt;
     while(proxX < W + 500) geraPadrao();
@@ -396,6 +421,8 @@ function passo(dt){
     // serra pendurada: mata quem está pulando embaixo dela
     obst.forEach(function(o){
         if(o.t === 'serra' && Math.abs(o.x - PX) < TAM/2 + SERRA_R - 4 && pl.y < CHAO - (SERRA_Y - SERRA_R - TAM + 2)) morre();
+        if(o.t === 'lava' && Math.abs(o.x - PX) < o.w/2 - 4 && pl.y >= CHAO - 1) morre();       // pisou na lava
+        if(o.t === 'caran' && Math.abs(o.x - PX) < TAM/2 + 12 && pl.y > CHAO - 24) morre();
         if(o.t === 'serrac' && Math.abs(o.x - PX) < TAM/2 + 15 && pl.y > CHAO - 32) morre();   // serra rolando no chão
         if(o.t === 'spiket'){ for(var q=0;q<o.n;q++) if(Math.abs(o.x + q*34 - PX) < TAM/2 + 8 && pl.y - TAM < TETO + 30) morre(); }   // espinho do teto
     });
@@ -514,8 +541,42 @@ function desenha(agora){
 
     // obstáculos
     obst.forEach(function(o){
-        if(o.t === 'spike'){
+        if(o.t === 'lava'){
+            var lx = o.x - o.w/2, lg = ctx.createLinearGradient(0,CHAO,0,CHAO+46);
+            lg.addColorStop(0,'#ffe04a'); lg.addColorStop(0.3,'#ff8a1a'); lg.addColorStop(1,'#c8201a');
+            ctx.fillStyle = '#3a2216'; ctx.fillRect(lx-5, CHAO-1, o.w+10, 50);
+            ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(lx, CHAO+46);
+            for(var lq=0; lq<=o.w; lq+=8) ctx.lineTo(lx+lq, CHAO+5+Math.sin(lq*0.07+agora/180)*3.5);
+            ctx.lineTo(lx+o.w, CHAO+46); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#fff3a0';
+            for(var lb=0; lb<3; lb++){ var lt = ((agora/900)+lb*0.37)%1; ctx.globalAlpha = 1-lt; ctx.beginPath(); ctx.arc(lx+o.w*(0.2+lb*0.3), CHAO+6-lt*20, 3.5*(1-lt)+1, 0, 7); ctx.fill(); }
+            ctx.globalAlpha = 1;
+        } else if(o.t === 'plat'){
+            var pt = CHAO-o.h, px0 = o.x-o.w/2;
+            ctx.fillStyle = '#7a5434'; ctx.beginPath(); ctx.moveTo(px0+6,pt+10); ctx.lineTo(px0+o.w-6,pt+10); ctx.lineTo(px0+o.w*0.72,pt+27); ctx.lineTo(px0+o.w*0.28,pt+27); ctx.closePath(); ctx.fill();
+            ctx.fillStyle = '#4fae49'; ctx.fillRect(px0, pt, o.w, 12);
+            ctx.strokeStyle = '#b6ff8a'; ctx.lineWidth = 2.5; ctx.strokeRect(px0, pt, o.w, 12);
+        } else if(o.t === 'mola'){
+            var ma = o.ap ? 20 : 11;
+            ctx.strokeStyle = '#dfe6f0'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(o.x-14,CHAO); ctx.lineTo(o.x+14,CHAO-ma/2); ctx.lineTo(o.x-14,CHAO-ma); ctx.stroke();
+            ctx.fillStyle = '#ffd23a'; ctx.strokeStyle = '#fff6c0'; ctx.lineWidth = 2; ctx.beginPath(); ctx.rect(o.x-24, CHAO-ma-8, 48, 9); ctx.fill(); ctx.stroke();
+            var ms = Math.sin(agora/140)*4; ctx.strokeStyle = '#ffe04a'; ctx.lineWidth = 4;
+            for(var mq=0; mq<2; mq++){ ctx.beginPath(); ctx.moveTo(o.x-9,CHAO-34-mq*12+ms); ctx.lineTo(o.x,CHAO-43-mq*12+ms); ctx.lineTo(o.x+9,CHAO-34-mq*12+ms); ctx.stroke(); }
+        } else if(o.t === 'anel'){
+            var ar = 19 + Math.sin(agora/130)*3, ay = CHAO-o.h;
+            ctx.save(); ctx.shadowColor = '#ffe04a'; ctx.shadowBlur = 16; ctx.globalAlpha = o.ap ? 0.3 : 1; ctx.strokeStyle = '#ffe04a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(o.x, ay, ar, 0, 7); ctx.stroke();
+            ctx.fillStyle = '#fff6c0'; ctx.beginPath(); ctx.arc(o.x, ay, 9, 0, 7); ctx.fill(); ctx.restore();
+            if(!o.ap){ ctx.fillStyle = '#fff'; ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center'; ctx.fillText('CLIQUE!', o.x, ay-32); }
+        } else if(o.t === 'caran'){
+            var cb = Math.sin(agora/70)*3, cy2 = CHAO-15;
+            ctx.strokeStyle = '#c83a1a'; ctx.lineWidth = 4;
+            for(var cq=-1; cq<=1; cq+=2) for(var cw=0; cw<3; cw++){ ctx.beginPath(); ctx.moveTo(o.x+cq*(6+cw*4),cy2+4); ctx.lineTo(o.x+cq*(13+cw*5),CHAO-(cw%2?cb:-cb)*0.6-2); ctx.stroke(); }
+            ctx.fillStyle = '#ff5a2a'; ctx.beginPath(); ctx.ellipse(o.x, cy2, 20, 13, 0, 0, 7); ctx.fill(); ctx.strokeStyle = '#ffb08a'; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = '#ff7a3a'; for(var cg=-1; cg<=1; cg+=2){ ctx.beginPath(); ctx.arc(o.x+cg*22, cy2-11+cb, 8, 0.5, 5.6); ctx.fill(); }
+            for(var ce=-1; ce<=1; ce+=2){ ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(o.x+ce*7, cy2-14, 5.5, 0, 7); ctx.fill(); ctx.fillStyle = '#1e1208'; ctx.beginPath(); ctx.arc(o.x+ce*7-1.5, cy2-14, 2.6, 0, 7); ctx.fill(); }
+        } else if(o.t === 'spike'){
             var by = CHAO - (o.b || 0);
+            if(o.sobe){ by += 38*(1-(o.up||0)); ctx.fillStyle = '#1a0e08'; ctx.beginPath(); ctx.ellipse(o.x, CHAO+2, 21, 5, 0, 0, 7); ctx.fill(); if(!o.up){ ctx.fillStyle = '#ff4d6d'; ctx.font = 'bold 22px Arial'; ctx.textAlign = 'center'; ctx.fillText('!', o.x, CHAO-8+Math.sin(agora/90)*3); } ctx.save(); ctx.beginPath(); ctx.rect(o.x-30, CHAO-60, 60, 62); ctx.clip(); }
             for(var k=0;k<o.n;k++){
                 var sx = o.x + k*34;
                 var grd = ctx.createLinearGradient(sx,by,sx,by-34);
@@ -524,6 +585,7 @@ function desenha(agora){
                 ctx.beginPath(); ctx.moveTo(sx-16,by); ctx.lineTo(sx,by-34); ctx.lineTo(sx+16,by); ctx.closePath(); ctx.fill();
                 ctx.strokeStyle = '#ff8aa0'; ctx.lineWidth = 2; ctx.stroke();
             }
+            if(o.sobe) ctx.restore();
         } else if(o.t === 'spiket'){          // espinho pendurado no teto da nave
             for(var kt=0;kt<o.n;kt++){
                 var tx = o.x + kt*34;

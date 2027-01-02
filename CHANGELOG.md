@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v956 (2027-01-01)
+- 🏆 TOP DO MUNDO de verdade: no Cogumelo Clicker 1 e 2 (mais clicks e mais força), na Corrida no Céu (mais vitórias e mais vitórias seguidas) e no Super Chute (quem chutou mais longe)
+- 🦫 Capy Dash com muito mais obstáculos: lava, trampolim, argola de pulo duplo, plataformas voadoras, caranguejo e espinho-surpresa
+
 ## v955 (2027-01-01)
 - 🦖 Jogo novo em 3D: Ilha dos Dinos! Explore a ilha, ache ovos, choque, alimente e monte nos dinos
 - 🥚 9 dinos, cada um com um poder: nadar, voar, quebrar pedras, correr, achar ovos e mais, com versões Rosa e Dourada
