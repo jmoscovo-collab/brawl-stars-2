@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v987 (2027-01-02)
+- Vídeo novo: Fuga do Dino com gráfico realista
+
 ## v986 (2027-01-02)
 - Fuga do Dino: rolamento novo! Ele mergulha, gira meio de lado e levanta, sem afundar no chão
 - Fuga do Dino: pássaro mais fácil de controlar e argolas mais fáceis de acertar
