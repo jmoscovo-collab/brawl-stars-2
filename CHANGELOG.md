@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v998 (2027-01-02)
+- Zombie Survival: lobby novo! Acampamento com fogueira, barricada e zumbis rondando, e dá pra trocar de arma e de mapa nas setinhas
+- Zombie Survival: zumbis muito mais bonitos, com olhos que brilham, dentes, roupas e cabelo novos
+- Zombie Survival: o zumbi cai de costas e levanta! Bata de novo no chão pra acabar com ele, e ele fica lá até a onda terminar
+- Zombie Survival: agora eles atacam mordendo, e zumbis e pessoas andam dobrando joelho, pé e quadril
+- Zombie Survival: o Canhão de Abóbora explode o zumbi em pedaços e a Motosserra parte ele no meio (tudo com gosma verde)
+
 ## v997 (2027-01-02)
 - Zombie Survival: machados e martelão agora ficam de frente, apontados pros zumbis
 
