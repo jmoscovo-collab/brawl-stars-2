@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v974 (2027-01-02)
+- Fuga do Dino realista: textura de verdade no chão de cada mundo, pedra rachada, madeira com fibra e escama nos dinos
+- Fuga do Dino: em Ajustes > Gráficos agora dá pra escolher Realista, Normal (igual era antes) ou Leve
+- Fuga do Dino, modo No Coin: desviar do T-Rex ou vencer a lava não dá mais moeda; só moeda do chão conta
+
 ## v973 (2027-01-02)
 - Fuga do Dino realista (modo Realista): céu de verdade em cada mundo, com nuvens, montanhas, sol e lua que iluminam tudo
 - Fuga do Dino: cores de cinema, brilho nas luzes e materiais que refletem o céu; o vulcão agora solta fogo e lava no fundo
