@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v999 (2027-01-02)
+- JOGO NOVO: Hotel Assombrado! Ache as chaves com a lanterna, se esconda no armário e fuja do fantasma em 10 andares, sozinho ou com até 4 amigos
+
 ## v998 (2027-01-02)
 - Zombie Survival: lobby novo! Acampamento com fogueira, barricada e zumbis rondando, e dá pra trocar de arma e de mapa nas setinhas
 - Zombie Survival: zumbis muito mais bonitos, com olhos que brilham, dentes, roupas e cabelo novos

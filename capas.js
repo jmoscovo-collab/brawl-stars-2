@@ -70,6 +70,7 @@
     'esgrima': ['palco', 'coguEsgrima', ['trofeu', 'moeda', 'trofeu']],
     'passarela': ['palco', 'modaPasso', ['diamante', 'trofeu', 'diamante']],
     'cogu-city': ['ceu', 'coguCity', ['moeda', 'trofeu', 'moeda']],
+    hotel: ['noite', 'hotelAss', ['chave', 'lanterna', 'morcego']],
     'mansao-tycoon': ['ceu', 'coguMans', ['moeda', 'diamante', 'moeda']],
     'fabrica-tycoon': ['ceu', 'coguFab', ['moeda', 'diamante', 'moeda']],
     'ilha-dinos': ['praia', 'capyDino', ['vulcao', 'osso', 'estrela']],
@@ -236,6 +237,17 @@
       g.beginPath(); g.moveTo(32, -34); g.lineTo(18, -48); g.lineTo(38, -40); g.closePath(); pinta(g, '#ffe6b0'); el(g, 41, -24, 15, 12, '#d8342a'); re(g, 42, -28, 27, 11, '#d8342a', 5); re(g, 44, -17, 20, 6, '#b82820', 3); olho(g, 43, -28, 5); ci(g, 65, -25, 1.8, '#3a0c0c');
       g.beginPath(); g.moveTo(66, -18); g.quadraticCurveTo(84, -36, 100, -26); g.quadraticCurveTo(92, -14, 102, -4); g.quadraticCurveTo(82, 2, 66, -14); g.closePath(); pinta(g, '#ff5a1a'); g.beginPath(); g.moveTo(68, -17); g.quadraticCurveTo(82, -27, 92, -18); g.quadraticCurveTo(84, -12, 90, -6); g.quadraticCurveTo(78, -6, 68, -15); g.closePath(); pinta(g, '#ffe04a');
       re(g, -12, -14, 18, 18, '#2a6ae0', 5); re(g, -14, -30, 23, 18, '#ffeeda', 8); g.beginPath(); g.arc(-3, -28, 20, Math.PI, 0); g.quadraticCurveTo(-3, -20, -23, -28); g.closePath(); pinta(g, '#e8352c'); ci(g, -11, -37, 4, '#fff'); ci(g, 3, -41, 4.5, '#fff'); olho(g, -1, -21, 3); olho(g, 6, -21, 3); brilho(g, -70, -56, 7); g.restore();
+    },
+    hotelAss: function (g) { // hotel com janelas acesas, fantasma e cogu de lanterna
+      g.save(); g.translate(0, 9); g.scale(.8, .8);
+      re(g, -62, -64, 124, 116, '#5a2a4a', 4); g.beginPath(); g.moveTo(-72, -62); g.lineTo(-44, -88); g.lineTo(44, -88); g.lineTo(72, -62); g.closePath(); pinta(g, '#2e1a44');
+      re(g, -34, -84, 68, 17, '#1a0c2a', 4); [-24, -12, 0, 12, 24].forEach(function (x) { ci(g, x, -75, 3.4, '#ffd84a'); });
+      [[-50, -52], [-22, -52], [6, -52], [34, -52], [-50, -20], [34, -20]].forEach(function (q, i) { re(g, q[0], q[1], 17, 22, i % 3 === 1 ? '#2a1840' : '#ffd66a', 3); re(g, q[0] + 7.5, q[1], 2, 22, '#3a1a34', 0); });
+      re(g, -16, 8, 32, 44, '#2a1018', 5); re(g, -12, 12, 11, 40, '#8a5a2a', 2); re(g, 1, 12, 11, 40, '#8a5a2a', 2);
+      g.beginPath(); g.moveTo(-76, 44); g.lineTo(-76, 2); g.quadraticCurveTo(-74, -26, -50, -26); g.quadraticCurveTo(-26, -26, -24, 2); g.lineTo(-24, 44); g.lineTo(-33, 36); g.lineTo(-41, 46); g.lineTo(-50, 36); g.lineTo(-59, 46); g.lineTo(-67, 36); g.closePath(); pinta(g, '#f2f6ff'); [-59, -41].forEach(function (x) { g.beginPath(); g.ellipse(x, -4, 5, 7, 0, 0, 7); g.fillStyle = '#1a1030'; g.fill(); }); g.beginPath(); g.ellipse(-50, 14, 6, 9, 0, 0, 7); g.fillStyle = '#1a1030'; g.fill();
+      g.beginPath(); g.moveTo(34, 32); g.lineTo(-20, 8); g.lineTo(-20, 50); g.closePath(); g.fillStyle = 'rgba(255,240,150,.45)'; g.fill();
+      re(g, 32, 28, 16, 8, '#ffcf3a', 3); re(g, 46, 20, 25, 30, '#fff0d8', 8); g.beginPath(); g.arc(58, 20, 24, Math.PI, 0); g.closePath(); pinta(g, '#e8453a'); ci(g, 48, 7, 4.5, '#fff'); ci(g, 66, 6, 5, '#fff'); olho(g, 53, 30, 3.4); olho(g, 64, 30, 3.4);
+      g.restore();
     },
     coguToca: function (g) { // cogumelo saindo da toca
       el(g, 0, 36, 58, 20, '#8a5a30'); el(g, 0, 33, 44, 13, '#2a1810');
