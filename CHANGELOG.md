@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v970 (2027-01-02)
+- Jogo novo: COGU ESGRIMA! 🤺 Luta de espada em 3D com ataque, defesa e golpe relâmpago
+- 20 lutas em 5 arenas (academia, castelo, coliseu, navio pirata e ginásio olímpico), com 5 chefes
+- Modo sobrevivência com top mundial, treino com o Mestre e 2 jogadores no mesmo teclado
+
 ## v969 (2027-01-02)
 - Controle (PS5/Xbox): cada toque agora conta uma vez só em todos os jogos (antes contava em dobro)
 - Fuga do Dino e Corrida da Capivara no controle: sempre para no meio antes de ir pro outro lado
