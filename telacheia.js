@@ -8,7 +8,7 @@
   if (window.__cgTelaCheia) return;
   window.__cgTelaCheia = true;
 
-  var el = document.documentElement, TAG = document.currentScript, op = function (n) { return !!(TAG && TAG.hasAttribute(n)); };
+  var document0 = document, el = document.documentElement, TAG = document.currentScript, op = function (n) { return !!(TAG && TAG.hasAttribute(n)); };
   var SEMF = op('data-semf'), SOSAIR = op('data-sosair');
 
   function temSuporte() {
@@ -16,8 +16,8 @@
               el.webkitRequestFullScreen || el.msRequestFullscreen);
   }
   function estaCheia() {
-    return !!(document.fullscreenElement || document.webkitFullscreenElement ||
-              document.webkitCurrentFullScreenElement || document.msFullscreenElement);
+    return !!(document0.fullscreenElement || document0.webkitFullscreenElement ||
+              document0.webkitCurrentFullScreenElement || document0.msFullscreenElement);
   }
   function entra() {
     var f = el.requestFullscreen || el.webkitRequestFullscreen ||
@@ -25,9 +25,9 @@
     if (f) { try { f.call(el); } catch (e) {} }
   }
   function sai() {
-    var f = document.exitFullscreen || document.webkitExitFullscreen ||
-            document.webkitCancelFullScreen || document.msExitFullscreen;
-    if (f) { try { f.call(document); } catch (e) {} }
+    var f = document0.exitFullscreen || document0.webkitExitFullscreen ||
+            document0.webkitCancelFullScreen || document0.msExitFullscreen;
+    if (f) { try { f.call(document0); } catch (e) {} }
   }
   function alterna() { estaCheia() ? sai() : entra(); }
 
@@ -73,27 +73,72 @@
   }
   var naHome = location.pathname === '/' || location.pathname === '/index.html', emQuadro = false;
   try { emQuadro = window.top !== window.self; } catch (e) { emQuadro = true; }
+  var moldura = null;            // jogo aberto por cima do site em tela cheia (cheia.js)
+  try { if (emQuadro && window.parent.cgQuadro && window.parent.cgQuadro.aberto()) { moldura = window.parent; emQuadro = false; document0 = moldura.document; el = document0.documentElement; } } catch (e) {}
   if (!naHome && !emQuadro) {
     var casa = redondo('cg-sair-btn', 114, 'Sair pro site');
     casa.textContent = '🏠';
     casa.onclick = function (e) {
       e.preventDefault(); e.stopPropagation();
-      caixa('Sair do jogo?', 'Você vai voltar pro Cogumelo Games.', [['🏠 Ir pro site', '#e0483a', function () { location.href = '/'; }], ['▶ Continuar jogando', '#23a05a']]);
+      caixa('Sair do jogo?', 'Você vai voltar pro Cogumelo Games.', [['🏠 Ir pro site', '#e0483a', function () { if (moldura) moldura.cgQuadro.fecha(); else location.href = '/'; }], ['▶ Continuar jogando', '#23a05a']]);
     };
     var poeCasa = function () { document.body.appendChild(casa); var a = function () { acomoda(casa, [114, 166, 218, 270, 322, 62]); }; setTimeout(a, 700); setTimeout(a, 2600); addEventListener('resize', function () { setTimeout(a, 300); }); };
     if (document.body && document.readyState !== 'loading') poeCasa(); else document.addEventListener('DOMContentLoaded', poeCasa);
   }
 
   if (SOSAIR) return;
-  if (!temSuporte()) {          // iPhone: o Safari não deixa; ensina o jeito que funciona
-    if (naHome || navigator.standalone || emQuadro) return;
-    var ip = redondo('cg-telacheia-btn', 62, 'Tela cheia'); ip.textContent = '⛶';
-    ip.onclick = function (e) { e.preventDefault(); e.stopPropagation(); caixa('⛶ Tela cheia no iPhone', 'Toque em Compartilhar (o quadradinho com a seta) e depois em "Adicionar à Tela de Início". Abra por lá e fica em tela cheia!', [['Entendi!', '#23a05a']]); };
+  // iPhone: a Apple não deixa a página entrar em tela cheia sozinha. Dois jeitos que funcionam:
+  // 1) arrastar pra cima: o Safari esconde as barras e o jogo cresce; 2) ícone na Tela de Início: abre sem barra nenhuma
+  if (!temSuporte()) {
+    if (emQuadro || moldura || navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches)) return;
+    [['apple-mobile-web-app-capable', 'yes'], ['mobile-web-app-capable', 'yes'], ['apple-mobile-web-app-status-bar-style', 'black'], ['apple-mobile-web-app-title', document.title.split(/[—|]| - /)[0].trim().slice(0, 24) || 'Cogumelo']].forEach(function (m) {
+      if (document.querySelector('meta[name="' + m[0] + '"]')) return;
+      var q = document.createElement('meta'); q.name = m[0]; q.content = m[1]; document.head.appendChild(q);
+    });
+    if (!document.querySelector('link[rel="apple-touch-icon"]')) { var li = document.createElement('link'); li.rel = 'apple-touch-icon'; li.href = '/icons/icon-180.png'; document.head.appendChild(li); }
+    var ip = redondo('cg-telacheia-btn', 62, 'Tela cheia'), ligado = null; ip.textContent = '⛶';
+    var conta9 = function () { try { window.dispatchEvent(new Event('cg-iphone')); } catch (e) {} };
+    var avisaTam = function () { try { window.dispatchEvent(new Event('resize')); } catch (e) {} };
+    var desliga = function () { if (!ligado) return; ligado.forEach(function (q) { q.remove(); }); ligado = null; ip.textContent = '⛶'; conta9(); window.scrollTo(0, 0); setTimeout(avisaTam, 60); };
+    var arrasta = function () {
+      desliga();
+      var alt0 = window.innerHeight, pronto = false, st = document.createElement('style'), esp = document.createElement('div'), v = document.createElement('div');
+      st.textContent = 'html{height:auto!important;min-height:0!important;overflow-x:hidden!important;overflow-y:scroll!important;position:static!important;touch-action:pan-y!important}' +
+        'html.cg-tc{touch-action:none!important;overscroll-behavior:none!important}' +
+        'body{position:fixed!important;left:0!important;top:0!important;width:100%!important;height:100%!important;min-height:0!important;margin:0!important}' +
+        (naHome ? 'html.cg-tc body{overflow-x:hidden!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch;touch-action:pan-y!important}' : '') +
+        '@keyframes cgSobe{0%,15%{transform:translateY(46px);opacity:0}35%{opacity:1}80%,100%{transform:translateY(-58px);opacity:0}}';
+      esp.style.cssText = 'height:260vh;width:1px;pointer-events:none;';
+      v.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;z-index:2147483600;background:rgba(5,3,20,.66);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font:bold 23px Arial,Helvetica,sans-serif;text-align:center;touch-action:pan-y;padding:14px;box-sizing:border-box;';
+      v.innerHTML = '<div style="font-size:60px;line-height:1;animation:cgSobe 1.5s ease-in-out infinite">👆</div><div style="margin-top:8px">Arraste o dedo pra CIMA!</div><div style="font-size:15px;opacity:.85;margin-top:8px">Fica ainda maior com o celular deitado 📱↔️</div><button type="button" style="margin-top:16px;padding:11px 26px;border:0;border-radius:13px;background:#e0483a;color:#fff;font-size:16px;font-weight:bold">Cancelar</button>';
+      v.querySelector('button').onclick = function (e) { e.stopPropagation(); desliga(); };
+      ['pointerdown', 'mousedown', 'touchstart', 'touchmove', 'click'].forEach(function (n) { v.addEventListener(n, function (e) { e.stopPropagation(); }, { passive: true }); });
+      document.head.appendChild(st); document.documentElement.appendChild(esp); document.documentElement.appendChild(v);
+      var tira = { remove: function () { document.documentElement.classList.remove('cg-tc'); removeEventListener('scroll', ve); removeEventListener('touchend', ve, true); } };
+      ligado = [st, esp, v, tira]; window.scrollTo(0, 1);
+      function ve() {
+        if (pronto || (window.scrollY < 70 && window.innerHeight < alt0 + 30)) return;
+        pronto = true;      // espera a barra terminar de sumir e trava a página ali
+        setTimeout(function () { if (!ligado) return; v.remove(); document.documentElement.classList.add('cg-tc'); ip.textContent = '✕'; conta9(); avisaTam(); setTimeout(avisaTam, 400); }, 450);
+      }
+      addEventListener('scroll', ve, { passive: true }); addEventListener('touchend', ve, true);
+    };
+    var menuIp = function () {
+      if (ligado) return desliga();
+      caixa('⛶ Tela cheia no iPhone', 'Escolha um jeito:', [
+        ['👆 Agora: esconder as barras', '#23a05a', arrasta],
+        ['📲 Melhor: virar aplicativo', '#3a7ad8', function () { caixa('📲 Virar aplicativo', '1) Toque em Compartilhar (o quadradinho com a seta). 2) Toque em "Adicionar à Tela de Início". 3) Abra pelo ícone novo: o jogo fica em tela cheia sempre!', [['Entendi!', '#23a05a']]); }],
+        ['Voltar', '#5a4a80']]);
+    };
+    ip.onclick = function (e) { e.preventDefault(); e.stopPropagation(); menuIp(); };
+    window.cgIphone = { abre: menuIp, ligado: function () { return !!(ligado && document.documentElement.classList.contains('cg-tc')); } };
+    if (naHome) return;         // a página inicial já tem o botão dela
     var poeIp = function () { document.body.appendChild(ip); };
     if (document.body && document.readyState !== 'loading') poeIp(); else document.addEventListener('DOMContentLoaded', poeIp);
     return;
   }
 
+  if (naHome) return;
   var btn = document.createElement('button');
   btn.id = 'cg-telacheia-btn';
   btn.type = 'button';
@@ -124,7 +169,7 @@
   else coloca();
 
   ['fullscreenchange', 'webkitfullscreenchange', 'msfullscreenchange'].forEach(function (ev) {
-    document.addEventListener(ev, pinta);
+    document0.addEventListener(ev, pinta);
   });
 
   // tecla F — mas não atrapalha quem está digitando num campo

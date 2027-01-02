@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v989 (2027-01-02)
+- Tela cheia que não sai: se o site está em tela cheia, o jogo já abre em tela cheia também
+- iPhone: o botão de tela cheia agora funciona! Arraste pra cima pra esconder as barras, ou vire aplicativo na Tela de Início
+
 ## v988 (2027-01-02)
 - Fuga do Dino: o rolamento voltou a ser o de antes
 
