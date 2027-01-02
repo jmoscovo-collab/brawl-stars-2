@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v993 (2027-01-02)
+- Fuga do Dino: a bolinha verde do tempo voltou embaixo das moedas, sem os segundos
+
 ## v992 (2027-01-02)
 - Fuga do Dino: escudo, raptor, ímã e dino voador duram 15 segundos e a prancha 20
 - Fuga do Dino: o tempo dos poderes não aparece mais na tela
