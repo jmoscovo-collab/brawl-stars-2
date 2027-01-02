@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v958 (2027-01-01)
+- 👀 Sem mouse? Agora ficou fácil virar a tela na Fábrica Tycoon e na Ilha dos Dinos: a câmera vira sozinha atrás de você, as teclas Z e X viram, e tem botões ↺ ↻ na tela
+
 ## v957 (2027-01-01)
 - 🏭 Jogo novo em 3D: Fábrica Tycoon! Pise nos botões, compre 16 máquinas e veja os cogumelos virarem dinheiro na esteira
 - 🦝 Tem ladrão guaxinim pra pegar, presente caindo de paraquedas, itens dourados e robô ajudante
