@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v992 (2027-01-02)
+- Fuga do Dino: escudo, raptor, ímã e dino voador duram 15 segundos e a prancha 20
+- Fuga do Dino: o tempo dos poderes não aparece mais na tela
+
 ## v991 (2027-01-02)
 - Fuga do Dino: o tempo da prancha e do escudo aparece em cima
 - Fuga do Dino: o escudo agora tem tempo (20 segundos; a Couraça aumenta)
