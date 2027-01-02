@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v951 (2027-01-01)
+- 🪙 Corrida da Capivara: moedas mais juntinhas, só um pouquinho separadas (cada uma vale 2)
+
 ## v950 (2027-01-01)
 - 🪙 Corrida da Capivara: moedas maiores e mais espaçadas (cada uma vale 3) e sem moedas na escada dos vagões
 - 🚫🪙 NO COIN: agora dá pra correr sem pegar nenhuma! O jogo mostra quantos metros você fez e guarda seu recorde
