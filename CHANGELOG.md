@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v952 (2027-01-01)
+- 🚫🪙 Corrida da Capivara: MODO NO COIN! Pegou uma moeda, acabou. Vale o tempo que você aguentar
+- 😎 Burlas que valem pontos: Quininha, 🌈 Arco-íris e 🔥 3 Fileiras (explicadas nos Ajustes)
+- 🏆 Recordes do mundo: NORMAL por pontos e NO COIN por tempo
+- 🪙 Moedas menores, com fileiras e espalhadas pelos trilhos e em cima dos trens
+
 ## v951 (2027-01-01)
 - 🪙 Corrida da Capivara: moedas mais juntinhas, só um pouquinho separadas (cada uma vale 2)
 
