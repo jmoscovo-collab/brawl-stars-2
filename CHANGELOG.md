@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v983 (2027-01-02)
+- Fuga do Dino: o dino dormindo ficou realista! Placas nas costas, chifres, olho fechado e o rabo de verdade vira a rampa (a meia bola saiu)
+- Fuga do Dino: o dobro de trens andando, e às vezes vêm dois trens juntos (sempre sobra uma faixa pra escapar)
+
 ## v982 (2027-01-02)
 - Fuga do Dino: trens novos! Locomotiva a vapor com cabeça de T-Rex, rodas de ferro, vagão de madeira e vagão com janelas acesas
 - Fuga do Dino: pedras rachadas com musgo, totem de dinos de olho aceso, carroça de madeira, tronco, ninho e cerca refeitos
