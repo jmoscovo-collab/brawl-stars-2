@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v996 (2027-01-02)
+- Fuga do Dino: fundo novo! Saíram as montanhas pontudas e entraram colinas cobertas de mata
+- Fuga do Dino: uma floresta diferente no horizonte de cada mapa, e mais árvores e plantas perto da pista
+
 ## v995 (2027-01-02)
 - Zombie Survival: bateu, espirrou! Os zumbis soltam gosma verde, que mancha o chão da arena até o fim da partida
 - Zombie Survival: cabeça, braços e pernas dos zumbis se soltam quando você acerta
