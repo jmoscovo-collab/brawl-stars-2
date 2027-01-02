@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v982 (2027-01-02)
+- Fuga do Dino: trens novos! Locomotiva a vapor com cabeça de T-Rex, rodas de ferro, vagão de madeira e vagão com janelas acesas
+- Fuga do Dino: pedras rachadas com musgo, totem de dinos de olho aceso, carroça de madeira, tronco, ninho e cerca refeitos
+- Fuga do Dino: arco de ossos com caveira, cortina de cipós, barra listrada, rampas e trilhos novos
+- Fuga do Dino: só o desenho mudou, o jeito de jogar é o mesmo
+
 ## v981 (2027-01-02)
 - Fuga do Dino: quando você renasce, volta no MESMO lugar e na mesma faixa em que morreu (na caverna e na lava também)
 - Fuga do Dino: pilotando o pássaro, se bater no chão ou em alguma coisa, já era! Aparece o aviso SOBE! (antes o chão era pouso)
