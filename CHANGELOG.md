@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v959 (2027-01-01)
+- 🏰 Jogo novo em 3D: Mansão Tycoon! Construa sua casa de luxo com piscina, cinema, quarto gamer, 2º andar e coroa gigante
+- 🚗 8 carros que dá pra dirigir de verdade (até carro foguete), helicóptero que voa, rampas e corrida valendo dinheiro
+- 🎉 Dê uma festa na pista de dança, pegue o ladrão guaxinim e renasça com uma mansão nova (da praia, neon, de doce e de ouro)
+
 ## v958 (2027-01-01)
 - 👀 Sem mouse? Agora ficou fácil virar a tela na Fábrica Tycoon e na Ilha dos Dinos: a câmera vira sozinha atrás de você, as teclas Z e X viram, e tem botões ↺ ↻ na tela
 
