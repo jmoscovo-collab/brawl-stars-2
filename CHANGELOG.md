@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v977 (2027-01-02)
+- Fuga do Dino: agora às vezes aparece uma CAVERNA bem escura, com estalactites que caem e morcegos
+- Fuga do Dino: raptor, pterodáctilo, tricerátops e pranchas com desenho novo, e a prancha desliza e deixa rastro de luz
+- Fuga do Dino: itens do chão viraram miniaturas vivas (o voador bate asa, o raptor corre) em cima de um círculo de luz
+- Fuga do Dino: as moedas não atravessam mais pedras nem nenhum obstáculo
+
 ## v976 (2027-01-02)
 - Fuga do Dino realista: plantas com folha de verdade que balançam no vento, muito mais grama, pedras irregulares, cristais e vulcõezinhos
 - Fuga do Dino realista: rio com ondas, espuma e reflexo, lava com rachaduras de fogo e borrão de velocidade
