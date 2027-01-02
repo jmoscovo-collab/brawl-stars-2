@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v957 (2027-01-01)
+- 🏭 Jogo novo em 3D: Fábrica Tycoon! Pise nos botões, compre 16 máquinas e veja os cogumelos virarem dinheiro na esteira
+- 🦝 Tem ladrão guaxinim pra pegar, presente caindo de paraquedas, itens dourados e robô ajudante
+- ♻️ Terminou a fábrica? Renasça: o dinheiro multiplica e vem uma fábrica nova (doces, robôs, cristais e planetas)
+
 ## v956 (2027-01-01)
 - 🏆 TOP DO MUNDO de verdade: no Cogumelo Clicker 1 e 2 (mais clicks e mais força), na Corrida no Céu (mais vitórias e mais vitórias seguidas) e no Super Chute (quem chutou mais longe)
 - 🦫 Capy Dash com muito mais obstáculos: lava, trampolim, argola de pulo duplo, plataformas voadoras, caranguejo e espinho-surpresa

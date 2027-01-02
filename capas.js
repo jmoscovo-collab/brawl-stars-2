@@ -66,6 +66,7 @@
     parque: ['grama', 'capivara', ['castelo', 'balao', 'estrela']], horda: ['roxo', 'coguForte', ['espada', 'explosao', 'morcego']],
     'cogumelo-detetive': ['noite', 'coguDetetive', ['pegada', 'lupa', 'carta']],
     toupeira: ['grama', 'coguToca', ['marreta', 'estrela', 'bomba']], toboga: ['praia', 'coguBoia', ['gota', 'moeda', 'trofeu']],
+    'fabrica-tycoon': ['ceu', 'coguFab', ['moeda', 'diamante', 'moeda']],
     'ilha-dinos': ['praia', 'capyDino', ['vulcao', 'osso', 'estrela']],
     'corrida-capivara': ['cidade', 'capyTrem', ['moeda', 'estrela', 'moeda']],
   };
@@ -173,6 +174,15 @@
       ci(g, -12, -34, 6, '#96683f'); el(g, 2, -20, 21, 18, '#b5835a'); el(g, 13, -13, 13, 9, '#96683f'); el(g, 18, -17, 4, 3, '#3a2418'); olho(g, 0, -24, 5); olho(g, 13, -25, 5);
       el(g, 0, -35, 26, 6, '#f0c860'); re(g, -12, -50, 25, 15, '#f6d880', 6); re(g, -12, -40, 25, 5, '#d8402a', 1);
       g.restore();
+    },
+    coguFab: function (g) { // fabrica com esteira de cogumelos
+      re(g, -58, -62, 16, 50, '#d85a3a', 3); re(g, -36, -50, 16, 40, '#d85a3a', 3); ci(g, -46, -72, 8, '#fff'); ci(g, -34, -80, 6, '#fff'); ci(g, -24, -60, 7, '#fff');
+      re(g, -66, -22, 132, 62, '#3a8af0', 8); g.beginPath(); g.moveTo(-66, -20); g.lineTo(-66, -36); g.lineTo(-34, -20); g.lineTo(-34, -36); g.lineTo(-2, -20); g.closePath(); pinta(g, '#ffd23a');
+      re(g, 4, -50, 58, 32, '#ff5a7a', 7); re(g, 14, -42, 38, 14, '#1a2040', 4); ci(g, 23, -35, 4, '#5aff9a'); ci(g, 33, -35, 4, '#ffe04a'); ci(g, 43, -35, 4, '#ff5a5a');
+      re(g, -56, -10, 24, 18, '#c8f4ff', 4); re(g, -24, -10, 24, 18, '#c8f4ff', 4); re(g, 12, -10, 42, 24, '#1a2040', 5);
+      re(g, -72, 36, 144, 14, '#5a6278', 7); for (var i = 0; i < 6; i++) ci(g, -60 + i * 24, 43, 5, '#ffd23a');
+      [[-46, '#e8453a'], [-8, '#5ac84a'], [32, '#8a5af0']].forEach(function (q) { re(g, q[0] - 7, 20, 14, 16, '#fff0d8', 4); g.beginPath(); g.arc(q[0], 22, 18, Math.PI, 0); g.closePath(); pinta(g, q[1]); ci(g, q[0] - 7, 13, 3.5, '#fff'); ci(g, q[0] + 6, 11, 4, '#fff'); olho(g, q[0] - 4, 27, 3); olho(g, q[0] + 4, 27, 3); });
+      brilho(g, 14, -46, 6);
     },
     coguToca: function (g) { // cogumelo saindo da toca
       el(g, 0, 36, 58, 20, '#8a5a30'); el(g, 0, 33, 44, 13, '#2a1810');
