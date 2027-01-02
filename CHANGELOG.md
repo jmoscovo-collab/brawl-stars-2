@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v991 (2027-01-02)
+- Fuga do Dino: o tempo da prancha e do escudo aparece em cima
+- Fuga do Dino: o escudo agora tem tempo (20 segundos; a Couraça aumenta)
+- Fuga do Dino: em cima da prancha ou do dinossauro não dá pra pegar outro
+
 ## v990 (2027-01-02)
 - Fuga do Dino: os pescoçudos agora ficam parados no chão de verdade, e você passa do lado deles
 
