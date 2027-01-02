@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v966 (2027-01-02)
+- Fuga do Dino: tela de renascer nova: o herói nasce de novo de dentro do ovo, com raios de luz, distância, moedas e a barra do recorde (mesmo preço de antes)
+
 ## v965 (2027-01-02)
 - Fuga do Dino: agora você pilota o pássaro livremente pelo céu e passa nas argolas amarelas (+25 moedas cada)
 - Fuga do Dino: quando o pássaro cansa ele desce girando, quebra o chão e explode atrás de você
