@@ -1,5 +1,14 @@
 # Changelog - Cogumelo Games (site)
 
+## v1000 (2027-01-02)
+- Zombie Survival: dá pra INVADIR os prédios! Bata na porta até quebrar e entre: são 4 prédios com salas, comida, kits e poderes escondidos (e os zumbis entram atrás!)
+- Zombie Survival: inventário! Teclas 1 arma, 2 kit médico, 3 comida e 4 granada (no celular são quadradinhos na tela, no controle L1, R1 e triângulo)
+- Zombie Survival: granada que quebra tudo: carro, poste, caixa, porta e até prédio inteiro! São 3 por partida
+- Hotel Assombrado: agora a gaveta abre, mostra o que tem dentro e você escolhe pegar; aparecem as suas mãos; o mapinha saiu
+- Fuga do Dino: consertada a boca do T-Rex quando ele pega a pessoa
+- Jogos realistas já começam com os gráficos mais bonitos (Dino, Zombie, Hotel, Cogu City, Dragão Voador e Corrida Capivara)
+- Evento de Natal saiu da home
+
 ## v999 (2027-01-02)
 - JOGO NOVO: Hotel Assombrado! Ache as chaves com a lanterna, se esconda no armário e fuja do fantasma em 10 andares, sozinho ou com até 4 amigos
 
