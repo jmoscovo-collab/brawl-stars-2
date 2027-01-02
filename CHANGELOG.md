@@ -1,5 +1,8 @@
 # Changelog - Cogumelo Games (site)
 
+## v997 (2027-01-02)
+- Zombie Survival: machados e martelão agora ficam de frente, apontados pros zumbis
+
 ## v996 (2027-01-02)
 - Fuga do Dino: fundo novo! Saíram as montanhas pontudas e entraram colinas cobertas de mata
 - Fuga do Dino: uma floresta diferente no horizonte de cada mapa, e mais árvores e plantas perto da pista
