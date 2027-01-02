@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v986 (2027-01-02)
+- Fuga do Dino: rolamento novo! Ele mergulha, gira meio de lado e levanta, sem afundar no chão
+- Fuga do Dino: pássaro mais fácil de controlar e argolas mais fáceis de acertar
+- Fuga do Dino: os filhotes agora são iguais ao T-Rex vermelho, do tamanho da pessoa. Não dá pra pular: desvie!
+- Fuga do Dino: os pescoçudos lá de trás ficam parados, mexendo o pescoço e o rabo (acabou o teleporte)
+
 ## v985 (2027-01-02)
 - Fuga do Dino: saíram os dinos deitados no caminho e entraram mais trens de ferro andando
 - Fuga do Dino: tela limpa! Texto só quando o T-Rex fica furioso ou quando você ganha dinheiro especial (argola, T-Rex cair, ele esfriar)
