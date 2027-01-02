@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v994 (2027-01-02)
+- Zombie Survival: gráficos realistas! Cidade, carros, zumbis, sobrevivente, armas e comidas refeitos
+- Zombie Survival: 6 mapas com céu, luz, brasas no ar, neve, poças e postes acesos à noite
+- Zombie Survival: lanterna nos mapas escuros
+
 ## v993 (2027-01-02)
 - Fuga do Dino: a bolinha verde do tempo voltou embaixo das moedas, sem os segundos
 
