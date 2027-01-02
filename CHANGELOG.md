@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v955 (2027-01-01)
+- 🦖 Jogo novo em 3D: Ilha dos Dinos! Explore a ilha, ache ovos, choque, alimente e monte nos dinos
+- 🥚 9 dinos, cada um com um poder: nadar, voar, quebrar pedras, correr, achar ovos e mais, com versões Rosa e Dourada
+- 🗺️ Missões com seta, minimapa, vulcão, desfiladeiro, ilha do céu e um T-Rex bravo no vale
+
 ## v954 (2027-01-01)
 - 🪵 Corrida da Capivara com 6 obstáculos novos: tronco, cipó, fogueira, pedrona, pedra gigante rolando e rio
 - 🪙 Moedas agora vêm várias juntinhas em fila (antes o jogo apagava metade e elas ficavam soltas)
