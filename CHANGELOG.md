@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v954 (2027-01-01)
+- 🪵 Corrida da Capivara com 6 obstáculos novos: tronco, cipó, fogueira, pedrona, pedra gigante rolando e rio
+- 🪙 Moedas agora vêm várias juntinhas em fila (antes o jogo apagava metade e elas ficavam soltas)
+- 🚫🪙 Modo NO COIN com menos moedas no caminho
+
 ## v953 (2027-01-01)
 - 🌴 Corrida da Capivara com os gráficos da Fuga do Dino: selva, montanhas na neblina, sol com raios e chão de terra
 - 🗺️ 5 mapas que trocam no túnel: Selva, Praia, Deserto, Gelo e Noite
