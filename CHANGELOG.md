@@ -1,5 +1,11 @@
 # Changelog - Cogumelo Games (site)
 
+## v969 (2027-01-02)
+- Controle (PS5/Xbox): cada toque agora conta uma vez só em todos os jogos (antes contava em dobro)
+- Fuga do Dino e Corrida da Capivara no controle: sempre para no meio antes de ir pro outro lado
+- Cogu Sumô no controle: X pula, bolinha soca, quadrado defende e o analógico anda
+- Fuga do Dino: tela de renascer dentro de um quadrado, sem o ovo
+
 ## v968 (2027-01-02)
 - Fuga do Dino: não dá mais pra passar direto de um lado pro outro: sempre para no meio primeiro
 
