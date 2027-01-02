@@ -1,5 +1,12 @@
 # Changelog - Cogumelo Games (site)
 
+## v964 (2027-01-02)
+- Cogu City ultra realista: céu de foto com nuvens, sol com sombra nítida, pôr do sol e noite com estrelas, postes e janelas acesas
+- Cogu City: 15 carros e o helicóptero refeitos com lataria curva, vidro, faróis e rodas de verdade; a cidade reflete na pintura
+- Cogu City: mar com ondas, espuma e reflexo; praia com areia molhada
+- Cogu City: prédios de vidro, tijolo e concreto com salas dentro das janelas, sacadas e telhados; casas com telha de barro
+- Cogu City: asfalto, faixas, calçada, grama, árvores e palmeiras novas (texturas livres CC0 do Poly Haven)
+
 ## v963 (2027-01-02)
 - Fuga do Dino: MODO NO COIN, só vale o tempo; encostou em moeda, o cronômetro para; recorde do mundo separado
 - Fuga do Dino: meteoros caem nas plataformas do T-Rex furioso e espatifam; fuja pra plataforma do lado
