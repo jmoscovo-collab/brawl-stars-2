@@ -1,5 +1,9 @@
 # Changelog - Cogumelo Games (site)
 
+## v985 (2027-01-02)
+- Fuga do Dino: saíram os dinos deitados no caminho e entraram mais trens de ferro andando
+- Fuga do Dino: tela limpa! Texto só quando o T-Rex fica furioso ou quando você ganha dinheiro especial (argola, T-Rex cair, ele esfriar)
+
 ## v984 (2027-01-02)
 - Fuga do Dino: os pescoçudos do fundo agora são uma família de braquiossauros realistas, de corpo inteiro, andando e mexendo o pescoço e o rabo
 - Fuga do Dino: montanhas do fundo com pedra, vales e neve, e uma floresta no horizonte
