@@ -1,5 +1,10 @@
 # Changelog - Cogumelo Games (site)
 
+## v962 (2027-01-01)
+- 💖 Jogo novo em 3D: Passarela Fashion! Escolha roupa, cabelo, sapato e maquiagem, desfile e ganhe a coroa
+- 👗 16 roupas, 12 penteados, 12 temas, salão todo rosa, jurados, rivais e pódio
+- 🌍 Turnê com 24 desfiles até Paris e top mundial de fãs
+
 ## v961 (2027-01-01)
 - Jogo novo: Cogu City (`/cogu-city/`), cidade aberta em 3D: 36 quarteirões, trânsito, pedestres, polícia com estrelas, 20 missões e depois trabalhos sem fim, 9 veículos (com helicóptero), 10 personagens, 25 cogumelos de ouro, dia e noite, mapa na tela. Dá pra virar a tela sem mouse (Z/X, 2 dedos, botões).
 
